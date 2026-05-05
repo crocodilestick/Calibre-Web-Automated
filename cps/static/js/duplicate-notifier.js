@@ -8,10 +8,8 @@
     
     const STORAGE_KEY = 'cwa_duplicates_notification_shown';
     const LAST_COUNT_KEY = 'cwa_duplicates_last_count';
-    // Status is only polled while a duplicate refresh is pending (its results are
-    // about to change). Otherwise: once per page load, on returning to the tab,
-    // and a slow refresh for tabs left open. Each request opens cwa.db, so the
-    // old unconditional 2.5s poll from every open tab added real load (#1288).
+    // Poll only during an active scan. Otherwise refresh on page load,
+    // on returning to the tab, and occasionally for tabs left open.
     const POLL_INTERVAL_MS = 5000;
     const POLL_MAX_ATTEMPTS = 60; // ~5 minutes
     const FOCUS_MIN_INTERVAL_MS = 30000;
@@ -195,10 +193,8 @@
             }
         }
 
-        // A pending refresh (e.g. after an import) will change the results soon.
-        // A full scan only starts when someone triggers it, so there is nothing to wait for.
-        const refreshPending = data.stale && !data.needs_full_scan;
-        if ((refreshPending || window.CWADuplicateScanActive) && !isModalActive()) {
+        // Stale results alone do not mean a scan is running.
+        if (window.CWADuplicateScanActive && !isModalActive()) {
             startStatusPolling();
         } else {
             stopStatusPolling();

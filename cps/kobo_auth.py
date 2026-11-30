@@ -67,9 +67,16 @@ log = logger.create()
 kobo_auth = Blueprint("kobo_auth", __name__, url_prefix="/kobo_auth")
 
 
+def _require_self_or_admin(user_id):
+    # Kobo tokens log a device in as their owner, so only the owner or an admin may manage one.
+    if current_user.id != user_id and not current_user.role_admin():
+        abort(403)
+
+
 @kobo_auth.route("/generate_auth_token/<int:user_id>")
 @user_login_required
 def generate_auth_token(user_id):
+    _require_self_or_admin(user_id)
     warning = False
     host_list = request.host.rsplit(':')
     if len(host_list) == 1:
@@ -94,13 +101,6 @@ def generate_auth_token(user_id):
         ub.session.add(auth_token)
         ub.session_commit()
 
-    books = calibre_db.session.query(db.Books).join(db.Data).all()
-
-    for book in books:
-        formats = [data.format for data in book.data]
-        if 'KEPUB' not in formats and config.config_kepubifypath and 'EPUB' in formats:
-            helper.convert_book_format(book.id, config.config_calibre_dir, 'EPUB', 'KEPUB', current_user.name)
-
     return render_title_template(
         "generate_kobo_auth_url.html",
         title=_("Kobo Setup"),
@@ -112,6 +112,7 @@ def generate_auth_token(user_id):
 @kobo_auth.route("/deleteauthtoken/<int:user_id>", methods=["POST"])
 @user_login_required
 def delete_auth_token(user_id):
+    _require_self_or_admin(user_id)
     # Invalidate any previously generated Kobo Auth token for this user
     ub.session.query(ub.RemoteAuthToken).filter(ub.RemoteAuthToken.user_id == user_id)\
         .filter(ub.RemoteAuthToken.token_type==1).delete()

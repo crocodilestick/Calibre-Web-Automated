@@ -3,6 +3,7 @@ local Device = require("device")
 local Dispatcher = require("dispatcher")
 local Event = require("ui/event")
 local InfoMessage = require("ui/widget/infomessage")
+local Json = require("json")
 local Math = require("optmath")
 local MultiInputDialog = require("ui/widget/multiinputdialog")
 local NetworkMgr = require("ui/network/manager")
@@ -203,6 +204,7 @@ end
 function CWASync:addToMainMenu(menu_items)
     menu_items.cwa_progress_sync = {
         text = _("CWA Progress Sync"),
+        sorting_hint = "tools",
         sub_item_table = {
             {
                 text = _("Set CWA Server"),
@@ -250,6 +252,9 @@ function CWASync:addToMainMenu(menu_items)
 
                     self.settings.auto_sync = not self.settings.auto_sync
                     self:registerEvents()
+                    if not(self:hasActiveDocument()) then
+                        return
+                    end
                     if self.settings.auto_sync then
                         -- Since we will update the progress when closing the document,
                         -- pull the current progress now so as not to silently overwrite it.
@@ -367,18 +372,18 @@ If set to 0, updating progress based on page turns will be disabled.]]),
                 separator = true,
             },
             {
-                text = _("Push progress from this device now"),
+                text = _("Push progress from this device now") .. self:statusTextIfActionUnavailable(),
                 enabled_func = function()
-                    return self.settings.password ~= nil
+                    return self.settings.password ~= nil and self:hasActiveDocument()
                 end,
                 callback = function()
                     self:updateProgress(true, true)
                 end,
             },
             {
-                text = _("Pull progress from other devices now"),
+                text = _("Pull progress from other devices now") .. self:statusTextIfActionUnavailable(),
                 enabled_func = function()
-                    return self.settings.password ~= nil
+                    return self.settings.password ~= nil and self:hasActiveDocument()
                 end,
                 callback = function()
                     self:getProgress(true, true)
@@ -396,6 +401,16 @@ If set to 0, updating progress based on page turns will be disabled.]]),
             },
         }
     }
+end
+
+function CWASync:hasActiveDocument()
+    return (self.ui and self.ui.document) ~= nil
+end
+
+function CWASync:statusTextIfActionUnavailable()
+    local missingPasswordNotice = not(self.settings.password ~= nil) and _(" (Password Not Set)")
+    local inactiveDocumentNotice = not(self:hasActiveDocument()) and _(" (No Active Document)")
+    return missingPasswordNotice or inactiveDocumentNotice or ""
 end
 
 function CWASync:setPagesBeforeUpdate(pages_before_update)
@@ -749,6 +764,7 @@ function CWASync:getProgress(ensure_networking, interactive)
         function(ok, body)
             logger.dbg("CWASync: [Pull] progress for", self.view.document.file)
             logger.dbg("CWASync: ok:", ok, "body:", body)
+
             if not ok or not body then
                 if interactive then
                     showSyncError()
@@ -756,7 +772,22 @@ function CWASync:getProgress(ensure_networking, interactive)
                 return
             end
 
+            -- Some older KOReader Spore versions can return the raw JSON string
+            -- rather than a Lua table as the body.
+            if type(body) == "string" and body:find("^(%s*){") ~= nil then
+                logger.dbg("CWASync: attempting to decode body payload as json string")
+                local decoded_ok, decoded_body = pcall(function()
+                    return Json.decode(body)
+                end)
+                body = decoded_body
+                if interactive and not decoded_ok then
+                    showSyncError()
+                    return
+                end
+            end
+
             if type(body) ~= "table" then
+                logger.dbg("CWASync: body is " .. type(body) .. " not a table")
                 if interactive then
                     showSyncError()
                 end
@@ -764,6 +795,7 @@ function CWASync:getProgress(ensure_networking, interactive)
             end
 
             if not body.percentage then
+                logger.dbg("CWASync: body.percentage missing")
                 if interactive then
                     UIManager:show(InfoMessage:new{
                         text = _("No progress found for this document."),
@@ -774,6 +806,7 @@ function CWASync:getProgress(ensure_networking, interactive)
             end
 
             if body.progress == nil then
+                logger.dbg("CWASync: body.progress missing")
                 if interactive then
                     showSyncError()
                 end

@@ -15,6 +15,7 @@ import shutil
 import sqlite3
 import fcntl
 import threading
+from datetime import datetime, timezone
 from pathlib import Path
 
 # ── Lazy-initialization sentinels ──────────────────────────────────────────
@@ -409,8 +410,9 @@ def get_internal_api_url(path):
 
 
 def get_internal_api_headers():
-    """Provide headers that satisfy localhost-only internal endpoint checks."""
-    return {"X-Forwarded-For": "127.0.0.1"}
+    """Headers that authenticate this process to the web app's internal endpoints."""
+    from cwa_internal_auth import internal_headers
+    return internal_headers()
 
 
 def get_ingest_batch_dirty_file() -> str:
@@ -988,6 +990,25 @@ class NewBookProcessor:
             else:
                 self.generate_book_checksums(staged_path.stem)
 
+            # Ensure newly imported books have their timestamp set to the current time
+            # so they appear at the top of "Recently Added" views.
+            # calibredb sets timestamp from EPUB metadata (publication date), which can be
+            # years in the past, making new imports invisible in recently-added sorting.
+            if self.last_added_book_id is not None:
+                try:
+                    with sqlite3.connect(self.metadata_db, timeout=30) as con:
+                        if not self._register_title_sort_function(con):
+                            print("[ingest-processor] INFO: Skipping timestamp adjust (title_sort SQL function unavailable).", flush=True)
+                        else:
+                            cur = con.cursor()
+                            # UTC, like calibre's own timestamps: naive local time labelled
+                            # +00:00 put new books hours off in non-UTC containers (#1563)
+                            now = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M:%S+00:00")
+                            cur.execute('UPDATE books SET timestamp = ? WHERE id = ?', (now, self.last_added_book_id))
+                            print(f"[ingest-processor] INFO: Set timestamp to {now} for newly imported book id={self.last_added_book_id}.", flush=True)
+                except Exception as e:
+                    print(f"[ingest-processor] WARN: Failed to set timestamp for new book: {e}", flush=True)
+
             # If we overwrote an existing book, Calibre does not bump books.timestamp, only last_modified.
             # Update timestamp to last_modified for any rows changed by this import so sorting by 'new' reflects overwrites.
             if self.cwa_settings.get('auto_ingest_automerge') == 'overwrite':
@@ -1158,6 +1179,26 @@ class NewBookProcessor:
                 """)
                 auto_send_users = cur.fetchall()
 
+            # Subfolder routing: if the file was ingested from a subfolder,
+            # only send to the user whose name matches that subfolder.
+            target_username = None
+            try:
+                relative = os.path.relpath(self.filepath, self.ingest_folder)
+                parts = relative.split(os.sep)
+                if len(parts) > 1:
+                    target_username = parts[0]
+            except (ValueError, TypeError):
+                pass
+
+            if target_username:
+                auto_send_users = [
+                    u for u in auto_send_users
+                    if u[1].lower() == target_username.lower()
+                ]
+                if not auto_send_users:
+                    print(f"[ingest-processor] No CWA user matches subfolder '{target_username}', skipping auto-send", flush=True)
+                    return
+
             if not auto_send_users:
                 print(f"[ingest-processor] No users with auto-send enabled found", flush=True)
                 return
@@ -1225,6 +1266,11 @@ class NewBookProcessor:
             # Import the centralized partial MD5 calculation function
             sys.path.insert(0, os.path.dirname(os.path.dirname(__file__)))
             from cps.progress_syncing.checksums import calculate_koreader_partial_md5, store_checksum, CHECKSUM_VERSION
+
+            # Checksums are only kept (and the table only exists) with KOReader sync enabled
+            from cps.progress_syncing.settings import is_koreader_sync_enabled
+            if not is_koreader_sync_enabled():
+                return
 
             calibre_db_path = os.path.join(self.library_dir, 'metadata.db')
 

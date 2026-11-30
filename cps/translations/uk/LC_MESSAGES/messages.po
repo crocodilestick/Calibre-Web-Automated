@@ -4,13 +4,13 @@
 # ABIS Team <biblio.if.abis@gmail.com>, 2018.
 msgid ""
 msgstr ""
-"Project-Id-Version:  Calibre-Web Automated\n"
+"Project-Id-Version: Calibre-Web Automated\n"
 "Report-Msgid-Bugs-To: https://github.com/crocodilestick/Calibre-Web-"
 "Automated\n"
-"POT-Creation-Date: 2026-07-05 13:13+0000\n"
-"PO-Revision-Date: 2017-04-30 00:47+0300\n"
-"Last-Translator: ABIS Team <biblio.if.abis@gmail.com>\n"
-"Language-Team: \n"
+"POT-Creation-Date: 2026-10-01 13:53+0000\n"
+"PO-Revision-Date: 2026-07-02 22:04+0200\n"
+"Last-Translator: Demelja <deemmel@gmail.com>\n"
+"Language-Team: Demelja, deemmel@gmail.com\n"
 "Language: uk\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -18,6 +18,7 @@ msgstr ""
 "Plural-Forms: nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && "
 "n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);\n"
 "Generated-By: Babel 2.13.1\n"
+"X-Generator: Poedit 3.6\n"
 
 #: cps/about.py:65
 msgid "Statistics"
@@ -25,21 +26,19 @@ msgstr "Статистика"
 
 #: cps/admin.py:128
 msgid "Calibre database unavailable. Please reconfigure the library path."
-msgstr ""
+msgstr "База даних Calibre не доступна. Змініть шлях до бази, будь ласка."
 
 #: cps/admin.py:180
-#, fuzzy
 msgid "Server restarted, please reload page."
-msgstr "Сервер перезавантажено, будь-ласка, перезавантажте сторінку"
+msgstr "Сервер перезавантажено, будь ласка, перезавантажте сторінку."
 
 #: cps/admin.py:182
-#, fuzzy
 msgid "Performing Server shutdown, please close window."
-msgstr "Виконується зупинка серверу, будь-ласка, закрийте вікно"
+msgstr "Виконується зупинка серверу, будь ласка, закрийте вікно."
 
 #: cps/admin.py:190
 msgid "Success! Database Reconnected"
-msgstr ""
+msgstr "Успіх! Зв'язок із БД відновлено"
 
 #: cps/admin.py:193
 msgid "Unknown command"
@@ -48,32 +47,34 @@ msgstr "Невідома команда"
 #: cps/admin.py:204
 msgid ""
 "Success! Books queued for Metadata Backup, please check Tasks for result"
-msgstr ""
+msgstr "Успіх! Книги додані до черги на резервування. Результат - в Завданнях"
 
 #: cps/admin.py:224
 msgid ""
 "Error: No Hardcover token available. Set HARDCOVER_TOKEN environment "
 "variable or configure in Basic Configuration."
 msgstr ""
+"Помилка! Токен Hardcover недоступний. Вкажіть HARDCOVER_TOKEN параметр в "
+"Базовій Конфігурації."
 
 #: cps/admin.py:252
 msgid ""
 "Success! Hardcover auto-fetch task started. Check Tasks panel for progress."
-msgstr ""
+msgstr "Успіх! Пошук даних на Hardcover почато. Результат - в Завданнях."
 
 #: cps/admin.py:257
 #, python-format
 msgid "Error starting Hardcover auto-fetch task: %(error)s"
-msgstr ""
+msgstr "Помилка пошуку даних на Hardcover: %(error)s"
 
 #: cps/admin.py:296 cps/templates/admin.html:223
 msgid "Review Hardcover Matches"
-msgstr ""
+msgstr "Переглянути збіги Hardcover"
 
 #: cps/admin.py:303
 #, python-format
 msgid "Error loading review queue: %(error)s"
-msgstr ""
+msgstr "Помилка завантаження черги відгуків: %(error)s"
 
 #: cps/admin.py:384
 #, fuzzy
@@ -83,782 +84,813 @@ msgstr "{} користувачі видалені успішно"
 #: cps/admin.py:401
 #, python-format
 msgid "Match %(action)s"
-msgstr ""
+msgstr "Збіг %(action)s"
 
 #: cps/admin.py:439
 msgid "No pending matches to reject"
-msgstr ""
+msgstr "Немає збігів, що очікують на відхілення"
 
 #: cps/admin.py:445
 #, python-format
 msgid "Rejected %(count)s match(es)"
-msgstr ""
+msgstr "Відмова в %(count)s збігах"
 
 #: cps/admin.py:482
 #, python-brace-format
 msgid ""
 "Thumbnail cache refresh started for {} book(s). This may take a few minutes."
 msgstr ""
+"Розпочато оновлення кешу мініатюр для {} книг. Це може зайняти кілька хвилин."
 
 #: cps/admin.py:484
 msgid "No books with covers found to process."
-msgstr ""
+msgstr "Не знайдено книжок з обкладинками до опрацювання."
 
 #: cps/admin.py:496
 #, python-brace-format
 msgid "Failed to start thumbnail refresh: {}"
-msgstr ""
+msgstr "Не вдалося розпочати оновлення мініатюр: {}"
 
-#: cps/admin.py:538
+#: cps/admin.py:539
 msgid "Admin page"
 msgstr "Сторінка адміністратора"
 
-#: cps/admin.py:558
+#: cps/admin.py:560
 msgid "Basic Configuration"
-msgstr "Настройки сервера"
+msgstr "Базова Конфігурація"
 
-#: cps/admin.py:596
+#: cps/admin.py:598
 msgid "UI Configuration"
 msgstr "Конфігурація інтерфейсу"
 
-#: cps/admin.py:620 cps/admin.py:1302 cps/db.py:967 cps/search.py:153
+#: cps/admin.py:622 cps/admin.py:1304 cps/db.py:988 cps/search.py:153
 #: cps/web.py:832
 #, python-format
 msgid "Custom Column No.%(column)d does not exist in calibre database"
 msgstr ""
+"Користувацький параметр номер %(column)d відсутній у базі даних Calibre"
 
-#: cps/admin.py:638 cps/templates/admin.html:55
-#, fuzzy
+#: cps/admin.py:640 cps/templates/admin.html:55
 msgid "Edit Users"
-msgstr "Керування сервером"
+msgstr "Редагувати користувачів"
 
-#: cps/admin.py:682 cps/opds.py:798 cps/templates/grid.html:14
+#: cps/admin.py:684 cps/opds.py:803 cps/templates/grid.html:14
 #: cps/templates/list.html:19
 msgid "All"
 msgstr "Всі"
 
-#: cps/admin.py:709 cps/admin.py:1893
+#: cps/admin.py:711 cps/admin.py:1895
 msgid "User not found"
 msgstr "Користувача не знайдено"
 
-#: cps/admin.py:723
+#: cps/admin.py:725
 #, python-brace-format
 msgid "{} users deleted successfully"
 msgstr "{} користувачі видалені успішно"
 
-#: cps/admin.py:746 cps/templates/config_view_edit.html:169
+#: cps/admin.py:748 cps/templates/config_view_edit.html:169
 #: cps/templates/user_edit.html:263 cps/templates/user_edit.html:285
 #: cps/templates/user_table.html:81
 msgid "Show All"
 msgstr "Показати всі"
 
-#: cps/admin.py:767 cps/admin.py:773
+#: cps/admin.py:769 cps/admin.py:775
 msgid "Malformed request"
-msgstr ""
+msgstr "Неправильно сформований запит"
 
-#: cps/admin.py:785 cps/admin.py:2786
+#: cps/admin.py:787 cps/admin.py:2791
 msgid "Guest Name can't be changed"
-msgstr ""
+msgstr "Ім'я Гостя не можна змінити"
 
-#: cps/admin.py:799
+#: cps/admin.py:801
 msgid "Guest can't have this role"
-msgstr ""
+msgstr "Гість не може мати цю роль"
 
-#: cps/admin.py:811 cps/admin.py:2611
+#: cps/admin.py:813 cps/admin.py:2616
 msgid "No admin user remaining, can't remove admin role"
-msgstr ""
+msgstr "Не залишається Адміна, неможливо видалити цього користувача"
 
-#: cps/admin.py:815 cps/admin.py:829
+#: cps/admin.py:817 cps/admin.py:831
 msgid "Value has to be true or false"
-msgstr ""
+msgstr "Значення повинно бути TRUE або FALSE"
 
-#: cps/admin.py:817
+#: cps/admin.py:819
 msgid "Invalid role"
-msgstr "Не правильна роль"
+msgstr "Неправильна роль"
 
-#: cps/admin.py:821
+#: cps/admin.py:823
 msgid "Guest can't have this view"
-msgstr ""
+msgstr "Гість не може мати такий вигляд"
 
-#: cps/admin.py:831
+#: cps/admin.py:833
 msgid "Invalid view"
-msgstr ""
+msgstr "Неправильний вигляд"
 
-#: cps/admin.py:834
+#: cps/admin.py:836
 msgid "Guest's Locale is determined automatically and can't be set"
-msgstr ""
+msgstr "Мова Гостя визначена автоматично і не може бути змінена"
 
-#: cps/admin.py:838
+#: cps/admin.py:840
 msgid "No Valid Locale Given"
-msgstr ""
+msgstr "Не вказано дійсної локалі"
 
-#: cps/admin.py:849
+#: cps/admin.py:851
 msgid "No Valid Book Language Given"
-msgstr ""
+msgstr "Не вказано дійсної мови для книжок"
 
-#: cps/admin.py:851 cps/editbooks.py:596
+#: cps/admin.py:853 cps/editbooks.py:596
 msgid "Parameter not found"
-msgstr ""
+msgstr "Параметр не знайдений"
 
-#: cps/admin.py:888
+#: cps/admin.py:890
 msgid "Invalid Read Column"
-msgstr ""
+msgstr "Неправильний параметр Читане"
 
-#: cps/admin.py:894
+#: cps/admin.py:896
 msgid "Invalid Restricted Column"
-msgstr ""
+msgstr "Неправильний параметр Недоступне"
 
-#: cps/admin.py:914 cps/admin.py:2459
-#, fuzzy
+#: cps/admin.py:916 cps/admin.py:2464
 msgid "Calibre-Web Automated configuration updated"
-msgstr "Папка Calibre DB"
-
-#: cps/admin.py:926
-msgid "Do you really want to delete the Kobo Token?"
-msgstr ""
+msgstr "Конфігурація CWA оновлена"
 
 #: cps/admin.py:928
-msgid "Do you really want to delete this domain?"
-msgstr ""
+msgid "Do you really want to delete the Kobo Token?"
+msgstr "Реально бажаєте видалити Kobo Token?"
 
 #: cps/admin.py:930
-msgid "Do you really want to delete this user?"
-msgstr ""
+msgid "Do you really want to delete this domain?"
+msgstr "Реально бажаєте видалити цей домен?"
 
 #: cps/admin.py:932
+msgid "Do you really want to delete this user?"
+msgstr "Реально бажаєте видалити цього користувача?"
+
+#: cps/admin.py:934
 msgid "Are you sure you want to delete this shelf?"
 msgstr "Ви справді хочете видалити книжкову полицю?"
 
-#: cps/admin.py:934
-#, fuzzy
-msgid "Are you sure you want to change locales of selected user(s)?"
-msgstr "Ви справді хочете видалити книжкову полицю?"
-
 #: cps/admin.py:936
-msgid ""
-"Are you sure you want to change visible book languages for selected user(s)?"
-msgstr ""
+msgid "Are you sure you want to change locales of selected user(s)?"
+msgstr "Ви справді хочете змінити мову для визначених користувачів?"
 
 #: cps/admin.py:938
 msgid ""
-"Are you sure you want to change the selected role for the selected user(s)?"
+"Are you sure you want to change visible book languages for selected user(s)?"
 msgstr ""
+"Ви справді хочете змінити мову перегляду книжок для визначених користувачів?"
 
 #: cps/admin.py:940
-#, fuzzy
+msgid ""
+"Are you sure you want to change the selected role for the selected user(s)?"
+msgstr "Ви справді хочете змінити обрану роль для визначених користувачів?"
+
+#: cps/admin.py:942
 msgid ""
 "Are you sure you want to change the selected restrictions for the selected "
 "user(s)?"
-msgstr "Ви справді хочете видалити книжкову полицю?"
+msgstr ""
+"Ви справді хочете змінити обрані обмеження для визначених користувачів?"
 
-#: cps/admin.py:942
+#: cps/admin.py:944
 msgid ""
 "Are you sure you want to change the selected visibility restrictions for the "
 "selected user(s)?"
 msgstr ""
-
-#: cps/admin.py:945
-#, fuzzy
-msgid ""
-"Are you sure you want to change shelf sync behavior for the selected user(s)?"
-msgstr "Ви справді хочете видалити книжкову полицю?"
+"Ви справді хочете змінити обрані обмеження перегляду для визначених "
+"користувачів?"
 
 #: cps/admin.py:947
-#, fuzzy
-msgid "Are you sure you want to change Calibre library location?"
-msgstr "Ви справді хочете видалити книжкову полицю?"
+msgid ""
+"Are you sure you want to change shelf sync behavior for the selected user(s)?"
+msgstr ""
+"Ви справді хочете змінити порядок синхронізації Полиць для визначених "
+"користувачів?"
 
 #: cps/admin.py:949
+msgid "Are you sure you want to change Calibre library location?"
+msgstr "Ви справді хочете змінити розташування бібліотеки Calibre?"
+
+#: cps/admin.py:951
 msgid ""
 "Calibre-Web Automated will search for updated Covers and update Cover "
 "Thumbnails, this may take a while?"
-msgstr ""
+msgstr "CWA буде шукати обкладинки і оновлювати мініатюри, це потребує часу?"
 
-#: cps/admin.py:952
+#: cps/admin.py:954
 msgid ""
 "Are you sure you want delete Calibre-Web Automated's sync database to force "
 "a full sync with your Kobo Reader?"
 msgstr ""
+"Ви справді хочете видалити дані синхронізації CWA і ініціювати синхронізацію "
+"з вашим Kobo Reader?"
 
-#: cps/admin.py:1191 cps/admin.py:1197 cps/admin.py:1207 cps/admin.py:1217
+#: cps/admin.py:1193 cps/admin.py:1199 cps/admin.py:1209 cps/admin.py:1219
 #: cps/templates/modal_dialogs.html:29 cps/templates/user_table.html:41
 #: cps/templates/user_table.html:58
 msgid "Deny"
 msgstr "Заборонити"
 
-#: cps/admin.py:1193 cps/admin.py:1199 cps/admin.py:1209 cps/admin.py:1219
+#: cps/admin.py:1195 cps/admin.py:1201 cps/admin.py:1211 cps/admin.py:1221
 #: cps/templates/modal_dialogs.html:28 cps/templates/user_table.html:44
 #: cps/templates/user_table.html:61
 msgid "Allow"
 msgstr "Дозволити"
 
-#: cps/admin.py:1252
+#: cps/admin.py:1254
 #, python-brace-format
 msgid "{} sync entries deleted"
-msgstr ""
+msgstr "{} записів синхронізації видалено"
 
-#: cps/admin.py:1293
+#: cps/admin.py:1295
 msgid "Tag not found"
 msgstr "Тег не знайдено"
 
-#: cps/admin.py:1311
+#: cps/admin.py:1313
 msgid "Invalid Action"
-msgstr ""
+msgstr "Помилкова Дія"
 
-#: cps/admin.py:1438
+#: cps/admin.py:1440
 msgid "client_secrets.json Is Not Configured For Web Application"
-msgstr ""
+msgstr "client_secrets.json не сконфігурований для CWA"
 
-#: cps/admin.py:1577
+#: cps/admin.py:1579
 msgid "Logfile Location is not Valid, Please Enter Correct Path"
-msgstr ""
+msgstr "Помилковий шлях до Logfile, вкажіть вірний"
 
-#: cps/admin.py:1583
+#: cps/admin.py:1585
 msgid "Access Logfile Location is not Valid, Please Enter Correct Path"
-msgstr ""
+msgstr "Помилковий шлях до Access Logfile, вкажіть вірний"
 
-#: cps/admin.py:1618
+#: cps/admin.py:1620
 msgid "Please Enter a LDAP Provider, Port, DN and User Object Identifier"
-msgstr ""
+msgstr "Будь-ласка, вкажіть LDAP Provider, Port, DN або User Object Identifier"
 
-#: cps/admin.py:1624
+#: cps/admin.py:1626
 msgid "Please Enter a LDAP Service Account and Password"
-msgstr ""
+msgstr "Будь-ласка, вкажіть ім'я і пароль до LDAP Service"
 
-#: cps/admin.py:1627
+#: cps/admin.py:1629
 msgid "Please Enter a LDAP Service Account"
-msgstr ""
+msgstr "Будь-ласка, вкажіть ім'я до LDAP Service"
 
-#: cps/admin.py:1632
+#: cps/admin.py:1634
 #, python-format
 msgid "LDAP Group Object Filter Needs to Have One \"%s\" Format Identifier"
 msgstr ""
+"Фільтр об’єктів групи LDAP повинен містити один ідентифікатор у форматі "
+"\"%s\""
 
-#: cps/admin.py:1634
+#: cps/admin.py:1636
 msgid "LDAP Group Object Filter Has Unmatched Parenthesis"
-msgstr ""
+msgstr "У фільтрі об’єктів групи LDAP є непарні дужки"
 
-#: cps/admin.py:1638
+#: cps/admin.py:1640
 #, python-format
 msgid "LDAP User Object Filter needs to Have One \"%s\" Format Identifier"
 msgstr ""
+"Фільтр об’єктів користувачів LDAP повинен містити один ідентифікатор у "
+"форматі \"%s\""
 
-#: cps/admin.py:1640
+#: cps/admin.py:1642
 msgid "LDAP User Object Filter Has Unmatched Parenthesis"
-msgstr ""
+msgstr "У фільтрі об’єктів користувачів LDAP є непарні дужки"
 
-#: cps/admin.py:1647
+#: cps/admin.py:1649
 #, python-format
 msgid "LDAP Member User Filter needs to Have One \"%s\" Format Identifier"
 msgstr ""
+"Фільтр об’єктів членів LDAP повинен містити один ідентифікатор у форматі "
+"\"%s\""
 
-#: cps/admin.py:1649
+#: cps/admin.py:1651
 msgid "LDAP Member User Filter Has Unmatched Parenthesis"
-msgstr ""
+msgstr "У фільтрі об’єктів членів LDAP є непарні дужки"
 
-#: cps/admin.py:1656
+#: cps/admin.py:1658
 msgid ""
 "LDAP CACertificate, Certificate or Key Location is not Valid, Please Enter "
 "Correct Path"
 msgstr ""
+"Сертифікат LDAP CA, місцезнаходження сертифіката або ключа є недійсним. "
+"Введіть правильний шлях"
 
-#: cps/admin.py:1689 cps/templates/admin.html:57
+#: cps/admin.py:1691 cps/templates/admin.html:57
 msgid "Add New User"
-msgstr ""
+msgstr "Додати нового Користувача"
 
-#: cps/admin.py:1704 cps/templates/admin.html:105
+#: cps/admin.py:1706 cps/templates/admin.html:105
 msgid "Edit Email Server Settings"
 msgstr "Змінити налаштування SMTP"
 
-#: cps/admin.py:1723
+#: cps/admin.py:1725
 msgid "Success! Gmail Account Verified."
-msgstr ""
+msgstr "Успіх! Gmail акаунт перевірений."
 
-#: cps/admin.py:1743 cps/admin.py:1746 cps/admin.py:2232 cps/admin.py:2443
-#: cps/admin.py:2558 cps/admin.py:2829 cps/editbooks.py:1046
-#: cps/editbooks.py:1830 cps/shelf.py:93 cps/shelf.py:167 cps/shelf.py:228
+#: cps/admin.py:1745 cps/admin.py:1748 cps/admin.py:2234 cps/admin.py:2448
+#: cps/admin.py:2563 cps/admin.py:2834 cps/editbooks.py:1062
+#: cps/editbooks.py:1860 cps/shelf.py:93 cps/shelf.py:167 cps/shelf.py:228
 #: cps/shelf.py:278 cps/shelf.py:315 cps/shelf.py:389 cps/shelf.py:511
 #: cps/tasks/convert.py:145 cps/web.py:2678
 #, python-format
 msgid "Oops! Database Error: %(error)s."
-msgstr ""
+msgstr "Ой! Помилка БД: %(error)s."
 
-#: cps/admin.py:1753
+#: cps/admin.py:1755
 #, python-format
 msgid ""
 "Test e-mail queued for sending to %(email)s, please check Tasks for result"
-msgstr ""
-
-#: cps/admin.py:1756
-#, python-format
-msgid "There was an error sending the Test e-mail: %(res)s"
-msgstr ""
+msgstr "Тестовий email висланий до %(email)s, будь ласка перевірте Завдання"
 
 #: cps/admin.py:1758
-msgid "Please configure your e-mail address first..."
-msgstr ""
+#, python-format
+msgid "There was an error sending the Test e-mail: %(res)s"
+msgstr "Помилка висилання тестового email: %(res)s"
 
 #: cps/admin.py:1760
+msgid "Please configure your e-mail address first..."
+msgstr "Будь-ласка, вкажіть ваш email спочатку..."
+
+#: cps/admin.py:1762
 msgid "Email Server Settings updated"
-msgstr ""
+msgstr "Налаштування Email Server оновлені"
 
-#: cps/admin.py:1783 cps/templates/admin.html:201
+#: cps/admin.py:1785 cps/templates/admin.html:201
 msgid "Edit Scheduled Tasks Settings"
-msgstr ""
+msgstr "Редагувати налаштування Запланованих Завдань"
 
-#: cps/admin.py:1795
+#: cps/admin.py:1797
 msgid "Invalid start time for task specified"
-msgstr ""
+msgstr "Вказано недійсний час початку завдання"
 
-#: cps/admin.py:1800
+#: cps/admin.py:1802
 msgid "Invalid duration for task specified"
-msgstr ""
+msgstr "Вказано недійсний час виконання завдання"
 
-#: cps/admin.py:1810
+#: cps/admin.py:1812
 msgid "Scheduled tasks settings updated"
-msgstr ""
+msgstr "Налаштування запланованих завдань оновлені"
 
-#: cps/admin.py:1820 cps/admin.py:1964 cps/admin.py:2825 cps/web.py:2109
+#: cps/admin.py:1822 cps/admin.py:1966 cps/admin.py:2830 cps/web.py:2109
 msgid "Oops! An unknown error occurred. Please try again later."
-msgstr ""
+msgstr "Ой! Сталася невідома помилка. Спробуйте ще раз пізніше."
 
-#: cps/admin.py:1824
+#: cps/admin.py:1826
 msgid "Settings DB is not Writeable"
-msgstr ""
+msgstr "Не можна записати налаштування БД"
 
-#: cps/admin.py:1843 cps/opds.py:199 cps/web.py:2604 cps/web.py:2729
+#: cps/admin.py:1845 cps/opds.py:199 cps/web.py:2604 cps/web.py:2729
 #, fuzzy
 msgid "title"
 msgstr "Заголовок"
 
-#: cps/admin.py:1949 cps/admin.py:2817
+#: cps/admin.py:1951 cps/admin.py:2822
 #, python-format
 msgid "Edit User %(nick)s"
 msgstr "Змінити користувача %(nick)s"
 
-#: cps/admin.py:1961
+#: cps/admin.py:1963
 #, python-format
 msgid "Success! Password for user %(user)s reset"
-msgstr ""
+msgstr "Успіх! Гасло користувача %(user)s оновлено"
 
-#: cps/admin.py:1967
+#: cps/admin.py:1969
 #, fuzzy
 msgid "Oops! Please configure the SMTP mail settings."
 msgstr "Будь-ласка, спочатку сконфігуруйте параметри SMTP"
 
-#: cps/admin.py:1978
+#: cps/admin.py:1980
 msgid "Logfile viewer"
-msgstr ""
+msgstr "Переглядач лог-файлів"
 
-#: cps/admin.py:2044
+#: cps/admin.py:2046
 msgid "Requesting update package"
 msgstr "Перевірка оновлень"
 
-#: cps/admin.py:2045
+#: cps/admin.py:2047
 msgid "Downloading update package"
 msgstr "Завантаження оновлень"
 
-#: cps/admin.py:2046
+#: cps/admin.py:2048
 msgid "Unzipping update package"
 msgstr "Розпакування оновлення"
 
-#: cps/admin.py:2047
+#: cps/admin.py:2049
 msgid "Replacing files"
 msgstr "Заміна файлів"
 
-#: cps/admin.py:2048
+#: cps/admin.py:2050
 msgid "Database connections are closed"
 msgstr "З'єднання з базою даних закрите"
 
-#: cps/admin.py:2049
+#: cps/admin.py:2051
 msgid "Stopping server"
 msgstr "Сервер зупиняється"
 
-#: cps/admin.py:2050
+#: cps/admin.py:2052
 msgid "Update finished, please press okay and reload page"
 msgstr "Оновлення встановлені, натисніть ok і перезавантажте сторінку"
 
-#: cps/admin.py:2051 cps/admin.py:2052 cps/admin.py:2053 cps/admin.py:2054
-#: cps/admin.py:2055 cps/admin.py:2056
+#: cps/admin.py:2053 cps/admin.py:2054 cps/admin.py:2055 cps/admin.py:2056
+#: cps/admin.py:2057 cps/admin.py:2058
 msgid "Update failed:"
 msgstr "Оновлення неуспішне:"
 
-#: cps/admin.py:2051 cps/updater.py:394 cps/updater.py:629 cps/updater.py:631
+#: cps/admin.py:2053 cps/updater.py:394 cps/updater.py:629 cps/updater.py:631
 msgid "HTTP Error"
 msgstr "HTTP помилка"
 
-#: cps/admin.py:2052 cps/updater.py:396 cps/updater.py:633
+#: cps/admin.py:2054 cps/updater.py:396 cps/updater.py:633
 msgid "Connection error"
 msgstr "Помилка зʼєднання"
 
-#: cps/admin.py:2053 cps/updater.py:398 cps/updater.py:635
+#: cps/admin.py:2055 cps/updater.py:398 cps/updater.py:635
 msgid "Timeout while establishing connection"
-msgstr ""
+msgstr "Перевищено час встановлення з'єднання"
 
-#: cps/admin.py:2054 cps/updater.py:400 cps/updater.py:637
+#: cps/admin.py:2056 cps/updater.py:400 cps/updater.py:637
 msgid "General error"
 msgstr "Помилка"
 
-#: cps/admin.py:2055
+#: cps/admin.py:2057
 msgid "Update file could not be saved in temp dir"
-msgstr ""
+msgstr "Файл оновлення не може бути збережений"
 
-#: cps/admin.py:2056
+#: cps/admin.py:2058
 msgid "Files could not be replaced during update"
-msgstr ""
+msgstr "Не можна змінювати файлів під час оновлення"
 
-#: cps/admin.py:2080
+#: cps/admin.py:2082
 msgid "Failed to extract at least One LDAP User"
-msgstr ""
+msgstr "Не вдалося вилучити хоча б одного користувача LDAP"
 
-#: cps/admin.py:2125
+#: cps/admin.py:2127
 msgid "Failed to Create at Least One LDAP User"
-msgstr ""
+msgstr "Не вдалося створити хоча б одного користувача LDAP"
 
-#: cps/admin.py:2138
+#: cps/admin.py:2140
 #, python-format
 msgid "Error: %(ldaperror)s"
-msgstr ""
+msgstr "Помилка: %(ldaperror)s"
 
-#: cps/admin.py:2142
+#: cps/admin.py:2144
 msgid "Error: No user returned in response of LDAP server"
-msgstr ""
-
-#: cps/admin.py:2178
-msgid "At Least One LDAP User Not Found in Database"
-msgstr ""
+msgstr "Помилка: відсутній користувач у відповіді LDAP сервера"
 
 #: cps/admin.py:2180
+msgid "At Least One LDAP User Not Found in Database"
+msgstr "В БД не знайдено хоча б одного користувача LDAP"
+
+#: cps/admin.py:2182
 #, python-brace-format
 msgid "{} User Successfully Imported"
-msgstr ""
+msgstr "{} користувач успішно импортований"
 
-#: cps/admin.py:2244
+#: cps/admin.py:2246
 msgid "Books path not valid"
-msgstr ""
+msgstr "Недійсний шлях до файлу книжки"
 
-#: cps/admin.py:2251
+#: cps/admin.py:2253
 msgid "DB Location is not Valid, Please Enter Correct Path"
-msgstr ""
+msgstr "Розташування БД недійсне, вкажіть вірний шлях, будь ласка"
 
-#: cps/admin.py:2279
+#: cps/admin.py:2281
 msgid "DB is not Writeable"
-msgstr ""
+msgstr "Не вдалося записувати до БД"
 
-#: cps/admin.py:2292
+#: cps/admin.py:2294
 msgid "Keyfile Location is not Valid, Please Enter Correct Path"
-msgstr ""
+msgstr "Розташування файлу ключів недійсне, вкажіть вірний шлях, будь ласка"
 
-#: cps/admin.py:2296
+#: cps/admin.py:2298
 msgid "Certfile Location is not Valid, Please Enter Correct Path"
 msgstr ""
+"Розташування файлу сертифікатів недійсне, вкажіть вірний шлях, будь ласка"
 
-#: cps/admin.py:2365
+#: cps/admin.py:2370
 msgid ""
 "Auto-create users cannot be enabled without enabling reverse proxy "
 "authentication"
 msgstr ""
+"Функцію автоматичного створення користувачів неможливо увімкнути без "
+"увімкнення аутентифікації через зворотний проксі-сервер"
 
-#: cps/admin.py:2368
+#: cps/admin.py:2373
 msgid "Auto-create users requires a valid reverse proxy header name"
 msgstr ""
+"Для автоматичного створення користувачів необхідна дійсна назва заголовка "
+"зворотного проксі-сервера"
 
-#: cps/admin.py:2387 cps/admin.py:2394
+#: cps/admin.py:2392 cps/admin.py:2399
 msgid ""
 "Invalid OAuth Redirect Host format. Please include the full URL with "
 "protocol (e.g., https://your-domain.com)"
 msgstr ""
+"Неправильний формат хосту перенаправлення OAuth. Будь ласка, вкажіть повну "
+"URL-адресу з протоколом (наприклад, https://your-domain.com)"
 
-#: cps/admin.py:2391
+#: cps/admin.py:2396
 msgid ""
 "OAuth Redirect Host should not include a path. Use only the base URL (e.g., "
 "https://your-domain.com)"
 msgstr ""
+"Адреса перенаправлення OAuth не повинна містити шлях. Вказуйте лише базову "
+"URL-адресу (наприклад, https://your-domain.com)"
 
-#: cps/admin.py:2426
+#: cps/admin.py:2431
 msgid "Password length has to be between 1 and 40"
-msgstr ""
+msgstr "Довжина гасла повинна бути від 1 до 40 символів"
 
-#: cps/admin.py:2486
+#: cps/admin.py:2491
 #, fuzzy
 msgid "Database Settings updated"
 msgstr "З'єднання з базою даних закрите"
 
-#: cps/admin.py:2494
+#: cps/admin.py:2499
 #, fuzzy
 msgid "Database Configuration"
 msgstr "Особливі налаштування"
 
-#: cps/admin.py:2514 cps/web.py:2078
+#: cps/admin.py:2519 cps/web.py:2078
 msgid "Oops! Please complete all fields."
-msgstr "Будь-ласка, заповніть всі поля!"
+msgstr "Будь-ласка, заповніть всі поля."
 
-#: cps/admin.py:2523
+#: cps/admin.py:2528
 msgid "E-mail is not from valid domain"
-msgstr ""
+msgstr "Email має недійсний домен"
 
-#: cps/admin.py:2531
+#: cps/admin.py:2536
 msgid "Add new user"
 msgstr "Додати користувача"
 
-#: cps/admin.py:2548
+#: cps/admin.py:2553
 #, python-format
 msgid "User '%(user)s' created"
 msgstr "Користувач '%(user)s' додан"
 
-#: cps/admin.py:2554
+#: cps/admin.py:2559
 msgid "Oops! An account already exists for this Email. or name."
-msgstr ""
+msgstr "Ой! Для такого email або імені вже є Користувач."
 
-#: cps/admin.py:2584
+#: cps/admin.py:2589
 #, python-format
 msgid "User '%(nick)s' deleted"
 msgstr "Користувача '%(nick)s' видалено"
 
-#: cps/admin.py:2587
+#: cps/admin.py:2592
 msgid "Can't delete Guest User"
-msgstr ""
+msgstr "Не можна видалити Гостя"
 
-#: cps/admin.py:2590
+#: cps/admin.py:2595
 msgid "No admin user remaining, can't delete user"
-msgstr ""
+msgstr "Не залишається адміна, не можна видалити користувача"
 
-#: cps/admin.py:2780 cps/web.py:2413
+#: cps/admin.py:2785 cps/web.py:2413
 msgid "Email can't be empty and has to be a valid Email"
-msgstr ""
+msgstr "Email не може залишитись пустим або в невірному форматі"
 
-#: cps/admin.py:2821
+#: cps/admin.py:2826
 #, python-format
 msgid "User '%(nick)s' updated"
 msgstr "Користувача '%(nick)s' оновлено"
 
-#: cps/admin.py:2886
+#: cps/admin.py:2891
 #, python-format
 msgid ""
 "Connection successful! OIDC discovery endpoint is accessible.%(endpoints)s"
 msgstr ""
+"Зʼєднання успішне! Кінцевий пункт оглядача OIDC доступний. %(endpoints)s"
 
-#: cps/admin.py:2891
+#: cps/admin.py:2896
 msgid ""
 "Connection failed: OIDC discovery endpoint not found (404). Check if the "
 "base URL is correct."
 msgstr ""
+"Помилка зʼєднання: Кінцевий пункт OIDC не знайдений (404). Перевірте базовий "
+"URL."
 
-#: cps/admin.py:2893 cps/admin.py:2950
+#: cps/admin.py:2898 cps/admin.py:2955
 #, python-format
 msgid "Connection failed: Server returned status code %(code)s"
-msgstr ""
+msgstr "Помилка зʼєднання: Сервер повернув код статусу %(code)s"
 
-#: cps/admin.py:2895
+#: cps/admin.py:2900
 msgid ""
 "Connection failed: Could not connect to server. Check the URL and network "
 "connectivity."
-msgstr ""
+msgstr "Помилка зʼєднання: Перевірте URL та стан мережі."
 
-#: cps/admin.py:2897
+#: cps/admin.py:2902
 msgid ""
 "Connection failed: Request timed out. The server may be slow or unreachable."
 msgstr ""
+"Помилка зʼєднання: Час очікування перевищено. Сервер перевантажений або "
+"недоступний."
 
-#: cps/admin.py:2899
+#: cps/admin.py:2904
 msgid ""
 "Connection failed: Server returned invalid JSON. This may not be an OIDC "
 "endpoint."
 msgstr ""
+"Помилка зʼєднання: Сервер повернув неправильний JSON. Можливо це не кінцевий "
+"пункт."
 
-#: cps/admin.py:2902
-#, fuzzy, python-format
+#: cps/admin.py:2907
+#, python-format
 msgid "Connection failed: %(error)s"
-msgstr "Помилка зʼєднання"
+msgstr "Помилка зʼєднання: %(error)s"
 
-#: cps/admin.py:2928
+#: cps/admin.py:2933
 #, python-format
 msgid ""
 "Metadata is missing required OIDC fields: %(fields)s. This may not be a "
 "valid OIDC metadata endpoint."
 msgstr ""
+"У метаданих відсутні обов’язкові поля OIDC: %(fields)s. Можливо, це не є "
+"дійсною кінцевим пунктом метаданих OIDC."
 
-#: cps/admin.py:2939
+#: cps/admin.py:2944
 #, python-format
 msgid "Metadata URL is valid! Found %(count)s OAuth endpoints."
-msgstr ""
+msgstr "Вірний URL метаданих! Знайдено %(count)s OAuth кінцевих пунктів."
 
-#: cps/admin.py:2941
+#: cps/admin.py:2946
 msgid " User info endpoint is available."
-msgstr ""
+msgstr " Доступна інформація щодо кінцевого пункта користувача."
 
-#: cps/admin.py:2943
+#: cps/admin.py:2948
 msgid ""
 " Note: User info endpoint not found - this may cause authentication issues."
 msgstr ""
+" Примітка: Інфо щодо кінцевого пункту користувача не знайдена - можливо "
+"проблема автентифікації."
 
-#: cps/admin.py:2948
+#: cps/admin.py:2953
 msgid "Metadata URL not found (404). Please check the URL is correct."
-msgstr ""
+msgstr "URL метаданих не знайдено. Перевірте URL, будь ласка."
 
-#: cps/admin.py:2952
+#: cps/admin.py:2957
 msgid ""
 "Connection failed: Could not connect to metadata URL. Check the URL and "
 "network connectivity."
-msgstr ""
-
-#: cps/admin.py:2954
-msgid "Connection failed: Request timed out."
-msgstr ""
-
-#: cps/admin.py:2956
-msgid "Connection failed: Invalid JSON in response."
-msgstr ""
+msgstr "Помилка зʼєднання: Перевірте правильність URL або стан мережі."
 
 #: cps/admin.py:2959
-#, fuzzy
+msgid "Connection failed: Request timed out."
+msgstr "Помилка зʼєднання: Час очікування минув."
+
+#: cps/admin.py:2961
+msgid "Connection failed: Invalid JSON in response."
+msgstr "Помилка зʼєднання: Невірний JSON у відповіді."
+
+#: cps/admin.py:2964
 msgid "An unknown error occurred."
-msgstr "Помилка зʼєднання"
+msgstr "Виникла невідома помилка."
 
-#: cps/admin.py:2971
-#, fuzzy
+#: cps/admin.py:2976
 msgid "Restore already in progress."
-msgstr "Помилка зʼєднання"
-
-#: cps/admin.py:2975
-msgid "Restore failed: Calibre library path is not configured."
-msgstr ""
+msgstr "Відновлення вже відбувається."
 
 #: cps/admin.py:2980
-#, python-format
-msgid "Restore failed: metadata.db not found at %(path)s"
-msgstr ""
+msgid "Restore failed: Calibre library path is not configured."
+msgstr "Помилка відновлення: шлях до бібліотеки Calibre не сконфігурований."
 
 #: cps/admin.py:2985
 #, python-format
+msgid "Restore failed: metadata.db not found at %(path)s"
+msgstr "Помилка відновлення: файл metadata.db не знайдено за адресою %(path)s"
+
+#: cps/admin.py:2990
+#, python-format
 msgid "Restore failed: app.db not found at %(path)s"
-msgstr ""
+msgstr "Помилка відновлення: файл app.db не знайдено за адресою %(path)s"
 
-#: cps/admin.py:3057 cps/admin.py:3097
-#, fuzzy, python-format
+#: cps/admin.py:3062 cps/admin.py:3102
+#, python-format
 msgid "Restore failed: %(err)s"
-msgstr "Помилка зʼєднання"
+msgstr "Помилка відновлення: %(err)s"
 
-#: cps/admin.py:3074
+#: cps/admin.py:3079
 msgid "Restore completed but app.db cleanup failed. See logs for details."
 msgstr ""
+"Відновлення завершене, але не вдалося очистити app.db. Більше інформації в "
+"логах."
 
-#: cps/admin.py:3093
+#: cps/admin.py:3098
 #, python-format
 msgid ""
 "Restore complete. Backups and restore log saved to %(dir)s. All book-linked "
 "data was reset."
 msgstr ""
+"Відновлення завершене. Логі збережені до %(dir)s. Дані книжок оновлено."
 
 #: cps/constants.py:207
 msgid "Czech"
-msgstr ""
+msgstr "Чеська"
 
 #: cps/constants.py:208
 msgid "German"
-msgstr ""
+msgstr "Німецька"
 
 #: cps/constants.py:209
 msgid "Greek"
-msgstr ""
+msgstr "Грецька"
 
 #: cps/constants.py:210
 msgid "Spanish"
-msgstr ""
+msgstr "Іспанська"
 
 #: cps/constants.py:211
-#, fuzzy
 msgid "Finnish"
-msgstr "Завершено"
+msgstr "Фінська"
 
 #: cps/constants.py:212
 msgid "French"
-msgstr ""
+msgstr "Французька"
 
 #: cps/constants.py:213
 msgid "Galician"
-msgstr ""
+msgstr "Галісійська"
 
 #: cps/constants.py:214
 msgid "Hungarian"
-msgstr ""
+msgstr "Угорська"
 
 #: cps/constants.py:215
 msgid "Indonesian"
-msgstr ""
+msgstr "Індонезійська"
 
 #: cps/constants.py:216
 msgid "Italian"
-msgstr ""
+msgstr "Італійська"
 
 #: cps/constants.py:217
 msgid "Japanese"
-msgstr ""
+msgstr "Японська"
 
 #: cps/constants.py:218
 msgid "Khmer"
-msgstr ""
+msgstr "Кхмерська"
 
 #: cps/constants.py:219
 msgid "Korean"
-msgstr ""
+msgstr "Корейська"
 
 #: cps/constants.py:220
 msgid "Dutch"
-msgstr ""
+msgstr "Данська"
 
 #: cps/constants.py:221
 msgid "Norwegian"
-msgstr ""
+msgstr "Норвезька"
 
 #: cps/constants.py:222
-#, fuzzy
 msgid "Polish"
-msgstr "Видавець"
+msgstr "Польська"
 
 #: cps/constants.py:223
 msgid "Portuguese"
-msgstr ""
+msgstr "Португальська"
 
 #: cps/constants.py:224
 msgid "Portuguese (Brazil)"
-msgstr ""
+msgstr "Португальська (Бразилія)"
 
 #: cps/constants.py:225
 msgid "Russian"
-msgstr ""
+msgstr "Російська"
 
 #: cps/constants.py:226
 msgid "Slovak"
-msgstr ""
+msgstr "Словацька"
 
 #: cps/constants.py:227
 msgid "Slovenian"
-msgstr ""
+msgstr "Словенська"
 
 #: cps/constants.py:228
 msgid "Swedish"
-msgstr ""
+msgstr "Шведська"
 
 #: cps/constants.py:229
 msgid "Turkish"
-msgstr ""
+msgstr "Турецька"
 
 #: cps/constants.py:230
 msgid "Ukrainian"
-msgstr ""
+msgstr "Українська"
 
 #: cps/constants.py:231
 msgid "Vietnamese"
-msgstr ""
+msgstr "В'єтнамська"
 
 #: cps/constants.py:232
 msgid "Chinese (Simplified, China)"
-msgstr ""
+msgstr "Китайська (проста, Китай)"
 
 #: cps/constants.py:233
 msgid "Chinese (Traditional, Taiwan)"
-msgstr ""
+msgstr "Китайська (традиційна. Тайвань)"
 
 #: cps/converter.py:20
 msgid "not installed"
@@ -866,228 +898,223 @@ msgstr "не встановлено"
 
 #: cps/converter.py:21
 msgid "Execution permissions missing"
-msgstr ""
+msgstr "Відсутні права на виконання"
 
-#: cps/cwa_functions.py:165
+#: cps/cwa_functions.py:166
 msgid "Theme switching is temporarily disabled until v5.0.0"
-msgstr ""
+msgstr "Перемикання тем тимчасово вимкнено до виходу версії 5.0.0"
 
-#: cps/cwa_functions.py:280
+#: cps/cwa_functions.py:281
 msgid ""
 "Library Refresh 🔄 Checking for any books that may have been missed, please "
 "wait..."
 msgstr ""
+"Оновлення бібліотеки 🔄 Перевіряємо, чи не пропущено якихось книг, будь "
+"ласка, зачекайте..."
 
-#: cps/cwa_functions.py:959
+#: cps/cwa_functions.py:906
 msgid "Invalid cron expression for duplicate scans. Changes were not saved."
-msgstr ""
+msgstr "Неправильний вираз cron для повторного сканування. Зміни не збережено."
 
-#: cps/cwa_functions.py:1055
+#: cps/cwa_functions.py:1002
 msgid "Calibre-Web Automated User Settings"
-msgstr ""
+msgstr "Налаштування Користувача"
 
-#: cps/cwa_functions.py:1101 cps/cwa_functions.py:1103
-#: cps/cwa_functions.py:1107 cps/cwa_functions.py:1109
-#: cps/cwa_functions.py:1112 cps/cwa_functions.py:1114
+#: cps/cwa_functions.py:1048 cps/cwa_functions.py:1050
+#: cps/cwa_functions.py:1054 cps/cwa_functions.py:1056
+#: cps/cwa_functions.py:1059 cps/cwa_functions.py:1061
 msgid "Timestamp"
-msgstr ""
+msgstr "Мітка часу"
 
-#: cps/cwa_functions.py:1101 cps/cwa_functions.py:1103
+#: cps/cwa_functions.py:1048 cps/cwa_functions.py:1050
 #: cps/templates/tasks.html:43
-#, fuzzy
 msgid "Book ID"
-msgstr "Книжки"
+msgstr "ID книжки"
 
-#: cps/cwa_functions.py:1101 cps/templates/book_edit.html:83
+#: cps/cwa_functions.py:1048 cps/templates/book_edit.html:83
 #: cps/templates/search_form.html:8
 msgid "Book Title"
 msgstr "Назва книги"
 
-#: cps/cwa_functions.py:1101
-#, fuzzy
+#: cps/cwa_functions.py:1048
 msgid "Book Author"
-msgstr "Автор"
+msgstr "Автор книжки"
 
-#: cps/cwa_functions.py:1101
+#: cps/cwa_functions.py:1048
 msgid "Trigger Type"
-msgstr ""
+msgstr "Тип тригеру"
 
-#: cps/cwa_functions.py:1103 cps/cwa_functions.py:1109
-#, fuzzy
+#: cps/cwa_functions.py:1050 cps/cwa_functions.py:1056
 msgid "Filepath"
-msgstr "Формати файлів"
+msgstr "Шлях до файла"
 
-#: cps/cwa_functions.py:1107 cps/cwa_functions.py:1109
-#: cps/cwa_functions.py:1112 cps/cwa_functions.py:1114
-#, fuzzy
+#: cps/cwa_functions.py:1054 cps/cwa_functions.py:1056
+#: cps/cwa_functions.py:1059 cps/cwa_functions.py:1061
 msgid "Filename"
-msgstr "Ім'я користувача"
+msgstr "Ім'я файла"
 
-#: cps/cwa_functions.py:1107
+#: cps/cwa_functions.py:1054
 msgid "Manual?"
-msgstr ""
+msgstr "Інструкція?"
 
-#: cps/cwa_functions.py:1107
+#: cps/cwa_functions.py:1054
 msgid "No. Fixes"
-msgstr ""
+msgstr "Номер виправлення"
 
-#: cps/cwa_functions.py:1107 cps/cwa_functions.py:1112
-#: cps/cwa_functions.py:1114
+#: cps/cwa_functions.py:1054 cps/cwa_functions.py:1059
+#: cps/cwa_functions.py:1061
 msgid "Original Backed Up?"
-msgstr ""
+msgstr "Оригінал збережено?"
 
-#: cps/cwa_functions.py:1109
+#: cps/cwa_functions.py:1056
 msgid "Fixes Applied"
-msgstr ""
+msgstr "Виправлення внесені"
 
-#: cps/cwa_functions.py:1114
+#: cps/cwa_functions.py:1061
 msgid "Original Format"
-msgstr ""
+msgstr "Початковий формат"
 
-#: cps/cwa_functions.py:1114
-#, fuzzy
+#: cps/cwa_functions.py:1061
 msgid "End Format"
-msgstr "Формат завантаження"
+msgstr "Кінцевий формат"
 
-#: cps/cwa_functions.py:1190 cps/cwa_functions.py:1219
-#, fuzzy
+#: cps/cwa_functions.py:1137 cps/cwa_functions.py:1166
 msgid "Unknown User"
-msgstr "Невідомий"
+msgstr "Невідомий користувач"
 
-#: cps/cwa_functions.py:1327
-#, fuzzy
+#: cps/cwa_functions.py:1274
 msgid "Calibre-Web Automated Stats & Activity"
-msgstr "Зберегти налаштування і відправити тестове повідомлення"
+msgstr "CWA статистики та події"
 
-#: cps/cwa_functions.py:1711
+#: cps/cwa_functions.py:1658
 msgid "Calibre-Web Automated - Full Enforcement History"
-msgstr ""
+msgstr "CWA - повна історія застосувань"
 
-#: cps/cwa_functions.py:1720
+#: cps/cwa_functions.py:1667
 msgid "Calibre-Web Automated - Full Enforcement History (w/ Paths)"
-msgstr ""
+msgstr "CWA - повна історія застосувань (разом з Шляхами)"
 
-#: cps/cwa_functions.py:1729
+#: cps/cwa_functions.py:1676
 msgid "Calibre-Web Automated - Full Import History"
-msgstr ""
+msgstr "CWA - повна історія імпорту"
 
-#: cps/cwa_functions.py:1738
+#: cps/cwa_functions.py:1685
 msgid "Calibre-Web Automated - Full Conversion History"
-msgstr ""
+msgstr "CWA - повна історія конвертацій"
 
-#: cps/cwa_functions.py:1747
+#: cps/cwa_functions.py:1694
 msgid "Calibre-Web Automated - Full EPUB Fixer History (w/out Paths & Fixes)"
-msgstr ""
+msgstr "CWA - повна історія виправлення EPUB (без Шляхів і Виправ)"
 
-#: cps/cwa_functions.py:1756
+#: cps/cwa_functions.py:1703
 msgid "Calibre-Web Automated - Full EPUB Fixer History (w/ Paths & Fixes)"
-msgstr ""
+msgstr "CWA - повна історія виправлення EPUB (разом з Шляхами і Виправленнямі)"
 
-#: cps/cwa_functions.py:1774
+#: cps/cwa_functions.py:1721
 msgid "✅ All Monitoring Services are running as intended! 👍"
-msgstr ""
+msgstr "✅ Усі служби моніторингу працюють як передбачено! 👍"
 
-#: cps/cwa_functions.py:1776
+#: cps/cwa_functions.py:1723
 msgid ""
 "🔴 The Ingest Service is running but the Metadata Change Detector is not"
 msgstr ""
 
-#: cps/cwa_functions.py:1778
+#: cps/cwa_functions.py:1725
 msgid ""
 "🔴 The Metadata Change Detector is running but the Ingest Service is not"
 msgstr ""
 
-#: cps/cwa_functions.py:1780
+#: cps/cwa_functions.py:1727
 msgid ""
 "⛔ Neither the Ingest Service or the Metadata Change Detector are running"
 msgstr ""
 
-#: cps/cwa_functions.py:1782
+#: cps/cwa_functions.py:1729
 msgid "An Error has occurred"
-msgstr ""
+msgstr "Відбулася помилка"
 
-#: cps/cwa_functions.py:1953 cps/cwa_functions.py:1979
+#: cps/cwa_functions.py:1906 cps/cwa_functions.py:1930
 msgid "Calibre-Web Automated - Convert Library"
 msgstr ""
 
-#: cps/cwa_functions.py:2095 cps/cwa_functions.py:2119
+#: cps/cwa_functions.py:2069 cps/cwa_functions.py:2091
 #, fuzzy
 msgid "Calibre-Web Automated - EPUB Fixer Service"
 msgstr "Зберегти налаштування і відправити тестове повідомлення"
 
-#: cps/cwa_functions.py:2173
+#: cps/cwa_functions.py:2171
 msgid "Single-book EPUB Fixer is not supported with Google Drive libraries."
 msgstr ""
 
-#: cps/cwa_functions.py:2180
+#: cps/cwa_functions.py:2178
 #, fuzzy
 msgid "Invalid book selection."
 msgstr "Не правильна роль"
 
-#: cps/cwa_functions.py:2186
+#: cps/cwa_functions.py:2184
 #, fuzzy
 msgid "Book not found."
 msgstr "Токен не знайдено"
 
-#: cps/cwa_functions.py:2192
+#: cps/cwa_functions.py:2190
 #, fuzzy
 msgid "Selected book has no EPUB format."
 msgstr "Відмітити як не прочитане"
 
-#: cps/cwa_functions.py:2196
+#: cps/cwa_functions.py:2194
 msgid "EPUB file not found on disk."
 msgstr ""
 
-#: cps/cwa_functions.py:2211
+#: cps/cwa_functions.py:2209
 msgid "EPUB Fixer started for selected book."
 msgstr ""
 
-#: cps/cwa_functions.py:2214
+#: cps/cwa_functions.py:2212
 msgid "Failed to start EPUB Fixer for selected book."
 msgstr ""
 
-#: cps/cwa_functions.py:2261
+#: cps/cwa_functions.py:2257
 msgid "You must be an admin to access this page."
 msgstr ""
 
-#: cps/cwa_functions.py:2276
+#: cps/cwa_functions.py:2272
 msgid "Both username and image data are required."
 msgstr ""
 
-#: cps/cwa_functions.py:2284
+#: cps/cwa_functions.py:2280
 msgid "Invalid image data format. Must be a valid image."
 msgstr ""
 
-#: cps/cwa_functions.py:2292
+#: cps/cwa_functions.py:2288
 msgid "Unsupported image type. Only PNG and JPEG are allowed."
 msgstr ""
 
-#: cps/cwa_functions.py:2304
+#: cps/cwa_functions.py:2300
 msgid "Image is too large. Please use an image smaller than 500KB."
 msgstr ""
 
-#: cps/cwa_functions.py:2308
+#: cps/cwa_functions.py:2304
 msgid "Invalid Base64 image data."
 msgstr ""
 
-#: cps/cwa_functions.py:2312
+#: cps/cwa_functions.py:2308
 msgid "Invalid image data format."
 msgstr ""
 
-#: cps/cwa_functions.py:2317
+#: cps/cwa_functions.py:2313
 msgid "Error validating image data."
 msgstr ""
 
-#: cps/cwa_functions.py:2335
+#: cps/cwa_functions.py:2331
 #, fuzzy
 msgid "Profile picture updated successfully."
 msgstr "{} користувачі видалені успішно"
 
-#: cps/cwa_functions.py:2348
+#: cps/cwa_functions.py:2344
 msgid "CWA Profile Picture Management (WIP)"
 msgstr ""
 
-#: cps/db.py:1252 cps/templates/config_edit.html:294
+#: cps/db.py:1273 cps/templates/config_edit.html:295
 #: cps/templates/config_view_edit.html:79
 #: cps/templates/config_view_edit.html:90 cps/templates/email_edit.html:41
 #: cps/web.py:645 cps/web.py:679 cps/web.py:724 cps/web.py:764 cps/web.py:793
@@ -1096,48 +1123,48 @@ msgstr ""
 msgid "None"
 msgstr "Ні"
 
-#: cps/duplicates.py:352 cps/duplicates.py:363
+#: cps/duplicates.py:353 cps/duplicates.py:364
 #, fuzzy
 msgid "Duplicate Books"
 msgstr "Видалити книгу"
 
-#: cps/duplicates.py:1201
+#: cps/duplicates.py:1202
 msgid "Duplicate group already dismissed"
 msgstr ""
 
-#: cps/duplicates.py:1221
+#: cps/duplicates.py:1222
 #, fuzzy
 msgid "Duplicate group dismissed"
 msgstr "Видалити книгу"
 
-#: cps/duplicates.py:1258
+#: cps/duplicates.py:1259
 #, fuzzy
 msgid "Duplicate group restored"
 msgstr "Видалити книгу"
 
-#: cps/duplicates.py:1260
+#: cps/duplicates.py:1261
 msgid "Duplicate group was not dismissed"
 msgstr ""
 
-#: cps/duplicates.py:1314
+#: cps/duplicates.py:1316
 msgid "Import is in progress. Run a full duplicate scan after ingest finishes."
 msgstr ""
 
-#: cps/duplicates.py:1335
+#: cps/duplicates.py:1337
 #, fuzzy
 msgid "Duplicate scan queued"
 msgstr "Результати для:"
 
-#: cps/duplicates.py:1404
+#: cps/duplicates.py:1406
 msgid "Duplicate scan completed (fallback)"
 msgstr ""
 
-#: cps/duplicates.py:1479
+#: cps/duplicates.py:1481
 #, fuzzy
 msgid "Invalid resolution strategy"
 msgstr "Не правильна роль"
 
-#: cps/duplicates.py:1490
+#: cps/duplicates.py:1492
 msgid ""
 "Import is in progress. Execute duplicate resolution after ingest finishes."
 msgstr ""
@@ -1157,7 +1184,7 @@ msgid "Cannot upload format: Book no longer exists in library"
 msgstr ""
 
 #: cps/editbooks.py:152 cps/editbooks.py:179 cps/templates/book_edit.html:52
-#: cps/templates/layout.html:152
+#: cps/templates/layout.html:153
 msgid "Upload done, processing, please wait..."
 msgstr ""
 
@@ -1179,104 +1206,104 @@ msgstr ""
 msgid "There was an error converting this book: %(res)s"
 msgstr ""
 
-#: cps/editbooks.py:367 cps/editbooks.py:1249 cps/editbooks.py:1776
+#: cps/editbooks.py:367 cps/editbooks.py:1265 cps/editbooks.py:1806
 msgid "File type isn't allowed to be uploaded to this server"
 msgstr ""
 
-#: cps/editbooks.py:372 cps/editbooks.py:1255 cps/editbooks.py:1787
+#: cps/editbooks.py:372 cps/editbooks.py:1271 cps/editbooks.py:1817
 #, python-format
 msgid "File extension '%(ext)s' is not allowed to be uploaded to this server"
 msgstr ""
 
-#: cps/editbooks.py:376 cps/editbooks.py:1259 cps/editbooks.py:1792
+#: cps/editbooks.py:376 cps/editbooks.py:1275 cps/editbooks.py:1822
 msgid "File to be uploaded must have an extension"
 msgstr "Завантажувальний файл повинен мати розширення"
 
-#: cps/editbooks.py:845 cps/editbooks.py:1453 cps/web.py:612 cps/web.py:2790
-#: cps/web.py:2881 cps/web.py:2966
+#: cps/editbooks.py:861 cps/editbooks.py:1483 cps/web.py:612 cps/web.py:2790
+#: cps/web.py:2882 cps/web.py:2967
 msgid ""
 "Oops! Selected book is unavailable. File does not exist or is not accessible"
-msgstr "Неможливо відкрити книгу. Файл не існує або немає доступу."
+msgstr "Неможливо відкрити книгу. Файл не існує або немає доступу"
 
-#: cps/editbooks.py:877 cps/editbooks.py:1860
+#: cps/editbooks.py:901 cps/editbooks.py:1890
 msgid "User has no rights to upload cover"
 msgstr ""
 
-#: cps/editbooks.py:899 cps/editbooks.py:1237
+#: cps/editbooks.py:924 cps/editbooks.py:1253
 msgid "Identifiers are not Case Sensitive, Overwriting Old Identifier"
 msgstr ""
 
-#: cps/editbooks.py:911 cps/editbooks.py:1211 cps/editbooks.py:1587
+#: cps/editbooks.py:936 cps/editbooks.py:1227 cps/editbooks.py:1617
 #, python-format
 msgid "'%(langname)s' is not a valid language"
 msgstr ""
 
-#: cps/editbooks.py:1031
+#: cps/editbooks.py:1047
 msgid "Metadata successfully updated"
 msgstr ""
 
-#: cps/editbooks.py:1051
+#: cps/editbooks.py:1067
 #, python-brace-format
 msgid "Error editing book: {}"
 msgstr ""
 
-#: cps/editbooks.py:1106 cps/editbooks.py:1151 cps/editbooks.py:1878
+#: cps/editbooks.py:1122 cps/editbooks.py:1167 cps/editbooks.py:1908
 #: cps/updater.py:618 cps/uploader.py:97 cps/uploader.py:106
 msgid "Unknown"
 msgstr "Невідомий"
 
-#: cps/editbooks.py:1155
+#: cps/editbooks.py:1171
 msgid ""
 "Uploaded book probably exists in the library, consider to change before "
 "upload new: "
 msgstr ""
 
-#: cps/editbooks.py:1267
+#: cps/editbooks.py:1283
 #, python-format
 msgid "File %(filename)s could not saved to temp dir"
 msgstr ""
 
-#: cps/editbooks.py:1287
+#: cps/editbooks.py:1303
 #, python-format
 msgid "Failed to Move Cover File %(file)s: %(error)s"
 msgstr ""
 
-#: cps/editbooks.py:1345 cps/editbooks.py:1347
+#: cps/editbooks.py:1361 cps/editbooks.py:1363
 msgid "Book Format Successfully Deleted"
 msgstr ""
 
-#: cps/editbooks.py:1354 cps/editbooks.py:1356
+#: cps/editbooks.py:1370 cps/editbooks.py:1372
 msgid "Book Successfully Deleted"
 msgstr ""
 
-#: cps/editbooks.py:1438
+#: cps/editbooks.py:1468
 msgid "You are missing permissions to delete books"
 msgstr ""
 
-#: cps/editbooks.py:1492
+#: cps/editbooks.py:1522
 msgid "edit metadata"
 msgstr "змінити метадані"
 
-#: cps/editbooks.py:1546
+#: cps/editbooks.py:1576
 #, python-format
 msgid "Seriesindex: %(seriesindex)s is not a valid number, skipping"
 msgstr ""
 
-#: cps/editbooks.py:1781
+#: cps/editbooks.py:1811
 msgid "User has no rights to upload additional file formats"
 msgstr ""
 
-#: cps/editbooks.py:1805
+#: cps/editbooks.py:1835
 #, python-format
 msgid "Failed to create path %(path)s (Permission denied)."
 msgstr ""
 
-#: cps/editbooks.py:1812
+#: cps/editbooks.py:1842
 #, python-format
 msgid "Failed to store file %(file)s."
 msgstr ""
 
-#: cps/editbooks.py:1837
+#: cps/editbooks.py:1867
 #, python-format
 msgid "File format %(ext)s added to %(book)s"
 msgstr "Формат файлу %(ext)s додано до %(book)s"
@@ -1293,226 +1320,235 @@ msgid ""
 "google developer console"
 msgstr ""
 "Домен зворотнього зв'язку не підтверджено. Виконайте дії для підтвердження "
-"домену, будь-ласка"
+"домену, будь ласка"
 
-#: cps/helper.py:92
+#: cps/helper.py:94
 #, python-format
 msgid "%(format)s format not found for book id: %(book)d"
 msgstr ""
 
-#: cps/helper.py:98 cps/tasks/convert.py:77
+#: cps/helper.py:100 cps/tasks/convert.py:77
 #, python-format
 msgid "%(format)s not found on Google Drive: %(fn)s"
 msgstr ""
 
-#: cps/helper.py:103
+#: cps/helper.py:105
 #, python-format
 msgid "%(format)s not found: %(fn)s"
 msgstr ""
 
-#: cps/helper.py:110 cps/helper.py:234 cps/templates/detail.html:516
+#: cps/helper.py:112 cps/helper.py:243 cps/templates/detail.html:516
 #: cps/templates/detail.html:520
 #, fuzzy
 msgid "Send to eReader"
 msgstr "Відправити на Kindle"
 
-#: cps/helper.py:112 cps/helper.py:132 cps/helper.py:245
+#: cps/helper.py:114 cps/helper.py:141 cps/helper.py:254
 msgid "This Email has been sent via Calibre-Web Automated."
 msgstr ""
 
-#: cps/helper.py:130
+#: cps/helper.py:129
+#, python-format
+msgid "Conversion timed out for book id: %(book)d"
+msgstr ""
+
+#: cps/helper.py:131
+#, python-format
+msgid "Conversion failed for book id: %(book)d"
+msgstr ""
+
+#: cps/helper.py:139
 #, fuzzy
 msgid "Calibre-Web Automated Test Email"
 msgstr "Зберегти налаштування і відправити тестове повідомлення"
 
-#: cps/helper.py:131
+#: cps/helper.py:140
 #, fuzzy
 msgid "Test Email"
 msgstr "Kindle"
 
-#: cps/helper.py:148
+#: cps/helper.py:157
 msgid "Get Started with Calibre-Web Automated"
 msgstr ""
 
-#: cps/helper.py:153
+#: cps/helper.py:162
 #, python-format
 msgid "Registration Email for user: %(name)s"
 msgstr ""
 
-#: cps/helper.py:164 cps/helper.py:170
+#: cps/helper.py:173 cps/helper.py:179
 #, python-format
 msgid "Convert %(orig)s to %(format)s and send to eReader"
 msgstr ""
 
-#: cps/helper.py:189 cps/helper.py:193 cps/helper.py:197
+#: cps/helper.py:198 cps/helper.py:202 cps/helper.py:206
 #, fuzzy, python-format
 msgid "Send %(format)s to eReader"
 msgstr "Надіслати %(format)s до E-Reader"
 
-#: cps/helper.py:240
+#: cps/helper.py:249
 #, fuzzy, python-format
 msgid "%(book)s send to eReader"
 msgstr "Відправити на Kindle"
 
-#: cps/helper.py:247
+#: cps/helper.py:256
 msgid "The requested file could not be read. Maybe wrong permissions?"
 msgstr ""
 
-#: cps/helper.py:393
+#: cps/helper.py:402
 #, python-brace-format
 msgid "Read status could not set: {}"
 msgstr ""
 
-#: cps/helper.py:416
+#: cps/helper.py:425
 #, python-format
 msgid ""
 "Deleting bookfolder for book %(id)s failed, path has subfolders: %(path)s"
 msgstr ""
 
-#: cps/helper.py:428
+#: cps/helper.py:437
 #, python-format
 msgid "Deleting book %(id)s failed: %(message)s"
 msgstr ""
 
-#: cps/helper.py:439
+#: cps/helper.py:448
 #, python-format
 msgid ""
 "Deleting book %(id)s from database only, book path in database not valid: "
 "%(path)s"
 msgstr ""
 
-#: cps/helper.py:528
+#: cps/helper.py:537
 #, python-format
 msgid ""
 "Rename author from: '%(src)s' to '%(dest)s' failed with error: %(error)s"
 msgstr ""
 
-#: cps/helper.py:597 cps/helper.py:606
+#: cps/helper.py:606 cps/helper.py:615
 #, python-format
 msgid "File %(file)s not found on Google Drive"
 msgstr ""
 
-#: cps/helper.py:684
+#: cps/helper.py:693
 #, python-format
 msgid "Rename title from: '%(src)s' to '%(dest)s' failed with error: %(error)s"
 msgstr ""
 
-#: cps/helper.py:723
+#: cps/helper.py:732
 #, python-format
 msgid "Book path %(path)s not found on Google Drive"
 msgstr ""
 
-#: cps/helper.py:783
+#: cps/helper.py:792
 msgid "Found an existing account for this Email address"
 msgstr ""
 
-#: cps/helper.py:791
+#: cps/helper.py:800
 msgid "This username is already taken"
 msgstr ""
 
-#: cps/helper.py:805
+#: cps/helper.py:814
 msgid "Invalid Email address format"
 msgstr ""
 
-#: cps/helper.py:827
+#: cps/helper.py:836
 msgid "Password doesn't comply with password validation rules"
 msgstr ""
 
-#: cps/helper.py:1062
+#: cps/helper.py:1071
 msgid ""
 "Python module 'advocate' is not installed but is needed for cover uploads"
 msgstr ""
 
-#: cps/helper.py:1067 cps/helper.py:1075
+#: cps/helper.py:1076 cps/helper.py:1084
 #, python-format
 msgid "Cover image exceeds maximum size of %(size)s MB"
 msgstr ""
 
-#: cps/helper.py:1086
+#: cps/helper.py:1095
 msgid "Error Downloading Cover"
 msgstr ""
 
-#: cps/helper.py:1089
+#: cps/helper.py:1098
 msgid "Cover Format Error"
 msgstr ""
 
-#: cps/helper.py:1092
+#: cps/helper.py:1101
 msgid ""
 "You are not allowed to access localhost or the local network for cover "
 "uploads"
 msgstr ""
 
-#: cps/helper.py:1108
+#: cps/helper.py:1117
 msgid "Failed to create path for cover"
 msgstr ""
 
-#: cps/helper.py:1124
+#: cps/helper.py:1133
 msgid "Cover-file is not a valid image file, or could not be stored"
 msgstr ""
 
-#: cps/helper.py:1141
+#: cps/helper.py:1150
 msgid "Only jpg/jpeg/png/webp/bmp files are supported as coverfile"
 msgstr ""
 
-#: cps/helper.py:1155
+#: cps/helper.py:1164
 msgid "Invalid cover file content"
 msgstr ""
 
-#: cps/helper.py:1159
+#: cps/helper.py:1168
 msgid "Only jpg/jpeg files are supported as coverfile"
 msgstr ""
 
-#: cps/helper.py:1318 cps/helper.py:1557
-#, fuzzy
+#: cps/helper.py:1327 cps/helper.py:1576
 msgid "Cover"
-msgstr "Огляд"
+msgstr "Обкладинка"
 
-#: cps/helper.py:1335
+#: cps/helper.py:1344
 msgid "UnRar binary file not found"
 msgstr ""
 
-#: cps/helper.py:1346
+#: cps/helper.py:1355
 msgid "Error executing UnRar"
 msgstr ""
 
-#: cps/helper.py:1352
+#: cps/helper.py:1361
 #, python-format
 msgid ""
 "Unsupported architecture detected: %(arch)s. CWA is optimized for x86_64 and "
 "aarch64."
 msgstr ""
 
-#: cps/helper.py:1361
+#: cps/helper.py:1370
 msgid "Could not find the specified directory"
 msgstr ""
 
-#: cps/helper.py:1364
+#: cps/helper.py:1373
 msgid "Please specify a directory, not a file"
 msgstr ""
 
-#: cps/helper.py:1378
+#: cps/helper.py:1387
 msgid "Calibre binaries not viable"
 msgstr ""
 
-#: cps/helper.py:1387
+#: cps/helper.py:1396
 #, python-format
 msgid "Missing calibre binaries: %(missing)s"
 msgstr ""
 
-#: cps/helper.py:1389
+#: cps/helper.py:1398
 #, python-format
 msgid "Missing executable permissions: %(missing)s"
 msgstr ""
 
-#: cps/helper.py:1394
+#: cps/helper.py:1403
 msgid "Error executing Calibre"
 msgstr ""
 
-#: cps/helper.py:1559 cps/templates/admin.html:240
+#: cps/helper.py:1578 cps/templates/admin.html:240
 msgid "Queue all books for metadata backup"
 msgstr ""
 
-#: cps/kobo_auth.py:80
+#: cps/kobo_auth.py:87
 msgid ""
 "Please access Calibre-Web Automated from non localhost to get valid "
 "api_endpoint for kobo device"
@@ -1670,18 +1706,16 @@ msgid "OAuth error: {}"
 msgstr ""
 
 #: cps/opds.py:200
-#, fuzzy
 msgid "description"
-msgstr "Опис"
+msgstr "опис"
 
 #: cps/opds.py:483
 #, python-brace-format
 msgid "{} Stars"
 msgstr "{} зірок"
 
-#: cps/remotelogin.py:76 cps/templates/layout.html:135
-#: cps/templates/layout.html:177 cps/templates/login.html:11
-#: cps/templates/login.html:39 cps/web.py:2187
+#: cps/remotelogin.py:76 cps/templates/layout.html:136
+#: cps/templates/layout.html:178 cps/templates/login.html:50 cps/web.py:2187
 msgid "Login"
 msgstr "Ім'я користувача"
 
@@ -1867,8 +1901,8 @@ msgstr ""
 
 #: cps/search.py:53 cps/search.py:440 cps/templates/book_edit.html:275
 #: cps/templates/cwa_epub_fixer.html:25 cps/templates/feed.xml:34
-#: cps/templates/index.xml:12 cps/templates/layout.html:114
-#: cps/templates/layout.html:117 cps/templates/search_form.html:247
+#: cps/templates/index.xml:12 cps/templates/layout.html:115
+#: cps/templates/layout.html:118 cps/templates/search_form.html:247
 msgid "Search"
 msgstr "Пошук"
 
@@ -1899,7 +1933,7 @@ msgstr ""
 msgid "Error on search for custom columns, please restart Calibre-Web"
 msgstr ""
 
-#: cps/search.py:384 cps/search.py:416 cps/templates/layout.html:125
+#: cps/search.py:384 cps/search.py:416 cps/templates/layout.html:126
 msgid "Advanced Search"
 msgstr "Розширений пошук"
 
@@ -1957,7 +1991,7 @@ msgstr ""
 
 #: cps/shelf.py:253
 msgid "Create a Shelf"
-msgstr "створити книжкову полицю"
+msgstr "Створити Книжкову полицю"
 
 #: cps/shelf.py:261
 #, fuzzy
@@ -2019,7 +2053,7 @@ msgid "Error opening shelf. Shelf does not exist or is not accessible"
 msgstr ""
 "Помилка при відкриванні полиці. Полиця не існує або до неї відсутній доступ"
 
-#: cps/tasks_status.py:37 cps/templates/layout.html:163
+#: cps/tasks_status.py:37 cps/templates/layout.html:164
 #: cps/templates/tasks.html:7
 msgid "Tasks"
 msgstr "Завдання"
@@ -2176,7 +2210,7 @@ msgstr ""
 msgid "Error creating shelf"
 msgstr ""
 
-#: cps/templates/layout.html:326 cps/web.py:1153
+#: cps/templates/layout.html:327 cps/web.py:1153
 #, fuzzy
 msgid "Create Magic Shelf"
 msgstr "створити книжкову полицю"
@@ -2216,7 +2250,7 @@ msgstr "{} користувачі видалені успішно"
 msgid "Error duplicating shelf"
 msgstr ""
 
-#: cps/templates/magic_shelf_edit.html:448 cps/web.py:1342
+#: cps/templates/magic_shelf_edit.html:450 cps/web.py:1342
 msgid ""
 "System shelves cannot be deleted. You can hide them in your user profile "
 "settings."
@@ -2291,8 +2325,8 @@ msgstr ""
 msgid "Please wait one minute to register next user"
 msgstr ""
 
-#: cps/templates/layout.html:136 cps/templates/layout.html:178
-#: cps/templates/login.html:48 cps/templates/register.html:17 cps/web.py:2066
+#: cps/templates/layout.html:137 cps/templates/layout.html:179
+#: cps/templates/login.html:106 cps/templates/register.html:17 cps/web.py:2066
 #: cps/web.py:2070 cps/web.py:2075 cps/web.py:2079 cps/web.py:2085
 #: cps/web.py:2110 cps/web.py:2114 cps/web.py:2127 cps/web.py:2130
 msgid "Register"
@@ -2414,12 +2448,12 @@ msgstr "Профіль оновлено"
 msgid "Oops! An account already exists for this Email."
 msgstr ""
 
-#: cps/web.py:2894
+#: cps/web.py:2895
 #, fuzzy
 msgid "Invalid book ID."
 msgstr "Не правильна роль"
 
-#: cps/progress_syncing/protocols/kosync.py:454
+#: cps/progress_syncing/protocols/kosync.py:485
 msgid "KOReader Sync Plugin"
 msgstr ""
 
@@ -2564,7 +2598,7 @@ msgstr ""
 msgid "Duplicate scan completed: %(count)s groups auto-resolved"
 msgstr ""
 
-#: cps/tasks/mail.py:275
+#: cps/tasks/mail.py:295
 #, fuzzy
 msgid "E-mail"
 msgstr "Відправник"
@@ -2578,16 +2612,16 @@ msgstr "змінити метадані"
 msgid "Convert Library – full run"
 msgstr ""
 
-#: cps/tasks/ops.py:84
+#: cps/tasks/ops.py:81
 #, fuzzy
 msgid "Convert Library"
 msgstr "У бібліотеці"
 
-#: cps/tasks/ops.py:95
+#: cps/tasks/ops.py:92
 msgid "EPUB Fixer – full run"
 msgstr ""
 
-#: cps/tasks/ops.py:142
+#: cps/tasks/ops.py:136
 msgid "EPUB Fixer"
 msgstr ""
 
@@ -2611,7 +2645,7 @@ msgid "Clearing cover thumbnail cache"
 msgstr ""
 
 #: cps/tasks/upload.py:28 cps/templates/admin.html:22
-#: cps/templates/layout.html:155 cps/templates/user_table.html:146
+#: cps/templates/layout.html:156 cps/templates/user_table.html:146
 msgid "Upload"
 msgstr "Додати нову книгу"
 
@@ -2619,9 +2653,9 @@ msgstr "Додати нову книгу"
 msgid "Users&nbsp;&nbsp;👤"
 msgstr ""
 
-#: cps/templates/admin.html:14 cps/templates/login.html:17
-#: cps/templates/login.html:19 cps/templates/register.html:9
-#: cps/templates/user_edit.html:185 cps/templates/user_table.html:134
+#: cps/templates/admin.html:14 cps/templates/login.html:24
+#: cps/templates/register.html:9 cps/templates/user_edit.html:185
+#: cps/templates/user_table.html:134
 msgid "Username"
 msgstr "Ім'я користувача"
 
@@ -2641,13 +2675,13 @@ msgstr "Kindle"
 msgid "Send to eReader Subject"
 msgstr "Відправити на Kindle"
 
-#: cps/templates/admin.html:19 cps/templates/layout.html:166
+#: cps/templates/admin.html:19 cps/templates/layout.html:167
 #: cps/templates/user_table.html:144
 msgid "Admin"
 msgstr "Адмін"
 
-#: cps/templates/admin.html:20 cps/templates/login.html:22
-#: cps/templates/login.html:23 cps/templates/user_edit.html:204
+#: cps/templates/admin.html:20 cps/templates/login.html:30
+#: cps/templates/user_edit.html:204
 msgid "Password"
 msgstr "Пароль"
 
@@ -2735,13 +2769,13 @@ msgstr "Папка Calibre DB"
 msgid "Log Level"
 msgstr "Рівень логування"
 
-#: cps/templates/admin.html:122
-msgid "Port"
-msgstr "Порт"
-
-#: cps/templates/admin.html:127
+#: cps/templates/admin.html:122 cps/templates/admin.html:127
 msgid "External Port"
 msgstr "Зовнішній порт"
+
+#: cps/templates/admin.html:123
+msgid "Not set — reverse proxy detected"
+msgstr ""
 
 #: cps/templates/admin.html:134 cps/templates/config_view_edit.html:45
 msgid "Books per Page"
@@ -2768,7 +2802,7 @@ msgstr "Включити віддалений логін (\"magic link\")"
 msgid "Reverse Proxy Login"
 msgstr ""
 
-#: cps/templates/admin.html:159 cps/templates/config_edit.html:258
+#: cps/templates/admin.html:159 cps/templates/config_edit.html:259
 msgid "Reverse Proxy Header Name"
 msgstr ""
 
@@ -2939,7 +2973,7 @@ msgstr "Ok"
 #: cps/templates/book_table.html:231 cps/templates/book_table.html:251
 #: cps/templates/book_table.html:271 cps/templates/book_table.html:329
 #: cps/templates/book_table.html:365 cps/templates/config_db.html:111
-#: cps/templates/config_edit.html:620 cps/templates/config_view_edit.html:215
+#: cps/templates/config_edit.html:621 cps/templates/config_view_edit.html:215
 #: cps/templates/cwa_convert_library.html:23
 #: cps/templates/cwa_epub_fixer.html:40 cps/templates/detail.html:938
 #: cps/templates/duplicates.html:696 cps/templates/duplicates.html:719
@@ -2959,7 +2993,7 @@ msgstr "Впевнені що хочете перезавантажити?"
 
 #: cps/templates/admin.html:319
 msgid "Updating, please do not reload this page"
-msgstr "Встановлення оновлень, будь-ласка, не оновлюйте сторінку"
+msgstr "Встановлення оновлень, будь ласка, не оновлюйте сторінку"
 
 #: cps/templates/author.html:16
 msgid "via"
@@ -3040,14 +3074,14 @@ msgid "Convert book"
 msgstr "Конвертувати книгу"
 
 #: cps/templates/book_edit.html:52 cps/templates/book_edit.html:69
-#: cps/templates/layout.html:152 cps/templates/layout.html:283
+#: cps/templates/layout.html:153 cps/templates/layout.html:284
 msgid "Uploading..."
 msgstr "Завантаження..."
 
 #: cps/templates/book_edit.html:52 cps/templates/book_edit.html:292
 #: cps/templates/book_table.html:342 cps/templates/duplicates.html:766
-#: cps/templates/layout.html:152 cps/templates/layout.html:373
-#: cps/templates/layout.html:438 cps/templates/modal_dialogs.html:34
+#: cps/templates/layout.html:153 cps/templates/layout.html:381
+#: cps/templates/layout.html:446 cps/templates/modal_dialogs.html:34
 #: cps/templates/user_edit.html:573
 msgid "Close"
 msgstr "Закрити"
@@ -3061,7 +3095,7 @@ msgstr "Закрити"
 #: cps/templates/hardcover_review_matches.html:369
 #: cps/templates/hardcover_review_matches.html:400
 #: cps/templates/hardcover_review_matches.html:409
-#: cps/templates/layout.html:152
+#: cps/templates/layout.html:153
 msgid "Error"
 msgstr "Помилка"
 
@@ -3167,14 +3201,14 @@ msgstr ""
 
 #: cps/templates/book_edit.html:248
 msgid "View Book on Save"
-msgstr "переглянути книгу після редагування"
+msgstr "Переглянути книгу після редагування"
 
 #: cps/templates/book_edit.html:251 cps/templates/book_edit.html:269
 msgid "Fetch Metadata"
 msgstr "Отримати метадані"
 
 #: cps/templates/book_edit.html:252 cps/templates/config_db.html:110
-#: cps/templates/config_edit.html:619 cps/templates/config_view_edit.html:214
+#: cps/templates/config_edit.html:620 cps/templates/config_view_edit.html:214
 #: cps/templates/email_edit.html:65 cps/templates/schedule_edit.html:45
 #: cps/templates/shelf_edit.html:25 cps/templates/shelf_order.html:41
 #: cps/templates/user_edit.html:553
@@ -3197,6 +3231,10 @@ msgstr ""
 #: cps/templates/book_edit.html:288 cps/templates/book_edit.html:368
 msgid "Loading..."
 msgstr "Завантаження..."
+
+#: cps/templates/book_edit.html:312
+msgid "Apply"
+msgstr ""
 
 #: cps/templates/book_edit.html:369
 msgid "Search error!"
@@ -3258,7 +3296,7 @@ msgstr "створити книжкову полицю"
 
 #: cps/templates/book_table.html:75
 msgid "Clear all"
-msgstr ""
+msgstr "Очистити"
 
 #: cps/templates/book_table.html:84
 msgid "Update Title Sort automatically  "
@@ -3360,7 +3398,7 @@ msgstr "Зареєструватись"
 #: cps/templates/duplicates.html:707 cps/templates/modal_dialogs.html:46
 #: cps/templates/tasks.html:84
 msgid "Are you really sure?"
-msgstr ""
+msgstr "Ви впевнені?"
 
 #: cps/templates/book_table.html:162
 msgid "Books with Title will be merged from:"
@@ -3502,12 +3540,12 @@ msgstr "Metadata Watch Channel ID"
 msgid "Revoke"
 msgstr "Скасувати"
 
-#: cps/templates/config_db.html:117
+#: cps/templates/config_db.html:118
 #, fuzzy
 msgid "Last Resort: Restore Calibre Database (experimental)"
 msgstr "Розташування БД Calibre"
 
-#: cps/templates/config_db.html:118
+#: cps/templates/config_db.html:119
 msgid ""
 "If your Calibre library is corrupted and cannot be opened, you can attempt "
 "to restore it from the OPF files in your library. This will <b>erase all per-"
@@ -3517,12 +3555,12 @@ msgid ""
 "destructive action.</b> A restore log will be saved alongside the backups."
 msgstr ""
 
-#: cps/templates/config_db.html:121
+#: cps/templates/config_db.html:122
 #, fuzzy
 msgid "Are you sure? This cannot be undone."
 msgstr "Впевнені що хочете перезавантажити?"
 
-#: cps/templates/config_db.html:121
+#: cps/templates/config_db.html:122
 #, fuzzy
 msgid "Restore Calibre Database (Last Resort)"
 msgstr "Розташування БД Calibre"
@@ -3531,11 +3569,11 @@ msgstr "Розташування БД Calibre"
 msgid "New db location is invalid, please enter valid path"
 msgstr ""
 
-#: cps/templates/config_edit.html:6 cps/templates/config_edit.html:272
+#: cps/templates/config_edit.html:6 cps/templates/config_edit.html:273
 msgid "Use Standard Authentication"
 msgstr ""
 
-#: cps/templates/config_edit.html:8 cps/templates/config_edit.html:274
+#: cps/templates/config_edit.html:8 cps/templates/config_edit.html:275
 msgid "Use LDAP Authentication"
 msgstr ""
 
@@ -3655,379 +3693,385 @@ msgstr ""
 msgid "Server External Port (for port forwarded API calls)"
 msgstr ""
 
-#: cps/templates/config_edit.html:216
+#: cps/templates/config_edit.html:213
+msgid ""
+"A reverse proxy was detected. Leave blank unless you need to override the "
+"port for direct access."
+msgstr ""
+
+#: cps/templates/config_edit.html:217
 msgid "Sync Kobo read progress to Hardcover (Requires API key per user)"
 msgstr ""
 
-#: cps/templates/config_edit.html:220
+#: cps/templates/config_edit.html:221
 msgid "Sync Kobo annotations to Hardcover (Requires API key per user)"
 msgstr ""
 
-#: cps/templates/config_edit.html:227
+#: cps/templates/config_edit.html:228
 #, fuzzy
 msgid "Use Goodreads"
 msgstr "Використовувати Google Drive?"
 
-#: cps/templates/config_edit.html:231
+#: cps/templates/config_edit.html:232
 msgid "Goodreads API Key"
 msgstr ""
 
-#: cps/templates/config_edit.html:238
+#: cps/templates/config_edit.html:239
 msgid "Enable Hardcover Sync"
 msgstr ""
 
-#: cps/templates/config_edit.html:242
+#: cps/templates/config_edit.html:243
 msgid "Hardcover API Key"
 msgstr ""
 
-#: cps/templates/config_edit.html:248
+#: cps/templates/config_edit.html:249
 msgid "Allow Reverse Proxy Authentication"
 msgstr ""
 
-#: cps/templates/config_edit.html:249
+#: cps/templates/config_edit.html:250
 msgid ""
 "Trusts the \"Remote-User\" header from a reverse proxy for authentication. "
 "This is an authentication method, distinct from the HTTPS security setting "
 "below."
 msgstr ""
 
-#: cps/templates/config_edit.html:253
+#: cps/templates/config_edit.html:254
 msgid "Use via HTTPS"
 msgstr ""
 
-#: cps/templates/config_edit.html:254
+#: cps/templates/config_edit.html:255
 msgid ""
 "Enables secure cookie settings (Secure, SameSite=Lax). Enable this ONLY if "
 "you are accessing the server via HTTPS, otherwise you will be locked out."
 msgstr ""
 
-#: cps/templates/config_edit.html:263
+#: cps/templates/config_edit.html:264
 msgid "Auto-create users from reverse proxy"
 msgstr ""
 
-#: cps/templates/config_edit.html:264
+#: cps/templates/config_edit.html:265
 msgid ""
 "Automatically create user accounts when valid reverse proxy headers are "
 "received. Only enable if your reverse proxy authentication is properly "
 "secured."
 msgstr ""
 
-#: cps/templates/config_edit.html:270
+#: cps/templates/config_edit.html:271
 msgid "Login type"
 msgstr "Тип логіну"
 
-#: cps/templates/config_edit.html:277
+#: cps/templates/config_edit.html:278
 msgid "Use OAuth (requires HTTPS)"
 msgstr ""
 
-#: cps/templates/config_edit.html:284
+#: cps/templates/config_edit.html:285
 msgid "LDAP Server Host Name or IP Address"
 msgstr ""
 
-#: cps/templates/config_edit.html:288
+#: cps/templates/config_edit.html:289
 #, fuzzy
 msgid "LDAP Server Port"
 msgstr "Порт сервера"
 
-#: cps/templates/config_edit.html:292
+#: cps/templates/config_edit.html:293
 #, fuzzy
 msgid "LDAP Encryption"
 msgstr "SSL"
 
-#: cps/templates/config_edit.html:295
+#: cps/templates/config_edit.html:296
 msgid "TLS"
 msgstr "TLS"
 
-#: cps/templates/config_edit.html:296
+#: cps/templates/config_edit.html:297
 msgid "SSL"
 msgstr "SSL"
 
-#: cps/templates/config_edit.html:300
+#: cps/templates/config_edit.html:301
 msgid ""
 "LDAP CACertificate Path (Only needed for Client Certificate Authentication)"
 msgstr ""
 
-#: cps/templates/config_edit.html:307
+#: cps/templates/config_edit.html:308
 msgid ""
 "LDAP Certificate Path (Only needed for Client Certificate Authentication)"
 msgstr ""
 
-#: cps/templates/config_edit.html:314
+#: cps/templates/config_edit.html:315
 msgid "LDAP Keyfile Path (Only needed for Client Certificate Authentication)"
 msgstr ""
 
-#: cps/templates/config_edit.html:323
+#: cps/templates/config_edit.html:324
 msgid "LDAP Authentication"
 msgstr ""
 
-#: cps/templates/config_edit.html:325
+#: cps/templates/config_edit.html:326
 msgid "Anonymous"
 msgstr "Анонім"
 
-#: cps/templates/config_edit.html:326
+#: cps/templates/config_edit.html:327
 msgid "Unauthenticated"
 msgstr ""
 
-#: cps/templates/config_edit.html:327
+#: cps/templates/config_edit.html:328
 msgid "Simple"
 msgstr ""
 
-#: cps/templates/config_edit.html:332
+#: cps/templates/config_edit.html:333
 #, fuzzy
 msgid "LDAP Administrator Username"
 msgstr "Адміністрування"
 
-#: cps/templates/config_edit.html:338
+#: cps/templates/config_edit.html:339
 msgid "LDAP Administrator Password"
 msgstr ""
 
-#: cps/templates/config_edit.html:343
+#: cps/templates/config_edit.html:344
 msgid "LDAP Distinguished Name (DN)"
 msgstr ""
 
-#: cps/templates/config_edit.html:347
+#: cps/templates/config_edit.html:348
 msgid "LDAP User Object Filter"
 msgstr ""
 
-#: cps/templates/config_edit.html:352
+#: cps/templates/config_edit.html:353
 msgid "LDAP Server is OpenLDAP?"
 msgstr ""
 
-#: cps/templates/config_edit.html:356
+#: cps/templates/config_edit.html:357
 msgid "Auto-create users from LDAP"
 msgstr ""
 
-#: cps/templates/config_edit.html:357
+#: cps/templates/config_edit.html:358
 msgid ""
 "Automatically create user accounts when LDAP authentication succeeds for new "
 "users. Recommended for enterprise environments."
 msgstr ""
 
-#: cps/templates/config_edit.html:359
+#: cps/templates/config_edit.html:360
 msgid "Following Settings are Needed For User Import"
 msgstr ""
 
-#: cps/templates/config_edit.html:361
+#: cps/templates/config_edit.html:362
 msgid "LDAP Group Object Filter"
 msgstr ""
 
-#: cps/templates/config_edit.html:365
+#: cps/templates/config_edit.html:366
 msgid "LDAP Group Name"
 msgstr ""
 
-#: cps/templates/config_edit.html:369
+#: cps/templates/config_edit.html:370
 msgid "LDAP Group Members Field"
 msgstr ""
 
-#: cps/templates/config_edit.html:373
+#: cps/templates/config_edit.html:374
 msgid "LDAP Member User Filter Detection"
 msgstr ""
 
-#: cps/templates/config_edit.html:375
+#: cps/templates/config_edit.html:376
 msgid "Autodetect"
 msgstr "Автовизначення"
 
-#: cps/templates/config_edit.html:376
+#: cps/templates/config_edit.html:377
 msgid "Custom Filter"
 msgstr ""
 
-#: cps/templates/config_edit.html:381
+#: cps/templates/config_edit.html:382
 msgid "LDAP Member User Filter"
 msgstr ""
 
-#: cps/templates/config_edit.html:391
+#: cps/templates/config_edit.html:392
 msgid "Important:"
 msgstr ""
 
-#: cps/templates/config_edit.html:391
+#: cps/templates/config_edit.html:392
 msgid ""
 "OAuth authentication requires this server to be accessed via HTTPS. If you "
 "are using HTTP, login will fail."
 msgstr ""
 
-#: cps/templates/config_edit.html:394
+#: cps/templates/config_edit.html:395
 msgid "Generic OAuth Provider"
 msgstr ""
 
-#: cps/templates/config_edit.html:398
+#: cps/templates/config_edit.html:399
 msgid "OAuth Metadata URL (for auto-discovery)"
 msgstr ""
 
-#: cps/templates/config_edit.html:402
+#: cps/templates/config_edit.html:403
 #, fuzzy
 msgid "Test Metadata"
 msgstr "Отримати метадані"
 
-#: cps/templates/config_edit.html:405
+#: cps/templates/config_edit.html:406
 msgid "Leave empty to use manual configuration below"
 msgstr ""
 
-#: cps/templates/config_edit.html:411
+#: cps/templates/config_edit.html:412
 msgid "Use Manual Endpoint URLs (override auto-discovery)"
 msgstr ""
 
-#: cps/templates/config_edit.html:412
+#: cps/templates/config_edit.html:413
 msgid ""
 "Check this to manually configure individual OAuth endpoints instead of using "
 "auto-discovery"
 msgstr ""
 
-#: cps/templates/config_edit.html:417
+#: cps/templates/config_edit.html:418
 #, fuzzy
 msgid "Manual Endpoint Configuration"
 msgstr "Конфігурація інтерфейсу"
 
-#: cps/templates/config_edit.html:420
+#: cps/templates/config_edit.html:421
 msgid "OAuth Base URL"
 msgstr ""
 
-#: cps/templates/config_edit.html:425
+#: cps/templates/config_edit.html:426
 msgid "Authorization Endpoint"
 msgstr ""
 
-#: cps/templates/config_edit.html:430
+#: cps/templates/config_edit.html:431
 #, fuzzy
 msgid "Token Endpoint"
 msgstr "Токен не знайдено"
 
-#: cps/templates/config_edit.html:435
+#: cps/templates/config_edit.html:436
 msgid "UserInfo Endpoint"
 msgstr ""
 
-#: cps/templates/config_edit.html:443
+#: cps/templates/config_edit.html:444
 #, fuzzy
 msgid "Test Connection"
 msgstr "Помилка зʼєднання"
 
-#: cps/templates/config_edit.html:452
+#: cps/templates/config_edit.html:453
 #, fuzzy
 msgid "OAuth Scopes"
 msgstr "Налаштування OAuth"
 
-#: cps/templates/config_edit.html:454
+#: cps/templates/config_edit.html:455
 msgid "Space-separated list of OAuth scopes"
 msgstr ""
 
-#: cps/templates/config_edit.html:459
+#: cps/templates/config_edit.html:460
 msgid "OAuth Redirect Host"
 msgstr ""
 
-#: cps/templates/config_edit.html:462
+#: cps/templates/config_edit.html:463
 msgid ""
 "Set a consistent hostname for OAuth redirects to prevent \"invalid redirect "
 "URI\" errors. Include protocol (https://). Leave empty to use automatic "
 "detection."
 msgstr ""
 
-#: cps/templates/config_edit.html:464
+#: cps/templates/config_edit.html:465
 msgid ""
 "Required if: accessing via multiple hostnames, behind reverse proxy, or "
 "getting \"invalid redirect URI\" errors."
 msgstr ""
 
-#: cps/templates/config_edit.html:469
+#: cps/templates/config_edit.html:470
 msgid "OAuth Client Id"
 msgstr ""
 
-#: cps/templates/config_edit.html:473
+#: cps/templates/config_edit.html:474
 msgid "OAuth Client Secret"
 msgstr ""
 
-#: cps/templates/config_edit.html:478
+#: cps/templates/config_edit.html:479
 #, fuzzy
 msgid "Field Mapping Configuration"
 msgstr "Переглянути налаштування"
 
-#: cps/templates/config_edit.html:480
+#: cps/templates/config_edit.html:481
 #, fuzzy
 msgid "Username Field"
 msgstr "Ім'я користувача"
 
-#: cps/templates/config_edit.html:482
+#: cps/templates/config_edit.html:483
 msgid "JWT field to extract username from"
 msgstr ""
 
-#: cps/templates/config_edit.html:485
+#: cps/templates/config_edit.html:486
 #, fuzzy
 msgid "Email Field"
 msgstr "Відправник"
 
-#: cps/templates/config_edit.html:487
+#: cps/templates/config_edit.html:488
 msgid "JWT field to extract email from"
 msgstr ""
 
-#: cps/templates/config_edit.html:490
+#: cps/templates/config_edit.html:491
 msgid "OAuth group for Admin"
 msgstr ""
 
-#: cps/templates/config_edit.html:492
+#: cps/templates/config_edit.html:493
 msgid ""
 "Name of the OAuth group that grants admin privileges. Leave empty to disable "
 "group-based admin management, or use the global setting in Security Settings "
 "for more control."
 msgstr ""
 
-#: cps/templates/config_edit.html:495
+#: cps/templates/config_edit.html:496
 msgid "Login Button Text"
 msgstr ""
 
-#: cps/templates/config_edit.html:501
+#: cps/templates/config_edit.html:502
 #, python-format
 msgid "Obtain %(provider)s OAuth Credential"
 msgstr ""
 
-#: cps/templates/config_edit.html:504
+#: cps/templates/config_edit.html:505
 #, python-format
 msgid "%(provider)s OAuth Client Id"
 msgstr ""
 
-#: cps/templates/config_edit.html:508
+#: cps/templates/config_edit.html:509
 #, python-format
 msgid "%(provider)s OAuth Client Secret"
 msgstr ""
 
-#: cps/templates/config_edit.html:519
+#: cps/templates/config_edit.html:520
 #, fuzzy
 msgid "External binaries"
 msgstr "Зовнішній порт"
 
-#: cps/templates/config_edit.html:520
+#: cps/templates/config_edit.html:521
 msgid "Path to Calibre Binaries"
 msgstr ""
 
-#: cps/templates/config_edit.html:528
+#: cps/templates/config_edit.html:529
 msgid "Calibre E-Book Converter Settings"
 msgstr ""
 
-#: cps/templates/config_edit.html:531
+#: cps/templates/config_edit.html:532
 msgid "Path to Kepubify E-Book Converter"
 msgstr ""
 
-#: cps/templates/config_edit.html:539
+#: cps/templates/config_edit.html:540
 #, fuzzy
 msgid "Location of Unrar binary"
 msgstr "Розташування БД Calibre"
 
-#: cps/templates/config_edit.html:550
+#: cps/templates/config_edit.html:551
 #, fuzzy
 msgid "Security Settings"
 msgstr "Налаштування OAuth"
 
-#: cps/templates/config_edit.html:553
+#: cps/templates/config_edit.html:554
 msgid "Disable Standard Login (Username/Password)"
 msgstr ""
 
-#: cps/templates/config_edit.html:554
+#: cps/templates/config_edit.html:555
 msgid ""
 "Hides the standard login form. Users must log in via OAuth or LDAP. Ensure "
 "you have a working alternative login method before enabling."
 msgstr ""
 
-#: cps/templates/config_edit.html:558
+#: cps/templates/config_edit.html:559
 msgid "Enable OAuth Group-Based Admin Role Management"
 msgstr ""
 
-#: cps/templates/config_edit.html:559
+#: cps/templates/config_edit.html:560
 msgid ""
 "When enabled, admin privileges are automatically granted or revoked based on "
 "OAuth group membership. Disable this to manually manage admin roles in the "
@@ -4035,60 +4079,60 @@ msgid ""
 "assignments."
 msgstr ""
 
-#: cps/templates/config_edit.html:563
+#: cps/templates/config_edit.html:564
 msgid "Limit failed login attempts"
 msgstr ""
 
-#: cps/templates/config_edit.html:567
+#: cps/templates/config_edit.html:568
 msgid "Configure Backend for Limiter"
 msgstr ""
 
-#: cps/templates/config_edit.html:571
+#: cps/templates/config_edit.html:572
 msgid "Options for Limiter Backend"
 msgstr ""
 
-#: cps/templates/config_edit.html:577
+#: cps/templates/config_edit.html:578
 msgid "Check if file extensions matches file content on upload"
 msgstr ""
 
-#: cps/templates/config_edit.html:580
+#: cps/templates/config_edit.html:581
 msgid "Session protection"
 msgstr ""
 
-#: cps/templates/config_edit.html:582
+#: cps/templates/config_edit.html:583
 msgid "Basic"
 msgstr ""
 
-#: cps/templates/config_edit.html:583
+#: cps/templates/config_edit.html:584
 msgid "Strong"
 msgstr ""
 
-#: cps/templates/config_edit.html:588
+#: cps/templates/config_edit.html:589
 #, fuzzy
 msgid "User Password policy"
 msgstr "Скинути пароль користувача"
 
-#: cps/templates/config_edit.html:592
+#: cps/templates/config_edit.html:593
 msgid "Minimum password length"
 msgstr ""
 
-#: cps/templates/config_edit.html:597
+#: cps/templates/config_edit.html:598
 msgid "Enforce number"
 msgstr ""
 
-#: cps/templates/config_edit.html:601
+#: cps/templates/config_edit.html:602
 msgid "Enforce lowercase characters"
 msgstr ""
 
-#: cps/templates/config_edit.html:605
+#: cps/templates/config_edit.html:606
 msgid "Enforce uppercase characters"
 msgstr ""
 
-#: cps/templates/config_edit.html:609
+#: cps/templates/config_edit.html:610
 msgid "Enforce characters (needed For Chinese/Japanese/Korean Characters)"
 msgstr ""
 
-#: cps/templates/config_edit.html:613
+#: cps/templates/config_edit.html:614
 msgid "Enforce special characters"
 msgstr ""
 
@@ -4292,14 +4336,6 @@ msgstr ""
 msgid "Schedule 15m"
 msgstr ""
 
-#: cps/templates/cwa_convert_library.html:100
-msgid "Convert Library scheduled successfully"
-msgstr ""
-
-#: cps/templates/cwa_convert_library.html:103
-msgid "Error scheduling Convert Library"
-msgstr ""
-
 #: cps/templates/cwa_epub_fixer.html:22
 msgid "Run on a single book"
 msgstr ""
@@ -4313,41 +4349,32 @@ msgstr ""
 msgid "Run on selected book"
 msgstr "Архівні книжки"
 
-#: cps/templates/cwa_epub_fixer.html:120
-#, fuzzy
-msgid "EPUB Fixer scheduled successfully"
-msgstr "{} користувачі видалені успішно"
-
-#: cps/templates/cwa_epub_fixer.html:123
-msgid "Error scheduling EPUB Fixer"
-msgstr ""
-
-#: cps/templates/cwa_epub_fixer.html:132
+#: cps/templates/cwa_epub_fixer.html:111
 #, fuzzy
 msgid "No matches found"
 msgstr "Результати для:"
 
-#: cps/templates/cwa_epub_fixer.html:167
+#: cps/templates/cwa_epub_fixer.html:146
 #, fuzzy
 msgid "Enter a search term"
 msgstr "Виберіть ім'я користувача"
 
-#: cps/templates/cwa_epub_fixer.html:175
+#: cps/templates/cwa_epub_fixer.html:154
 #, fuzzy
 msgid "Failed to search library"
 msgstr "У бібліотеці"
 
-#: cps/templates/cwa_epub_fixer.html:182
+#: cps/templates/cwa_epub_fixer.html:161
 #, fuzzy
 msgid "Select a book first"
 msgstr "створити книжкову полицю"
 
-#: cps/templates/cwa_epub_fixer.html:195
+#: cps/templates/cwa_epub_fixer.html:174
 #, fuzzy
 msgid "EPUB Fixer started for selected book"
 msgstr "Архівні книжки"
 
-#: cps/templates/cwa_epub_fixer.html:200
+#: cps/templates/cwa_epub_fixer.html:179
 msgid "Error starting EPUB Fixer"
 msgstr ""
 
@@ -5340,8 +5367,8 @@ msgstr "Додати на книжкову полицю"
 
 #: cps/templates/detail.html:590 cps/templates/detail.html:612
 #: cps/templates/detail.html:765 cps/templates/detail.html:1251
-#: cps/templates/feed.xml:83 cps/templates/feed.xml:85
-#: cps/templates/layout.html:314 cps/templates/layout.html:323
+#: cps/templates/feed.xml:88 cps/templates/feed.xml:90
+#: cps/templates/layout.html:315 cps/templates/layout.html:324
 #: cps/templates/listenmp3.html:201 cps/templates/listenmp3.html:218
 #: cps/templates/search.html:22
 msgid "(Public)"
@@ -5734,7 +5761,7 @@ msgstr "Обмеження розміру вкладення"
 msgid "Save and Send Test Email"
 msgstr "Kindle"
 
-#: cps/templates/email_edit.html:70 cps/templates/layout.html:93
+#: cps/templates/email_edit.html:70 cps/templates/layout.html:94
 #: cps/templates/shelf_order.html:42 cps/templates/user_table.html:175
 msgid "Back"
 msgstr "Назад"
@@ -5756,11 +5783,11 @@ msgstr "Введіть домен"
 msgid "Denied Domains (Blacklist)"
 msgstr "Заборонені домени (Чорний список)"
 
-#: cps/templates/feed.xml:22 cps/templates/layout.html:357
+#: cps/templates/feed.xml:22 cps/templates/layout.html:365
 msgid "Next"
 msgstr "Далі"
 
-#: cps/templates/feed.xml:83
+#: cps/templates/feed.xml:88
 msgid "(Magic)"
 msgstr ""
 
@@ -6028,111 +6055,109 @@ msgstr "Налаштування"
 msgid "Download is available after enabling KOReader Sync in CWA Settings."
 msgstr ""
 
-#: cps/templates/layout.html:93 cps/templates/login.html:51
+#: cps/templates/layout.html:94
 msgid "Home"
 msgstr ""
 
-#: cps/templates/layout.html:100
+#: cps/templates/layout.html:101
 msgid "Toggle Navigation"
 msgstr "Включити навігацію"
 
-#: cps/templates/layout.html:115
+#: cps/templates/layout.html:116
 #, fuzzy
 msgid "Search Library"
 msgstr "У бібліотеці"
 
-#: cps/templates/layout.html:133 cps/templates/layout.html:170
+#: cps/templates/layout.html:134 cps/templates/layout.html:171
 #: cps/templates/user_edit.html:305 cps/templates/user_edit.html:307
 msgid "Account"
 msgstr ""
 
-#: cps/templates/layout.html:139 cps/templates/layout.html:172
+#: cps/templates/layout.html:140 cps/templates/layout.html:173
 msgid "Logout"
 msgstr "Вийти"
 
-#: cps/templates/layout.html:147
-#, fuzzy
+#: cps/templates/layout.html:148
 msgid "Switch Theme"
-msgstr "Стандартна тема"
+msgstr "Змінити тему"
 
-#: cps/templates/layout.html:166 cps/templates/read.html:78
+#: cps/templates/layout.html:167 cps/templates/read.html:79
 #: cps/templates/readcbr.html:70 cps/templates/readcbr.html:96
-#, fuzzy
 msgid "Settings"
 msgstr "Налаштування"
 
-#: cps/templates/layout.html:168
+#: cps/templates/layout.html:169
 #, fuzzy
 msgid "Refresh Library"
 msgstr "Серій в цій бібліотеці"
 
-#: cps/templates/layout.html:209
+#: cps/templates/layout.html:210
 msgid "See Changelog"
 msgstr ""
 
-#: cps/templates/layout.html:219
+#: cps/templates/layout.html:220
 #, fuzzy
 msgid "Open Duplicates"
 msgstr "Видалити книгу"
 
-#: cps/templates/layout.html:241
+#: cps/templates/layout.html:242
 msgid "Contribute here!"
 msgstr ""
 
-#: cps/templates/layout.html:284
+#: cps/templates/layout.html:285
 #, fuzzy
 msgid "Please do not refresh the page"
 msgstr "Встановлення оновлень, будь-ласка, не оновлюйте сторінку"
 
-#: cps/templates/layout.html:294
+#: cps/templates/layout.html:295
 msgid "Browse"
 msgstr "Перегляд"
 
-#: cps/templates/layout.html:311 cps/templates/search_form.html:88
-#, fuzzy
+#: cps/templates/layout.html:312 cps/templates/search_form.html:88
 msgid "Shelves"
-msgstr "Виключити серії"
+msgstr "Полиці"
 
-#: cps/templates/layout.html:317
-#, fuzzy
+#: cps/templates/layout.html:318
 msgid "Create Shelf"
-msgstr "створити книжкову полицю"
+msgstr "Створити книжкову полицю"
 
-#: cps/templates/layout.html:321
+#: cps/templates/layout.html:322
 msgid "Magic Shelves ✨"
 msgstr ""
 
-#: cps/templates/layout.html:330 cps/templates/stats.html:3
+#: cps/templates/layout.html:331 cps/templates/stats.html:3
 msgid "About"
 msgstr "Про програму"
 
-#: cps/templates/layout.html:342
+#: cps/templates/layout.html:343
 msgid "Previous"
 msgstr "Попередній перегляд"
 
-#: cps/templates/layout.html:369
+#: cps/templates/layout.html:354
+msgid "Go to page"
+msgstr ""
+
+#: cps/templates/layout.html:377
 msgid "Book Details"
 msgstr "Деталі"
 
-#: cps/templates/layout.html:439
-#, fuzzy
+#: cps/templates/layout.html:447
 msgid "Duplicate Books Detected"
-msgstr "Видалити книгу"
+msgstr "Виявлено дублікати книжок"
 
-#: cps/templates/layout.html:440
+#: cps/templates/layout.html:448
 msgid "You have unresolved duplicate books in your library"
 msgstr ""
 
-#: cps/templates/layout.html:445
-#, fuzzy
-msgid "Duplicate Groups Found"
-msgstr "Результати для:"
-
 #: cps/templates/layout.html:453
+msgid "Duplicate Groups Found"
+msgstr "Виявлено дублікати груп"
+
+#: cps/templates/layout.html:461
 msgid "Remind Me Later"
 msgstr ""
 
-#: cps/templates/layout.html:456
+#: cps/templates/layout.html:464
 msgid "View & Resolve Duplicates"
 msgstr ""
 
@@ -6148,35 +6173,55 @@ msgstr ""
 msgid "Read"
 msgstr "Прочитано"
 
-#: cps/templates/login.html:30
+#: cps/templates/login.html:11
 #, fuzzy
-msgid "Show Password"
-msgstr "Пароль SMTP"
+msgid "Sign in to your library"
+msgstr "Серій в цій бібліотеці"
 
-#: cps/templates/login.html:35
+#: cps/templates/login.html:34
+msgid "Show Password"
+msgstr "Показати пароль"
+
+#: cps/templates/login.html:43
 msgid "Remember Me"
 msgstr "Запам'ятати мене"
 
-#: cps/templates/login.html:41
-#, fuzzy
+#: cps/templates/login.html:46
 msgid "Forgot Password?"
-msgstr "Пароль"
+msgstr "Забули пароль?"
 
-#: cps/templates/login.html:55
+#: cps/templates/login.html:56
 #, fuzzy
-msgid ""
-"Log in with Magic\n"
-"      Link"
-msgstr "Увійдіть в систему за допомогою magic link"
+msgid "or"
+msgstr "Порт"
 
-#: cps/templates/login.html:95
+#: cps/templates/login.html:63
 #, fuzzy
 msgid "Log in with SSO"
 msgstr "Увійдіть в систему за допомогою magic link"
 
-#: cps/templates/login.html:102
+#: cps/templates/login.html:72
+#, fuzzy
+msgid "Login with GitHub"
+msgstr "Увійдіть в систему за допомогою magic link"
+
+#: cps/templates/login.html:83
+#, fuzzy
+msgid "Login with Google"
+msgstr "Увійдіть в систему за допомогою magic link"
+
+#: cps/templates/login.html:90
+#, fuzzy
+msgid "Log in with Magic Link"
+msgstr "Увійдіть в систему за допомогою magic link"
+
+#: cps/templates/login.html:98
 msgid ""
 "Standard login is disabled. Please use one of the alternative login methods."
+msgstr ""
+
+#: cps/templates/login.html:109
+msgid "Continue as guest"
 msgstr ""
 
 #: cps/templates/logviewer.html:6
@@ -6200,9 +6245,8 @@ msgid "Download Calibre-Web Log"
 msgstr ""
 
 #: cps/templates/logviewer.html:21
-#, fuzzy
 msgid "Download Access Log"
-msgstr "Завантаження"
+msgstr "Завантаження історії доступу"
 
 #: cps/templates/magic_shelf_edit.html:332
 msgid "System Template"
@@ -6281,9 +6325,8 @@ msgid "type"
 msgstr ""
 
 #: cps/templates/modal_dialogs.html:83
-#, fuzzy
 msgid "name"
-msgstr "Ім'я користувача"
+msgstr "ім'я"
 
 #: cps/templates/modal_dialogs.html:84
 msgid "size"
@@ -6295,14 +6338,12 @@ msgid "Parent Directory"
 msgstr "Папка Calibre DB"
 
 #: cps/templates/modal_dialogs.html:98
-#, fuzzy
 msgid "Select"
-msgstr "Обрати..."
+msgstr "Обрати"
 
 #: cps/templates/modal_dialogs.html:134 cps/templates/tasks.html:93
-#, fuzzy
 msgid "Ok"
-msgstr "Книга"
+msgstr "Так"
 
 #: cps/templates/osd.xml:5
 #, fuzzy
@@ -6310,99 +6351,90 @@ msgid "Calibre-Web Automated eBook Catalog"
 msgstr "Зберегти налаштування і відправити тестове повідомлення"
 
 #: cps/templates/read.html:7
-#, fuzzy
 msgid "epub Reader"
-msgstr "Засіб для читання txt-файлів"
+msgstr "засіб для читання EPUB"
 
-#: cps/templates/read.html:84 cps/templates/readcbr.html:104
-#, fuzzy
+#: cps/templates/read.html:85 cps/templates/readcbr.html:104
 msgid "Light"
-msgstr "Висота"
+msgstr "Ясний"
 
-#: cps/templates/read.html:86 cps/templates/readcbr.html:105
+#: cps/templates/read.html:87 cps/templates/readcbr.html:105
 msgid "Dark"
 msgstr ""
 
-#: cps/templates/read.html:88
+#: cps/templates/read.html:89
 msgid "Sepia"
 msgstr ""
 
-#: cps/templates/read.html:90
-#, fuzzy
+#: cps/templates/read.html:91
 msgid "Black"
-msgstr "Назад"
+msgstr "Чорний"
 
-#: cps/templates/read.html:95
+#: cps/templates/read.html:96
 msgid "Reflow text when sidebars are open."
 msgstr "Переформатувати текст, коли відкриті бічні панелі."
 
-#: cps/templates/read.html:100
+#: cps/templates/read.html:101
 msgid "Font Sizes"
 msgstr ""
 
-#: cps/templates/read.html:105
+#: cps/templates/read.html:106
 msgid "Font"
 msgstr ""
 
-#: cps/templates/read.html:106
-#, fuzzy
-msgid "Default"
-msgstr "Видалити"
-
 #: cps/templates/read.html:107
+msgid "Default"
+msgstr "За замовчуванням"
+
+#: cps/templates/read.html:108
 msgid "Yahei"
 msgstr ""
 
-#: cps/templates/read.html:108
+#: cps/templates/read.html:109
 msgid "SimSun"
 msgstr ""
 
-#: cps/templates/read.html:109
+#: cps/templates/read.html:110
 #, fuzzy
 msgid "KaiTi"
 msgstr "Очікує"
 
-#: cps/templates/read.html:110
-#, fuzzy
+#: cps/templates/read.html:111
 msgid "Arial"
-msgstr "Вертикально"
+msgstr "Arial"
 
-#: cps/templates/read.html:113
+#: cps/templates/read.html:114
 #, fuzzy
 msgid "Spread"
 msgstr "Прочитано"
 
-#: cps/templates/read.html:114
+#: cps/templates/read.html:115
 msgid "Two columns"
 msgstr ""
 
-#: cps/templates/read.html:115
+#: cps/templates/read.html:116
 msgid "One column"
 msgstr ""
 
 #: cps/templates/readcbr.html:8
-#, fuzzy
 msgid "Comic Reader"
-msgstr "Засіб для читання txt-файлів"
+msgstr "Засіб для читання Коміксів"
 
 #: cps/templates/readcbr.html:75
 msgid "Keyboard Shortcuts"
 msgstr ""
 
 #: cps/templates/readcbr.html:78
-#, fuzzy
 msgid "Previous Page"
-msgstr "Попередній перегляд"
+msgstr "Попередня сторінка"
 
 #: cps/templates/readcbr.html:79 cps/templates/readcbr.html:159
-#, fuzzy
 msgid "Next Page"
-msgstr "Далі"
+msgstr "Наступна сторінка"
 
 #: cps/templates/readcbr.html:80
-#, fuzzy
 msgid "Single Page Display"
-msgstr "Сторінка адміністратора"
+msgstr "Показувати одну сторінку"
 
 #: cps/templates/readcbr.html:81
 msgid "Long Strip Display"
@@ -6425,14 +6457,12 @@ msgid "Scale to Native"
 msgstr ""
 
 #: cps/templates/readcbr.html:86
-#, fuzzy
 msgid "Rotate Right"
-msgstr "Повернути"
+msgstr "Повернути вправо"
 
 #: cps/templates/readcbr.html:87
-#, fuzzy
 msgid "Rotate Left"
-msgstr "Повернути"
+msgstr "Повернути вліво"
 
 #: cps/templates/readcbr.html:88
 msgid "Flip Image"
@@ -6447,18 +6477,16 @@ msgid "Display"
 msgstr ""
 
 #: cps/templates/readcbr.html:113
-#, fuzzy
 msgid "Single Page"
-msgstr "Сторінка адміністратора"
+msgstr "Одна сторінка"
 
 #: cps/templates/readcbr.html:114
 msgid "Long Strip"
 msgstr ""
 
 #: cps/templates/readcbr.html:119
-#, fuzzy
 msgid "Scale"
-msgstr "Локалізація"
+msgstr "Масштаб"
 
 #: cps/templates/readcbr.html:122
 msgid "Best"
@@ -6493,9 +6521,8 @@ msgid "Vertical"
 msgstr "Вертикально"
 
 #: cps/templates/readcbr.html:150
-#, fuzzy
 msgid "Direction"
-msgstr "Опис"
+msgstr "Напрямок"
 
 #: cps/templates/readcbr.html:153
 msgid "Left to Right"
@@ -6510,9 +6537,8 @@ msgid "Reset to Top"
 msgstr ""
 
 #: cps/templates/readcbr.html:163
-#, fuzzy
 msgid "Remember Position"
-msgstr "Запам'ятати мене"
+msgstr "Запам'ятати позицію"
 
 #: cps/templates/readcbr.html:168
 msgid "Scrollbar"
@@ -6527,19 +6553,16 @@ msgid "Hide"
 msgstr "Сховати"
 
 #: cps/templates/readdjvu.html:5
-#, fuzzy
 msgid "DJVU Reader"
-msgstr "Засіб для читання txt-файлів"
+msgstr "Засіб для читання DJVU файлів"
 
 #: cps/templates/readpdf.html:32
-#, fuzzy
 msgid "PDF Reader"
-msgstr "Засіб для читання txt-файлів"
+msgstr "Засіб для читання PDF файлів"
 
 #: cps/templates/readtxt.html:6
-#, fuzzy
 msgid "txt Reader"
-msgstr "Засіб для читання txt-файлів"
+msgstr "засіб для читання txt-файлів"
 
 #: cps/templates/register.html:4
 msgid "Register New Account"
@@ -6580,14 +6603,12 @@ msgid "Generate Series Cover Thumbnails"
 msgstr ""
 
 #: cps/templates/search.html:6
-#, fuzzy
 msgid "No Results Found"
-msgstr "Результати для:"
+msgstr "Результати не знайдено"
 
 #: cps/templates/search.html:7
-#, fuzzy
 msgid "Search Term:"
-msgstr "Помилка пошуку!"
+msgstr "Слова для пошуку:"
 
 #: cps/templates/search.html:9
 msgid "Results for:"
@@ -6602,9 +6623,8 @@ msgid "Published Date To"
 msgstr "Дата публікації до"
 
 #: cps/templates/search_form.html:42
-#, fuzzy
 msgid "Read Status"
-msgstr "Статус"
+msgstr "Статус читання"
 
 #: cps/templates/search_form.html:44 cps/templates/search_form.html:165
 msgid "Any"
@@ -6623,9 +6643,8 @@ msgid "Exclude Series"
 msgstr "Виключити серії"
 
 #: cps/templates/search_form.html:96
-#, fuzzy
 msgid "Exclude Shelves"
-msgstr "Виключити серії"
+msgstr "Видалити Полиці"
 
 #: cps/templates/search_form.html:116
 msgid "Exclude Languages"
@@ -6636,19 +6655,16 @@ msgid "Extensions"
 msgstr "Розширення"
 
 #: cps/templates/search_form.html:135
-#, fuzzy
 msgid "Exclude Extensions"
-msgstr "Розширення"
+msgstr "Видалити Розширення"
 
 #: cps/templates/search_form.html:145
-#, fuzzy
 msgid "Rating Above"
-msgstr "Рейтинг: Відсутній"
+msgstr "Рейтинг вище"
 
 #: cps/templates/search_form.html:149
-#, fuzzy
 msgid "Rating Below"
-msgstr "Рейтинг: Відсутній"
+msgstr "Рейтинг нижче"
 
 #: cps/templates/search_form.html:175 cps/templates/search_form.html:187
 #: cps/templates/search_form.html:201
@@ -6690,7 +6706,7 @@ msgstr ""
 
 #: cps/templates/shelf_edit.html:14
 msgid "Share with Everyone"
-msgstr "зробити книжкову полицю доступною для всіх?"
+msgstr "Доступ для всіх"
 
 #: cps/templates/shelf_edit.html:21
 msgid "Sync this shelf with Kobo device"
@@ -6701,9 +6717,8 @@ msgid "Drag to Rearrange Order"
 msgstr "Перетягніть для змінення порядку"
 
 #: cps/templates/shelf_order.html:33
-#, fuzzy
 msgid "Hidden Book"
-msgstr "Популярні книги"
+msgstr "Книжка захована"
 
 #: cps/templates/stats.html:7
 msgid "Library Statistics"
@@ -6759,13 +6774,11 @@ msgid "Run Time"
 msgstr "Тривалість"
 
 #: cps/templates/tasks.html:20
-#, fuzzy
 msgid "Message"
-msgstr "Обʼєднати"
+msgstr "Повідомлення"
 
 #: cps/templates/tasks.html:22 cps/templates/tasks.html:46
 #: cps/templates/tasks.html:68
-#, fuzzy
 msgid "Actions"
 msgstr "Дії"
 
@@ -6778,9 +6791,8 @@ msgid "Scheduled Time"
 msgstr ""
 
 #: cps/templates/tasks.html:45 cps/templates/tasks.html:67
-#, fuzzy
 msgid "State"
-msgstr "Повернути"
+msgstr "Статус"
 
 #: cps/templates/tasks.html:50
 msgid ""
@@ -6814,23 +6826,20 @@ msgid ""
 msgstr ""
 
 #: cps/templates/tasks.html:192
-#, fuzzy
 msgid "Scheduled item cancelled successfully"
-msgstr "{} користувачі видалені успішно"
+msgstr "Запланований елемент видалений успішно"
 
 #: cps/templates/tasks.html:197
 msgid "Error cancelling scheduled item"
 msgstr ""
 
 #: cps/templates/user_edit.html:173
-#, fuzzy
 msgid "Your Profile"
-msgstr "Ваш email-адрес"
+msgstr "Ваш профіль"
 
 #: cps/templates/user_edit.html:173
-#, fuzzy
 msgid "User Settings"
-msgstr "Налаштування"
+msgstr "Налаштування Користувача"
 
 #: cps/templates/user_edit.html:181
 msgid "Account Information"
@@ -6846,14 +6855,12 @@ msgid "Reset user Password"
 msgstr "Скинути пароль користувача"
 
 #: cps/templates/user_edit.html:212
-#, fuzzy
 msgid "eReader Configuration"
-msgstr "Налаштування серверу"
+msgstr "Налаштування eReader"
 
 #: cps/templates/user_edit.html:215
-#, fuzzy
 msgid "Send to eReader Email Address"
-msgstr "Kindle"
+msgstr "Вислати на email eReader'а"
 
 #: cps/templates/user_edit.html:216
 msgid "Use comma to separate multiple addresses"
@@ -6897,9 +6904,8 @@ msgid "Language & Theme Preferences"
 msgstr ""
 
 #: cps/templates/user_edit.html:252
-#, fuzzy
 msgid "Interface Language"
-msgstr "Виключити мови"
+msgstr "Мова інтерфейса"
 
 #: cps/templates/user_edit.html:261 cps/templates/user_edit.html:283
 msgid "Language of Books"
@@ -6910,9 +6916,8 @@ msgid "Filter the library to only show books in a specific language."
 msgstr ""
 
 #: cps/templates/user_edit.html:280
-#, fuzzy
 msgid "Book Language Filter"
-msgstr "Показувати книги на мовах"
+msgstr "Фільтр мов книжок"
 
 #: cps/templates/user_edit.html:298
 msgid "OAuth & API Integrations"
@@ -7094,53 +7099,44 @@ msgid "Remove Selections"
 msgstr ""
 
 #: cps/templates/user_table.html:131
-#, fuzzy
 msgid "Edit User"
-msgstr "Керування сервером"
+msgstr "Редагувати Користувача"
 
 #: cps/templates/user_table.html:134
-#, fuzzy
 msgid "Enter Username"
-msgstr "Виберіть ім'я користувача"
+msgstr "Вкажіть ім'я Користувача"
 
 #: cps/templates/user_table.html:135
-#, fuzzy
 msgid "Enter Email"
-msgstr "Kindle"
+msgstr "Вкажіть email"
 
 #: cps/templates/user_table.html:136
-#, fuzzy
 msgid "Enter eReader Email"
-msgstr "Kindle"
+msgstr "Вкажіть email eReader'а"
 
 #: cps/templates/user_table.html:136
-#, fuzzy
 msgid "eReader Email"
-msgstr "Kindle"
+msgstr "email eReader'а"
 
 #: cps/templates/user_table.html:137
-#, fuzzy
 msgid "Enter eReader Email Subject"
-msgstr "Kindle"
+msgstr "Вкажіть тему для email eReader'а"
 
 #: cps/templates/user_table.html:137
-#, fuzzy
 msgid "eReader Email Subject"
-msgstr "Kindle"
+msgstr "тема для email eReader'а"
 
 #: cps/templates/user_table.html:138
 msgid "Locale"
 msgstr "Локалізація"
 
 #: cps/templates/user_table.html:139
-#, fuzzy
 msgid "Visible Book Languages"
-msgstr "Показувати книги на мовах"
+msgstr "Мови, в яких доступні книги"
 
 #: cps/templates/user_table.html:140
-#, fuzzy
 msgid "Edit Allowed Tags"
-msgstr "Дозволені теги"
+msgstr "Редагувати дозволені теги"
 
 #: cps/templates/user_table.html:140
 msgid "Allowed Tags"
@@ -7159,31 +7155,26 @@ msgid "Edit Allowed Column Values"
 msgstr ""
 
 #: cps/templates/user_table.html:142
-#, fuzzy
 msgid "Allowed Column Values"
-msgstr "Дозволені теги"
+msgstr "Дозволені значення стовпців"
 
 #: cps/templates/user_table.html:143
-#, fuzzy
 msgid "Edit Denied Column Values"
-msgstr "Змінити заборонені теги"
+msgstr "Змінити недопустимі значення стовпців"
 
 #: cps/templates/user_table.html:143
-#, fuzzy
 msgid "Denied Column Values"
-msgstr "Заборонені домени (Чорний список)"
+msgstr "Недопустимі значення стовпців"
 
 #: cps/templates/user_table.html:145
-#, fuzzy
 msgid "Change Password"
-msgstr "Дозволити зміну пароля"
+msgstr "Змінити парол"
 
 #: cps/templates/user_table.html:148
 msgid "View"
 msgstr "Показати"
 
 #: cps/templates/user_table.html:151
-#, fuzzy
 msgid "Edit Public Shelves"
 msgstr "Змінити книжкову полицю"
 
@@ -7192,13 +7183,12 @@ msgid "Sync selected Shelves with Kobo"
 msgstr ""
 
 #: cps/templates/user_table.html:157
-#, fuzzy
 msgid "Show Read/Unread Section"
-msgstr "Показувати вибір серії"
+msgstr "Показати розділ Прочитані/Непрочитані"
 
 #, fuzzy
-#~ msgid "Cancel Scan"
-#~ msgstr "Скасувати"
+#~ msgid "EPUB Fixer scheduled successfully"
+#~ msgstr "{} користувачі видалені успішно"
 
 #~ msgid "Standard Theme"
 #~ msgstr "Стандартна тема"
@@ -7224,15 +7214,35 @@ msgstr "Показувати вибір серії"
 #~ msgid "Books ordered by Author"
 #~ msgstr "Книги відсортовані за автором"
 
-#, fuzzy
-#~ msgid "Books ordered by publisher"
-#~ msgstr "Книги відсортовані за автором"
-
 #~ msgid "Books ordered by category"
 #~ msgstr "Книги відсортовані за категоріями"
 
 #~ msgid "Books ordered by series"
 #~ msgstr "Книги відсортовані за серією"
+
+#, python-format
+#~ msgid "%(name)s's Profile"
+#~ msgstr "Профіль %(name)s"
+
+#~ msgid "Ratings list"
+#~ msgstr "Список рейтингів"
+
+#~ msgid "Users"
+#~ msgstr "Список користувачів"
+
+#~ msgid "Configuration"
+#~ msgstr "Налаштування сервера"
+
+#~ msgid "Click the cover to load metadata to the form"
+#~ msgstr "Натисніть на обкладинку, щоб отримати метадані"
+
+#, fuzzy
+#~ msgid "Cancel Scan"
+#~ msgstr "Скасувати"
+
+#, fuzzy
+#~ msgid "Books ordered by publisher"
+#~ msgstr "Книги відсортовані за автором"
 
 #, fuzzy
 #~ msgid "Books ordered by Languages"
@@ -7254,13 +7264,6 @@ msgstr "Показувати вибір серії"
 #~ msgid "Connection successful!"
 #~ msgstr "Помилка зʼєднання"
 
-#, python-format
-#~ msgid "%(name)s's Profile"
-#~ msgstr "Профіль %(name)s"
-
-#~ msgid "Ratings list"
-#~ msgstr "Список рейтингів"
-
 #, fuzzy
 #~ msgid "Mark Book as Read or Unread"
 #~ msgstr "Відмітити як не прочитане"
@@ -7276,12 +7279,3 @@ msgstr "Показувати вибір серії"
 #, fuzzy
 #~ msgid "Repeat for confirmation"
 #~ msgstr "Особливі налаштування"
-
-#~ msgid "Users"
-#~ msgstr "Список користувачів"
-
-#~ msgid "Configuration"
-#~ msgstr "Налаштування сервера"
-
-#~ msgid "Click the cover to load metadata to the form"
-#~ msgstr "Натисніть на обкладинку, щоб отримати метадані"

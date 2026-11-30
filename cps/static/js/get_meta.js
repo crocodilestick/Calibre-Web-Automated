@@ -93,7 +93,7 @@ $(function () {
     if (presentArray.length === 1 && presentArray[0] === "") {
       presentArray = [];
     }
-    $.each(book[attribute_name], function (i, el) {
+    $.each(book[attribute_name] || [], function (i, el) {
       if ($.inArray(el, presentArray) === -1) presentArray.push(el);
     });
     return presentArray;
@@ -106,10 +106,12 @@ $(function () {
       )
     );
     if (updateItems.description) {
+      var description = book.description || "";
       if (typeof tinymce !== "undefined" && tinymce.get("comments")) {
-        tinymce.get("comments").setContent(book.description);
+        tinymce.get("comments").setContent(description);
+        tinymce.get("comments").save();
       } else {
-        $("#comments").val(book.description);
+        $("#comments").val(description);
       }
     }
     if (updateItems.tags) {
@@ -151,7 +153,7 @@ $(function () {
       $("#series_index").val(book.series_index);
     }
     if (typeof book.identifiers !== "undefined") {
-      selectedIdentifiers = Object.keys(book.identifiers)
+      selectedIdentifiers = Object.keys(book.identifiers || {})
         .filter((key) => updateItems[key])
         .reduce((result, key) => {
           result[key] = book.identifiers[key];
@@ -238,7 +240,10 @@ $(function () {
       $.ajax({
         url: getPath() + "/metadata/search",
         type: "POST",
-        data: { query: keyword },
+        data: {
+          query: keyword,
+          'csrf_token': $('input[name="csrf_token"]').val()
+        },
         dataType: "json",
         success: function success(data) {
           if (data.length) {

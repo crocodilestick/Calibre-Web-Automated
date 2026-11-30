@@ -167,7 +167,22 @@ class TaskEmail(CalibreTask):
             elif hasattr(e, "message"):
                 text = e.message
             elif hasattr(e, "args"):
-                text = '\n'.join(e.args)
+                if isinstance(e, smtplib.SMTPRecipientsRefused):
+                    refused = []
+                    for recipient, status in e.recipients.items():
+                        code, msg = status
+                        if isinstance(msg, bytes):
+                            msg = msg.decode('utf-8', errors='ignore')
+                        refused.append(f"{recipient}: {code} {msg}")
+                    text = ", ".join(refused)
+                else:
+                    processed_args = []
+                    for arg in e.args:
+                        if isinstance(arg, bytes):
+                            processed_args.append(arg.decode('utf-8', errors='ignore'))
+                        else:
+                            processed_args.append(str(arg))
+                    text = '\n'.join(processed_args)
             else:
                 text = ''
             self._handleError('Smtplib Error sending e-mail: {}'.format(text))
@@ -259,10 +274,15 @@ class TaskEmail(CalibreTask):
             try:
                 if config.config_binariesdir and config.config_embed_metadata:
                     data_path, data_file = do_calibre_export(self.book_id, extension)
-                    datafile = os.path.join(data_path, data_file + "." + extension)
+                    if data_path and data_file:
+                        export_file = os.path.join(data_path, data_file + "." + extension)
+                        if os.path.isfile(export_file):
+                            datafile = export_file
+                        else:
+                            log.warning('Metadata export produced no file, sending without embedded metadata')
                 with open(datafile, 'rb') as file_:
                     data = file_.read()
-                if config.config_binariesdir and config.config_embed_metadata:
+                if config.config_binariesdir and config.config_embed_metadata and datafile != os.path.join(calibre_path, book_path, filename):
                     os.remove(datafile)
             except IOError as e:
                 log.error_or_exception(e, stacklevel=3)

@@ -718,7 +718,13 @@ def get_database_stats():
 @opds.route("/opds/cover/<book_id>")
 @requires_basic_auth_if_no_ano
 def feed_get_cover(book_id):
-    return get_book_cover(book_id)
+    # feed.xml / json.txt link every book's cover AND thumbnail rel to this one
+    # route, and it's used for every book in every catalog page (i.e. mostly
+    # list/grid browsing, not single-cover detail views) -- MEDIUM is truthy
+    # (so it already hits the cache/on-demand generation in
+    # get_book_cover_internal) and keeps per-book cost down for that common
+    # case, while still being plenty for the occasional single-cover view.
+    return get_book_cover(book_id, constants.COVER_THUMBNAIL_MEDIUM)
 
 
 @opds.route("/opds/readbooks")
@@ -767,8 +773,7 @@ def feed_search(term):
 
 
 def render_xml_template(*args, **kwargs):
-    # ToDo: return time in current timezone similar to %z
-    currtime = datetime.datetime.now().strftime("%Y-%m-%dT%H:%M:%S+00:00")
+    currtime = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%S+00:00")
     xml = render_template(current_time=currtime, instance=config.config_calibre_web_title, constants=constants.sidebar_settings, *args, **kwargs)
     response = make_response(xml)
     response.headers["Content-Type"] = "application/atom+xml; charset=utf-8"

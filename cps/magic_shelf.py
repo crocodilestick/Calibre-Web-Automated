@@ -5,9 +5,11 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # See CONTRIBUTORS for full list of authors.
 
+import re
+
 from . import db, ub, logger
 from .cw_login import current_user
-from sqlalchemy import and_, or_, not_
+from sqlalchemy import and_, or_, not_, false
 from sqlalchemy.sql.expression import func
 from sqlalchemy.exc import SQLAlchemyError
 from datetime import datetime, timedelta, timezone
@@ -165,8 +167,8 @@ SYSTEM_SHELF_TEMPLATES = {
                     'field': 'timestamp',
                     'type': 'date',
                     'input': 'text',
-                    'operator': 'greater',
-                    'value': (datetime.now(timezone.utc) - timedelta(days=30)).strftime('%Y-%m-%d')
+                    'operator': 'newer_than',
+                    'value': '30'
                 }
             ]
         }
@@ -207,9 +209,25 @@ SYSTEM_SHELF_TEMPLATES = {
     #         ]
     #     }
     # },
+    'currently_reading': {
+        'name': 'Currently Reading',
+        'icon': '📖',
+        'description': 'Books you are currently reading (synced via KOSync/Kobo)',
+        'rules': {
+            'condition': 'AND',
+            'rules': [{
+                'id': 'read_status',
+                'field': 'read_status',
+                'type': 'integer',
+                'input': 'radio',
+                'operator': 'equal',
+                'value': 2  # STATUS_IN_PROGRESS
+            }]
+        }
+    },
     'yet_to_read': {
         'name': 'Yet to Read',
-        'icon': '📖',
+        'icon': '📚',
         'description': 'Books you haven\'t read yet',
         'rules': {
             'condition': 'AND',
@@ -235,8 +253,8 @@ SYSTEM_SHELF_TEMPLATES = {
                     'field': 'pubdate',
                     'type': 'date',
                     'input': 'text',
-                    'operator': 'greater',
-                    'value': (datetime.now(timezone.utc) - timedelta(days=730)).strftime('%Y-%m-%d')
+                    'operator': 'newer_than',
+                    'value': '730'
                 }
             ]
         }
@@ -273,6 +291,7 @@ FIELD_MAP = {
     'language': (db.Languages, 'lang_code'),
     'pubdate': (db.Books, 'pubdate'),
     'timestamp': (db.Books, 'timestamp'),
+    'last_modified': (db.Books, 'last_modified'),
     'has_cover': (db.Books, 'has_cover'),
     'series_index': (db.Books, 'series_index'),
     'comments': (db.Comments, 'text'),  # Fixed: Points to actual text column, not relationship
@@ -320,6 +339,22 @@ RELATIONSHIP_MAP = {
     'language': 'languages',
     'comments': 'comments',  # For description field - requires join to Comments table
 }
+
+DATE_FIELDS = {'pubdate', 'timestamp', 'last_modified'}
+DATE_RULE_OPERATORS = {'older_than': 'less', 'newer_than': 'greater', 'equal': 'equal'}
+
+
+def resolve_date_rule_value(value):
+    """Resolve a YYYY-MM-DD date or nonnegative day count against today in UTC."""
+    if isinstance(value, bool) or not isinstance(value, (str, int)):
+        raise ValueError('Expected a date or a whole number of days')
+    value = str(value).strip()
+    if re.fullmatch(r'[0-9]+', value):
+        return (datetime.now(timezone.utc).date() - timedelta(days=int(value))).isoformat()
+    if re.fullmatch(r'[0-9]{4}-[0-9]{2}-[0-9]{2}', value):
+        return datetime.strptime(value, '%Y-%m-%d').date().isoformat()
+    raise ValueError('Expected YYYY-MM-DD or a nonnegative whole number of days')
+
 
 def build_filter_from_rule(rule, user_id=None):
     """Builds a SQLAlchemy filter condition from a single rule."""
@@ -378,33 +413,44 @@ def build_filter_from_rule(rule, user_id=None):
         if not use_custom_column:
             if user_id is not None:
                 # Fallback to built-in read status
-                # Get read books for user (STATUS_FINISHED = 1)
-                read_books = ub.session.query(ub.ReadBook).filter(
-                    ub.ReadBook.user_id == user_id, 
-                    ub.ReadBook.read_status == ub.ReadBook.STATUS_FINISHED
-                ).all()
-                read_book_ids = [rb.book_id for rb in read_books]
-                
-                operator = OPERATOR_MAP.get(operator_name)
-                if not operator:
-                    return None
-                
-                # Value is 0 (Unread) or 1 (Read)
+                # Value: 0 = Unread, 1 = Read/Finished, 2 = Currently Reading/In Progress
                 try:
-                    is_checking_read = (int(value) == 1)
+                    status_value = int(value)
                 except (ValueError, TypeError):
-                    is_checking_read = False
-                
+                    status_value = 0
+
+                if status_value == ub.ReadBook.STATUS_IN_PROGRESS:
+                    # Currently reading: match STATUS_IN_PROGRESS
+                    matching_books = ub.session.query(ub.ReadBook).filter(
+                        ub.ReadBook.user_id == user_id,
+                        ub.ReadBook.read_status == ub.ReadBook.STATUS_IN_PROGRESS
+                    ).all()
+                elif status_value == ub.ReadBook.STATUS_FINISHED:
+                    # Finished reading
+                    matching_books = ub.session.query(ub.ReadBook).filter(
+                        ub.ReadBook.user_id == user_id,
+                        ub.ReadBook.read_status == ub.ReadBook.STATUS_FINISHED
+                    ).all()
+                else:
+                    # Unread: books with no ReadBook entry or STATUS_UNREAD
+                    matching_books = ub.session.query(ub.ReadBook).filter(
+                        ub.ReadBook.user_id == user_id,
+                        ub.ReadBook.read_status == ub.ReadBook.STATUS_FINISHED
+                    ).all()
+
+                matching_book_ids = [rb.book_id for rb in matching_books]
+
                 if operator_name == 'equal':
-                    if is_checking_read:
-                        return db.Books.id.in_(read_book_ids)
+                    if status_value == ub.ReadBook.STATUS_UNREAD:
+                        # Unread = NOT in finished list
+                        return ~db.Books.id.in_(matching_book_ids)
                     else:
-                        return ~db.Books.id.in_(read_book_ids)
+                        return db.Books.id.in_(matching_book_ids)
                 elif operator_name == 'not_equal':
-                    if is_checking_read:
-                        return ~db.Books.id.in_(read_book_ids)
+                    if status_value == ub.ReadBook.STATUS_UNREAD:
+                        return db.Books.id.in_(matching_book_ids)
                     else:
-                        return db.Books.id.in_(read_book_ids)
+                        return ~db.Books.id.in_(matching_book_ids)
                 else:
                     return None
             else:
@@ -435,7 +481,18 @@ def build_filter_from_rule(rule, user_id=None):
         if not model:
             return None
         column = getattr(model, column_name)
-    
+
+    if field_name in DATE_FIELDS and operator_name in DATE_RULE_OPERATORS:
+        try:
+            value = resolve_date_rule_value(value)
+        except (ValueError, OverflowError) as error:
+            log.warning("Invalid magic shelf date value %r: %s", value, error)
+            # Do not silently drop an invalid rule and broaden the shelf.
+            return false()
+        # Compare calendar dates, then use the normal operator handling below.
+        column = func.date(column)
+        operator_name = DATE_RULE_OPERATORS[operator_name]
+
     operator = OPERATOR_MAP.get(operator_name)
 
     if not operator:
@@ -550,7 +607,9 @@ def get_books_for_magic_shelf(shelf_id, page=1, page_size=None, sort_order=None,
                 if created_at.tzinfo is None:
                     created_at = created_at.replace(tzinfo=timezone.utc)
                 
-                is_expired = (datetime.now(timezone.utc) - created_at) > timedelta(minutes=30)
+                now = datetime.now(timezone.utc)
+                # Day-count rules change at UTC midnight, even within the cache TTL.
+                is_expired = (now - created_at) > timedelta(minutes=30) or now.date() != created_at.date()
                 
                 if not is_expired:
                     all_ids = cache.book_ids
@@ -594,10 +653,22 @@ def get_books_for_magic_shelf(shelf_id, page=1, page_size=None, sort_order=None,
         # Build base query
         query = cdb.session.query(db.Books)
         query = query.filter(query_filter)
-        
+
         # Apply standard user permissions filters
         query = query.filter(cdb.common_filters())
-        
+
+        # Join Series table if sort order references it (e.g. author sort
+        # includes series name for sub-sorting within each author).
+        # Without this join, ORDER BY series.name produces empty results.
+        if sort_order is not None:
+            order_list = sort_order if isinstance(sort_order, list) else [sort_order]
+            needs_series_join = any(
+                'series' in str(getattr(expr, 'element', expr)).lower()
+                for expr in order_list
+            )
+            if needs_series_join:
+                query = query.outerjoin(db.books_series_link).outerjoin(db.Series)
+
         # Apply sorting
         if sort_order is not None:
             if isinstance(sort_order, list):
@@ -605,7 +676,7 @@ def get_books_for_magic_shelf(shelf_id, page=1, page_size=None, sort_order=None,
                     query = query.order_by(order_expr)
             else:
                 query = query.order_by(sort_order)
-        
+
         # Execute Full Query for Cache
         try:
             # Fetch ALL IDs

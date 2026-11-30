@@ -25,8 +25,7 @@ docs/
 .venv-activate.sh
 test_venv
 cwa.code-workspace
-
-
+graphify-out
 
 # Test Scripts
 DEV
@@ -61,7 +60,6 @@ share/python-wheels/
 .installed.cfg
 *.egg
 MANIFEST
-
 
 # PyInstaller
 #  Usually these files are written by a python script from a template
@@ -201,3 +199,9 @@ cython_debug/
 
 # Dev instance files for testing in the same folder
 instance/
+
+CLAUDE.md
+.claude
+pr-analysis-*
+# Local issue/PR triage export (see .github/triage/)
+.triage/

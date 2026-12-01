@@ -45,6 +45,69 @@ var reader;
         });
     }
 
+    // Table-of-contents links must name a spine section, or rendition.display() rejects with
+    // "No Section Found" and the click does nothing. Two kinds of EPUB break that:
+    // - the EPUB 3 nav document sits in a subfolder (e.g. "xhtml/nav.xhtml"): its hrefs are
+    //   relative to that folder ("Chapter10.xhtml"), the spine's to the package
+    //   ("xhtml/Chapter10.xhtml");
+    // - the NCX percent-encodes a file name ("CR%21.xhtml") that the manifest writes literally
+    //   ("CR!.xhtml").
+    // epub.js compares these as plain strings, so resolve the href before displaying it.
+    function resolveSpineHref(book, target) {
+        if (typeof target !== "string" || !target || target.charAt(0) === "#" ||
+                target.indexOf("epubcfi(") === 0 || !book || !book.spine) {
+            return target;
+        }
+        try {
+            if (book.spine.get(target)) {
+                return target;
+            }
+            var hash = target.indexOf("#");
+            var path = hash === -1 ? target : target.substring(0, hash);
+            var fragment = hash === -1 ? "" : target.substring(hash);
+            var decode = function(value) {
+                try { return decodeURIComponent(value); } catch (e) { return value; }
+            };
+            var normalize = function(value) {
+                var parts = [];
+                value.split("/").forEach(function(part) {
+                    if (part === "..") {
+                        parts.pop();
+                    } else if (part && part !== ".") {
+                        parts.push(part);
+                    }
+                });
+                return parts.join("/");
+            };
+            var navPath = (book.packaging && (book.packaging.navPath || book.packaging.ncxPath)) || "";
+            var navDir = navPath.lastIndexOf("/") === -1 ? "" : navPath.substring(0, navPath.lastIndexOf("/") + 1);
+            var candidates = [normalize(navDir + path), decode(path), normalize(navDir + decode(path))];
+            for (var i = 0; i < candidates.length; i++) {
+                if (candidates[i] && book.spine.get(candidates[i])) {
+                    return candidates[i] + fragment;
+                }
+            }
+            // Last resort: the one spine item with the same file name
+            var name = decode(path.split("/").pop());
+            var matches = (book.spine.spineItems || []).filter(function(item) {
+                return item.href && decode(item.href.split("/").pop()) === name;
+            });
+            if (matches.length === 1) {
+                return matches[0].href + fragment;
+            }
+        } catch (e) {
+            console.warn("Could not resolve table-of-contents link", target, e);
+        }
+        return target;
+    }
+
+    if (reader && reader.rendition && typeof reader.rendition.display === 'function') {
+        var display = reader.rendition.display.bind(reader.rendition);
+        reader.rendition.display = function(target) {
+            return display(resolveSpineHref(reader.book, target));
+        };
+    }
+
     Object.keys(themes).forEach(function (theme) {
         reader.rendition.themes.register(theme, themes[theme].css_path);
     });

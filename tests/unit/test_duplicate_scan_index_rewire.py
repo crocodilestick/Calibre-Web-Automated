@@ -540,7 +540,7 @@ def _load_duplicates_route_module(
         },
     )
     _install_stub("cps.admin", {"admin_required": lambda fn: fn})
-    _install_stub("cps.usermanagement", {"login_required_if_no_ano": lambda fn: fn})
+    _install_stub("cps.usermanagement", {"user_login_or_anonymous": lambda fn: fn})
     def _render_title_template(*args, **kwargs):
         if render_calls is not None:
             render_calls.append((args, kwargs))

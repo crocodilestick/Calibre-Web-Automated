@@ -91,7 +91,7 @@ def _load_cwa_functions(monkeypatch, request):
 
     _install_stub(
         "cps.usermanagement",
-        {"login_required_if_no_ano": lambda fn: fn, "user_login_required": lambda fn: fn},
+        {"user_login_or_anonymous": lambda fn: fn, "user_login_required": lambda fn: fn},
     )
     _install_stub("cps.admin", {"admin_required": lambda fn: fn})
     _install_stub("cps.render_template", {"render_title_template": lambda *args, **kwargs: {"template": args[0]}})

@@ -1214,8 +1214,10 @@
 
     <br>
     <div style="margin-top: -2rem; max-width: 900px; justify-self: center; margin-bottom: 1rem; display: flex; flex-direction: row; flex-wrap: wrap; width: -webkit-fill-available; justify-content: space-between; margin-left: 2rem; margin-right: 2rem;">
-      <input type="submit" name="submit_button" value="Submit" class="btn btn-default">
-      <input type="submit" name="submit_button" value="Apply Default Settings" class="btn btn-default">
+      <button type="submit" name="submit_button" value="Submit" class="btn btn-primary">{{ _('Save') }}</button>
+      <button type="submit" name="submit_button" value="Apply Default Settings" class="btn btn-danger"
+              data-confirm="{{ _('Reset CWA settings to their defaults? Your custom settings will be lost.') }}"
+              onclick="return confirm(this.dataset.confirm);">{{ _('Apply Default Settings') }}</button>
     </div>
     <br>
 

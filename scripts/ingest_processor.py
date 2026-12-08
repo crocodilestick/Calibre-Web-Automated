@@ -1526,6 +1526,10 @@ def main(filepath=None):
                 nbp.add_book_to_library(filepath)
             else:
                 print(f"[ingest-processor]: Cannot convert {nbp.filepath}. {nbp.input_format} is currently unsupported / is not a known ebook format.", flush=True)
+                # Keep a copy in processed_books/failed before cleanup deletes
+                # the ingest original - without this the file is lost entirely.
+                nbp.backup(filepath, backup_type="failed")
+                print(f"[ingest-processor]: Kept a copy of {nbp.filename} in processed_books/failed.", flush=True)
 
         return 0
 

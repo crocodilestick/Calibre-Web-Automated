@@ -18,7 +18,7 @@ from uuid import uuid4
 
 from sqlite3 import OperationalError as sqliteOperationalError
 import sqlite3
-from sqlalchemy import create_engine
+from sqlalchemy import create_engine, event
 from sqlalchemy import Table, Column, ForeignKey, CheckConstraint
 from sqlalchemy import String, Integer, Boolean, TIMESTAMP, Float
 from sqlalchemy.orm import relationship, sessionmaker, scoped_session, joinedload, selectinload, object_session
@@ -792,6 +792,9 @@ class CalibreDB:
                                            isolation_level="SERIALIZABLE",
                                            connect_args={'check_same_thread': False, 'timeout': 30},
                                            poolclass=StaticPool)
+                # Register the Python SQL functions once, when the connection is created and
+                # before any other thread can use it (see _register_sqlite_functions).
+                event.listen(cls.engine, "connect", _on_sqlite_connect)
                 with cls.engine.begin() as connection:
                     connection.execute(text("attach database '{}' as calibre;".format(dbpath)))
                     connection.execute(text("attach database '{}' as app_settings;".format(app_db_path)))
@@ -1284,33 +1287,30 @@ class CalibreDB:
             return sorted(languages, key=lambda x: x.name, reverse=reverse_order)
 
     def create_functions(self, config=None):
+        """Make sure the Python SQL functions exist on the current connection.
+
+        They are registered once per connection by _on_sqlite_connect. Registering them
+        again on a connection that another thread is querying deadlocks the process
+        (sqlite3's create_function holds the GIL while it waits for the connection mutex;
+        the querying thread holds the mutex while it waits for the GIL to run lower()).
+        So this only registers on a connection that somehow missed the hook, and is a
+        no-op otherwise. ``config`` is unused: title_sort reads CalibreDB.config when called.
+        """
         self.ensure_session()
         if self.session is None:
             log.error("create_functions: Cannot create functions because session is None")
             return
-        
-        # user defined sort function for calibre databases (Series, etc.)
-        if config:
-            def _title_sort(title):
-                # calibre sort stuff
-                title_pat = re.compile(config.config_title_regex, re.IGNORECASE)
-                match = title_pat.search(title)
-                if match:
-                    prep = match.group(1)
-                    title = title[len(prep):] + ', ' + prep
-                return strip_whitespaces(title)
-
+        pooled = self.session.connection().connection
+        if pooled.info.get(_UDF_REGISTERED):
+            return
         try:
-            # sqlalchemy <1.4.24 and sqlalchemy 2.0
-            conn = self.session.connection().connection.driver_connection
+            dbapi_connection = pooled.driver_connection
         except AttributeError:
-            # sqlalchemy >1.4.24
-            conn = self.session.connection().connection.connection
+            # sqlalchemy <1.4.24
+            dbapi_connection = pooled.connection
         try:
-            if config:
-                conn.create_function("title_sort", 1, _title_sort)
-            conn.create_function('uuid4', 0, lambda: str(uuid4()))
-            conn.create_function("lower", 1, lcase)
+            _register_sqlite_functions(dbapi_connection)
+            pooled.info[_UDF_REGISTERED] = True
         except sqliteOperationalError:
             pass
 
@@ -1377,6 +1377,42 @@ def lcase(s):
         _log = logger.create()
         _log.error_or_exception(ex)
         return s.lower()
+
+
+_UDF_REGISTERED = "cwa_udfs_registered"
+
+
+def _title_sort_udf(title):
+    """calibre's title_sort(): move a leading article (per the configured regex) to the end."""
+    if title is None:
+        return title
+    config = CalibreDB.config
+    regex = getattr(config, "config_title_regex", None) if config is not None else None
+    if regex:
+        match = re.search(regex, title, re.IGNORECASE)
+        if match:
+            prep = match.group(1)
+            title = title[len(prep):] + ', ' + prep
+    return strip_whitespaces(title)
+
+
+def _uuid4_udf():
+    return str(uuid4())
+
+
+def _register_sqlite_functions(dbapi_connection):
+    dbapi_connection.create_function("title_sort", 1, _title_sort_udf)
+    dbapi_connection.create_function("uuid4", 0, _uuid4_udf)
+    dbapi_connection.create_function("lower", 1, lcase)
+
+
+def _on_sqlite_connect(dbapi_connection, connection_record):
+    """SQLAlchemy 'connect' hook: runs once per new DBAPI connection, before it is shared."""
+    try:
+        _register_sqlite_functions(dbapi_connection)
+        connection_record.info[_UDF_REGISTERED] = True
+    except sqliteOperationalError as ex:
+        log.error("Could not register SQL functions on new calibre connection: %s", ex)
 
 
 class Category:

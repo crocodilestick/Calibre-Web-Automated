@@ -584,6 +584,7 @@ class NewBookProcessor:
         # Track the last added Calibre book id(s) from calibredb output
         self.last_added_book_id: int | None = None
         self.last_added_book_ids: list[int] = []
+        self.last_import_was_duplicate: bool = False
         self._title_sort_regex = self._get_title_sort_regex()
 
     @staticmethod
@@ -620,6 +621,21 @@ class NewBookProcessor:
             return ids
         except Exception:
             return []
+
+    @staticmethod
+    def _calibredb_ignored_duplicate(output: str) -> bool:
+        """Return True when calibredb added nothing because the book exists.
+
+        With automerge set to "ignore", a duplicate prints only the
+        "not added as they already exist" notice and no Added/Merged ids.
+        That is a successful no-op, not output that failed to parse, so
+        the most-recently-modified fallback must not run for it.
+        """
+        normalized = " ".join((output or "").lower().split())
+        return (
+            "not added as they already exist" in normalized
+            or "not added as it already exists" in normalized
+        )
 
     def _fallback_last_added_book_id(self) -> None:
         """Fallback to the most recently modified book when calibredb output lacks IDs."""
@@ -857,6 +873,11 @@ class NewBookProcessor:
 
 
     def add_book_to_library(self, book_path:str, text: bool=True, format: str="text" ) -> None:
+        # Each import attempt starts clean, so a previous book's id can
+        # never be mistaken for this one's.
+        self.last_added_book_id = None
+        self.last_added_book_ids = []
+        self.last_import_was_duplicate = False
         # If kindle-epub-fixer is on, run it first and import the *fixed* file.
         if self.target_format == "epub" and self.is_kindle_epub_fixer:
             fixed_epub_path = Path(self.tmp_conversion_dir) / os.path.basename(book_path)
@@ -906,12 +927,6 @@ class NewBookProcessor:
                 result = subprocess.run([
                     "calibredb", "add", str(staged_path), "--automerge", self.cwa_settings['auto_ingest_automerge'], f"--library-path={self.library_dir}"
                 ], env=self.calibre_env, check=True, capture_output=True, text=True)
-                added_ids = self._parse_added_book_ids((result.stdout or '') + '\n' + (result.stderr or ''))
-                if added_ids:
-                    self.last_added_book_ids = added_ids
-                    self.last_added_book_id = added_ids[-1]
-                else:
-                    self._fallback_last_added_book_id()
             else:  # audiobook path
                 meta = audiobook.get_audio_file_info(str(staged_path), format, os.path.basename(str(staged_path)), False)
 
@@ -953,12 +968,20 @@ class NewBookProcessor:
                         add_command.extend(["--identifier", ident.strip()])
 
                 result = subprocess.run(add_command, env=self.calibre_env, check=True, capture_output=True, text=True)
-                added_ids = self._parse_added_book_ids((result.stdout or '') + '\n' + (result.stderr or ''))
-                if added_ids:
-                    self.last_added_book_ids = added_ids
-                    self.last_added_book_id = added_ids[-1]
-                else:
-                    self._fallback_last_added_book_id()
+            calibredb_output = (result.stdout or '') + '\n' + (result.stderr or '')
+            added_ids = self._parse_added_book_ids(calibredb_output)
+            if added_ids:
+                self.last_added_book_ids = added_ids
+                self.last_added_book_id = added_ids[-1]
+            elif self._calibredb_ignored_duplicate(calibredb_output):
+                # calibredb imported nothing: the book is already in the
+                # library. End here so no post-import step touches an
+                # unrelated book via the fallback below.
+                self.last_import_was_duplicate = True
+                print(f"[ingest-processor] {staged_path.stem} is already in the Calibre database, skipping duplicate.", flush=True)
+                return
+            else:
+                self._fallback_last_added_book_id()
             print(f"[ingest-processor] Added {staged_path.stem} to Calibre database", flush=True)
 
             if self.cwa_settings['auto_backup_imports']:
@@ -1496,8 +1519,10 @@ def main(filepath=None):
                 if convert_successful: # If previous conversion process was successful, remove tmp files and import into library
                     nbp.add_book_to_library(converted_filepath) # type: ignore
 
-                    # If the original format should be retained, also add it as an additional format
-                    if nbp.input_format in nbp.convert_retained_formats and nbp.input_format not in nbp.ingest_ignored_formats:
+                    # If the original format should be retained, also add it as an additional format.
+                    # Never retain onto a guessed book when calibredb ignored
+                    # the converted file as a duplicate (#1693).
+                    if nbp.input_format in nbp.convert_retained_formats and nbp.input_format not in nbp.ingest_ignored_formats and not getattr(nbp, "last_import_was_duplicate", False):
                         print(f"[ingest-processor]: Retaining original format ({nbp.input_format}) for {nbp.filename}...", flush=True)
                         # Find the book that was just added to get its ID
                         try:

@@ -1,0 +1,113 @@
+#!/usr/bin/with-contenv bash
+# Calibre-Web Automated – fork of Calibre-Web
+# Copyright (C) 2024-2026 Calibre-Web Automated contributors
+# SPDX-License-Identifier: GPL-3.0-or-later
+#
+# cwa-web-watchdog: restarts the web server (cps.py) when it stops answering HTTP.
+#
+# A wedged cps.py keeps its port open and never answers (issues #1647, #1355). Docker's
+# healthcheck only marks the container unhealthy, and SIGTERM can't stop a deadlocked
+# process, so it stays down until someone restarts the container. This loop asks cps.py
+# for /health/live; after CWA_WATCHDOG_FAILURES misses in a row it sends SIGUSR1 (cps.py
+# then prints every thread's Python stack to the log, which shows where it was stuck),
+# then SIGKILL. s6 starts cps.py again.
+#
+# Settings (environment):
+#   CWA_WATCHDOG=false              turn it off
+#   CWA_WATCHDOG_INTERVAL=30        seconds between checks
+#   CWA_WATCHDOG_TIMEOUT=10         seconds one check may take
+#   CWA_WATCHDOG_FAILURES=6         misses in a row before a restart (6 x 30 s = 3 minutes)
+#   CWA_WATCHDOG_GRACE=180          seconds to leave a newly started cps.py alone
+
+if [ "$(id -u)" = "0" ] && [ "${CWA_WATCHDOG_TEST_MODE:-0}" != "1" ]; then
+    exec s6-setuidgid abc "$0" "$@"
+fi
+
+log() { echo "[cwa-web-watchdog] $*"; }
+
+case "${CWA_WATCHDOG,,}" in
+    false|no|0|off)
+        log "Disabled by CWA_WATCHDOG=${CWA_WATCHDOG}."
+        exec sleep infinity
+        ;;
+esac
+
+PORT="${CWA_PORT_OVERRIDE:-8083}"
+INTERVAL="${CWA_WATCHDOG_INTERVAL:-30}"
+TIMEOUT="${CWA_WATCHDOG_TIMEOUT:-10}"
+FAILURES="${CWA_WATCHDOG_FAILURES:-6}"
+GRACE="${CWA_WATCHDOG_GRACE:-180}"
+PATTERN="${CWA_WATCHDOG_PROCESS_PATTERN:-python3 /app/calibre-web-automated/cps.py}"
+MAX_CHECKS="${CWA_WATCHDOG_MAX_CHECKS:-0}"   # tests only: stop after this many checks
+
+web_pid() { pgrep -o -f "$PATTERN"; }
+
+# Prints the HTTP status, or 000 when nothing came back in time. Any status counts as
+# alive: a 500 still proves the server is answering. https is only tried when http
+# gets no answer and the server has never answered over http (a TLS-only setup).
+scheme=""
+probe() {
+    local code
+    for s in ${scheme:-http https}; do
+        code=$(curl -sk -o /dev/null -w '%{http_code}' --connect-timeout 2 --max-time "$TIMEOUT" \
+            "$s://127.0.0.1:$PORT/health/live" 2>/dev/null)
+        if [ -n "$code" ] && [ "$code" != "000" ]; then
+            scheme="$s"
+            echo "$code"
+            return
+        fi
+    done
+    echo "000"
+}
+
+log "Watching cps.py on port $PORT: check every ${INTERVAL}s, restart after $FAILURES misses in a row."
+
+misses=0
+watched_pid=""
+started_at=$(date +%s)
+checks=0
+
+while :; do
+    sleep "$INTERVAL"
+    checks=$((checks + 1))
+    if [ "$MAX_CHECKS" -gt 0 ] && [ "$checks" -gt "$MAX_CHECKS" ]; then
+        exit 0
+    fi
+
+    pid=$(web_pid)
+    if [ -z "$pid" ]; then
+        misses=0
+        continue    # not running (starting or being restarted by s6): nothing to judge
+    fi
+    if [ "$pid" != "$watched_pid" ]; then
+        watched_pid="$pid"
+        started_at=$(date +%s)
+        misses=0
+    fi
+    if [ $(( $(date +%s) - started_at )) -lt "$GRACE" ]; then
+        continue
+    fi
+
+    code=$(probe)
+    if [ "$code" != "000" ]; then
+        if [ "$misses" -gt 0 ]; then
+            log "cps.py is answering again (HTTP $code) after $misses missed checks."
+        fi
+        misses=0
+        continue
+    fi
+
+    misses=$((misses + 1))
+    log "cps.py (pid $pid) did not answer within ${TIMEOUT}s ($misses/$FAILURES)."
+    if [ "$misses" -lt "$FAILURES" ]; then
+        continue
+    fi
+
+    log "cps.py (pid $pid) has not answered for about $((misses * INTERVAL))s. Printing its thread stacks, then restarting it."
+    kill -USR1 "$pid" 2>/dev/null
+    sleep 3
+    kill -KILL "$pid" 2>/dev/null
+    log "Restarted. If this keeps happening, please attach the stack dump above to a GitHub issue."
+    misses=0
+    watched_pid=""
+done

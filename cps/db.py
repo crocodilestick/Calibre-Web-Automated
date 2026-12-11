@@ -30,7 +30,7 @@ try:
     from sqlalchemy.orm import declarative_base
 except ImportError:
     from sqlalchemy.ext.declarative import declarative_base
-from sqlalchemy.pool import StaticPool
+from sqlalchemy.pool import StaticPool, QueuePool
 from sqlalchemy.sql.expression import and_, true, false, text, func, or_
 from sqlalchemy.ext.associationproxy import association_proxy
 from .cw_login import current_user
@@ -572,6 +572,25 @@ class CalibreDB:
     instances = WeakSet()
     _reconnect_lock = threading.RLock()  # Reentrant lock to prevent concurrent reconnect operations
 
+    # The session is per thread: one Session (and so one SQLite connection) shared between the
+    # web thread and worker threads deadlocks when either runs a Python UDF (GIL vs the
+    # connection mutex). Setting it to None still marks this instance as disconnected.
+    @property
+    def session(self):
+        if self._session is None or CalibreDB.session_factory is None:
+            return self._session
+        session = CalibreDB.session_factory()
+        if session.expire_on_commit != self._expire_on_commit:
+            session.expire_on_commit = self._expire_on_commit
+        return session
+
+    @session.setter
+    def session(self, value):
+        self._session = value
+
+    _session = None
+    _expire_on_commit = True
+
     def __init__(self, expire_on_commit=True, init=False):
         """ Initialize a new CalibreDB session
         """
@@ -589,8 +608,8 @@ class CalibreDB:
         if self.session_factory is None:
             log.error("Cannot init session: session_factory is None")
             return
+        self._expire_on_commit = expire_on_commit
         self.session = self.session_factory()
-        self.session.expire_on_commit = expire_on_commit
         self.create_functions(self.config)
 
     def ensure_session(self, expire_on_commit=True):
@@ -791,13 +810,18 @@ class CalibreDB:
                                            echo=False,
                                            isolation_level="SERIALIZABLE",
                                            connect_args={'check_same_thread': False, 'timeout': 30},
-                                           poolclass=StaticPool)
-                # Register the Python SQL functions once, when the connection is created and
-                # before any other thread can use it (see _register_sqlite_functions).
-                event.listen(cls.engine, "connect", _on_sqlite_connect)
+                                           poolclass=QueuePool, pool_size=5, max_overflow=30,
+                                           pool_timeout=60)
+                # Each thread gets its own connection: SQLite's per-connection mutex and the GIL
+                # deadlock when two threads share one connection and either runs a Python UDF.
+                def _attach(dbapi_connection, connection_record, _db=dbpath, _app=app_db_path):
+                    _on_sqlite_connect(dbapi_connection, connection_record)
+                    cur = dbapi_connection.cursor()
+                    cur.execute("attach database ? as calibre", (_db,))
+                    cur.execute("attach database ? as app_settings", (_app,))
+                    cur.close()
+                event.listen(cls.engine, "connect", _attach)
                 with cls.engine.begin() as connection:
-                    connection.execute(text("attach database '{}' as calibre;".format(dbpath)))
-                    connection.execute(text("attach database '{}' as app_settings;".format(app_db_path)))
                     # Try enabling WAL to improve concurrency unless running on a network share
                     # Controlled by env var NETWORK_SHARE_MODE (default False)
                     try:

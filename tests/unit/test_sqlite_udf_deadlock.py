@@ -155,6 +155,7 @@ def test_create_functions_registers_on_a_connection_that_missed_the_hook(monkeyp
                            connect_args={"check_same_thread": False})  # no connect hook
     monkeypatch.setattr(db.CalibreDB, "session_factory", scoped_session(sessionmaker(bind=engine)))
     monkeypatch.setattr(db.CalibreDB, "_init", True)
+    monkeypatch.setattr(db.CalibreDB, "config", None)  # no title regex left over from other tests
     calibre = db.CalibreDB(init=True)  # init_session calls create_functions
     assert calibre.session.execute(text("SELECT title_sort('A Tale')")).scalar() == "A Tale"
     assert calibre.session.execute(text("SELECT lower('ÀB')")).scalar() == "ab"

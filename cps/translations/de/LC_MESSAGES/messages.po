@@ -691,7 +691,7 @@ msgstr ""
 msgid ""
 "Connection failed: Request timed out. The server may be slow or unreachable."
 msgstr ""
-"Verbindung Fehlgeschlagen: Zeitüberschreitung der Anfrage. Der Server könnte "
+"Verbindung fehlgeschlagen: Zeitüberschreitung der Anfrage. Der Server könnte "
 "langsam oder unerreichbar sein."
 
 #: cps/admin.py:2904
@@ -700,7 +700,7 @@ msgid ""
 "endpoint."
 msgstr ""
 "Verbindung fehlgeschlagen: Ungültiges JSON in der Antwort. Dies ist "
-"möglicherweise kein OIDC"
+"möglicherweise kein OIDC-Endpunkt."
 
 #: cps/admin.py:2907
 #, python-format
@@ -746,7 +746,7 @@ msgstr ""
 
 #: cps/admin.py:2959
 msgid "Connection failed: Request timed out."
-msgstr "Verbindung Fehlgeschlagen: Zeitüberschreitung der Anfrage."
+msgstr "Verbindung fehlgeschlagen: Zeitüberschreitung der Anfrage."
 
 #: cps/admin.py:2961
 msgid "Connection failed: Invalid JSON in response."
@@ -1607,7 +1607,7 @@ msgstr "Kobo Setup"
 #: cps/oauth_bb.py:199
 #, python-format
 msgid "Register with %(provider)s"
-msgstr "Anmelden mit %(provider)s"
+msgstr "Registrieren mit %(provider)s"
 
 #: cps/oauth_bb.py:254
 msgid ""
@@ -2216,7 +2216,7 @@ msgstr "Von %(user)s heruntergeladene Bücher"
 #: cps/web.py:628
 #, python-format
 msgid "Author: %(name)s"
-msgstr "Author: %(name)s"
+msgstr "Autor: %(name)s"
 
 #: cps/web.py:664
 #, python-format
@@ -3286,7 +3286,7 @@ msgstr "Lade..."
 
 #: cps/templates/book_edit.html:312
 msgid "Apply"
-msgstr "Übernehmen"
+msgstr "Anwenden"
 
 #: cps/templates/book_edit.html:369
 msgid "Search error!"
@@ -6400,7 +6400,7 @@ msgstr "Über"
 
 #: cps/templates/layout.html:343
 msgid "Previous"
-msgstr "Vorheriger Eintrag"
+msgstr "Vorherige"
 
 #: cps/templates/layout.html:354
 msgid "Go to page"
@@ -6847,7 +6847,7 @@ msgstr "Magischer Link - Neues Gerät autorisieren"
 
 #: cps/templates/remote_login.html:7
 msgid "On another device, login and visit:"
-msgstr "Benutze eein anderes Gerät, logge dich ein und besuche:"
+msgstr "Benutze ein anderes Gerät, logge dich ein und besuche:"
 
 #: cps/templates/remote_login.html:17
 msgid "Once verified, you will automatically be logged in on this device."

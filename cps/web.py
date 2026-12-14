@@ -972,6 +972,13 @@ def render_magic_shelf(shelf_id, sort_param, page):
 
 # ################################### Health Check ##################################################################
 
+@web.route("/health/live")
+def health_live():
+    """Liveness only: answers as long as the web server can serve a request. Touches no
+    database, so a slow or locked library can't make it fail. Used by cwa-web-watchdog."""
+    return "ok", 200, {"Content-Type": "text/plain; charset=utf-8", "Cache-Control": "no-store"}
+
+
 @web.route("/health")
 def health_check():
     uptime = time.time() - _start_time

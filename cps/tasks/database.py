@@ -15,9 +15,13 @@ class TaskReconnectDatabase(CalibreTask):
     def __init__(self, task_message=N_('Reconnecting Calibre database')):
         super(TaskReconnectDatabase, self).__init__(task_message)
         self.log = logger.create()
-        self.calibre_db = db.CalibreDB(expire_on_commit=False, init=True)
+        # Built in run(), on the worker thread. This task is created inside a web request
+        # (/cwa-internal/reconnect-db), and opening a session there touches the shared
+        # calibre connection while other threads may be querying it (issue #1355).
+        self.calibre_db = None
 
     def run(self, worker_thread):
+        self.calibre_db = db.CalibreDB(expire_on_commit=False, init=True)
         self.calibre_db.reconnect_db(config, ub.app_DB_path)
         self.calibre_db.session.close()
         self._handleSuccess()

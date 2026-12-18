@@ -5,6 +5,8 @@ on:
   push:
     branches-ignore:
       - 'main'
+      # Scratch branches: dev tags are named after the branch, so never publish these
+      - 'claude/**'
     paths:
       - 'empty_library/**'
       - 'cps/**'

@@ -1,0 +1,14 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Help and setup questions
+    url: https://github.com/crocodilestick/Calibre-Web-Automated/discussions/categories/q-a
+    about: Not sure it's a bug? Ask here first. Setup, configuration and "how do I" questions get answered faster in Discussions.
+  - name: Feature ideas
+    url: https://github.com/crocodilestick/Calibre-Web-Automated/discussions/categories/ideas
+    about: Suggest a feature or vote on existing ideas. Ideas become issues once they are accepted.
+  - name: Documentation (wiki)
+    url: https://github.com/crocodilestick/Calibre-Web-Automated/wiki
+    about: Install guides, configuration and known fixes.
+  - name: Discord
+    url: https://discord.gg/EjgSeek94R
+    about: Chat with other users and the maintainers.

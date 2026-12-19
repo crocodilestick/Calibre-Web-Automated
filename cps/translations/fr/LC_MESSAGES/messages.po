@@ -48,7 +48,7 @@ msgstr "Statistiques"
 msgid "Calibre database unavailable. Please reconfigure the library path."
 msgstr ""
 "Base de données Calibre indisponible. Veuillez reconfigurer le chemin de "
-"la bibliothèque."
+"la bibliothèque"
 
 #: cps/admin.py:180
 msgid "Server restarted, please reload page."
@@ -122,7 +122,7 @@ msgstr "Aucune correspondance en attente à rejeter"
 #: cps/admin.py:445
 #, python-format
 msgid "Rejected %(count)s match(es)"
-msgstr "%(count)s correspondance(s) rejetée(s)"
+msgstr "%(count)s Correspondance(s) rejetée(s) "
 
 #: cps/admin.py:482
 #, python-brace-format
@@ -409,7 +409,7 @@ msgstr "Le filtre objet de l'utilisateur LDAP a une parenthèse non gérée"
 msgid "LDAP Member User Filter needs to Have One \"%s\" Format Identifier"
 msgstr ""
 "Le filtre utilisateur des membres LDAP doit avoir un identificateur de "
-"format \"%s\\ »"
+"format \"%s\\ »"
 
 #: cps/admin.py:1651
 msgid "LDAP Member User Filter Has Unmatched Parenthesis"
@@ -502,7 +502,7 @@ msgstr ""
 
 #: cps/admin.py:1969
 msgid "Oops! Please configure the SMTP mail settings."
-msgstr "Oups ! Veuillez configurer les paramètres de messagerie SMTP."
+msgstr "Oups ! Veuillez configurer les paramètres de messagerie SMTP."
 
 #: cps/admin.py:1980
 msgid "Logfile viewer"
@@ -1129,11 +1129,11 @@ msgstr ""
 
 #: cps/cwa_functions.py:2178
 msgid "Invalid book selection."
-msgstr "Sélection de livre invalide."
+msgstr "Sélection de livre invalide"
 
 #: cps/cwa_functions.py:2184
 msgid "Book not found."
-msgstr "Livre non trouvé."
+msgstr "Livre non trouvé"
 
 #: cps/cwa_functions.py:2190
 msgid "Selected book has no EPUB format."
@@ -1141,11 +1141,11 @@ msgstr "Le livre sélectionné n'a pas de format EPUB."
 
 #: cps/cwa_functions.py:2194
 msgid "EPUB file not found on disk."
-msgstr "Fichier EPUB introuvable sur le disque."
+msgstr "Fichier EPUB introuvable sur le disque"
 
 #: cps/cwa_functions.py:2209
 msgid "EPUB Fixer started for selected book."
-msgstr "EPUB Fixer démarré pour les livres sélectionnés."
+msgstr "EPUB Fixer démarré pour les livres sélectionnés"
 
 #: cps/cwa_functions.py:2212
 msgid "Failed to start EPUB Fixer for selected book."
@@ -2906,7 +2906,7 @@ msgstr "Gmail via Oauth2"
 
 #: cps/templates/admin.html:111
 msgid "Configuration&nbsp;&nbsp;⚙️"
-msgstr "Configuration&nbsp;&nbsp;⚙️"
+msgstr "Configuration"
 
 #: cps/templates/admin.html:114
 msgid "Calibre Database Directory"
@@ -2922,7 +2922,7 @@ msgstr "Port externe"
 
 #: cps/templates/admin.html:123
 msgid "Not set — reverse proxy detected"
-msgstr "Non défini - proxy inversé détecté"
+msgstr "Non défini - proxy inversé détecté "
 
 #: cps/templates/admin.html:134 cps/templates/config_view_edit.html:45
 msgid "Books per Page"
@@ -3863,8 +3863,8 @@ msgid ""
 "A reverse proxy was detected. Leave blank unless you need to override the "
 "port for direct access."
 msgstr ""
-"Un proxy inverse a été détecté. Laissez ce champ vide, sauf si vous devez"
-" remplacer le port pour un accès direct."
+"Un proxy inversé a été détecté. Laissez ce champ vide, sauf si vous devez"
+" modifier le port pour un accès direct."
 
 #: cps/templates/config_edit.html:217
 msgid "Sync Kobo read progress to Hardcover (Requires API key per user)"
@@ -4066,7 +4066,7 @@ msgstr "Filtre utilisateur des membres LDAP"
 
 #: cps/templates/config_edit.html:392
 msgid "Important:"
-msgstr "Important :"
+msgstr "Important :"
 
 #: cps/templates/config_edit.html:392
 msgid ""
@@ -5547,7 +5547,7 @@ msgstr ""
 
 #: cps/templates/cwa_settings.html:1144
 msgid "Tip:"
-msgstr "Astuce :"
+msgstr "Astuce :"
 
 #: cps/templates/cwa_settings.html:1144
 msgid ""
@@ -5845,7 +5845,7 @@ msgstr "Sélectionner tout"
 
 #: cps/templates/detail.html:917
 msgid "Additional email addresses:"
-msgstr "Adresses e-mail supplémentaires :"
+msgstr "Adresses e-mail supplémentaires"
 
 #: cps/templates/detail.html:918
 msgid "Enter additional email addresses (separated by commas):"
@@ -6436,7 +6436,7 @@ msgstr "Trier par ordre décroissant en fonction de l’index de série"
 
 #: cps/templates/kosync_plugin.html:112
 msgid "KOReader Sync is disabled."
-msgstr "La Synchronisation KOReader est désactivée."
+msgstr "La Synchronisation KOReader est désactivée"
 
 #: cps/templates/kosync_plugin.html:113
 msgid ""
@@ -6615,7 +6615,7 @@ msgstr ""
 
 #: cps/templates/login.html:109
 msgid "Continue as guest"
-msgstr "Continuer en tant qu'invité"
+msgstr "Continuer comme invité"
 
 #: cps/templates/logviewer.html:6
 msgid "Show Calibre-Web Log: "

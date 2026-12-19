@@ -1451,12 +1451,12 @@ msgstr "Ce courriel a été envoyé depuis Calibre-Web Automated."
 #: cps/helper.py:129
 #, python-format
 msgid "Conversion timed out for book id: %(book)d"
-msgstr "La conversion a expirée pour le livre id: %(book)d"
+msgstr "Time out pour la conversion pour le livre id : %(book)d"
 
 #: cps/helper.py:131
 #, python-format
 msgid "Conversion failed for book id: %(book)d"
-msgstr "La conversion a échouée pour le livre id : %(book)d"
+msgstr "La conversion a échoué pour le livre : %(book)d"
 
 #: cps/helper.py:139
 msgid "Calibre-Web Automated Test Email"
@@ -3400,7 +3400,7 @@ msgstr "Désarchiver"
 
 #: cps/templates/book_table.html:56 cps/templates/book_table.html:250
 msgid "Mark as read"
-msgstr "Marquer comme non lu"
+msgstr "Marquer comme lu"
 
 #: cps/templates/book_table.html:59 cps/templates/book_table.html:270
 msgid "Mark as unread"

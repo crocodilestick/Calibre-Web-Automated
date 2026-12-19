@@ -542,7 +542,7 @@ msgstr "Fehler: Keine Benutzerinformationen von LDAP Server empfangen"
 
 #: cps/admin.py:2180
 msgid "At Least One LDAP User Not Found in Database"
-msgstr "Mindestens ein LDAP Benutzer wurde nicht in der Datenbank gefudnen"
+msgstr "Mindestens ein LDAP Benutzer wurde nicht in der Datenbank gefunden"
 
 #: cps/admin.py:2182
 #, python-brace-format
@@ -687,7 +687,7 @@ msgstr ""
 msgid ""
 "Connection failed: Request timed out. The server may be slow or unreachable."
 msgstr ""
-"Verbindung fehlgeschlagen: Zeitüberschreitung der Anfrage. Der Server "
+"Verbindung Fehlgeschlagen: Zeitüberschreitung der Anfrage. Der Server "
 "könnte langsam oder unerreichbar sein."
 
 #: cps/admin.py:2904
@@ -696,7 +696,7 @@ msgid ""
 "endpoint."
 msgstr ""
 "Verbindung fehlgeschlagen: Ungültiges JSON in der Antwort. Dies ist "
-"möglicherweise kein OIDC-Endpunkt."
+"möglicherweise kein OIDC-Endpunkt"
 
 #: cps/admin.py:2907
 #, python-format
@@ -742,7 +742,7 @@ msgstr ""
 
 #: cps/admin.py:2959
 msgid "Connection failed: Request timed out."
-msgstr "Verbindung fehlgeschlagen: Zeitüberschreitung der Anfrage."
+msgstr "Verbindung Fehlgeschlagen: Zeitüberschreitung der Anfrage."
 
 #: cps/admin.py:2961
 msgid "Connection failed: Invalid JSON in response."
@@ -858,11 +858,11 @@ msgstr "Polnisch"
 
 #: cps/constants.py:223
 msgid "Portuguese"
-msgstr "Portugisisch"
+msgstr "Portugiesisch"
 
 #: cps/constants.py:224
 msgid "Portuguese (Brazil)"
-msgstr "Portugisisch (Brasilien)"
+msgstr "Portugiesisch (Brasilien)"
 
 #: cps/constants.py:225
 msgid "Russian"
@@ -898,7 +898,7 @@ msgstr "Chinesisch (vereinfacht, China)"
 
 #: cps/constants.py:233
 msgid "Chinese (Traditional, Taiwan)"
-msgstr "Chinesisch (traditionell, Taiwan"
+msgstr "Chinesisch (traditionell, Taiwan)"
 
 #: cps/converter.py:20
 msgid "not installed"
@@ -1338,7 +1338,7 @@ msgid ""
 "Google Drive setup not completed, try to deactivate and activate Google "
 "Drive again"
 msgstr ""
-"Google Drive Setup is nicht komplett, bitte versuche Google Drive zu "
+"Google Drive Setup ist nicht komplett, bitte versuche Google Drive zu "
 "deaktivieren und aktiviere es anschließend erneut"
 
 #: cps/gdrive.py:81
@@ -1376,7 +1376,7 @@ msgstr "Diese E-Mail wurde von Calibre-Web Automated gesendet."
 #: cps/helper.py:129
 #, python-format
 msgid "Conversion timed out for book id: %(book)d"
-msgstr "Zeitüberschreitung bei der Konvertierung für Buch-ID %(book)d"
+msgstr "Zeitüberschreitung bei der Konvertierung für Buch-ID: %(book)d"
 
 #: cps/helper.py:131
 #, python-format
@@ -1602,7 +1602,7 @@ msgstr "Kobo Setup"
 #: cps/oauth_bb.py:199
 #, python-format
 msgid "Register with %(provider)s"
-msgstr "Registrieren mit %(provider)s"
+msgstr "Anmelden mit %(provider)s"
 
 #: cps/oauth_bb.py:254
 msgid ""
@@ -2101,12 +2101,12 @@ msgstr "Es trat ein Fehler auf"
 #: cps/shelf.py:415
 #, python-format
 msgid "A public shelf with the name '%(title)s' already exists."
-msgstr "Es existiert bereit ein öffentliches Regal mit dem Namen '%(title)s'."
+msgstr "Es existiert bereits ein öffentliches Regal mit dem Namen '%(title)s'."
 
 #: cps/shelf.py:426
 #, python-format
 msgid "A private shelf with the name '%(title)s' already exists."
-msgstr "Es existiert bereit ein privates Regal mit dem Namen '%(title)s'."
+msgstr "Es existiert bereits ein privates Regal mit dem Namen '%(title)s'."
 
 #: cps/shelf.py:516
 #, python-format
@@ -2116,7 +2116,7 @@ msgstr "Regal: '%(name)s'"
 #: cps/shelf.py:522
 msgid "Error opening shelf. Shelf does not exist or is not accessible"
 msgstr ""
-"Fehler beim Öffnen des Regals. Regal exisitert nicht oder ist nicht "
+"Fehler beim Öffnen des Regals. Regal existiert nicht oder ist nicht "
 "zugänglich"
 
 #: cps/tasks_status.py:37 cps/templates/layout.html:164
@@ -2405,7 +2405,7 @@ msgstr "Registrieren"
 
 #: cps/web.py:2076 cps/web.py:2241
 msgid "Connection error to limiter backend, please contact your administrator"
-msgstr "Verbindugnsfehler zu Limiter Backend, bitte Administrator kontaktieren"
+msgstr "Verbindungsfehler zu Limiter Backend, bitte Administrator kontaktieren"
 
 #: cps/web.py:2081 cps/web.py:2133
 msgid ""
@@ -2539,7 +2539,7 @@ msgstr "KOReader Sync-Plugin"
 
 #: cps/services/gmail.py:48
 msgid "Found no valid gmail.json file with OAuth information"
-msgstr "Keine gültige gmail.json Datei mit OAuth informationen gefunden"
+msgstr "Keine gültige gmail.json Datei mit OAuth Informationen gefunden"
 
 #: cps/tasks/auto_hardcover_id.py:45
 msgid "Auto-fetching Hardcover IDs"
@@ -2839,7 +2839,7 @@ msgstr "Externer Port"
 
 #: cps/templates/admin.html:123
 msgid "Not set — reverse proxy detected"
-msgstr "Nicht gesetzt – Reverse-Proxy erkannt"
+msgstr "Nicht festgelegt — Reverse-Proxy erkannt"
 
 #: cps/templates/admin.html:134 cps/templates/config_view_edit.html:45
 msgid "Books per Page"
@@ -3513,7 +3513,7 @@ msgstr ""
 ">/calibre-library</code> in der docker-compose-Datei verbunden hast, um "
 "eine existierende Calibre-\n"
 "        Datenbank metadata.db-Datei beim Start zu finden. Wenn es nur "
-"eine Datenbank findet, wird sie automtisch genutzt; werden mehrere "
+"eine Datenbank findet, wird sie automatisch genutzt; werden mehrere "
 "gefunden, wird standardmäßig\n"
 "        die größte Datei automatisch gewählt und wenn gar keine gefunden "
 "wird, wird automatisch eine neue erstellt und genutzt. Für mehr Details\n"
@@ -3758,8 +3758,8 @@ msgid ""
 "A reverse proxy was detected. Leave blank unless you need to override the "
 "port for direct access."
 msgstr ""
-"Ein Reverse-Proxy wurde erkannt. Leer lassen, außer der Port muss für den"
-" direkten Zugriff überschrieben werden."
+"Ein Reverse-Proxy wurde erkannt. Leer lassen, es sei denn, der Port muss "
+"für den direkten Zugriff überschrieben werden."
 
 #: cps/templates/config_edit.html:217
 msgid "Sync Kobo read progress to Hardcover (Requires API key per user)"
@@ -5105,8 +5105,8 @@ msgid ""
 "When active, the originals of ingested files that undergo conversion will be "
 "stored in /config/processed_books/converted"
 msgstr ""
-"Wenn es aktiviert ist, werden die Orignale der ingestierten Dateien, die "
-"konvertiert wurden, gespeichert unter /config/processed_books/converted"
+"Wenn es aktiviert ist, werden die Originale der ingestierten Dateien, die"
+" konvertiert wurden, gespeichert unter /config/processed_books/converted"
 
 #: cps/templates/cwa_settings.html:809
 msgid "Enable CWA EPUB Fixer Auto-Backup"
@@ -5117,7 +5117,7 @@ msgid ""
 "When active, the originals of EPUBs processed by the CWA Kindle EPUB Fixer "
 "service will be stored in /config/processed_books/fixed_originals"
 msgstr ""
-"Wenn es aktiviert ist, werden die Orignale der vom Kinde EPUB Fixer-"
+"Wenn es aktiviert ist, werden die Originale der vom Kindle EPUB Fixer-"
 "Dienst verarbeiteten EPUBs gespeichert unter "
 "/config/processed_books/fixed_originals"
 
@@ -5175,9 +5175,9 @@ msgid ""
 "The formats selected here will be ignored by CWA's Auto-Conversion feature "
 "when it's active, meaning they will be imported as is."
 msgstr ""
-"Die hier ausgewählten Formate werden von CWAs Autokonvertierungsdienstes "
-"ignoriert, wenn dieser aktiv ist, was bedeutet, dass sie importiert werden "
-"wie sie sind."
+"Die hier ausgewählten Formate werden von CWAs Autokonvertierungsdienst "
+"ignoriert, wenn dieser aktiv ist, was bedeutet, dass sie importiert "
+"werden wie sie sind."
 
 #: cps/templates/cwa_settings.html:878
 msgid "CWA Auto-Convert - Retained Formats"
@@ -6396,11 +6396,11 @@ msgstr "Über"
 
 #: cps/templates/layout.html:343
 msgid "Previous"
-msgstr "Vorherige"
+msgstr "Vorheriger Eintrag"
 
 #: cps/templates/layout.html:354
 msgid "Go to page"
-msgstr "Gehe zu Seite"
+msgstr "Gehe zur Seite"
 
 #: cps/templates/layout.html:377
 msgid "Book Details"
@@ -6464,15 +6464,15 @@ msgstr "Anmelden mit SSO"
 
 #: cps/templates/login.html:72
 msgid "Login with GitHub"
-msgstr "Anmelden mit GitHub"
+msgstr "Mit GitHub anmelden"
 
 #: cps/templates/login.html:83
 msgid "Login with Google"
-msgstr "Anmelden mit Google"
+msgstr "Mit Google anmelden"
 
 #: cps/templates/login.html:90
 msgid "Log in with Magic Link"
-msgstr "Anmelden mit magischem Link"
+msgstr "Mit Magic Link anmelden"
 
 #: cps/templates/login.html:98
 msgid ""
@@ -6483,7 +6483,7 @@ msgstr ""
 
 #: cps/templates/login.html:109
 msgid "Continue as guest"
-msgstr "Als Gast fortfahren"
+msgstr "Als Gast anmelden"
 
 #: cps/templates/logviewer.html:6
 msgid "Show Calibre-Web Log: "
@@ -6908,7 +6908,7 @@ msgstr "Serien ausschließen"
 
 #: cps/templates/search_form.html:96
 msgid "Exclude Shelves"
-msgstr "Regale ausschliessen"
+msgstr "Regale ausschließen"
 
 #: cps/templates/search_form.html:116
 msgid "Exclude Languages"
@@ -6920,7 +6920,7 @@ msgstr "Dateierweiterungen"
 
 #: cps/templates/search_form.html:135
 msgid "Exclude Extensions"
-msgstr "Dateierweiterungen ausschliessen"
+msgstr "Dateierweiterungen ausschließen"
 
 #: cps/templates/search_form.html:145
 msgid "Rating Above"

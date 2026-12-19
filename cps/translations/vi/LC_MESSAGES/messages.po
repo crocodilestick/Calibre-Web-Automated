@@ -2,13 +2,14 @@
 # Ha Link<halink0803@gmail.com>
 msgid ""
 msgstr ""
-"Project-Id-Version:  Calibre-Web Automated\n"
+"Project-Id-Version: Calibre-Web Automated\n"
 "Report-Msgid-Bugs-To: https://github.com/crocodilestick/Calibre-Web-"
 "Automated\n"
-"POT-Creation-Date: 2026-12-14 09:44+0000\n"
+"POT-Creation-Date: 2026-12-19 14:28+0000\n"
 "PO-Revision-Date: 2022-09-20 21:36+0700\n"
 "Last-Translator: Ha Link <halink0803@gmail.com>\n"
-"Language-Team: \n"
+"Language-Team: Vietnamese <https://hosted.weblate.org/projects/calibre-web-"
+"automated/calibre-web-automated/vi/>\n"
 "Language: vi\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -24,8 +25,8 @@ msgstr "Thống kê"
 #: cps/admin.py:128
 msgid "Calibre database unavailable. Please reconfigure the library path."
 msgstr ""
-"Cơ sở dữ liệu Calibre không khả dụng. Vui lòng cấu hình lại đường dẫn thư"
-" viện."
+"Cơ sở dữ liệu Calibre không khả dụng. Vui lòng cấu hình lại đường dẫn thư "
+"viện."
 
 #: cps/admin.py:180
 msgid "Server restarted, please reload page."
@@ -55,15 +56,15 @@ msgid ""
 "Error: No Hardcover token available. Set HARDCOVER_TOKEN environment "
 "variable or configure in Basic Configuration."
 msgstr ""
-"Lỗi: Không có token Hardcover. Hãy đặt biến môi trường HARDCOVER_TOKEN "
-"hoặc cấu hình trong Thiết lập cơ bản."
+"Lỗi: Không có token Hardcover. Hãy đặt biến môi trường HARDCOVER_TOKEN hoặc "
+"cấu hình trong Thiết lập cơ bản."
 
 #: cps/admin.py:252
 msgid ""
 "Success! Hardcover auto-fetch task started. Check Tasks panel for progress."
 msgstr ""
-"Thành công! Đã bắt đầu nhiệm vụ tự động lấy dữ liệu Hardcover. Kiểm tra "
-"bảng Nhiệm vụ để xem tiến độ."
+"Thành công! Đã bắt đầu nhiệm vụ tự động lấy dữ liệu Hardcover. Kiểm tra bảng "
+"Nhiệm vụ để xem tiến độ."
 
 #: cps/admin.py:257
 #, python-format
@@ -102,8 +103,8 @@ msgstr "Đã từ chối %(count)s kết quả khớp"
 msgid ""
 "Thumbnail cache refresh started for {} book(s). This may take a few minutes."
 msgstr ""
-"Đã bắt đầu làm mới bộ nhớ đệm ảnh thu nhỏ cho {} sách. Quá trình này có "
-"thể mất vài phút."
+"Đã bắt đầu làm mới bộ nhớ đệm ảnh thu nhỏ cho {} sách. Quá trình này có thể "
+"mất vài phút."
 
 #: cps/admin.py:484
 msgid "No books with covers found to process."
@@ -280,16 +281,16 @@ msgid ""
 "Calibre-Web Automated will search for updated Covers and update Cover "
 "Thumbnails, this may take a while?"
 msgstr ""
-"Calibre-Web Automated sẽ tìm kiếm ảnh bìa cập nhật và cập nhật ảnh thu "
-"nhỏ bìa sách, việc này có thể mất một chút thời gian?"
+"Calibre-Web Automated sẽ tìm kiếm ảnh bìa cập nhật và cập nhật ảnh thu nhỏ "
+"bìa sách, việc này có thể mất một chút thời gian?"
 
 #: cps/admin.py:954
 msgid ""
 "Are you sure you want delete Calibre-Web Automated's sync database to force "
 "a full sync with your Kobo Reader?"
 msgstr ""
-"Bạn có chắc chắn muốn xóa cơ sở dữ liệu đồng bộ của Calibre-Web Automated"
-" để bắt buộc đồng bộ hoàn toàn với Kobo Reader của mình không?"
+"Bạn có chắc chắn muốn xóa cơ sở dữ liệu đồng bộ của Calibre-Web Automated để "
+"bắt buộc đồng bộ hoàn toàn với Kobo Reader của mình không?"
 
 #: cps/admin.py:1193 cps/admin.py:1199 cps/admin.py:1209 cps/admin.py:1219
 #: cps/templates/modal_dialogs.html:29 cps/templates/user_table.html:41
@@ -327,12 +328,12 @@ msgstr "Vị trí tệp nhật ký không hợp lệ, vui lòng nhập đường
 #: cps/admin.py:1585
 msgid "Access Logfile Location is not Valid, Please Enter Correct Path"
 msgstr ""
-"Vị trí tệp nhật ký truy cập không hợp lệ, vui lòng nhập đường dẫn chính "
-"xác"
+"Vị trí tệp nhật ký truy cập không hợp lệ, vui lòng nhập đường dẫn chính xác"
 
 #: cps/admin.py:1620
 msgid "Please Enter a LDAP Provider, Port, DN and User Object Identifier"
-msgstr "Vui lòng nhập LDAP Provider, Port, DN và Định danh đối tượng người dùng"
+msgstr ""
+"Vui lòng nhập LDAP Provider, Port, DN và Định danh đối tượng người dùng"
 
 #: cps/admin.py:1626
 msgid "Please Enter a LDAP Service Account and Password"
@@ -363,7 +364,8 @@ msgstr "Bộ lọc đối tượng người dùng LDAP có dấu ngoặc đơn k
 #: cps/admin.py:1649
 #, python-format
 msgid "LDAP Member User Filter needs to Have One \"%s\" Format Identifier"
-msgstr "Bộ lọc người dùng thành viên LDAP cần có một định danh định dạng \"%s\""
+msgstr ""
+"Bộ lọc người dùng thành viên LDAP cần có một định danh định dạng \"%s\""
 
 #: cps/admin.py:1651
 msgid "LDAP Member User Filter Has Unmatched Parenthesis"
@@ -374,8 +376,8 @@ msgid ""
 "LDAP CACertificate, Certificate or Key Location is not Valid, Please Enter "
 "Correct Path"
 msgstr ""
-"Vị trí LDAP CACertificate, Certificate hoặc Key không hợp lệ, vui lòng "
-"nhập đường dẫn chính xác"
+"Vị trí LDAP CACertificate, Certificate hoặc Key không hợp lệ, vui lòng nhập "
+"đường dẫn chính xác"
 
 #: cps/admin.py:1691 cps/templates/admin.html:57
 msgid "Add New User"
@@ -533,7 +535,8 @@ msgstr "Lỗi: %(ldaperror)s"
 
 #: cps/admin.py:2144
 msgid "Error: No user returned in response of LDAP server"
-msgstr "Lỗi: Không có người dùng nào được trả về trong phản hồi của máy chủ LDAP"
+msgstr ""
+"Lỗi: Không có người dùng nào được trả về trong phản hồi của máy chủ LDAP"
 
 #: cps/admin.py:2180
 msgid "At Least One LDAP User Not Found in Database"
@@ -568,7 +571,8 @@ msgstr "Vị trí certfile không hợp lệ, vui lòng nhập đường dẫn �
 msgid ""
 "Auto-create users cannot be enabled without enabling reverse proxy "
 "authentication"
-msgstr "Không thể bật tự động tạo người dùng nếu không bật xác thực reverse proxy"
+msgstr ""
+"Không thể bật tự động tạo người dùng nếu không bật xác thực reverse proxy"
 
 #: cps/admin.py:2373
 msgid "Auto-create users requires a valid reverse proxy header name"
@@ -579,16 +583,16 @@ msgid ""
 "Invalid OAuth Redirect Host format. Please include the full URL with "
 "protocol (e.g., https://your-domain.com)"
 msgstr ""
-"Định dạng Host chuyển hướng OAuth không hợp lệ. Vui lòng bao gồm URL đầy "
-"đủ với giao thức (ví dụ: https://your-domain.com)"
+"Định dạng Host chuyển hướng OAuth không hợp lệ. Vui lòng bao gồm URL đầy đủ "
+"với giao thức (ví dụ: https://your-domain.com)"
 
 #: cps/admin.py:2396
 msgid ""
 "OAuth Redirect Host should not include a path. Use only the base URL (e.g., "
 "https://your-domain.com)"
 msgstr ""
-"Host chuyển hướng OAuth không được chứa đường dẫn. Chỉ sử dụng URL cơ sở "
-"(ví dụ: https://your-domain.com)"
+"Host chuyển hướng OAuth không được chứa đường dẫn. Chỉ sử dụng URL cơ sở (ví "
+"dụ: https://your-domain.com)"
 
 #: cps/admin.py:2431
 msgid "Password length has to be between 1 and 40"
@@ -649,15 +653,16 @@ msgstr "Người dùng '%(nick)s' đã được cập nhật"
 #, python-format
 msgid ""
 "Connection successful! OIDC discovery endpoint is accessible.%(endpoints)s"
-msgstr "Kết nối thành công! Có thể truy cập endpoint khám phá OIDC.%(endpoints)s"
+msgstr ""
+"Kết nối thành công! Có thể truy cập endpoint khám phá OIDC.%(endpoints)s"
 
 #: cps/admin.py:2896
 msgid ""
 "Connection failed: OIDC discovery endpoint not found (404). Check if the "
 "base URL is correct."
 msgstr ""
-"Kết nối thất bại: Không tìm thấy endpoint khám phá OIDC (404). Kiểm tra "
-"xem URL cơ sở có đúng không."
+"Kết nối thất bại: Không tìm thấy endpoint khám phá OIDC (404). Kiểm tra xem "
+"URL cơ sở có đúng không."
 
 #: cps/admin.py:2898 cps/admin.py:2955
 #, python-format
@@ -676,16 +681,16 @@ msgstr ""
 msgid ""
 "Connection failed: Request timed out. The server may be slow or unreachable."
 msgstr ""
-"Kết nối thất bại: Yêu cầu đã hết thời gian. Máy chủ có thể chậm hoặc "
-"không thể truy cập."
+"Kết nối thất bại: Yêu cầu đã hết thời gian. Máy chủ có thể chậm hoặc không "
+"thể truy cập."
 
 #: cps/admin.py:2904
 msgid ""
 "Connection failed: Server returned invalid JSON. This may not be an OIDC "
 "endpoint."
 msgstr ""
-"Kết nối thất bại: Máy chủ trả về JSON không hợp lệ. Đây có thể không phải"
-" là endpoint OIDC."
+"Kết nối thất bại: Máy chủ trả về JSON không hợp lệ. Đây có thể không phải là "
+"endpoint OIDC."
 
 #: cps/admin.py:2907
 #, python-format
@@ -698,8 +703,8 @@ msgid ""
 "Metadata is missing required OIDC fields: %(fields)s. This may not be a "
 "valid OIDC metadata endpoint."
 msgstr ""
-"Metadata thiếu các trường OIDC bắt buộc: %(fields)s. Đây có thể không "
-"phải là endpoint metadata OIDC hợp lệ."
+"Metadata thiếu các trường OIDC bắt buộc: %(fields)s. Đây có thể không phải "
+"là endpoint metadata OIDC hợp lệ."
 
 #: cps/admin.py:2944
 #, python-format
@@ -714,8 +719,8 @@ msgstr " Endpoint thông tin người dùng khả dụng."
 msgid ""
 " Note: User info endpoint not found - this may cause authentication issues."
 msgstr ""
-" Lưu ý: Không tìm thấy endpoint thông tin người dùng - điều này có thể "
-"gây ra sự cố xác thực."
+" Lưu ý: Không tìm thấy endpoint thông tin người dùng - điều này có thể gây "
+"ra sự cố xác thực."
 
 #: cps/admin.py:2953
 msgid "Metadata URL not found (404). Please check the URL is correct."
@@ -728,8 +733,8 @@ msgid ""
 "Connection failed: Could not connect to metadata URL. Check the URL and "
 "network connectivity."
 msgstr ""
-"Kết nối thất bại: Không thể kết nối đến URL metadata. Kiểm tra URL và kết"
-" nối mạng."
+"Kết nối thất bại: Không thể kết nối đến URL metadata. Kiểm tra URL và kết "
+"nối mạng."
 
 #: cps/admin.py:2959
 msgid "Connection failed: Request timed out."
@@ -769,8 +774,8 @@ msgstr "Khôi phục thất bại: %(err)s"
 #: cps/admin.py:3079
 msgid "Restore completed but app.db cleanup failed. See logs for details."
 msgstr ""
-"Khôi phục hoàn tất nhưng dọn dẹp app.db thất bại. Xem nhật ký để biết chi"
-" tiết."
+"Khôi phục hoàn tất nhưng dọn dẹp app.db thất bại. Xem nhật ký để biết chi "
+"tiết."
 
 #: cps/admin.py:3098
 #, python-format
@@ -906,14 +911,13 @@ msgid ""
 "Library Refresh 🔄 Checking for any books that may have been missed, please "
 "wait..."
 msgstr ""
-"Làm mới thư viện 🔄 Đang kiểm tra các sách có thể bị bỏ sót, vui lòng "
-"chờ..."
+"Làm mới thư viện 🔄 Đang kiểm tra các sách có thể bị bỏ sót, vui lòng chờ..."
 
 #: cps/cwa_functions.py:906
 msgid "Invalid cron expression for duplicate scans. Changes were not saved."
 msgstr ""
-"Biểu thức cron không hợp lệ cho việc quét trùng lặp. Các thay đổi không "
-"được lưu."
+"Biểu thức cron không hợp lệ cho việc quét trùng lặp. Các thay đổi không được "
+"lưu."
 
 #: cps/cwa_functions.py:1002
 msgid "Calibre-Web Automated User Settings"
@@ -1004,14 +1008,13 @@ msgstr "Calibre-Web Automated - Lịch sử chuyển đổi đầy đủ"
 #: cps/cwa_functions.py:1694
 msgid "Calibre-Web Automated - Full EPUB Fixer History (w/out Paths & Fixes)"
 msgstr ""
-"Calibre-Web Automated - Lịch sử EPUB Fixer đầy đủ (không kèm đường dẫn & "
-"sửa lỗi)"
+"Calibre-Web Automated - Lịch sử EPUB Fixer đầy đủ (không kèm đường dẫn & sửa "
+"lỗi)"
 
 #: cps/cwa_functions.py:1703
 msgid "Calibre-Web Automated - Full EPUB Fixer History (w/ Paths & Fixes)"
 msgstr ""
-"Calibre-Web Automated - Lịch sử EPUB Fixer đầy đủ (kèm đường dẫn & sửa "
-"lỗi)"
+"Calibre-Web Automated - Lịch sử EPUB Fixer đầy đủ (kèm đường dẫn & sửa lỗi)"
 
 #: cps/cwa_functions.py:1721
 msgid "✅ All Monitoring Services are running as intended! 👍"
@@ -1034,7 +1037,8 @@ msgstr ""
 #: cps/cwa_functions.py:1727
 msgid ""
 "⛔ Neither the Ingest Service or the Metadata Change Detector are running"
-msgstr "⛔ Cả Dịch vụ Ingest lẫn Dịch vụ phát hiện thay đổi Metadata đều không chạy"
+msgstr ""
+"⛔ Cả Dịch vụ Ingest lẫn Dịch vụ phát hiện thay đổi Metadata đều không chạy"
 
 #: cps/cwa_functions.py:1729
 msgid "An Error has occurred"
@@ -1051,8 +1055,7 @@ msgstr "Calibre-Web Automated - Dịch vụ sửa lỗi EPUB"
 #: cps/cwa_functions.py:2171
 msgid "Single-book EPUB Fixer is not supported with Google Drive libraries."
 msgstr ""
-"EPUB Fixer cho từng sách đơn lẻ không được hỗ trợ với thư viện Google "
-"Drive."
+"EPUB Fixer cho từng sách đơn lẻ không được hỗ trợ với thư viện Google Drive."
 
 #: cps/cwa_functions.py:2178
 msgid "Invalid book selection."
@@ -1150,8 +1153,8 @@ msgstr "Nhóm trùng lặp chưa được bỏ qua"
 #: cps/duplicates.py:1316
 msgid "Import is in progress. Run a full duplicate scan after ingest finishes."
 msgstr ""
-"Đang trong quá trình nhập. Hãy chạy quét trùng lặp đầy đủ sau khi hoàn "
-"tất ingest."
+"Đang trong quá trình nhập. Hãy chạy quét trùng lặp đầy đủ sau khi hoàn tất "
+"ingest."
 
 #: cps/duplicates.py:1337
 msgid "Duplicate scan queued"
@@ -1169,8 +1172,8 @@ msgstr "Chiến lược xử lý không hợp lệ"
 msgid ""
 "Import is in progress. Execute duplicate resolution after ingest finishes."
 msgstr ""
-"Đang trong quá trình nhập. Hãy thực hiện xử lý trùng lặp sau khi hoàn tất"
-" ingest."
+"Đang trong quá trình nhập. Hãy thực hiện xử lý trùng lặp sau khi hoàn tất "
+"ingest."
 
 #: cps/editbooks.py:112 cps/editbooks.py:169
 msgid ""
@@ -1204,7 +1207,8 @@ msgstr "Thiếu định dạng nguồn hoặc đích để convert"
 #: cps/editbooks.py:207
 #, python-format
 msgid "Book successfully queued for converting to %(book_format)s"
-msgstr "Sách đã được thêm vào hàng chờ chuyển đổi sang %(book_format)s thành công"
+msgstr ""
+"Sách đã được thêm vào hàng chờ chuyển đổi sang %(book_format)s thành công"
 
 #: cps/editbooks.py:211
 #, python-format
@@ -1229,8 +1233,8 @@ msgstr "Tệp được tải lên phải có phần mở rộng"
 msgid ""
 "Oops! Selected book is unavailable. File does not exist or is not accessible"
 msgstr ""
-"Rất tiếc! Sách đã chọn không khả dụng. Tệp không tồn tại hoặc không thể "
-"truy cập"
+"Rất tiếc! Sách đã chọn không khả dụng. Tệp không tồn tại hoặc không thể truy "
+"cập"
 
 #: cps/editbooks.py:901 cps/editbooks.py:1890
 msgid "User has no rights to upload cover"
@@ -1322,8 +1326,8 @@ msgid ""
 "Google Drive setup not completed, try to deactivate and activate Google "
 "Drive again"
 msgstr ""
-"Thiết lập Google Drive chưa hoàn tất, hãy thử hủy kích hoạt và kích hoạt "
-"lại Google Drive"
+"Thiết lập Google Drive chưa hoàn tất, hãy thử hủy kích hoạt và kích hoạt lại "
+"Google Drive"
 
 #: cps/gdrive.py:81
 msgid ""
@@ -1426,14 +1430,15 @@ msgid ""
 "Deleting book %(id)s from database only, book path in database not valid: "
 "%(path)s"
 msgstr ""
-"Chỉ xóa sách %(id)s khỏi cơ sở dữ liệu, đường dẫn sách trong cơ sở dữ "
-"liệu không hợp lệ: %(path)s"
+"Chỉ xóa sách %(id)s khỏi cơ sở dữ liệu, đường dẫn sách trong cơ sở dữ liệu "
+"không hợp lệ: %(path)s"
 
 #: cps/helper.py:537
 #, python-format
 msgid ""
 "Rename author from: '%(src)s' to '%(dest)s' failed with error: %(error)s"
-msgstr "Đổi tên tác giả từ: '%(src)s' thành '%(dest)s' thất bại với lỗi: %(error)s"
+msgstr ""
+"Đổi tên tác giả từ: '%(src)s' thành '%(dest)s' thất bại với lỗi: %(error)s"
 
 #: cps/helper.py:606 cps/helper.py:615
 #, python-format
@@ -1443,7 +1448,8 @@ msgstr "File %(file)s không tìm thấy trẻn Google Drive"
 #: cps/helper.py:693
 #, python-format
 msgid "Rename title from: '%(src)s' to '%(dest)s' failed with error: %(error)s"
-msgstr "Đổi tên tiêu đề từ: '%(src)s' thành '%(dest)s' thất bại với lỗi: %(error)s"
+msgstr ""
+"Đổi tên tiêu đề từ: '%(src)s' thành '%(dest)s' thất bại với lỗi: %(error)s"
 
 #: cps/helper.py:732
 #, python-format
@@ -1470,8 +1476,7 @@ msgstr "Mật khẩu không tuân thủ các quy tắc xác thực mật khẩu"
 msgid ""
 "Python module 'advocate' is not installed but is needed for cover uploads"
 msgstr ""
-"Module Python 'advocate' chưa được cài đặt nhưng cần thiết để tải lên ảnh"
-" bìa"
+"Module Python 'advocate' chưa được cài đặt nhưng cần thiết để tải lên ảnh bìa"
 
 #: cps/helper.py:1076 cps/helper.py:1084
 #, python-format
@@ -1490,7 +1495,8 @@ msgstr "Định dạng ảnh bìa lỗi"
 msgid ""
 "You are not allowed to access localhost or the local network for cover "
 "uploads"
-msgstr "Bạn không được phép truy cập localhost hoặc mạng nội bộ để tải lên ảnh bìa"
+msgstr ""
+"Bạn không được phép truy cập localhost hoặc mạng nội bộ để tải lên ảnh bìa"
 
 #: cps/helper.py:1117
 msgid "Failed to create path for cover"
@@ -1568,8 +1574,8 @@ msgid ""
 "Please access Calibre-Web Automated from non localhost to get valid "
 "api_endpoint for kobo device"
 msgstr ""
-"Vui lòng truy cập Calibre-Web Automated từ địa chỉ ngoài localhost để lấy"
-" api_endpoint hợp lệ cho thiết bị Kobo"
+"Vui lòng truy cập Calibre-Web Automated từ địa chỉ ngoài localhost để lấy "
+"api_endpoint hợp lệ cho thiết bị Kobo"
 
 #: cps/kobo_auth.py:106
 msgid "Kobo Setup"
@@ -1586,29 +1592,30 @@ msgid ""
 "configuration mismatch. Please check your OAuth scopes configuration or "
 "contact your administrator."
 msgstr ""
-"Đăng nhập thất bại: Lỗi xác thực token OAuth. Điều này có thể do không "
-"khớp cấu hình scope. Vui lòng kiểm tra cấu hình scope OAuth của bạn hoặc "
-"liên hệ với quản trị viên."
+"Đăng nhập thất bại: Lỗi xác thực token OAuth. Điều này có thể do không khớp "
+"cấu hình scope. Vui lòng kiểm tra cấu hình scope OAuth của bạn hoặc liên hệ "
+"với quản trị viên."
 
 #: cps/oauth_bb.py:259
 msgid "Login failed: OAuth token expired. Please try logging in again."
-msgstr "Đăng nhập thất bại: Token OAuth đã hết hạn. Vui lòng thử đăng nhập lại."
+msgstr ""
+"Đăng nhập thất bại: Token OAuth đã hết hạn. Vui lòng thử đăng nhập lại."
 
 #: cps/oauth_bb.py:263
 msgid ""
 "Login failed: Could not connect to the OAuth provider's user info endpoint. "
 "Please try again or contact your administrator."
 msgstr ""
-"Đăng nhập thất bại: Không thể kết nối tới endpoint thông tin người dùng "
-"của nhà cung cấp OAuth. Vui lòng thử lại hoặc liên hệ với quản trị viên."
+"Đăng nhập thất bại: Không thể kết nối tới endpoint thông tin người dùng của "
+"nhà cung cấp OAuth. Vui lòng thử lại hoặc liên hệ với quản trị viên."
 
 #: cps/oauth_bb.py:268
 msgid ""
 "Login failed: The OAuth provider returned invalid user profile data. Please "
 "contact your administrator."
 msgstr ""
-"Đăng nhập thất bại: Nhà cung cấp OAuth đã trả về dữ liệu hồ sơ người dùng"
-" không hợp lệ. Vui lòng liên hệ với quản trị viên của bạn."
+"Đăng nhập thất bại: Nhà cung cấp OAuth đã trả về dữ liệu hồ sơ người dùng "
+"không hợp lệ. Vui lòng liên hệ với quản trị viên của bạn."
 
 #: cps/oauth_bb.py:290
 #, python-format
@@ -1618,8 +1625,8 @@ msgid ""
 "administrator."
 msgstr ""
 "Đăng nhập thất bại: Phản hồi từ nhà cung cấp OAuth thiếu các trường bắt "
-"buộc: %(fields)s. Vui lòng kiểm tra cấu hình OAuth hoặc liên hệ với quản "
-"trị viên."
+"buộc: %(fields)s. Vui lòng kiểm tra cấu hình OAuth hoặc liên hệ với quản trị "
+"viên."
 
 #: cps/oauth_bb.py:316 cps/oauth_bb.py:560
 msgid "Failed to link OAuth account. Please try again."
@@ -1629,8 +1636,8 @@ msgstr "Liên kết tài khoản OAuth thất bại. Vui lòng thử lại."
 msgid ""
 "OAuth error: Provider returned invalid user information. Please try again."
 msgstr ""
-"Lỗi OAuth: Nhà cung cấp trả về thông tin người dùng không hợp lệ. Vui "
-"lòng thử lại."
+"Lỗi OAuth: Nhà cung cấp trả về thông tin người dùng không hợp lệ. Vui lòng "
+"thử lại."
 
 #: cps/oauth_bb.py:544 cps/remotelogin.py:149
 #, python-format
@@ -1649,13 +1656,14 @@ msgid ""
 "contact your administrator to create an account or link your existing "
 "account."
 msgstr ""
-"Đăng nhập thất bại: Không có tài khoản người dùng nào được liên kết với "
-"tài khoản %(provider)s của bạn. Vui lòng liên hệ với quản trị viên để tạo"
-" tài khoản hoặc liên kết với tài khoản hiện có."
+"Đăng nhập thất bại: Không có tài khoản người dùng nào được liên kết với tài "
+"khoản %(provider)s của bạn. Vui lòng liên hệ với quản trị viên để tạo tài "
+"khoản hoặc liên kết với tài khoản hiện có."
 
 #: cps/oauth_bb.py:570
 msgid "OAuth authentication failed. Please try again or contact administrator."
-msgstr "Xác thực OAuth thất bại. Vui lòng thử lại hoặc liên hệ với quản trị viên."
+msgstr ""
+"Xác thực OAuth thất bại. Vui lòng thử lại hoặc liên hệ với quản trị viên."
 
 #: cps/oauth_bb.py:574
 msgid "OAuth system error. Please contact administrator."
@@ -1705,8 +1713,8 @@ msgid ""
 "OAuth authentication failed due to an unexpected error. Please contact "
 "administrator."
 msgstr ""
-"Xác thực OAuth thất bại do lỗi không mong muốn. Vui lòng liên hệ với quản"
-" trị viên."
+"Xác thực OAuth thất bại do lỗi không mong muốn. Vui lòng liên hệ với quản "
+"trị viên."
 
 #: cps/oauth_bb.py:909 cps/oauth_bb.py:927 cps/oauth_bb.py:945
 msgid ""
@@ -1714,9 +1722,9 @@ msgid ""
 "repeatedly, please configure the 'OAuth Redirect Host' setting in Admin > "
 "Basic Configuration > OAuth."
 msgstr ""
-"Lỗi OAuth: URI chuyển hướng không hợp lệ. Nếu bạn liên tục gặp lỗi này, "
-"vui lòng cấu hình thiết lập 'OAuth Redirect Host' trong Admin > Thiết lập"
-" cơ bản > OAuth."
+"Lỗi OAuth: URI chuyển hướng không hợp lệ. Nếu bạn liên tục gặp lỗi này, vui "
+"lòng cấu hình thiết lập 'OAuth Redirect Host' trong Admin > Thiết lập cơ bản "
+"> OAuth."
 
 #: cps/oauth_bb.py:981
 msgid "GitHub Oauth error, please retry later."
@@ -1768,8 +1776,8 @@ msgid ""
 "Duplicate scanning needs a one-time full scan before fast duplicate checks "
 "can run after imports and metadata changes. "
 msgstr ""
-"Quét trùng lặp cần một lần quét toàn bộ ban đầu trước khi có thể chạy "
-"kiểm tra trùng lặp nhanh sau khi nhập và thay đổi metadata."
+"Quét trùng lặp cần một lần quét toàn bộ ban đầu trước khi có thể chạy kiểm "
+"tra trùng lặp nhanh sau khi nhập và thay đổi metadata."
 
 #: cps/render_template.py:74
 msgid "Books"
@@ -1922,9 +1930,9 @@ msgid ""
 "ℹ️ Your theme has been updated to caliBlur (Dark). Theme switching is "
 "temporarily disabled while we develop a new frontend for v5.0.0."
 msgstr ""
-"ℹ️ Giao diện của bạn đã được cập nhật thành caliBlur (Tối). Tính năng "
-"chuyển đổi giao diện tạm thời bị tắt trong khi chúng tôi phát triển "
-"frontend mới cho v5.0.0."
+"ℹ️ Giao diện của bạn đã được cập nhật thành caliBlur (Tối). Tính năng chuyển "
+"đổi giao diện tạm thời bị tắt trong khi chúng tôi phát triển frontend mới "
+"cho v5.0.0."
 
 #: cps/search.py:53 cps/search.py:440 cps/templates/book_edit.html:275
 #: cps/templates/cwa_epub_fixer.html:25 cps/templates/feed.xml:34
@@ -2288,8 +2296,8 @@ msgstr "Lỗi khi xóa giá sách"
 msgid ""
 "You cannot hide your own shelves. Delete them instead if you don't want them."
 msgstr ""
-"Bạn không thể ẩn giá sách của chính mình. Hãy xóa chúng nếu bạn không "
-"muốn dùng nữa."
+"Bạn không thể ẩn giá sách của chính mình. Hãy xóa chúng nếu bạn không muốn "
+"dùng nữa."
 
 #: cps/web.py:1392
 msgid "Shelf already hidden"
@@ -2344,8 +2352,7 @@ msgstr "Địa chỉ email bổ sung đã bị tắt cho tài khoản của bạ
 #: cps/web.py:2053
 msgid "Success! Book queued for sending to the selected address(es)!"
 msgstr ""
-"Thành công! Sách đã được đưa vào hàng đợi để gửi tới (các) địa chỉ đã "
-"chọn!"
+"Thành công! Sách đã được đưa vào hàng đợi để gửi tới (các) địa chỉ đã chọn!"
 
 #: cps/web.py:2072
 msgid "Please wait one minute to register next user"
@@ -2361,15 +2368,14 @@ msgstr "Đăng ký"
 #: cps/web.py:2076 cps/web.py:2241
 msgid "Connection error to limiter backend, please contact your administrator"
 msgstr ""
-"Lỗi kết nối tới backend giới hạn, vui lòng liên hệ với quản trị viên của "
-"bạn"
+"Lỗi kết nối tới backend giới hạn, vui lòng liên hệ với quản trị viên của bạn"
 
 #: cps/web.py:2081 cps/web.py:2133
 msgid ""
 "Oops! Email server is not configured, please contact your administrator."
 msgstr ""
-"Rất tiếc! Máy chủ email chưa được cấu hình, vui lòng liên hệ với quản trị"
-" viên của bạn."
+"Rất tiếc! Máy chủ email chưa được cấu hình, vui lòng liên hệ với quản trị "
+"viên của bạn."
 
 #: cps/web.py:2119
 msgid "Oops! Your Email is not allowed."
@@ -2384,16 +2390,15 @@ msgid ""
 "Authentication loop detected. If you're experiencing login issues, please "
 "contact your administrator."
 msgstr ""
-"Phát hiện vòng lặp xác thực. Nếu bạn gặp sự cố đăng nhập, vui lòng liên "
-"hệ với quản trị viên."
+"Phát hiện vòng lặp xác thực. Nếu bạn gặp sự cố đăng nhập, vui lòng liên hệ "
+"với quản trị viên."
 
 #: cps/web.py:2215
 msgid ""
 "OAuth authentication is not properly configured. Please contact "
 "administrator."
 msgstr ""
-"Xác thực OAuth chưa được cấu hình đúng. Vui lòng liên hệ với quản trị "
-"viên."
+"Xác thực OAuth chưa được cấu hình đúng. Vui lòng liên hệ với quản trị viên."
 
 #: cps/web.py:2220 cps/web.py:2247
 msgid "Cannot activate LDAP authentication"
@@ -2422,24 +2427,24 @@ msgid ""
 "Welcome! Your account has been automatically created. You are now logged in "
 "as: '%(nickname)s'"
 msgstr ""
-"Chào mừng! Tài khoản của bạn đã được tự động tạo. Bạn hiện đang đăng nhập"
-" với tên: '%(nickname)s'"
+"Chào mừng! Tài khoản của bạn đã được tự động tạo. Bạn hiện đang đăng nhập "
+"với tên: '%(nickname)s'"
 
 #: cps/web.py:2291 cps/web.py:2294
 msgid ""
 "Authentication successful, but account creation failed. Please contact your "
 "administrator."
 msgstr ""
-"Xác thực thành công, nhưng tạo tài khoản thất bại. Vui lòng liên hệ với "
-"quản trị viên."
+"Xác thực thành công, nhưng tạo tài khoản thất bại. Vui lòng liên hệ với quản "
+"trị viên."
 
 #: cps/web.py:2298
 msgid ""
 "Authentication successful, but no local account found. Please contact your "
 "administrator to create your account."
 msgstr ""
-"Xác thực thành công nhưng không tìm thấy tài khoản cục bộ. Vui lòng liên "
-"hệ với quản trị viên của bạn để tạo tài khoản."
+"Xác thực thành công nhưng không tìm thấy tài khoản cục bộ. Vui lòng liên hệ "
+"với quản trị viên của bạn để tạo tài khoản."
 
 #: cps/web.py:2306
 #, python-format
@@ -2447,8 +2452,8 @@ msgid ""
 "Fallback Login as: '%(nickname)s', LDAP Server not reachable, or user not "
 "known"
 msgstr ""
-"Đăng nhập dự phòng là: '%(nickname)s', không thể kết nối máy chủ LDAP "
-"hoặc người dùng không tồn tại"
+"Đăng nhập dự phòng là: '%(nickname)s', không thể kết nối máy chủ LDAP hoặc "
+"người dùng không tồn tại"
 
 #: cps/web.py:2312
 #, python-format
@@ -3412,15 +3417,16 @@ msgstr "Chỉnh sửa Metadata"
 
 #: cps/templates/book_table.html:285
 msgid "Edit the fields you want changed. Blank fields will be ignored:"
-msgstr "Chỉnh sửa các trường bạn muốn thay đổi. Các trường để trống sẽ bị bỏ qua:"
+msgstr ""
+"Chỉnh sửa các trường bạn muốn thay đổi. Các trường để trống sẽ bị bỏ qua:"
 
 #: cps/templates/book_table.html:287
 msgid ""
 "Multiple values are supported for Authors, Tags/Categories, Languages, and "
 "Publishers. Use comma-separated values (e.g., \"Name1, Name2\")."
 msgstr ""
-"Hỗ trợ nhiều giá trị cho Tác giả, Thẻ/Thể loại, Ngôn ngữ và Nhà xuất bản."
-" Sử dụng các giá trị phân tách bằng dấu phẩy (ví dụ: \"Name1, Name2\")."
+"Hỗ trợ nhiều giá trị cho Tác giả, Thẻ/Thể loại, Ngôn ngữ và Nhà xuất bản. Sử "
+"dụng các giá trị phân tách bằng dấu phẩy (ví dụ: \"Name1, Name2\")."
 
 #: cps/templates/book_table.html:343
 msgid "Select a Shelf"
@@ -3457,26 +3463,25 @@ msgid ""
 "        <a href=\"https://github.com/crocodilestick/Calibre-Web-Automated/"
 "wiki/Configuration#database-configuration\">see here</a>!"
 msgstr ""
-"CWA được cấu hình sao cho Cơ sở dữ liệu Calibre (tệp "
-"<code>metadata.db</code>) của bạn luôn nằm đâu đó trong <code>/calibre-"
-"library</code>.\n"
-"        CWA tự động tìm kiếm bất kỳ thư mục nào bạn đã gắn vào <code"
-">/calibre-library</code> trong tệp docker-compose để tìm các thư viện "
+"CWA được cấu hình sao cho Cơ sở dữ liệu Calibre (tệp <code>metadata.db</"
+"code>) của bạn luôn nằm đâu đó trong <code>/calibre-library</code>.\n"
+"        CWA tự động tìm kiếm bất kỳ thư mục nào bạn đã gắn vào <code>/"
+"calibre-library</code> trong tệp docker-compose để tìm các thư viện "
 "Calibre/\n"
-"tệp metadata.db hiện có khi khởi động. Nếu chỉ tìm thấy một thư viện hiện"
-" có, nó sẽ tự động mount, nếu tìm thấy nhiều, theo mặc định\n"
-"nó sẽ tự động mount thư viện lớn nhất và nếu không tìm thấy thư viện nào,"
-" nó sẽ tự động tạo và mount một thư viện mới. Để biết thêm chi tiết,\n"
-"        <a href=\"https://github.com/crocodilestick/Calibre-Web-"
-"Automated/wiki/Configuration#database-configuration\">xem tại đây</a>!"
+"tệp metadata.db hiện có khi khởi động. Nếu chỉ tìm thấy một thư viện hiện "
+"có, nó sẽ tự động mount, nếu tìm thấy nhiều, theo mặc định\n"
+"nó sẽ tự động mount thư viện lớn nhất và nếu không tìm thấy thư viện nào, nó "
+"sẽ tự động tạo và mount một thư viện mới. Để biết thêm chi tiết,\n"
+"        <a href=\"https://github.com/crocodilestick/Calibre-Web-Automated/"
+"wiki/Configuration#database-configuration\">xem tại đây</a>!"
 
 #: cps/templates/config_db.html:54
 msgid ""
 "Therefore, when configuring your docker-compose file for CWA, <b>DO NOT "
 "CHANGE THE PATHS IN THE VOLUMES SECTION ON THE RIGHT SIDE OF THE COLONS!</b>"
 msgstr ""
-"Do đó, khi cấu hình tệp docker-compose cho CWA, <b>KHÔNG THAY ĐỔI ĐƯỜNG "
-"DẪN TRONG PHẦN VOLUMES Ở BÊN PHẢI DẤU HAI CHẤM!</b>"
+"Do đó, khi cấu hình tệp docker-compose cho CWA, <b>KHÔNG THAY ĐỔI ĐƯỜNG DẪN "
+"TRONG PHẦN VOLUMES Ở BÊN PHẢI DẤU HAI CHẤM!</b>"
 
 #: cps/templates/config_db.html:55
 msgid ""
@@ -3488,12 +3493,12 @@ msgid ""
 "        library, use the <b>Separate Book Files from Library Option below "
 "and there, enter the path to the rest of the library</b>"
 msgstr ""
-"Các đường dẫn này là nội bộ đối với CWA, bạn có thể thay đổi những gì "
-"chúng được gắn ở bên trái tuỳ ý nhưng không có lý do gì để\n"
+"Các đường dẫn này là nội bộ đối với CWA, bạn có thể thay đổi những gì chúng "
+"được gắn ở bên trái tuỳ ý nhưng không có lý do gì để\n"
 "        thay đổi các đường dẫn ở bên phải.<br><br>Nếu bạn muốn tệp "
 "<code>metadata.db</code> của mình ở vị trí khác với phần còn lại của\n"
-"        thư viện, hãy sử dụng <b>Tùy chọn Tách tệp sách khỏi Thư viện bên"
-" dưới và nhập đường dẫn đến phần còn lại của thư viện ở đó</b>"
+"        thư viện, hãy sử dụng <b>Tùy chọn Tách tệp sách khỏi Thư viện bên "
+"dưới và nhập đường dẫn đến phần còn lại của thư viện ở đó</b>"
 
 #: cps/templates/config_db.html:59
 msgid ""
@@ -3505,14 +3510,11 @@ msgid ""
 "        once you've checked the <b>Separate Book Files from Library</b> "
 "option."
 msgstr ""
-"Ví dụ: Miễn là tệp <code>metadata.db</code> trong thư viện của bạn được "
-"gắn ở đâu đó trong <code>/calibre-library</code>, bạn có thể gắn thư mục"
-"\n"
-"        chứa các tệp sách tương ứng v.v. vào một nơi như "
-"<code>/books</code> và nhập <code>/books</code> vào trường xuất hiện bên "
-"dưới\n"
-"        sau khi bạn đã tích chọn tùy chọn <b>Tách tệp sách khỏi Thư "
-"viện</b>."
+"Ví dụ: Miễn là tệp <code>metadata.db</code> trong thư viện của bạn được gắn "
+"ở đâu đó trong <code>/calibre-library</code>, bạn có thể gắn thư mục\n"
+"        chứa các tệp sách tương ứng v.v. vào một nơi như <code>/books</code> "
+"và nhập <code>/books</code> vào trường xuất hiện bên dưới\n"
+"        sau khi bạn đã tích chọn tùy chọn <b>Tách tệp sách khỏi Thư viện</b>."
 
 #: cps/templates/config_db.html:63
 msgid "Split Library Functionality"
@@ -3525,8 +3527,8 @@ msgid ""
 "can be wherever you desire"
 msgstr ""
 "<b>Tách tệp sách khỏi Thư viện</b> - tệp <code>metadata.db</code> phải ở "
-"trong <code>/calibre-library</code>, tuy nhiên các tệp thư viện của bạn "
-"có thể ở bất kỳ đâu bạn muốn"
+"trong <code>/calibre-library</code>, tuy nhiên các tệp thư viện của bạn có "
+"thể ở bất kỳ đâu bạn muốn"
 
 #: cps/templates/config_db.html:79
 msgid "Use Google Drive?"
@@ -3561,13 +3563,13 @@ msgid ""
 "databases will be automatically backed up in /config/backup before any "
 "destructive action.</b> A restore log will be saved alongside the backups."
 msgstr ""
-"Nếu thư viện Calibre của bạn bị hỏng và không thể mở, bạn có thể thử khôi"
-" phục từ các tệp OPF trong thư viện của mình. Thao tác này sẽ <b>xóa tất "
-"cả dữ liệu riêng của từng sách</b> (tiến trình đọc, dấu trang, liên kết "
-"giá sách, lượt tải xuống, v.v.) trong cơ sở dữ liệu ứng dụng, nhưng sẽ "
-"không ảnh hưởng đến tài khoản người dùng hoặc cài đặt. <b>Cả hai cơ sở dữ"
-" liệu sẽ tự động được sao lưu trong /config/backup trước bất kỳ thao tác "
-"xóa nào.</b> Nhật ký khôi phục sẽ được lưu cùng với các bản sao lưu."
+"Nếu thư viện Calibre của bạn bị hỏng và không thể mở, bạn có thể thử khôi "
+"phục từ các tệp OPF trong thư viện của mình. Thao tác này sẽ <b>xóa tất cả "
+"dữ liệu riêng của từng sách</b> (tiến trình đọc, dấu trang, liên kết giá "
+"sách, lượt tải xuống, v.v.) trong cơ sở dữ liệu ứng dụng, nhưng sẽ không ảnh "
+"hưởng đến tài khoản người dùng hoặc cài đặt. <b>Cả hai cơ sở dữ liệu sẽ tự "
+"động được sao lưu trong /config/backup trước bất kỳ thao tác xóa nào.</b> "
+"Nhật ký khôi phục sẽ được lưu cùng với các bản sao lưu."
 
 #: cps/templates/config_db.html:122
 msgid "Are you sure? This cannot be undone."
@@ -3648,8 +3650,8 @@ msgstr "Thiết lập tính năng"
 #: cps/templates/config_edit.html:166
 msgid "Convert non-English characters in title and author while saving to disk"
 msgstr ""
-"Chuyển đổi ký tự không phải tiếng Anh trong tiêu đề và tác giả khi lưu "
-"vào đĩa"
+"Chuyển đổi ký tự không phải tiếng Anh trong tiêu đề và tác giả khi lưu vào "
+"đĩa"
 
 #: cps/templates/config_edit.html:170
 msgid ""
@@ -3704,8 +3706,8 @@ msgid ""
 "A reverse proxy was detected. Leave blank unless you need to override the "
 "port for direct access."
 msgstr ""
-"Đã phát hiện reverse proxy. Để trống trừ khi bạn cần ghi đè cổng để truy "
-"cập trực tiếp."
+"Đã phát hiện reverse proxy. Để trống trừ khi bạn cần ghi đè cổng để truy cập "
+"trực tiếp."
 
 #: cps/templates/config_edit.html:217
 msgid "Sync Kobo read progress to Hardcover (Requires API key per user)"
@@ -3715,7 +3717,8 @@ msgstr ""
 
 #: cps/templates/config_edit.html:221
 msgid "Sync Kobo annotations to Hardcover (Requires API key per user)"
-msgstr "Đồng bộ chú thích Kobo với Hardcover (Yêu cầu API key cho mỗi người dùng)"
+msgstr ""
+"Đồng bộ chú thích Kobo với Hardcover (Yêu cầu API key cho mỗi người dùng)"
 
 #: cps/templates/config_edit.html:228
 msgid "Use Goodreads"
@@ -3743,8 +3746,8 @@ msgid ""
 "This is an authentication method, distinct from the HTTPS security setting "
 "below."
 msgstr ""
-"Tin tưởng header \"Remote-User\" từ reverse proxy để xác thực. Đây là "
-"phương thức xác thực, khác với thiết lập bảo mật HTTPS bên dưới."
+"Tin tưởng header \"Remote-User\" từ reverse proxy để xác thực. Đây là phương "
+"thức xác thực, khác với thiết lập bảo mật HTTPS bên dưới."
 
 #: cps/templates/config_edit.html:254
 msgid "Use via HTTPS"
@@ -3755,9 +3758,9 @@ msgid ""
 "Enables secure cookie settings (Secure, SameSite=Lax). Enable this ONLY if "
 "you are accessing the server via HTTPS, otherwise you will be locked out."
 msgstr ""
-"Bật các thiết lập cookie bảo mật (Secure, SameSite=Lax). CHỈ bật tùy chọn"
-" này nếu bạn đang truy cập máy chủ qua HTTPS, nếu không bạn sẽ bị khóa "
-"tài khoản."
+"Bật các thiết lập cookie bảo mật (Secure, SameSite=Lax). CHỈ bật tùy chọn "
+"này nếu bạn đang truy cập máy chủ qua HTTPS, nếu không bạn sẽ bị khóa tài "
+"khoản."
 
 #: cps/templates/config_edit.html:264
 msgid "Auto-create users from reverse proxy"
@@ -3769,8 +3772,8 @@ msgid ""
 "received. Only enable if your reverse proxy authentication is properly "
 "secured."
 msgstr ""
-"Tự động tạo tài khoản người dùng khi nhận được header reverse proxy hợp "
-"lệ. Chỉ bật nếu xác thực reverse proxy của bạn được bảo vệ an toàn."
+"Tự động tạo tài khoản người dùng khi nhận được header reverse proxy hợp lệ. "
+"Chỉ bật nếu xác thực reverse proxy của bạn được bảo vệ an toàn."
 
 #: cps/templates/config_edit.html:271
 msgid "Login type"
@@ -3803,12 +3806,14 @@ msgstr "SSL"
 #: cps/templates/config_edit.html:301
 msgid ""
 "LDAP CACertificate Path (Only needed for Client Certificate Authentication)"
-msgstr "Đường dẫn LDAP CACertificate (Chỉ cần thiết cho Xác thực chứng chỉ client)"
+msgstr ""
+"Đường dẫn LDAP CACertificate (Chỉ cần thiết cho Xác thực chứng chỉ client)"
 
 #: cps/templates/config_edit.html:308
 msgid ""
 "LDAP Certificate Path (Only needed for Client Certificate Authentication)"
-msgstr "Đường dẫn LDAP Certificate (Chỉ cần thiết cho Xác thực chứng chỉ client)"
+msgstr ""
+"Đường dẫn LDAP Certificate (Chỉ cần thiết cho Xác thực chứng chỉ client)"
 
 #: cps/templates/config_edit.html:315
 msgid "LDAP Keyfile Path (Only needed for Client Certificate Authentication)"
@@ -3859,8 +3864,8 @@ msgid ""
 "Automatically create user accounts when LDAP authentication succeeds for new "
 "users. Recommended for enterprise environments."
 msgstr ""
-"Tự động tạo tài khoản người dùng khi xác thực LDAP thành công cho người "
-"dùng mới. Khuyên dùng cho môi trường doanh nghiệp."
+"Tự động tạo tài khoản người dùng khi xác thực LDAP thành công cho người dùng "
+"mới. Khuyên dùng cho môi trường doanh nghiệp."
 
 #: cps/templates/config_edit.html:360
 msgid "Following Settings are Needed For User Import"
@@ -3931,8 +3936,8 @@ msgid ""
 "Check this to manually configure individual OAuth endpoints instead of using "
 "auto-discovery"
 msgstr ""
-"Tích chọn mục này để tự thiết lập các endpoint OAuth riêng lẻ thay vì "
-"dùng tự động phát hiện"
+"Tích chọn mục này để tự thiết lập các endpoint OAuth riêng lẻ thay vì dùng "
+"tự động phát hiện"
 
 #: cps/templates/config_edit.html:418
 msgid "Manual Endpoint Configuration"
@@ -3976,17 +3981,17 @@ msgid ""
 "URI\" errors. Include protocol (https://). Leave empty to use automatic "
 "detection."
 msgstr ""
-"Đặt hostname nhất quán cho việc chuyển hướng OAuth để tránh lỗi \"invalid"
-" redirect URI\". Bao gồm cả giao thức (https://). Để trống để tự động "
-"phát hiện."
+"Đặt hostname nhất quán cho việc chuyển hướng OAuth để tránh lỗi \"invalid "
+"redirect URI\". Bao gồm cả giao thức (https://). Để trống để tự động phát "
+"hiện."
 
 #: cps/templates/config_edit.html:465
 msgid ""
 "Required if: accessing via multiple hostnames, behind reverse proxy, or "
 "getting \"invalid redirect URI\" errors."
 msgstr ""
-"Bắt buộc nếu: truy cập qua nhiều hostname, đằng sau reverse proxy, hoặc "
-"gặp lỗi \"invalid redirect URI\"."
+"Bắt buộc nếu: truy cập qua nhiều hostname, đằng sau reverse proxy, hoặc gặp "
+"lỗi \"invalid redirect URI\"."
 
 #: cps/templates/config_edit.html:470
 msgid "OAuth Client Id"
@@ -4026,9 +4031,8 @@ msgid ""
 "group-based admin management, or use the global setting in Security Settings "
 "for more control."
 msgstr ""
-"Tên của nhóm OAuth cấp quyền admin. Để trống để tắt quản lý admin theo "
-"nhóm, hoặc dùng thiết lập chung trong Thiết lập bảo mật để kiểm soát tốt "
-"hơn."
+"Tên của nhóm OAuth cấp quyền admin. Để trống để tắt quản lý admin theo nhóm, "
+"hoặc dùng thiết lập chung trong Thiết lập bảo mật để kiểm soát tốt hơn."
 
 #: cps/templates/config_edit.html:496
 msgid "Login Button Text"
@@ -4082,9 +4086,9 @@ msgid ""
 "Hides the standard login form. Users must log in via OAuth or LDAP. Ensure "
 "you have a working alternative login method before enabling."
 msgstr ""
-"Ẩn biểu mẫu đăng nhập tiêu chuẩn. Người dùng phải đăng nhập qua OAuth "
-"hoặc LDAP. Hãy đảm bảo bạn có phương thức đăng nhập thay thế hoạt động "
-"tốt trước khi bật."
+"Ẩn biểu mẫu đăng nhập tiêu chuẩn. Người dùng phải đăng nhập qua OAuth hoặc "
+"LDAP. Hãy đảm bảo bạn có phương thức đăng nhập thay thế hoạt động tốt trước "
+"khi bật."
 
 #: cps/templates/config_edit.html:559
 msgid "Enable OAuth Group-Based Admin Role Management"
@@ -4097,10 +4101,9 @@ msgid ""
 "user management panel, preventing OAuth logins from overriding local role "
 "assignments."
 msgstr ""
-"Khi bật, quyền admin sẽ tự động được cấp hoặc thu hồi dựa trên tư cách "
-"thành viên nhóm OAuth. Tắt tùy chọn này để quản lý thủ công vai trò admin"
-" trong bảng quản lý người dùng, ngăn việc đăng nhập OAuth ghi đè lên vai "
-"trò cục bộ."
+"Khi bật, quyền admin sẽ tự động được cấp hoặc thu hồi dựa trên tư cách thành "
+"viên nhóm OAuth. Tắt tùy chọn này để quản lý thủ công vai trò admin trong "
+"bảng quản lý người dùng, ngăn việc đăng nhập OAuth ghi đè lên vai trò cục bộ."
 
 #: cps/templates/config_edit.html:564
 msgid "Limit failed login attempts"
@@ -4116,7 +4119,8 @@ msgstr "Tùy chọn cho Limiter Backend"
 
 #: cps/templates/config_edit.html:578
 msgid "Check if file extensions matches file content on upload"
-msgstr "Kiểm tra xem phần mở rộng tệp có khớp với nội dung tệp khi tải lên không"
+msgstr ""
+"Kiểm tra xem phần mở rộng tệp có khớp với nội dung tệp khi tải lên không"
 
 #: cps/templates/config_edit.html:581
 msgid "Session protection"
@@ -4187,8 +4191,8 @@ msgid ""
 "Maximum number of authors to show in book details before truncating. Set to "
 "0 to disable."
 msgstr ""
-"Số lượng tác giả tối đa hiển thị trong chi tiết sách trước khi rút gọn. "
-"Đặt thành 0 để tắt."
+"Số lượng tác giả tối đa hiển thị trong chi tiết sách trước khi rút gọn. Đặt "
+"thành 0 để tắt."
 
 #: cps/templates/config_view_edit.html:63
 msgid "Default Theme"
@@ -4203,8 +4207,8 @@ msgid ""
 "Default theme for new users and anonymous browsing. Users can select their "
 "own preferred theme in their profile."
 msgstr ""
-"Giao diện mặc định cho người dùng mới và người dùng ẩn danh. Người dùng "
-"có thể chọn giao diện yêu thích trong hồ sơ của họ."
+"Giao diện mặc định cho người dùng mới và người dùng ẩn danh. Người dùng có "
+"thể chọn giao diện yêu thích trong hồ sơ của họ."
 
 #: cps/templates/config_view_edit.html:71
 msgid "Regular Expression for Ignoring Columns"
@@ -4221,8 +4225,7 @@ msgstr "Liên kết trạng thái Đã đọc/Chưa đọc với cột Calibre"
 #: cps/templates/config_view_edit.html:84
 msgid "Sync read/unread status with a Calibre boolean custom column."
 msgstr ""
-"Đồng bộ trạng thái đã đọc/chưa đọc với một cột tùy chỉnh boolean của "
-"Calibre."
+"Đồng bộ trạng thái đã đọc/chưa đọc với một cột tùy chỉnh boolean của Calibre."
 
 #: cps/templates/config_view_edit.html:88
 msgid "View Restrictions based on Calibre column"
@@ -4253,7 +4256,8 @@ msgstr "Cài đặt mặc định cho người dùng mới"
 
 #: cps/templates/config_view_edit.html:108
 msgid "These settings will be applied to all newly created user accounts."
-msgstr "Các cài đặt này sẽ được áp dụng cho tất cả tài khoản người dùng mới tạo."
+msgstr ""
+"Các cài đặt này sẽ được áp dụng cho tất cả tài khoản người dùng mới tạo."
 
 #: cps/templates/config_view_edit.html:110
 msgid "Permissions"
@@ -4407,11 +4411,10 @@ msgid ""
 "converted to the target format specified below (epub by default) \n"
 "        <em>EXCEPT</em> those you have specifically told CWA to ignore below."
 msgstr ""
-"Mặc định bật, khi hoạt động tất cả sách được nạp vào sẽ tự động được "
-"chuyển đổi sang định dạng mục tiêu được chỉ định bên dưới (mặc định là "
-"EPUB) \n"
-"        <em>NGOẠI TRỪ</em> những sách bạn đã yêu cầu cụ thể CWA bỏ qua "
-"bên dưới."
+"Mặc định bật, khi hoạt động tất cả sách được nạp vào sẽ tự động được chuyển "
+"đổi sang định dạng mục tiêu được chỉ định bên dưới (mặc định là EPUB) \n"
+"        <em>NGOẠI TRỪ</em> những sách bạn đã yêu cầu cụ thể CWA bỏ qua bên "
+"dưới."
 
 #: cps/templates/cwa_settings.html:154
 msgid "Enable CWA Automatic Cover & Metadata Enforcement Service"
@@ -4427,14 +4430,13 @@ msgid ""
 "themselves. This feature currently only supports files in EPUB \n"
 "        or AZW3 format."
 msgstr ""
-"Mặc định bật, khi hoạt động, bất cứ khi nào Metadata và/hoặc Ảnh bìa được"
-" chỉnh sửa trong Web UI, dịch vụ CWA Metadata Enforcement \n"
-"        sẽ áp dụng các thay đổi đó trực tiếp vào chính các tệp sách điện "
-"tử. Thông thường trong CW gốc hoặc khi cài đặt này bị tắt, các thay đổi"
-" \n"
-"        chỉ được áp dụng cho những gì bạn thấy trong Web UI chứ không "
-"phải chính tệp sách điện tử. Tính năng này hiện chỉ hỗ trợ các tệp ở định"
-" dạng EPUB \n"
+"Mặc định bật, khi hoạt động, bất cứ khi nào Metadata và/hoặc Ảnh bìa được "
+"chỉnh sửa trong Web UI, dịch vụ CWA Metadata Enforcement \n"
+"        sẽ áp dụng các thay đổi đó trực tiếp vào chính các tệp sách điện tử. "
+"Thông thường trong CW gốc hoặc khi cài đặt này bị tắt, các thay đổi \n"
+"        chỉ được áp dụng cho những gì bạn thấy trong Web UI chứ không phải "
+"chính tệp sách điện tử. Tính năng này hiện chỉ hỗ trợ các tệp ở định dạng "
+"EPUB \n"
 "        hoặc AZW3."
 
 #: cps/templates/cwa_settings.html:167
@@ -4450,10 +4452,10 @@ msgid ""
 "devices and have experienced issues with \n"
 "        file rejections or formatting problems."
 msgstr ""
-"Khi hoạt động, mã hóa cùng với các thuộc tính khác của tất cả tệp EPUB "
-"được xử lý bởi CWA sẽ được kiểm tra và sửa lỗi để đảm bảo khả năng \n"
-"        tương thích tối đa với Amazon's Send-to-Kindle Service. Tính năng"
-" này đặc biệt hữu ích cho những người dùng thường xuyên gửi tệp EPUB đến "
+"Khi hoạt động, mã hóa cùng với các thuộc tính khác của tất cả tệp EPUB được "
+"xử lý bởi CWA sẽ được kiểm tra và sửa lỗi để đảm bảo khả năng \n"
+"        tương thích tối đa với Amazon's Send-to-Kindle Service. Tính năng "
+"này đặc biệt hữu ích cho những người dùng thường xuyên gửi tệp EPUB đến "
 "thiết bị Kindle của họ và từng gặp sự cố bị \n"
 "        từ chối tệp hoặc lỗi định dạng."
 
@@ -4464,8 +4466,8 @@ msgid ""
 "innocenat\">innocenat</a>."
 msgstr ""
 "Công cụ này được điều chỉnh từ công cụ <a href=\"https://kindle-epub-"
-"fix.netlify.app/\">kindle-epub-fix.netlify.app</a> tạo bởi <a "
-"href=\"https://github.com/innocenat\">innocenat</a>."
+"fix.netlify.app/\">kindle-epub-fix.netlify.app</a> tạo bởi <a href=\"https://"
+"github.com/innocenat\">innocenat</a>."
 
 #: cps/templates/cwa_settings.html:181
 msgid "Enable KOReader Sync (CWA Plugin)"
@@ -4478,8 +4480,8 @@ msgid ""
 "KOReader plugin on your device."
 msgstr ""
 "Khi bật, CWA sẽ mở các endpoint /kosync và lưu checksum tương thích với "
-"KOReader vào metadata.db để đồng bộ tiến trình đọc. Yêu cầu cài đặt "
-"plugin KOReader trên thiết bị của bạn."
+"KOReader vào metadata.db để đồng bộ tiến trình đọc. Yêu cầu cài đặt plugin "
+"KOReader trên thiết bị của bạn."
 
 #: cps/templates/cwa_settings.html:185
 msgid ""
@@ -4488,8 +4490,8 @@ msgid ""
 "container after disabling."
 msgstr ""
 "Lưu ý: Bật tính năng này sẽ khởi chạy dịch vụ bổ sung checksum khi khởi "
-"động, có thể làm khóa tạm thời metadata.db. Để dừng quá trình bổ sung "
-"đang chạy, hãy khởi động lại container sau khi tắt."
+"động, có thể làm khóa tạm thời metadata.db. Để dừng quá trình bổ sung đang "
+"chạy, hãy khởi động lại container sau khi tắt."
 
 #: cps/templates/cwa_settings.html:192
 msgid "Enable Aggressive EPUB Fixer Mode (riskier)"
@@ -4500,9 +4502,9 @@ msgid ""
 "Aggressive mode applies more invasive fixes and will attempt lower-"
 "confidence encoding conversions. Safe mode is recommended for most libraries."
 msgstr ""
-"Chế độ mạnh mẽ áp dụng các bản sửa lỗi can thiệp sâu hơn và sẽ thử chuyển"
-" đổi bảng mã có độ tin cậy thấp hơn. Chế độ an toàn được khuyến nghị cho "
-"hầu hết các thư viện."
+"Chế độ mạnh mẽ áp dụng các bản sửa lỗi can thiệp sâu hơn và sẽ thử chuyển "
+"đổi bảng mã có độ tin cậy thấp hơn. Chế độ an toàn được khuyến nghị cho hầu "
+"hết các thư viện."
 
 #: cps/templates/cwa_settings.html:202
 msgid "Enable Archived Book Cleanup"
@@ -4513,9 +4515,9 @@ msgid ""
 "Removes stale archived book references in app.db when the book no longer "
 "exists in the Calibre library. Helps keep archived counts accurate."
 msgstr ""
-"Xóa các tham chiếu sách đã lưu trữ không còn tồn tại trong app.db khi "
-"sách đó không còn trong thư viện Calibre. Giúp giữ cho số lượng sách đã "
-"lưu trữ luôn chính xác."
+"Xóa các tham chiếu sách đã lưu trữ không còn tồn tại trong app.db khi sách "
+"đó không còn trong thư viện Calibre. Giúp giữ cho số lượng sách đã lưu trữ "
+"luôn chính xác."
 
 #: cps/templates/cwa_settings.html:208
 msgid "Cleanup Schedule:"
@@ -4633,11 +4635,10 @@ msgid ""
 "configured metadata provider hierarchy. This helps improve the quality of "
 "book information, especially for books with poor or missing metadata."
 msgstr ""
-"Khi được kích hoạt, CWA sẽ tự động cố gắng lấy và áp dụng metadata (tiêu "
-"đề, tác giả, mô tả, ảnh bìa, v.v.) cho các sách mới thêm vào bằng cách sử"
-" dụng thứ tự nhà cung cấp metadata đã cấu hình. Điều này giúp cải thiện "
-"chất lượng thông tin sách, đặc biệt là đối với các sách có metadata kém "
-"hoặc bị thiếu."
+"Khi được kích hoạt, CWA sẽ tự động cố gắng lấy và áp dụng metadata (tiêu đề, "
+"tác giả, mô tả, ảnh bìa, v.v.) cho các sách mới thêm vào bằng cách sử dụng "
+"thứ tự nhà cung cấp metadata đã cấu hình. Điều này giúp cải thiện chất lượng "
+"thông tin sách, đặc biệt là đối với các sách có metadata kém hoặc bị thiếu."
 
 #: cps/templates/cwa_settings.html:312
 msgid "Enable Smart Metadata Application"
@@ -4651,9 +4652,9 @@ msgid ""
 "preferred provider."
 msgstr ""
 "Khi bật, metadata lấy về sẽ chỉ thay thế dữ liệu hiện có nếu nó có vẻ có "
-"chất lượng tốt hơn (ví dụ: mô tả dài hơn, ảnh bìa độ phân giải cao hơn). "
-"Khi tắt, metadata lấy về sẽ thay thế dữ liệu hiện có nguyên trạng từ nhà "
-"cung cấp ưu tiên."
+"chất lượng tốt hơn (ví dụ: mô tả dài hơn, ảnh bìa độ phân giải cao hơn). Khi "
+"tắt, metadata lấy về sẽ thay thế dữ liệu hiện có nguyên trạng từ nhà cung "
+"cấp ưu tiên."
 
 #: cps/templates/cwa_settings.html:319
 msgid "Metadata Fields to Update"
@@ -4665,9 +4666,9 @@ msgid ""
 "fields will never be modified during automatic metadata fetching, preserving "
 "your existing data."
 msgstr ""
-"Chọn các trường metadata sẽ được cập nhật khi tự động lấy. Các trường "
-"không được chọn sẽ không bao giờ bị thay đổi trong quá trình tự động lấy "
-"metadata, giúp bảo toàn dữ liệu hiện có của bạn."
+"Chọn các trường metadata sẽ được cập nhật khi tự động lấy. Các trường không "
+"được chọn sẽ không bao giờ bị thay đổi trong quá trình tự động lấy metadata, "
+"giúp bảo toàn dữ liệu hiện có của bạn."
 
 #: cps/templates/cwa_settings.html:355 cps/templates/cwa_settings.html:357
 msgid "Tags/Genres"
@@ -4697,10 +4698,10 @@ msgid ""
 "Smart mode will additionally apply quality criteria to selected fields, "
 "while Direct mode will replace all selected fields with provider data."
 msgstr ""
-"Các lựa chọn trường này áp dụng cho cả chế độ thay thế Thông minh và Trực"
-" tiếp. Chế độ thông minh sẽ áp dụng thêm các tiêu chí chất lượng cho các "
-"trường đã chọn, trong khi Chế độ trực tiếp sẽ thay thế tất cả các trường "
-"đã chọn bằng dữ liệu từ nhà cung cấp."
+"Các lựa chọn trường này áp dụng cho cả chế độ thay thế Thông minh và Trực "
+"tiếp. Chế độ thông minh sẽ áp dụng thêm các tiêu chí chất lượng cho các "
+"trường đã chọn, trong khi Chế độ trực tiếp sẽ thay thế tất cả các trường đã "
+"chọn bằng dữ liệu từ nhà cung cấp."
 
 #: cps/templates/cwa_settings.html:403
 msgid "Cover File Max Size (MB):"
@@ -4715,8 +4716,8 @@ msgid ""
 "Limits the maximum size of cover images downloaded from metadata providers "
 "or URLs to prevent slow or stalled saves."
 msgstr ""
-"Giới hạn kích thước tối đa của ảnh bìa được tải về từ nhà cung cấp siêu "
-"dữ liệu hoặc URL để tránh lưu chậm hoặc bị treo."
+"Giới hạn kích thước tối đa của ảnh bìa được tải về từ nhà cung cấp siêu dữ "
+"liệu hoặc URL để tránh lưu chậm hoặc bị treo."
 
 #: cps/templates/cwa_settings.html:428
 msgid "Ingest Processing Timeout"
@@ -4728,9 +4729,9 @@ msgid ""
 "timing out. Files that timeout are moved to the failed backup folder for "
 "investigation."
 msgstr ""
-"Thời gian tối đa (tính bằng phút) cho phép xử lý một cuốn sách trước khi "
-"hết thời gian chờ. Các file bị hết thời gian chờ sẽ được chuyển đến thư "
-"mục sao lưu thất bại để kiểm tra."
+"Thời gian tối đa (tính bằng phút) cho phép xử lý một cuốn sách trước khi hết "
+"thời gian chờ. Các file bị hết thời gian chờ sẽ được chuyển đến thư mục sao "
+"lưu thất bại để kiểm tra."
 
 #: cps/templates/cwa_settings.html:432
 msgid "Timeout (minutes):"
@@ -4750,10 +4751,10 @@ msgid ""
 "after a set age. Setting either value to 0 disables cleanup. Changes apply "
 "on the next cleanup cycle."
 msgstr ""
-"Các file tải lên tạm thời bị bỏ qua (.uploading, .part, v.v.) có thể được"
-" dọn dẹp sau một khoảng thời gian nhất định. Đặt một trong hai giá trị "
-"thành 0 sẽ tắt tính năng dọn dẹp. Thay đổi sẽ có hiệu lực ở chu kỳ dọn "
-"dẹp tiếp theo."
+"Các file tải lên tạm thời bị bỏ qua (.uploading, .part, v.v.) có thể được "
+"dọn dẹp sau một khoảng thời gian nhất định. Đặt một trong hai giá trị thành "
+"0 sẽ tắt tính năng dọn dẹp. Thay đổi sẽ có hiệu lực ở chu kỳ dọn dẹp tiếp "
+"theo."
 
 #: cps/templates/cwa_settings.html:454
 msgid "Stale temp age (minutes):"
@@ -4782,10 +4783,10 @@ msgid ""
 "complete before sending. Only applies to users who have enabled auto-send in "
 "their profile."
 msgstr ""
-"Độ trễ (tính bằng phút) trước khi tự động gửi sách mới nạp đến eReader. "
-"Điều này cho phép có thời gian để lấy siêu dữ liệu và hoàn tất các xử lý "
-"khác trước khi gửi. Chỉ áp dụng cho người dùng đã bật tính năng tự động "
-"gửi trong hồ sơ của họ."
+"Độ trễ (tính bằng phút) trước khi tự động gửi sách mới nạp đến eReader. Điều "
+"này cho phép có thời gian để lấy siêu dữ liệu và hoàn tất các xử lý khác "
+"trước khi gửi. Chỉ áp dụng cho người dùng đã bật tính năng tự động gửi trong "
+"hồ sơ của họ."
 
 #: cps/templates/cwa_settings.html:494
 msgid "Delay (minutes):"
@@ -4805,15 +4806,14 @@ msgid ""
 "automatically fetching metadata for new books. Drag and drop to reorder "
 "providers. Only enabled providers will be used."
 msgstr ""
-"Cấu hình thứ tự tìm kiếm các nhà cung cấp siêu dữ liệu khi tự động lấy "
-"siêu dữ liệu cho sách mới. Kéo và thả để sắp xếp lại các nhà cung cấp. "
-"Chỉ các nhà cung cấp đã bật mới được sử dụng."
+"Cấu hình thứ tự tìm kiếm các nhà cung cấp siêu dữ liệu khi tự động lấy siêu "
+"dữ liệu cho sách mới. Kéo và thả để sắp xếp lại các nhà cung cấp. Chỉ các "
+"nhà cung cấp đã bật mới được sử dụng."
 
 #: cps/templates/cwa_settings.html:526
 msgid "Providers are tried in order from top to bottom. Drag to reorder."
 msgstr ""
-"Các nhà cung cấp được thử theo thứ tự từ trên xuống dưới. Kéo để sắp xếp "
-"lại."
+"Các nhà cung cấp được thử theo thứ tự từ trên xuống dưới. Kéo để sắp xếp lại."
 
 #: cps/templates/cwa_settings.html:535
 msgid "Enabled Metadata Providers"
@@ -4833,9 +4833,9 @@ msgid ""
 "Hardcover IDs enable reading progress sync and annotation sync with "
 "Hardcover.app when using compatible eReaders."
 msgstr ""
-"Tự động lấy và gán ID Hardcover cho các cuốn sách trong thư viện của bạn."
-" ID Hardcover cho phép đồng bộ tiến trình đọc và ghi chú với "
-"Hardcover.app khi sử dụng eReader tương thích."
+"Tự động lấy và gán ID Hardcover cho các cuốn sách trong thư viện của bạn. ID "
+"Hardcover cho phép đồng bộ tiến trình đọc và ghi chú với Hardcover.app khi "
+"sử dụng eReader tương thích."
 
 #: cps/templates/cwa_settings.html:557
 msgid "Hardcover Token Required"
@@ -4847,10 +4847,10 @@ msgid ""
 "docker-compose environment variables or configure a global token in Basic "
 "Configuration. Without a valid token, this feature will remain disabled."
 msgstr ""
-"Để bật tính năng tự động lấy từ Hardcover, bạn phải đặt HARDCOVER_TOKEN "
-"hợp lệ trong các biến môi trường docker-compose của bạn hoặc cấu hình "
-"token toàn cục trong Thiết lập cơ bản. Nếu không có token hợp lệ, tính "
-"năng này sẽ bị tắt."
+"Để bật tính năng tự động lấy từ Hardcover, bạn phải đặt HARDCOVER_TOKEN hợp "
+"lệ trong các biến môi trường docker-compose của bạn hoặc cấu hình token toàn "
+"cục trong Thiết lập cơ bản. Nếu không có token hợp lệ, tính năng này sẽ bị "
+"tắt."
 
 #: cps/templates/cwa_settings.html:569
 msgid "Enable Hardcover Auto-Fetch"
@@ -4862,9 +4862,9 @@ msgid ""
 "confidence matches are applied automatically; low-confidence matches are "
 "queued for manual review."
 msgstr ""
-"Tự động tìm kiếm Hardcover cho các cuốn sách chưa có ID Hardcover. Các "
-"kết quả khớp có độ tin cậy cao sẽ được áp dụng tự động; các kết quả khớp "
-"có độ tin cậy thấp sẽ được đưa vào hàng đợi để xem xét thủ công."
+"Tự động tìm kiếm Hardcover cho các cuốn sách chưa có ID Hardcover. Các kết "
+"quả khớp có độ tin cậy cao sẽ được áp dụng tự động; các kết quả khớp có độ "
+"tin cậy thấp sẽ được đưa vào hàng đợi để xem xét thủ công."
 
 #: cps/templates/cwa_settings.html:576
 msgid "Run Schedule:"
@@ -4888,9 +4888,9 @@ msgid ""
 "applied. Lower scores are queued for manual review. Higher values = fewer "
 "auto-matches but higher accuracy."
 msgstr ""
-"Các khớp nối có điểm tin cậy trên ngưỡng này sẽ được áp dụng tự động. "
-"Điểm thấp hơn sẽ được đưa vào hàng đợi để xem xét thủ công. Giá trị cao "
-"hơn = ít tự động khớp hơn nhưng độ chính xác cao hơn."
+"Các khớp nối có điểm tin cậy trên ngưỡng này sẽ được áp dụng tự động. Điểm "
+"thấp hơn sẽ được đưa vào hàng đợi để xem xét thủ công. Giá trị cao hơn = ít "
+"tự động khớp hơn nhưng độ chính xác cao hơn."
 
 #: cps/templates/cwa_settings.html:695
 msgid "Batch Size:"
@@ -4905,8 +4905,8 @@ msgid ""
 "Number of books to process in each scheduled run. Smaller batches reduce API "
 "load; larger batches process your library faster."
 msgstr ""
-"Số lượng sách cần xử lý trong mỗi lần chạy theo lịch. Lô nhỏ hơn giúp "
-"giảm tải API; lô lớn hơn giúp xử lý thư viện của bạn nhanh hơn."
+"Số lượng sách cần xử lý trong mỗi lần chạy theo lịch. Lô nhỏ hơn giúp giảm "
+"tải API; lô lớn hơn giúp xử lý thư viện của bạn nhanh hơn."
 
 #: cps/templates/cwa_settings.html:713
 msgid "Rate Limit Delay (seconds):"
@@ -4921,9 +4921,9 @@ msgid ""
 "Delay between API requests to Hardcover. Prevents rate limiting and protects "
 "your API key. Uses exponential backoff on errors."
 msgstr ""
-"Khoảng thời gian trễ giữa các yêu cầu API đến Hardcover. Giúp tránh vượt "
-"quá giới hạn tần suất và bảo vệ API key của bạn. Sử dụng giải thuật thối "
-"lui lũy thừa khi gặp lỗi."
+"Khoảng thời gian trễ giữa các yêu cầu API đến Hardcover. Giúp tránh vượt quá "
+"giới hạn tần suất và bảo vệ API key của bạn. Sử dụng giải thuật thối lui lũy "
+"thừa khi gặp lỗi."
 
 #: cps/templates/cwa_settings.html:731
 msgid ""
@@ -4932,8 +4932,8 @@ msgid ""
 "matches that need manual approval."
 msgstr ""
 "Bạn có thể kích hoạt thủ công tác vụ tự động lấy Hardcover từ bảng điều "
-"khiển Admin bất kỳ lúc nào. Kiểm tra trang Thống kê CWA để xem tiến trình"
-" và xem xét các kết quả khớp trong hàng đợi cần duyệt thủ công."
+"khiển Admin bất kỳ lúc nào. Kiểm tra trang Thống kê CWA để xem tiến trình và "
+"xem xét các kết quả khớp trong hàng đợi cần duyệt thủ công."
 
 #: cps/templates/cwa_settings.html:738
 msgid "Web UI Settings"
@@ -4948,8 +4948,8 @@ msgid ""
 "When active, you will receive notifications in the Web UI when a new version "
 "of CWA is released"
 msgstr ""
-"Khi kích hoạt, bạn sẽ nhận được thông báo trong Web UI khi có phiên bản "
-"CWA mới được phát hành"
+"Khi kích hoạt, bạn sẽ nhận được thông báo trong Web UI khi có phiên bản CWA "
+"mới được phát hành"
 
 #: cps/templates/cwa_settings.html:755
 msgid "Enable Contribute Translations Notifications"
@@ -4961,9 +4961,8 @@ msgid ""
 "using a language other than English if the translations for your chosen "
 "language are not complete."
 msgstr ""
-"Khi tắt, bạn sẽ không còn nhận được thông báo trong Web UI khi sử dụng "
-"ngôn ngữ khác ngoài tiếng Anh nếu bản dịch cho ngôn ngữ bạn chọn chưa "
-"hoàn tất."
+"Khi tắt, bạn sẽ không còn nhận được thông báo trong Web UI khi sử dụng ngôn "
+"ngữ khác ngoài tiếng Anh nếu bản dịch cho ngôn ngữ bạn chọn chưa hoàn tất."
 
 #: cps/templates/cwa_settings.html:765
 msgid "Sync Magic Shelves to Kobo"
@@ -4974,9 +4973,9 @@ msgid ""
 "When active, your Magic Shelves will be synced to your Kobo device as "
 "collections. Note: You must also enable Kobo Sync in Basic Configuration."
 msgstr ""
-"Khi kích hoạt, Magic Shelves của bạn sẽ được đồng bộ hóa với thiết bị "
-"Kobo dưới dạng bộ sưu tập. Lưu ý: Bạn cũng phải bật Kobo Sync trong Thiết"
-" lập cơ bản."
+"Khi kích hoạt, Magic Shelves của bạn sẽ được đồng bộ hóa với thiết bị Kobo "
+"dưới dạng bộ sưu tập. Lưu ý: Bạn cũng phải bật Kobo Sync trong Thiết lập cơ "
+"bản."
 
 #: cps/templates/cwa_settings.html:775
 msgid "Enable Blurred Backgrounds on Mobile (&lt;768px)"
@@ -4987,8 +4986,8 @@ msgid ""
 "When active, the blurred cover background effect is also rendered on small "
 "screens. Disable if you notice scrolling or animation lag."
 msgstr ""
-"Khi kích hoạt, hiệu ứng làm mờ hình nền bìa cũng được hiển thị trên màn "
-"hình nhỏ. Tắt nếu bạn thấy cuộn trang hoặc hiệu ứng bị giật lag."
+"Khi kích hoạt, hiệu ứng làm mờ hình nền bìa cũng được hiển thị trên màn hình "
+"nhỏ. Tắt nếu bạn thấy cuộn trang hoặc hiệu ứng bị giật lag."
 
 #: cps/templates/cwa_settings.html:782
 msgid "Automatic Backup Settings"
@@ -5003,8 +5002,8 @@ msgid ""
 "When active, a copy of all imported files will be stored in <i>/config/"
 "processed_books/imported</i>"
 msgstr ""
-"Khi kích hoạt, một bản sao của tất cả các tệp đã nhập sẽ được lưu trong "
-"<i>/config/processed_books/imported</i>"
+"Khi kích hoạt, một bản sao của tất cả các tệp đã nhập sẽ được lưu trong <i>/"
+"config/processed_books/imported</i>"
 
 #: cps/templates/cwa_settings.html:799
 msgid "Enable CWA Conversion Auto-Backup"
@@ -5015,8 +5014,8 @@ msgid ""
 "When active, the originals of ingested files that undergo conversion will be "
 "stored in /config/processed_books/converted"
 msgstr ""
-"Khi kích hoạt, bản gốc của các tệp nạp vào trải qua quá trình chuyển đổi "
-"sẽ được lưu trong /config/processed_books/converted"
+"Khi kích hoạt, bản gốc của các tệp nạp vào trải qua quá trình chuyển đổi sẽ "
+"được lưu trong /config/processed_books/converted"
 
 #: cps/templates/cwa_settings.html:809
 msgid "Enable CWA EPUB Fixer Auto-Backup"
@@ -5027,8 +5026,8 @@ msgid ""
 "When active, the originals of EPUBs processed by the CWA Kindle EPUB Fixer "
 "service will be stored in /config/processed_books/fixed_originals"
 msgstr ""
-"Khi kích hoạt, bản gốc của các tệp EPUB được xử lý bởi dịch vụ CWA Kindle"
-" EPUB Fixer sẽ được lưu trong /config/processed_books/fixed_originals"
+"Khi kích hoạt, bản gốc của các tệp EPUB được xử lý bởi dịch vụ CWA Kindle "
+"EPUB Fixer sẽ được lưu trong /config/processed_books/fixed_originals"
 
 #: cps/templates/cwa_settings.html:821
 msgid "Enable CWA Auto-Zip Backups"
@@ -5041,11 +5040,10 @@ msgid ""
 "from that day. This is to help keep the subdirectories of /config/"
 "processed_books organised and to minimise disk space usage."
 msgstr ""
-"Khi kích hoạt, ngay trước nửa đêm mỗi ngày, dịch vụ cwa-auto-zipper sẽ "
-"tạo các tệp lưu trữ zip cho tất cả các tệp đã chuyển đổi, đã nhập và thất"
-" bại được sao lưu trong ngày đó. Điều này giúp giữ cho các thư mục con "
-"của /config/processed_books ngăn nắp và giảm thiểu dung lượng đĩa sử "
-"dụng."
+"Khi kích hoạt, ngay trước nửa đêm mỗi ngày, dịch vụ cwa-auto-zipper sẽ tạo "
+"các tệp lưu trữ zip cho tất cả các tệp đã chuyển đổi, đã nhập và thất bại "
+"được sao lưu trong ngày đó. Điều này giúp giữ cho các thư mục con của /"
+"config/processed_books ngăn nắp và giảm thiểu dung lượng đĩa sử dụng."
 
 #: cps/templates/cwa_settings.html:828
 msgid "CWA Auto-Conversion Target Format - EPUB by Default"
@@ -5057,9 +5055,9 @@ msgid ""
 "automatically converted to the format chosen here (except those formats "
 "selected in the ignore list below)"
 msgstr ""
-"Khi tính năng Tự động chuyển đổi được kích hoạt, tất cả sách được nạp sẽ "
-"tự động được chuyển đổi sang định dạng được chọn ở đây (ngoại trừ các "
-"định dạng được chọn trong danh sách bỏ qua bên dưới)"
+"Khi tính năng Tự động chuyển đổi được kích hoạt, tất cả sách được nạp sẽ tự "
+"động được chuyển đổi sang định dạng được chọn ở đây (ngoại trừ các định dạng "
+"được chọn trong danh sách bỏ qua bên dưới)"
 
 #: cps/templates/cwa_settings.html:833
 msgid "Choose a target format:"
@@ -5071,8 +5069,8 @@ msgid ""
 "either EPUB and AZW3 format. Files in other formats will simply be ignored "
 "by the service"
 msgstr ""
-"Lưu ý: Dịch vụ Metadata Enforcement của CWA hiện chỉ hỗ trợ tệp ở định "
-"dạng EPUB hoặc AZW3. Các tệp ở định dạng khác sẽ bị dịch vụ bỏ qua"
+"Lưu ý: Dịch vụ Metadata Enforcement của CWA hiện chỉ hỗ trợ tệp ở định dạng "
+"EPUB hoặc AZW3. Các tệp ở định dạng khác sẽ bị dịch vụ bỏ qua"
 
 #: cps/templates/cwa_settings.html:851
 msgid "CWA Auto-Convert - Ignored Formats"
@@ -5083,8 +5081,8 @@ msgid ""
 "The formats selected here will be ignored by CWA's Auto-Conversion feature "
 "when it's active, meaning they will be imported as is."
 msgstr ""
-"Các định dạng được chọn ở đây sẽ bị tính năng Tự động chuyển đổi của CWA "
-"bỏ qua khi hoạt động, nghĩa là chúng sẽ được nhập giữ nguyên."
+"Các định dạng được chọn ở đây sẽ bị tính năng Tự động chuyển đổi của CWA bỏ "
+"qua khi hoạt động, nghĩa là chúng sẽ được nhập giữ nguyên."
 
 #: cps/templates/cwa_settings.html:878
 msgid "CWA Auto-Convert - Retained Formats"
@@ -5097,10 +5095,10 @@ msgid ""
 "the \"CWA Auto-Ingest - Ignored Formats\" list, it will not be imported. "
 "Note that the target format is always retained."
 msgstr ""
-"Các định dạng được chọn ở đây sẽ luôn được thêm vào thư viện, ngay cả sau"
-" khi chúng đã được chuyển đổi sang định dạng mục tiêu. Tuy nhiên, nếu "
-"định dạng đó nằm trong danh sách \"CWA Auto-Ingest - Ignored Formats\", "
-"nó sẽ không được nhập. Lưu ý rằng định dạng mục tiêu luôn được giữ lại."
+"Các định dạng được chọn ở đây sẽ luôn được thêm vào thư viện, ngay cả sau "
+"khi chúng đã được chuyển đổi sang định dạng mục tiêu. Tuy nhiên, nếu định "
+"dạng đó nằm trong danh sách \"CWA Auto-Ingest - Ignored Formats\", nó sẽ "
+"không được nhập. Lưu ý rằng định dạng mục tiêu luôn được giữ lại."
 
 #: cps/templates/cwa_settings.html:907
 msgid "CWA Auto-Ingest Automerge"
@@ -5108,7 +5106,8 @@ msgstr "Tự động hợp nhất Nạp tự động CWA"
 
 #: cps/templates/cwa_settings.html:910
 msgid "Calibre can detect Duplicate Book Titles on Import and depending on the"
-msgstr "Calibre có thể phát hiện tiêu đề sách trùng lặp khi nhập và tùy thuộc vào"
+msgstr ""
+"Calibre có thể phát hiện tiêu đề sách trùng lặp khi nhập và tùy thuộc vào"
 
 #: cps/templates/cwa_settings.html:910
 msgid "automerge"
@@ -5119,8 +5118,8 @@ msgid ""
 "setting. It can be set to delete either instance of a duplicated book or "
 "keep both (default)."
 msgstr ""
-"thiết lập. Có thể đặt để xóa một trong hai bản sao sách trùng lặp hoặc "
-"giữ cả hai (mặc định)."
+"thiết lập. Có thể đặt để xóa một trong hai bản sao sách trùng lặp hoặc giữ "
+"cả hai (mặc định)."
 
 #: cps/templates/cwa_settings.html:929
 msgid "Discards duplicate import, keeps library copy"
@@ -5144,9 +5143,9 @@ msgid ""
 "meaning files in these formats won't be added to the library by CWA during "
 "the ingest process"
 msgstr ""
-"Các định dạng được chọn ở đây sẽ bị tính năng Tự động nạp của CWA bỏ qua,"
-" nghĩa là các tệp ở định dạng này sẽ không được CWA thêm vào thư viện "
-"trong quá trình nạp"
+"Các định dạng được chọn ở đây sẽ bị tính năng Tự động nạp của CWA bỏ qua, "
+"nghĩa là các tệp ở định dạng này sẽ không được CWA thêm vào thư viện trong "
+"quá trình nạp"
 
 #: cps/templates/cwa_settings.html:970
 msgid "CWA Duplicate Detection System"
@@ -5157,8 +5156,8 @@ msgid ""
 "Enable or disable the duplicate detection system. When disabled, duplicate "
 "scanning will not run and no notifications will be shown."
 msgstr ""
-"Bật hoặc tắt hệ thống phát hiện trùng lặp. Khi bị tắt, việc quét trùng "
-"lặp sẽ không chạy và không có thông báo nào được hiển thị."
+"Bật hoặc tắt hệ thống phát hiện trùng lặp. Khi bị tắt, việc quét trùng lặp "
+"sẽ không chạy và không có thông báo nào được hiển thị."
 
 #: cps/templates/cwa_settings.html:978
 msgid "Enable Duplicate Detection"
@@ -5189,8 +5188,8 @@ msgid ""
 "Hybrid mode uses a fast SQL pre-filter to narrow candidates, then applies "
 "the robust Python logic for final results."
 msgstr ""
-"Chế độ Hybrid sử dụng bộ lọc sơ bộ SQL nhanh để thu hẹp ứng viên, sau đó "
-"áp dụng logic Python mạnh mẽ cho kết quả cuối cùng."
+"Chế độ Hybrid sử dụng bộ lọc sơ bộ SQL nhanh để thu hẹp ứng viên, sau đó áp "
+"dụng logic Python mạnh mẽ cho kết quả cuối cùng."
 
 #: cps/templates/cwa_settings.html:1014
 msgid "Automatic Duplicate Scanning"
@@ -5201,8 +5200,8 @@ msgid ""
 "Configure background duplicate scans. These run automatically without "
 "blocking the UI."
 msgstr ""
-"Cấu hình quét trùng lặp chạy ngầm. Những lượt quét này chạy tự động mà "
-"không làm gián đoạn UI."
+"Cấu hình quét trùng lặp chạy ngầm. Những lượt quét này chạy tự động mà không "
+"làm gián đoạn UI."
 
 #: cps/templates/cwa_settings.html:1022
 msgid "Enable automatic duplicate scans"
@@ -5228,7 +5227,8 @@ msgstr "Thời gian debounce sau khi nhập (giây)"
 msgid ""
 "Wait this many seconds after the last import before starting a background "
 "scan."
-msgstr "Đợi từng này giây sau lần nhập cuối cùng trước khi bắt đầu quét chạy ngầm."
+msgstr ""
+"Đợi từng này giây sau lần nhập cuối cùng trước khi bắt đầu quét chạy ngầm."
 
 #: cps/templates/cwa_settings.html:1051
 msgid "Scheduled scans (cron expression)"
@@ -5260,9 +5260,9 @@ msgid ""
 "duplicates. Books must match ALL selected criteria to be considered "
 "duplicates."
 msgstr ""
-"Cấu hình các trường dữ liệu đặc tả (metadata) nào được dùng để xác định "
-"sách trùng lặp. Sách phải khớp với TẤT CẢ tiêu chí được chọn để được coi "
-"là trùng lặp."
+"Cấu hình các trường dữ liệu đặc tả (metadata) nào được dùng để xác định sách "
+"trùng lặp. Sách phải khớp với TẤT CẢ tiêu chí được chọn để được coi là trùng "
+"lặp."
 
 #: cps/templates/cwa_settings.html:1086
 msgid "Consider book titles when detecting duplicates"
@@ -5301,8 +5301,8 @@ msgid ""
 "At least one criterion must be selected. Title and Author are recommended as "
 "core criteria."
 msgstr ""
-"Phải chọn ít nhất một tiêu chí. Tiêu đề và Tác giả được khuyến nghị làm "
-"tiêu chí cốt lõi."
+"Phải chọn ít nhất một tiêu chí. Tiêu đề và Tác giả được khuyến nghị làm tiêu "
+"chí cốt lõi."
 
 #: cps/templates/cwa_settings.html:1128
 msgid "Duplicate Format Priority Ranking"
@@ -5314,9 +5314,9 @@ msgid ""
 "Format\" auto-resolution strategy. Drag and drop to reorder formats by "
 "priority (higher = better)."
 msgstr ""
-"Cấu hình định dạng tệp nào được ưu tiên khi sử dụng chiến lược tự động xử"
-" lý \"Định dạng chất lượng cao nhất\". Kéo và thả để sắp xếp lại các định"
-" dạng theo thứ tự ưu tiên (cao hơn = tốt hơn)."
+"Cấu hình định dạng tệp nào được ưu tiên khi sử dụng chiến lược tự động xử lý "
+"\"Định dạng chất lượng cao nhất\". Kéo và thả để sắp xếp lại các định dạng "
+"theo thứ tự ưu tiên (cao hơn = tốt hơn)."
 
 #: cps/templates/cwa_settings.html:1144
 msgid "Tip:"
@@ -5328,9 +5328,9 @@ msgid ""
 "with higher-ranked formats will be kept. Lower priority formats will be "
 "deleted."
 msgstr ""
-"Khi xử lý trùng lặp bằng chiến lược \"Định dạng chất lượng cao nhất\", "
-"các sách có định dạng xếp hạng cao hơn sẽ được giữ lại. Các định dạng có "
-"độ ưu tiên thấp hơn sẽ bị xoá."
+"Khi xử lý trùng lặp bằng chiến lược \"Định dạng chất lượng cao nhất\", các "
+"sách có định dạng xếp hạng cao hơn sẽ được giữ lại. Các định dạng có độ ưu "
+"tiên thấp hơn sẽ bị xoá."
 
 #: cps/templates/cwa_settings.html:1152
 msgid "Duplicate Notifications & Auto-Resolution"
@@ -5341,8 +5341,8 @@ msgid ""
 "Configure how you are notified about duplicate books and optionally enable "
 "automatic resolution."
 msgstr ""
-"Cấu hình cách bạn nhận thông báo về sách trùng lặp và tùy chọn bật tính "
-"năng tự động xử lý."
+"Cấu hình cách bạn nhận thông báo về sách trùng lặp và tùy chọn bật tính năng "
+"tự động xử lý."
 
 #: cps/templates/cwa_settings.html:1160
 msgid "Enable Duplicate Notifications"
@@ -5354,9 +5354,9 @@ msgid ""
 "users with edit rights will see a badge on the Duplicates sidebar button and "
 "a notification popup when they login."
 msgstr ""
-"Hiển thị thông báo popup khi phát hiện các bản trùng lặp chưa xử lý. "
-"Admin và người dùng có quyền chỉnh sửa sẽ thấy huy hiệu trên nút thanh "
-"bên Trùng lặp và một popup thông báo khi đăng nhập."
+"Hiển thị thông báo popup khi phát hiện các bản trùng lặp chưa xử lý. Admin "
+"và người dùng có quyền chỉnh sửa sẽ thấy huy hiệu trên nút thanh bên Trùng "
+"lặp và một popup thông báo khi đăng nhập."
 
 #: cps/templates/cwa_settings.html:1166
 msgid "Enable Automatic Duplicate Resolution"
@@ -5371,8 +5371,8 @@ msgid ""
 "This will automatically delete books based on the strategy below. Original "
 "files will be backed up to"
 msgstr ""
-"Thao tác này sẽ tự động xoá sách dựa trên chiến lược bên dưới. Các tệp "
-"gốc sẽ được sao lưu vào"
+"Thao tác này sẽ tự động xoá sách dựa trên chiến lược bên dưới. Các tệp gốc "
+"sẽ được sao lưu vào"
 
 #: cps/templates/cwa_settings.html:1173
 msgid "Auto-Resolution Strategy"
@@ -5409,8 +5409,7 @@ msgstr "Giữ định dạng chất lượng cao nhất"
 #: cps/templates/cwa_settings.html:1185
 msgid "Prefer formats based on your Duplicate Format Priority Ranking"
 msgstr ""
-"Ưu tiên các định dạng dựa trên Xếp hạng ưu tiên định dạng trùng lặp của "
-"bạn"
+"Ưu tiên các định dạng dựa trên Xếp hạng ưu tiên định dạng trùng lặp của bạn"
 
 #: cps/templates/cwa_settings.html:1188
 msgid "Keep Most Metadata"
@@ -5445,16 +5444,16 @@ msgid ""
 "Minimum time between automatic resolutions (0 to disable). Prevents rapid-"
 "fire deletions during batch imports."
 msgstr ""
-"Thời gian tối thiểu giữa các lần tự động xử lý (0 để tắt). Tránh việc xóa"
-" dồn dập trong quá trình nhập hàng loạt."
+"Thời gian tối thiểu giữa các lần tự động xử lý (0 để tắt). Tránh việc xóa "
+"dồn dập trong quá trình nhập hàng loạt."
 
 #: cps/templates/cwa_settings.html:1208
 msgid ""
 "Auto-resolution runs after duplicate scans detect new duplicates. Dismissed "
 "duplicate groups are never auto-resolved."
 msgstr ""
-"Tự động xử lý chạy sau khi quét trùng lặp phát hiện các bản trùng mới. "
-"Các nhóm trùng lặp đã bỏ qua sẽ không bao giờ được tự động xử lý."
+"Tự động xử lý chạy sau khi quét trùng lặp phát hiện các bản trùng mới. Các "
+"nhóm trùng lặp đã bỏ qua sẽ không bao giờ được tự động xử lý."
 
 #: cps/templates/cwa_stats.html:66 cps/templates/cwa_stats_system.html:58
 #, python-format
@@ -5651,8 +5650,8 @@ msgid ""
 "Books with matching titles, authors, and languages. Books in different "
 "languages are not considered duplicates."
 msgstr ""
-"Các sách trùng tên, tác giả và ngôn ngữ. Sách khác ngôn ngữ không được "
-"coi là trùng lặp."
+"Các sách trùng tên, tác giả và ngôn ngữ. Sách khác ngôn ngữ không được coi "
+"là trùng lặp."
 
 #: cps/templates/duplicates.html:507
 msgid "Run Full Duplicate Scan"
@@ -5684,18 +5683,18 @@ msgid ""
 "and metadata changes. Before incremental scans can run, the index needs an "
 "initial baseline."
 msgstr ""
-"CWA hiện sử dụng chỉ mục trùng lặp để kiểm tra trùng nhanh hơn khi nhập "
-"và thay đổi metadata. Trước khi có thể quét tăng cường, chỉ mục cần một "
-"cơ sở dữ liệu ban đầu."
+"CWA hiện sử dụng chỉ mục trùng lặp để kiểm tra trùng nhanh hơn khi nhập và "
+"thay đổi metadata. Trước khi có thể quét tăng cường, chỉ mục cần một cơ sở "
+"dữ liệu ban đầu."
 
 #: cps/templates/duplicates.html:534
 msgid ""
 "Click \"Run Full Duplicate Scan\" to build it. This may take several minutes "
 "on large libraries, and you can keep using CWA while it runs."
 msgstr ""
-"Nhấp \"Chạy quét trùng lặp toàn bộ\" để tạo chỉ mục. Quá trình này có thể"
-" mất vài phút với thư viện lớn, và bạn vẫn có thể tiếp tục sử dụng CWA "
-"trong khi quét."
+"Nhấp \"Chạy quét trùng lặp toàn bộ\" để tạo chỉ mục. Quá trình này có thể "
+"mất vài phút với thư viện lớn, và bạn vẫn có thể tiếp tục sử dụng CWA trong "
+"khi quét."
 
 #: cps/templates/duplicates.html:541
 msgid "Duplicate scan is running."
@@ -5722,8 +5721,8 @@ msgid ""
 "Automatically resolve all duplicate groups by keeping one book and deleting "
 "others based on a strategy."
 msgstr ""
-"Tự động xử lý tất cả các nhóm trùng lặp bằng cách giữ lại một cuốn sách "
-"và xóa các cuốn còn lại dựa trên chiến lược."
+"Tự động xử lý tất cả các nhóm trùng lặp bằng cách giữ lại một cuốn sách và "
+"xóa các cuốn còn lại dựa trên chiến lược."
 
 #: cps/templates/duplicates.html:573
 msgid "Strategy:"
@@ -5740,8 +5739,8 @@ msgstr "Giữ bản cũ nhất - Xóa các bản mới hơn, giữ bản đượ
 #: cps/templates/duplicates.html:577
 msgid "Merge Formats - Merge formats into the newest book, delete the rest"
 msgstr ""
-"Gộp định dạng - Gộp các định dạng vào cuốn sách mới nhất, xóa các cuốn "
-"còn lại"
+"Gộp định dạng - Gộp các định dạng vào cuốn sách mới nhất, xóa các cuốn còn "
+"lại"
 
 #: cps/templates/duplicates.html:578
 msgid ""
@@ -5753,13 +5752,14 @@ msgstr ""
 
 #: cps/templates/duplicates.html:579
 msgid "Keep Most Metadata - Keep book with most complete information"
-msgstr "Giữ bản có nhiều metadata nhất - Giữ cuốn sách có thông tin đầy đủ nhất"
+msgstr ""
+"Giữ bản có nhiều metadata nhất - Giữ cuốn sách có thông tin đầy đủ nhất"
 
 #: cps/templates/duplicates.html:580
 msgid "Keep Largest File Size - Keep book with largest total file size"
 msgstr ""
-"Giữ bản có dung lượng tệp lớn nhất - Giữ cuốn sách có tổng dung lượng tệp"
-" lớn nhất"
+"Giữ bản có dung lượng tệp lớn nhất - Giữ cuốn sách có tổng dung lượng tệp "
+"lớn nhất"
 
 #: cps/templates/duplicates.html:584
 msgid "Preview"
@@ -5803,15 +5803,16 @@ msgstr "Không tìm thấy sách trùng lặp"
 
 #: cps/templates/duplicates.html:674
 msgid "Your library has no books with duplicate title and author combinations."
-msgstr "Thư viện của bạn không có sách nào trùng lặp kết hợp tiêu đề và tác giả."
+msgstr ""
+"Thư viện của bạn không có sách nào trùng lặp kết hợp tiêu đề và tác giả."
 
 #: cps/templates/duplicates.html:675
 msgid ""
 "This search looks for books with identical titles AND authors to avoid false "
 "positives."
 msgstr ""
-"Tìm kiếm này tìm các sách có tiêu đề VÀ tác giả giống hệt nhau để tránh "
-"kết quả dương tính giả."
+"Tìm kiếm này tìm các sách có tiêu đề VÀ tác giả giống hệt nhau để tránh kết "
+"quả dương tính giả."
 
 #: cps/templates/duplicates.html:685
 msgid "Execute Auto-Resolution"
@@ -5822,8 +5823,8 @@ msgid ""
 "CWA will resolve duplicate groups using the selected strategy and "
 "permanently delete duplicate books."
 msgstr ""
-"CWA sẽ xử lý các nhóm trùng lặp bằng chiến lược đã chọn và xóa vĩnh viễn "
-"các sách trùng lặp."
+"CWA sẽ xử lý các nhóm trùng lặp bằng chiến lược đã chọn và xóa vĩnh viễn các "
+"sách trùng lặp."
 
 #: cps/templates/duplicates.html:690
 msgid "Selected strategy:"
@@ -5943,8 +5944,8 @@ msgid ""
 "Open the .kobo/Kobo/Kobo eReader.conf file in a text editor and add (or "
 "edit):"
 msgstr ""
-"Mở tệp .kobo/Kobo/Kobo eReader.conf trong trình chỉnh sửa văn bản và thêm"
-" (hoặc chỉnh sửa):"
+"Mở tệp .kobo/Kobo/Kobo eReader.conf trong trình chỉnh sửa văn bản và thêm "
+"(hoặc chỉnh sửa):"
 
 #: cps/templates/generate_kobo_auth_url.html:11
 msgid "Kobo Token:"
@@ -5967,8 +5968,8 @@ msgid ""
 "There are no pending Hardcover matches requiring review. New matches will "
 "appear here when the auto-fetch task runs."
 msgstr ""
-"Không có kết quả khớp Hardcover nào đang chờ duyệt. Các kết quả khớp mới "
-"sẽ xuất hiện ở đây khi tác vụ tự động lấy dữ liệu chạy."
+"Không có kết quả khớp Hardcover nào đang chờ duyệt. Các kết quả khớp mới sẽ "
+"xuất hiện ở đây khi tác vụ tự động lấy dữ liệu chạy."
 
 #: cps/templates/hardcover_review_matches.html:61
 msgid "Back to Admin Panel"
@@ -5984,9 +5985,9 @@ msgid ""
 "%(count)s book(s) have ambiguous Hardcover matches. Please review each match "
 "and select the correct result, or skip/reject if no good match exists."
 msgstr ""
-"%(count)s sách có kết quả khớp Hardcover chưa rõ ràng. Vui lòng xem xét "
-"từng kết quả khớp và chọn kết quả đúng, hoặc bỏ qua/từ chối nếu không có "
-"kết quả khớp phù hợp."
+"%(count)s sách có kết quả khớp Hardcover chưa rõ ràng. Vui lòng xem xét từng "
+"kết quả khớp và chọn kết quả đúng, hoặc bỏ qua/từ chối nếu không có kết quả "
+"khớp phù hợp."
 
 #: cps/templates/hardcover_review_matches.html:73
 msgid "Pending Matches"
@@ -5998,9 +5999,9 @@ msgid ""
 "confidence matches are applied automatically; these require manual "
 "verification."
 msgstr ""
-"Duyệt và chấp nhận các kết quả khớp Hardcover ID chưa rõ ràng cho sách "
-"của bạn. Các kết quả khớp có độ tin cậy cao được áp dụng tự động; những "
-"kết quả này cần xác minh thủ công."
+"Duyệt và chấp nhận các kết quả khớp Hardcover ID chưa rõ ràng cho sách của "
+"bạn. Các kết quả khớp có độ tin cậy cao được áp dụng tự động; những kết quả "
+"này cần xác minh thủ công."
 
 #: cps/templates/hardcover_review_matches.html:81
 msgid "Reject All Pending"
@@ -6066,8 +6067,8 @@ msgid ""
 "Are you sure you want to reject all matches for this book? This cannot be "
 "undone."
 msgstr ""
-"Bạn có chắc chắn muốn từ chối tất cả kết quả khớp cho cuốn sách này "
-"không? Hành động này không thể hoàn tác."
+"Bạn có chắc chắn muốn từ chối tất cả kết quả khớp cho cuốn sách này không? "
+"Hành động này không thể hoàn tác."
 
 #: cps/templates/hardcover_review_matches.html:324
 #: cps/templates/hardcover_review_matches.html:333
@@ -6082,8 +6083,8 @@ msgstr "Từ chối kết quả khớp thất bại"
 msgid ""
 "Are you sure you want to reject all pending matches? This cannot be undone."
 msgstr ""
-"Bạn có chắc chắn muốn từ chối tất cả kết quả khớp đang chờ xử lý không? "
-"Hành động này không thể hoàn tác."
+"Bạn có chắc chắn muốn từ chối tất cả kết quả khớp đang chờ xử lý không? Hành "
+"động này không thể hoàn tác."
 
 #: cps/templates/hardcover_review_matches.html:361
 #: cps/templates/hardcover_review_matches.html:370
@@ -6108,8 +6109,8 @@ msgid ""
 "Calibre-Web Automated Instance is unconfigured, please contact your "
 "administrator"
 msgstr ""
-"Phiên bản Calibre-Web Automated chưa được cấu hình, vui lòng liên hệ quản"
-" trị viên"
+"Phiên bản Calibre-Web Automated chưa được cấu hình, vui lòng liên hệ quản "
+"trị viên"
 
 #: cps/templates/http_error.html:44
 msgid "Create Issue"
@@ -6130,8 +6131,8 @@ msgstr "Thông báo di động"
 #: cps/templates/index.html:119
 msgid "Magic shelf editing works best on desktop or tablet devices."
 msgstr ""
-"Việc chỉnh sửa giá sách Magic hoạt động tốt nhất trên máy tính hoặc máy "
-"tính bảng."
+"Việc chỉnh sửa giá sách Magic hoạt động tốt nhất trên máy tính hoặc máy tính "
+"bảng."
 
 #: cps/templates/index.html:134
 msgid "Refresh shelf to update with latest changes"
@@ -6196,8 +6197,8 @@ msgid ""
 "Enable it in CWA Settings to activate the /kosync endpoints and checksum "
 "generation."
 msgstr ""
-"Bật tính năng này trong Cài đặt CWA để kích hoạt các điểm cuối /kosync và"
-" tạo checksum."
+"Bật tính năng này trong Cài đặt CWA để kích hoạt các điểm cuối /kosync và "
+"tạo checksum."
 
 #: cps/templates/kosync_plugin.html:115
 msgid "Open CWA Settings"
@@ -6361,8 +6362,8 @@ msgstr "Đăng nhập bằng Magic Link"
 msgid ""
 "Standard login is disabled. Please use one of the alternative login methods."
 msgstr ""
-"Đăng nhập tiêu chuẩn đã bị tắt. Vui lòng sử dụng một trong các phương "
-"thức đăng nhập thay thế."
+"Đăng nhập tiêu chuẩn đã bị tắt. Vui lòng sử dụng một trong các phương thức "
+"đăng nhập thay thế."
 
 #: cps/templates/login.html:109
 msgid "Continue as guest"
@@ -6409,8 +6410,8 @@ msgid ""
 "Other users can view this shelf. Users with \"Edit Public Shelves\" "
 "permission can edit/delete it."
 msgstr ""
-"Người dùng khác có thể xem kệ sách này. Người dùng có quyền \"Chỉnh sửa "
-"kệ công khai\" có thể chỉnh sửa/xóa nó."
+"Người dùng khác có thể xem kệ sách này. Người dùng có quyền \"Chỉnh sửa kệ "
+"công khai\" có thể chỉnh sửa/xóa nó."
 
 #: cps/templates/modal_dialogs.html:6
 msgid "Select Allowed/Denied Tags"
@@ -6452,16 +6453,16 @@ msgstr "và ổ cứng"
 msgid ""
 "Important Kobo Note: deleted books will remain on any paired Kobo device."
 msgstr ""
-"Lưu ý quan trọng về Kobo: các sách đã xóa vẫn sẽ còn trên bất kỳ thiết bị"
-" Kobo nào đã ghép đôi."
+"Lưu ý quan trọng về Kobo: các sách đã xóa vẫn sẽ còn trên bất kỳ thiết bị "
+"Kobo nào đã ghép đôi."
 
 #: cps/templates/modal_dialogs.html:57
 msgid ""
 "Books must first be archived and the device synced before a book can safely "
 "be deleted."
 msgstr ""
-"Sách phải được lưu trữ trước và thiết bị được đồng bộ hóa trước khi có "
-"thể xóa sách một cách an toàn."
+"Sách phải được lưu trữ trước và thiết bị được đồng bộ hóa trước khi có thể "
+"xóa sách một cách an toàn."
 
 #: cps/templates/modal_dialogs.html:76
 msgid "Choose File Location"
@@ -6740,8 +6741,8 @@ msgid ""
 "Automatically refresh all thumbnails during scheduled maintenance. "
 "Thumbnails are always generated on-demand regardless of this setting."
 msgstr ""
-"Tự động làm mới tất cả hình thu nhỏ trong quá trình bảo trì theo lịch "
-"trình. Hình thu nhỏ luôn được tạo theo yêu cầu bất kể thiết lập này."
+"Tự động làm mới tất cả hình thu nhỏ trong quá trình bảo trì theo lịch trình. "
+"Hình thu nhỏ luôn được tạo theo yêu cầu bất kể thiết lập này."
 
 #: cps/templates/schedule_edit.html:34
 msgid "Generate Series Cover Thumbnails"
@@ -6960,23 +6961,22 @@ msgid ""
 "Convert Library and EPUB Fixer runs scheduled here will persist across "
 "restarts. Cancel to prevent them from triggering."
 msgstr ""
-"Các lượt chạy Chuyển đổi thư viện và EPUB Fixer được lên lịch ở đây sẽ "
-"được lưu qua các lần khởi động lại. Hủy để ngăn chúng kích hoạt."
+"Các lượt chạy Chuyển đổi thư viện và EPUB Fixer được lên lịch ở đây sẽ được "
+"lưu qua các lần khởi động lại. Hủy để ngăn chúng kích hoạt."
 
 #: cps/templates/tasks.html:88
 msgid ""
 "This task will be cancelled. Any progress made by this task will be saved."
 msgstr ""
-"Tác vụ này sẽ bị hủy. Mọi tiến trình đã thực hiện bởi tác vụ này sẽ được "
-"lưu."
+"Tác vụ này sẽ bị hủy. Mọi tiến trình đã thực hiện bởi tác vụ này sẽ được lưu."
 
 #: cps/templates/tasks.html:89
 msgid ""
 "If this is a scheduled task, it will be re-ran during the next scheduled "
 "time."
 msgstr ""
-"Nếu đây là tác vụ theo lịch, nó sẽ được chạy lại vào thời gian lên lịch "
-"tiếp theo."
+"Nếu đây là tác vụ theo lịch, nó sẽ được chạy lại vào thời gian lên lịch tiếp "
+"theo."
 
 #: cps/templates/tasks.html:192
 msgid "Scheduled item cancelled successfully"
@@ -7002,8 +7002,8 @@ msgstr "Thông tin tài khoản"
 msgid ""
 "If you need to change your email address or password, you can do so here."
 msgstr ""
-"Nếu bạn cần thay đổi địa chỉ email hoặc mật khẩu, bạn có thể thực hiện "
-"tại đây."
+"Nếu bạn cần thay đổi địa chỉ email hoặc mật khẩu, bạn có thể thực hiện tại "
+"đây."
 
 #: cps/templates/user_edit.html:200
 msgid "Reset user Password"
@@ -7026,8 +7026,8 @@ msgid ""
 "Email address(es) for your eReader devices. Separate multiple addresses with "
 "commas."
 msgstr ""
-"Địa chỉ email cho (các) thiết bị eReader của bạn. Phân tách nhiều địa chỉ"
-" bằng dấu phẩy."
+"Địa chỉ email cho (các) thiết bị eReader của bạn. Phân tách nhiều địa chỉ "
+"bằng dấu phẩy."
 
 #: cps/templates/user_edit.html:228
 msgid "Enable Send-to-eReader Pop-up Modal"
@@ -7039,9 +7039,8 @@ msgid ""
 "enter extra email addresses and only send to a selection of saved addresses "
 "when sending to eReader."
 msgstr ""
-"Bật hoặc tắt cửa sổ bật lên Gửi tới eReader cho phép người dùng nhập thêm"
-" địa chỉ email và chỉ gửi tới danh sách địa chỉ đã chọn khi gửi tới "
-"eReader."
+"Bật hoặc tắt cửa sổ bật lên Gửi tới eReader cho phép người dùng nhập thêm "
+"địa chỉ email và chỉ gửi tới danh sách địa chỉ đã chọn khi gửi tới eReader."
 
 #: cps/templates/user_edit.html:232
 msgid ""
@@ -7060,8 +7059,8 @@ msgid ""
 "When enabled, newly ingested books will be automatically sent to all "
 "configured eReader email addresses above."
 msgstr ""
-"Khi được bật, các sách mới nạp sẽ tự động được gửi đến tất cả địa chỉ "
-"email eReader đã cấu hình ở trên."
+"Khi được bật, các sách mới nạp sẽ tự động được gửi đến tất cả địa chỉ email "
+"eReader đã cấu hình ở trên."
 
 #: cps/templates/user_edit.html:249
 msgid "Language & Theme Preferences"
@@ -7144,17 +7143,17 @@ msgid ""
 "Reorder the OPDS root catalog by listing entry IDs in the order you want. "
 "Unknown IDs are ignored and missing entries are appended automatically."
 msgstr ""
-"Sắp xếp lại mục lục gốc OPDS bằng cách liệt kê ID mục theo thứ tự bạn "
-"muốn. Các ID không xác định sẽ bị bỏ qua và các mục còn thiếu sẽ tự động "
-"được thêm vào cuối."
+"Sắp xếp lại mục lục gốc OPDS bằng cách liệt kê ID mục theo thứ tự bạn muốn. "
+"Các ID không xác định sẽ bị bỏ qua và các mục còn thiếu sẽ tự động được thêm "
+"vào cuối."
 
 #: cps/templates/user_edit.html:389
 msgid ""
 "Drag to reorder OPDS root entries. Missing entries are appended "
 "automatically."
 msgstr ""
-"Kéo để sắp xếp lại các mục gốc OPDS. Các mục còn thiếu sẽ tự động được "
-"thêm vào cuối."
+"Kéo để sắp xếp lại các mục gốc OPDS. Các mục còn thiếu sẽ tự động được thêm "
+"vào cuối."
 
 #: cps/templates/user_edit.html:398
 msgid "User Permissions"
@@ -7215,8 +7214,7 @@ msgstr "Ít thay đổi nhất gần đây"
 #: cps/templates/user_edit.html:480
 msgid "Manual order is used only when the order mode is set to Manual."
 msgstr ""
-"Thứ tự thủ công chỉ được sử dụng khi chế độ sắp xếp được đặt thành Thủ "
-"công."
+"Thứ tự thủ công chỉ được sử dụng khi chế độ sắp xếp được đặt thành Thủ công."
 
 #: cps/templates/user_edit.html:486
 msgid "Magic Shelves Visibility"
@@ -7227,8 +7225,8 @@ msgid ""
 "Uncheck shelves you want to hide from your sidebar. System shelves cannot be "
 "deleted, only hidden. Public shelves from other users can also be hidden."
 msgstr ""
-"Bỏ chọn các kệ bạn muốn ẩn khỏi thanh bên. Kệ hệ thống không thể xóa, chỉ"
-" có thể ẩn. Kệ công khai từ người dùng khác cũng có thể ẩn."
+"Bỏ chọn các kệ bạn muốn ẩn khỏi thanh bên. Kệ hệ thống không thể xóa, chỉ có "
+"thể ẩn. Kệ công khai từ người dùng khác cũng có thể ẩn."
 
 #: cps/templates/user_edit.html:491
 msgid "Default System Shelves:"

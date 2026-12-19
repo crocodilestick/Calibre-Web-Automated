@@ -8,10 +8,11 @@ msgstr ""
 "Project-Id-Version: Calibre-Web Automated\n"
 "Report-Msgid-Bugs-To: https://github.com/crocodilestick/Calibre-Web-"
 "Automated\n"
-"POT-Creation-Date: 2026-12-14 09:44+0000\n"
+"POT-Creation-Date: 2026-12-19 14:28+0000\n"
 "PO-Revision-Date: 2026-05-14 01:36+0300\n"
 "Last-Translator: İsmail Hakkı Şen <hakki@outlook.com>\n"
-"Language-Team: \n"
+"Language-Team: Turkish <https://hosted.weblate.org/projects/calibre-web-"
+"automated/calibre-web-automated/tr/>\n"
 "Language: tr\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -1147,8 +1148,8 @@ msgstr "Tekrarlı grup yoksayılmadı"
 #: cps/duplicates.py:1316
 msgid "Import is in progress. Run a full duplicate scan after ingest finishes."
 msgstr ""
-"İçe aktarma işlemi devam ediyor. İçe aktarma işlemi tamamlandıktan sonra "
-"tam bir kopya taraması gerçekleştirin."
+"İçe aktarma işlemi devam ediyor. İçe aktarma işlemi tamamlandıktan sonra tam "
+"bir kopya taraması gerçekleştirin."
 
 #: cps/duplicates.py:1337
 msgid "Duplicate scan queued"
@@ -1166,8 +1167,8 @@ msgstr "Geçersiz çözümleme stratejisi"
 msgid ""
 "Import is in progress. Execute duplicate resolution after ingest finishes."
 msgstr ""
-"İçe aktarma işlemi devam ediyor. İçe aktarma tamamlandıktan sonra "
-"yinelenen kayıt çözümleme işlemi gerçekleştirilecektir."
+"İçe aktarma işlemi devam ediyor. İçe aktarma tamamlandıktan sonra yinelenen "
+"kayıt çözümleme işlemi gerçekleştirilecektir."
 
 #: cps/editbooks.py:112 cps/editbooks.py:169
 msgid ""
@@ -1780,10 +1781,9 @@ msgid ""
 "Duplicate scanning needs a one-time full scan before fast duplicate checks "
 "can run after imports and metadata changes. "
 msgstr ""
-"Yinelenen kayıtların taranması, içe aktarma ve meta veri "
-"değişikliklerinden sonra hızlı yinelenen kayıt kontrollerinin "
-"çalıştırılabilmesi için bir defaya mahsus tam tarama yapılmasını "
-"gerektirir."
+"Yinelenen kayıtların taranması, içe aktarma ve meta veri değişikliklerinden "
+"sonra hızlı yinelenen kayıt kontrollerinin çalıştırılabilmesi için bir "
+"defaya mahsus tam tarama yapılmasını gerektirir."
 
 #: cps/render_template.py:74
 msgid "Books"
@@ -3728,8 +3728,8 @@ msgid ""
 "A reverse proxy was detected. Leave blank unless you need to override the "
 "port for direct access."
 msgstr ""
-"Bir ters proxy algılandı. Doğrudan erişim için bağlantı noktasını "
-"geçersiz kılmanız gerekmiyorsa boş bırakın."
+"Bir ters proxy algılandı. Doğrudan erişim için bağlantı noktasını geçersiz "
+"kılmanız gerekmiyorsa boş bırakın."
 
 #: cps/templates/config_edit.html:217
 msgid "Sync Kobo read progress to Hardcover (Requires API key per user)"
@@ -4960,8 +4960,8 @@ msgid ""
 "your API key. Uses exponential backoff on errors."
 msgstr ""
 "Ciltli kitap için yapılan API istekleri arasındaki gecikme. Hız "
-"sınırlamasını önler ve API anahtarınızı korur. Hatalarda üstel geri "
-"çekilme kullanır."
+"sınırlamasını önler ve API anahtarınızı korur. Hatalarda üstel geri çekilme "
+"kullanır."
 
 #: cps/templates/cwa_settings.html:731
 msgid ""
@@ -5733,7 +5733,8 @@ msgstr "Seçilenleri Sil"
 
 #: cps/templates/duplicates.html:529
 msgid "Duplicate scanning needs a one-time full scan."
-msgstr "Kopya tarama işlemi için bir defaya mahsus tam tarama yapılması gerekir."
+msgstr ""
+"Kopya tarama işlemi için bir defaya mahsus tam tarama yapılması gerekir."
 
 #: cps/templates/duplicates.html:531
 msgid ""
@@ -5741,19 +5742,18 @@ msgid ""
 "and metadata changes. Before incremental scans can run, the index needs an "
 "initial baseline."
 msgstr ""
-"CWA artık içe aktarma ve meta veri değişiklikleri sırasında yinelenen "
-"kayıt kontrollerini hızlandırmak için yinelenen bir dizin kullanıyor. "
-"Artımlı taramalar çalıştırılmadan önce, dizinin başlangıç değerine "
-"ihtiyacı vardır."
+"CWA artık içe aktarma ve meta veri değişiklikleri sırasında yinelenen kayıt "
+"kontrollerini hızlandırmak için yinelenen bir dizin kullanıyor. Artımlı "
+"taramalar çalıştırılmadan önce, dizinin başlangıç değerine ihtiyacı vardır."
 
 #: cps/templates/duplicates.html:534
 msgid ""
 "Click \"Run Full Duplicate Scan\" to build it. This may take several minutes "
 "on large libraries, and you can keep using CWA while it runs."
 msgstr ""
-"\"Tam Kopya Taramasını Çalıştır\" seçeneğine tıklayarak oluşturun. Bu "
-"işlem, büyük kütüphanelerde birkaç dakika sürebilir ve çalışırken CWA'yı "
-"kullanmaya devam edebilirsiniz."
+"\"Tam Kopya Taramasını Çalıştır\" seçeneğine tıklayarak oluşturun. Bu işlem, "
+"büyük kütüphanelerde birkaç dakika sürebilir ve çalışırken CWA'yı kullanmaya "
+"devam edebilirsiniz."
 
 #: cps/templates/duplicates.html:541
 #, fuzzy
@@ -5881,8 +5881,8 @@ msgid ""
 "CWA will resolve duplicate groups using the selected strategy and "
 "permanently delete duplicate books."
 msgstr ""
-"CWA, seçilen stratejiyi kullanarak yinelenen grupları çözecek ve "
-"yinelenen kitapları kalıcı olarak silecektir."
+"CWA, seçilen stratejiyi kullanarak yinelenen grupları çözecek ve yinelenen "
+"kitapları kalıcı olarak silecektir."
 
 #: cps/templates/duplicates.html:690
 #, fuzzy
@@ -6256,8 +6256,8 @@ msgid ""
 "Enable it in CWA Settings to activate the /kosync endpoints and checksum "
 "generation."
 msgstr ""
-"/kosync uç noktalarını ve sağlama toplamı oluşturmayı etkinleştirmek için"
-" CWA Ayarlarında bu özelliği açın."
+"/kosync uç noktalarını ve sağlama toplamı oluşturmayı etkinleştirmek için "
+"CWA Ayarlarında bu özelliği açın."
 
 #: cps/templates/kosync_plugin.html:115
 msgid "Open CWA Settings"
@@ -7150,7 +7150,8 @@ msgstr "Kitap Dilleri"
 
 #: cps/templates/user_edit.html:268 cps/templates/user_edit.html:290
 msgid "Filter the library to only show books in a specific language."
-msgstr "Kütüphaneyi filtreleyerek yalnızca belirli bir dildeki kitapları gösterin."
+msgstr ""
+"Kütüphaneyi filtreleyerek yalnızca belirli bir dildeki kitapları gösterin."
 
 #: cps/templates/user_edit.html:280
 msgid "Book Language Filter"

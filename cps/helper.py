@@ -31,7 +31,7 @@ from sqlalchemy.exc import InvalidRequestError, OperationalError
 from werkzeug.datastructures import Headers
 from werkzeug.security import generate_password_hash
 from markupsafe import escape
-from urllib.parse import quote
+from urllib.parse import quote, urlparse
 
 try:
     from . import cw_advocate
@@ -42,6 +42,7 @@ except ImportError as e:
     advocate = requests
     UnacceptableAddressException = MissingSchema = BaseException
 
+from .ereader_emails import parse_ereader_email, format_ereader_email
 from . import calibre_db, cli_param
 from .string_helper import strip_whitespaces
 from .tasks.convert import TaskConvert
@@ -740,6 +741,8 @@ def reset_password(user_id):
         return 0, None
     if not config.get_mail_server_configured():
         return 2, None
+    if not (existing_user.email or "").strip():
+        return 3, existing_user.name
     try:
         password = generate_random_password(config.config_password_min_length)
         existing_user.password = generate_password_hash(password)
@@ -802,19 +805,20 @@ def check_username(username):
 
 
 def valid_email(emails):
+    """Validate a comma separated list of addresses, each optionally written as 'Label <address>'.
+    Returns the normalized list, keeping labels."""
     valid_emails = []
     for email in emails.split(','):
         email = strip_whitespaces(email)
         # if email is not deleted
         if email:
-            # Regex according to https://developer.mozilla.org/en-US/docs/Web/HTML/Element/input/email#validation
-            if not re.search(r"^[\w.!#$%&'*+\\/=?^_`{|}~-]+@[\w](?:[\w-]{0,61}[\w])?(?:\.[\w](?:[\w-]{0,61}[\w])?)*$",
-                             email):
+            try:
+                label, address = parse_ereader_email(email)
+            except ValueError:
                 log.error("Invalid Email address format for {}".format(email))
                 raise Exception(_("Invalid Email address format"))
-            valid_emails.append(email)
+            valid_emails.append(format_ereader_email(label, address))
     return ",".join(valid_emails)
-
 
 def valid_password(check_password):
     if config.config_password_policy:
@@ -1064,10 +1068,16 @@ def save_cover_from_url(url, book_path):
     img = None
     download_start = time.monotonic()
     try:
+        # Douban's image CDN (doubanio.com) enforces hotlink protection and answers
+        # with HTTP 418 unless a douban Referer is sent, which makes cover downloads
+        # from the Douban metadata provider fail. Send the Referer for those hosts.
+        req_headers = None
+        if (urlparse(url).hostname or "").endswith("doubanio.com"):
+            req_headers = {"Referer": "https://book.douban.com/"}
         if cli_param.allow_localhost:
-            img = requests.get(url, timeout=(10, 30), allow_redirects=False, stream=True)  # ToDo: Error Handling
+            img = requests.get(url, timeout=(10, 30), allow_redirects=False, stream=True, headers=req_headers)  # ToDo: Error Handling
         elif use_advocate:
-            img = cw_advocate.get(url, timeout=(10, 30), allow_redirects=False, stream=True)      # ToDo: Error Handling
+            img = cw_advocate.get(url, timeout=(10, 30), allow_redirects=False, stream=True, headers=req_headers)      # ToDo: Error Handling
         else:
             log.error("python module advocate is not installed but is needed")
             return False, _("Python module 'advocate' is not installed but is needed for cover uploads")
@@ -1338,23 +1348,23 @@ def do_kepubify_metadata_replace(book, file_path):
 ##################################
 
 
-def check_unrar(unrar_location):
-    if not unrar_location:
+def check_unar(unar_location):
+    if not unar_location:
         return
 
-    if not os.path.exists(unrar_location):
-        return _('UnRar binary file not found')
+    if not os.path.exists(unar_location):
+        return _('Unar binary file not found')
 
     try:
-        unrar_location = [unrar_location]
-        value = process_wait(unrar_location, pattern='UNRAR (.*) freeware')
+        unar_location = [unar_location]
+        value = process_wait(unar_location, pattern=r'unar v(\S+)')
         if value:
             version = value.group(1)
-            log.debug("UnRar version %s", version)
+            log.debug("Unar version %s", version)
 
     except (OSError, UnicodeDecodeError) as err:
         log.error_or_exception(err)
-        return _('Error executing UnRar')
+        return _('Error executing Unar')
 
 
 def check_architecture():

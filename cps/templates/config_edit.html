@@ -213,6 +213,41 @@
         {% if is_proxied %}<div class="help-block">{{_('A reverse proxy was detected. Leave blank unless you need to override the port for direct access.')}}</div>{% endif %}
       </div>
       <div class="form-group" style="margin-left:10px;">
+        <label for="config_kobo_pages_cc">{{_('Pages Custom Column')}}</label>
+          <select name="config_kobo_pages_cc" id="config_kobo_pages_cc" class="form-control">
+            <option value="0" {% if config.config_kobo_pages_cc == 0 %}selected{% endif %}>{{ _('None') }}</option>
+            {%  for wordsPagesColumn in wordsPagesColumns %}
+            <option value="{{ wordsPagesColumn.id }}" {% if wordsPagesColumn.id == config.config_kobo_pages_cc %}selected{% endif %}>{{ wordsPagesColumn.name }}</option>
+            {% endfor %}
+          </select>
+      </div>
+      <div class="form-group" style="margin-left:10px;">
+        <label for="config_kobo_words_cc">{{_('Words Custom Column')}}</label>
+          <select name="config_kobo_words_cc" id="config_kobo_words_cc" class="form-control">
+            <option value="0" {% if config.config_kobo_words_cc == 0 %}selected{% endif %}>{{ _('None') }}</option>
+            {%  for wordsPagesColumn in wordsPagesColumns %}
+            <option value="{{ wordsPagesColumn.id }}" {% if wordsPagesColumn.id == config.config_kobo_words_cc %}selected{% endif %}>{{ wordsPagesColumn.name }}</option>
+            {% endfor %}
+          </select>
+      </div>
+      <div class="form-group" style="margin-left:10px;">
+        <label for="config_kobo_subtitle_cc">{{_('Subtitle Custom Column')}}</label>
+          <select name="config_kobo_subtitle_cc" id="config_kobo_subtitle_cc" class="form-control">
+            <option value="0" {% if config.config_kobo_subtitle_cc == 0 %}selected{% endif %}>{{ _('None') }}</option>
+            {%  for subtitleColumn in subtitleColumns %}
+            <option value="{{ subtitleColumn.id }}" {% if subtitleColumn.id == config.config_kobo_subtitle_cc %}selected{% endif %}>{{ subtitleColumn.name }}</option>
+            {% endfor %}
+          </select>
+      </div>
+      <div class="form-group" style="margin-left:10px;">
+        <label for="config_kobo_subtitle_prefix">{{_('Subtitle Prefix')}}</label>
+        <input type="text" class="form-control" id="config_kobo_subtitle_prefix" name="config_kobo_subtitle_prefix" value="{% if config.config_kobo_subtitle_prefix != None %}{{ config.config_kobo_subtitle_prefix }}{% endif %}" autocomplete="off">
+      </div>
+      <div class="form-group" style="margin-left:10px;">
+        <label for="config_kobo_subtitle_suffix">{{_('Subtitle Suffix')}}</label>
+        <input type="text" class="form-control" id="config_kobo_subtitle_suffix" name="config_kobo_subtitle_suffix" value="{% if config.config_kobo_subtitle_suffix != None %}{{ config.config_kobo_subtitle_suffix }}{% endif %}" autocomplete="off">
+      </div>
+      <div class="form-group" style="margin-left:10px;">
         <input type="checkbox" id="config_hardcover_sync" name="config_hardcover_sync"  {% if config.config_hardcover_sync %}checked{% endif %}>
         <label for="config_hardcover_sync">{{_('Sync Kobo read progress to Hardcover (Requires API key per user)')}}</label>
       </div>
@@ -263,6 +298,15 @@
         <input type="checkbox" id="config_reverse_proxy_auto_create_users" name="config_reverse_proxy_auto_create_users" {% if config.config_reverse_proxy_auto_create_users %}checked{% endif %}>
         <label for="config_reverse_proxy_auto_create_users">{{_('Auto-create users from reverse proxy')}}</label>
         <div class="help-block">{{_('Automatically create user accounts when valid reverse proxy headers are received. Only enable if your reverse proxy authentication is properly secured.')}}</div>
+      </div>
+      <div class="form-group">
+        <label for="config_reverse_proxy_access_team_domain">{{_('Cloudflare Access Team Domain')}}</label>
+        <input type="text" class="form-control" id="config_reverse_proxy_access_team_domain" name="config_reverse_proxy_access_team_domain" value="{% if config.config_reverse_proxy_access_team_domain != None %}{{ config.config_reverse_proxy_access_team_domain }}{% endif %}" placeholder="https://yourteam.cloudflareaccess.com" autocomplete="off">
+      </div>
+      <div class="form-group">
+        <label for="config_reverse_proxy_access_aud">{{_('Cloudflare Access Application AUD Tag')}}</label>
+        <input type="text" class="form-control" id="config_reverse_proxy_access_aud" name="config_reverse_proxy_access_aud" value="{% if config.config_reverse_proxy_access_aud != None %}{{ config.config_reverse_proxy_access_aud }}{% endif %}" autocomplete="off">
+        <div class="help-block">{{_('If you use Cloudflare Access, set both fields to check the signed Cf-Access-Jwt-Assertion token on every header login. The header must then match the email in that token. Without this, anyone who can reach this server without going through Cloudflare can log in as any user by sending the header. Leave both empty to trust the header as before. The team domain is checked when you save; the AUD tag can only be checked by a real login, and a wrong one refuses every header login, so keep an admin account with a local password to fix it.')}}</div>
       </div>
     </div>
     {% if not config.config_is_initial %}
@@ -537,11 +581,11 @@
             </span>
           </div>
         {% if feature_support['rar'] %}
-            <label for="config_rarfile_location">{{_('Location of Unrar binary')}}</label>
+            <label for="config_rarfile_location">{{_('Location of Unar binary')}}</label>
            <div class="form-group input-group">
             <input type="text" class="form-control" id="config_rarfile_location" name="config_rarfile_location" value="{% if config.config_rarfile_location != None %}{{ config.config_rarfile_location }}{% endif %}" autocomplete="off">
             <span class="input-group-btn">
-              <button type="button" id="unrar_path" data-toggle="modal" data-link="config_rarfile_location" data-target="#fileModal" class="btn btn-default"><span class="glyphicon glyphicon-folder-open"></span></button>
+              <button type="button" id="unar_path" data-toggle="modal" data-link="config_rarfile_location" data-target="#fileModal" class="btn btn-default"><span class="glyphicon glyphicon-folder-open"></span></button>
             </span>
           </div>
         {% endif %}

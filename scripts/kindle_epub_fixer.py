@@ -44,6 +44,16 @@ except Exception:
 # Compile regex pattern once at module level for performance
 LANGUAGE_TAG_PATTERN = re.compile(r'^[a-z]{2,3}(-[a-z]{2,4})?$', re.IGNORECASE)
 
+# ISO 639-2 defines two 3-letter sets: bibliographic (B) and terminological (T). calibre's
+# canonicalize_lang() only accepts the T codes and silently discards the B variants, which leaves
+# imported books with a B-coded language invisible in the library (#1495). Map B -> T.
+ISO_639_2B_TO_T = {
+    'alb': 'sqi', 'arm': 'hye', 'baq': 'eus', 'bur': 'mya', 'chi': 'zho',
+    'cze': 'ces', 'dut': 'nld', 'fre': 'fra', 'geo': 'kat', 'ger': 'deu',
+    'gre': 'ell', 'ice': 'isl', 'mac': 'mkd', 'mao': 'mri', 'may': 'msa',
+    'per': 'fas', 'rum': 'ron', 'slo': 'slk', 'tib': 'bod', 'wel': 'cym',
+}
+
 ### Global Variables
 dirs_json = "/app/calibre-web-automated/dirs.json"
 change_logs_dir = "/app/calibre-web-automated/metadata_change_logs"
@@ -118,24 +128,35 @@ def exit_if_cancelled() -> None:
             ...
         sys.exit(0)
 
+LOCK_FILE_PATH = os.path.join(tempfile.gettempdir(), 'kindle_epub_fixer.lock')
+lock_acquired = False
+
 ### LOCK FILES
 # Creates a lock file unless one already exists meaning an instance of the script is
 # already running, then the script is closed, the user is notified and the program
 # exits with code 2
-try:
-    lock = open(tempfile.gettempdir() + '/kindle_epub_fixer.lock', 'x')
-    lock.close()
-except FileExistsError:
-    print_and_log("[cwa-kindle-epub-fixer] CANCELLING... kindle-epub-fixer was initiated but is already running")
-    logger.info(f"\nCWA Kindle EPUB Fixer Service - Run Ended: {datetime.now()}")
-    sys.exit(2)
+def acquire_lock():
+    global lock_acquired
+    try:
+        with open(LOCK_FILE_PATH, 'x'):
+            pass
+        lock_acquired = True
+    except FileExistsError:
+        print_and_log("[cwa-kindle-epub-fixer] CANCELLING... kindle-epub-fixer was initiated but is already running")
+        logger.info(f"\nCWA Kindle EPUB Fixer Service - Run Ended: {datetime.now()}")
+        sys.exit(2)
 
 # Defining function to delete the lock on script exit
 def removeLock():
+    global lock_acquired
+    if not lock_acquired:
+        return
     try:
-        os.remove(tempfile.gettempdir() + '/kindle_epub_fixer.lock')
+        os.remove(LOCK_FILE_PATH)
     except FileNotFoundError:
         ...
+    finally:
+        lock_acquired = False
 
 # Will automatically run when the script exits
 atexit.register(removeLock)
@@ -143,6 +164,9 @@ atexit.register(removeLock)
 
 class EPUBFixer:
     def __init__(self, manually_triggered:bool=False, current_position:str=None):
+        if not lock_acquired:
+            acquire_lock()
+
         self.manually_triggered = manually_triggered
         self.current_position = current_position # string in the form of "n/n"
 
@@ -216,6 +240,15 @@ class EPUBFixer:
         html_meta = self._extract_html_meta_charset(data)
         if html_meta:
             return html_meta, 0.95, 'html_meta'
+
+        # No BOM or declaration: XML defaults to UTF-8, and bytes that decode
+        # as strict UTF-8 are UTF-8. Guessing here can mislabel UTF-8 text
+        # with few non-ASCII characters as a single-byte code page.
+        try:
+            data.decode('utf-8', errors='strict')
+            return 'utf-8', 1.0, 'utf8_valid'
+        except UnicodeDecodeError:
+            pass
 
         if _charset_from_bytes is not None:
             try:
@@ -311,24 +344,46 @@ class EPUBFixer:
         if charset.startswith('utf-16'):
             charset = 'utf-16'
 
-        http_equiv_pattern = re.compile(
-            r'(<meta[^>]+http-equiv=["\']content-type["\'][^>]*content=["\'][^"\']*charset=)([^"\'>\s;]+)([^"\']*["\'][^>]*>)',
-            re.IGNORECASE
-        )
-        if http_equiv_pattern.search(content):
-            return http_equiv_pattern.sub(rf"\1{charset}\3", content, count=1)
+        http_equiv_meta = f'<meta http-equiv="Content-Type" content="text/html; charset={charset}" />'
+        meta_tag_pattern = re.compile(r'<meta\b[^>]*>', re.IGNORECASE)
+        http_equiv_pattern = re.compile(r'\bhttp-equiv\s*=\s*["\']content-type["\']', re.IGNORECASE)
+        content_attr_pattern = re.compile(r'\bcontent\s*=\s*(["\'])(.*?)\1', re.IGNORECASE | re.DOTALL)
+        charset_pattern = re.compile(r'(charset\s*=\s*)[^;\s"\']+', re.IGNORECASE)
+        replaced_http_equiv = False
 
-        meta_charset_pattern = re.compile(r'<meta[^>]+charset=["\']?[^"\'>\s]+[^>]*>', re.IGNORECASE)
+        def update_http_equiv(match: re.Match) -> str:
+            nonlocal replaced_http_equiv
+            tag = match.group(0)
+            if replaced_http_equiv or not http_equiv_pattern.search(tag):
+                return tag
+
+            content_match = content_attr_pattern.search(tag)
+            if not content_match or not charset_pattern.search(content_match.group(2)):
+                return tag
+
+            content_value = charset_pattern.sub(
+                lambda charset_match: f"{charset_match.group(1)}{charset}",
+                content_match.group(2),
+                count=1,
+            )
+            replaced_http_equiv = True
+            return tag[:content_match.start(2)] + content_value + tag[content_match.end(2):]
+
+        updated_content = meta_tag_pattern.sub(update_http_equiv, content)
+        if replaced_http_equiv:
+            return updated_content
+
+        meta_charset_pattern = re.compile(r'<meta\b[^>]+charset=["\']?[^"\'>\s]+[^>]*>', re.IGNORECASE)
         if meta_charset_pattern.search(content):
-            return meta_charset_pattern.sub(f'<meta charset="{charset}">', content, count=1)
+            return meta_charset_pattern.sub(http_equiv_meta, content, count=1)
 
         head_pattern = re.compile(r'<head[^>]*>', re.IGNORECASE)
         match = head_pattern.search(content)
         if match:
             insert_at = match.end()
-            return content[:insert_at] + f"\n    <meta charset=\"{charset}\">" + content[insert_at:]
+            return content[:insert_at] + f"\n    {http_equiv_meta}" + content[insert_at:]
 
-        return f"<meta charset=\"{charset}\">\n" + content
+        return content
 
     def _extract_book_info_from_path(self, file_path: str) -> tuple[int | None, str]:
         """Extract book ID and format from file path.
@@ -588,6 +643,11 @@ class EPUBFixer:
             'ssw', 'sot', 'sun', 'swe', 'swa', 'tam', 'tel', 'tgk', 'tha', 'tir', 'tuk', 'tgl', 'tsn', 'ton', 'tur',
             'tso', 'tat', 'twi', 'tah', 'uig', 'ukr', 'urd', 'uzb', 'ven', 'vie', 'vol', 'wln', 'wol', 'xho', 'yid',
             'yor', 'zha', 'chi', 'zul',
+            # ISO 639-2 terminological (T) codes for the 20 languages that also have a
+            # bibliographic (B) form above. calibre's canonicalize_lang() requires the T form,
+            # so B codes are mapped to these before validation (see ISO_639_2B_TO_T).
+            'sqi', 'hye', 'eus', 'mya', 'zho', 'ces', 'nld', 'fra', 'kat', 'deu',
+            'ell', 'isl', 'mkd', 'mri', 'msa', 'fas', 'ron', 'slk', 'bod', 'cym',
         ]
 
         try:
@@ -635,7 +695,7 @@ class EPUBFixer:
                 if LANGUAGE_TAG_PATTERN.match(original_language):
                     # Looks like a proper language tag - extract and normalize base language code
                     simplified_lang = original_language.split('-')[0].lower()
-                    
+
                     if simplified_lang in allowed_languages:
                         # Valid language code - use it
                         language = simplified_lang
@@ -670,6 +730,17 @@ class EPUBFixer:
                     else:
                         language = default_language
                         self.fixed_problems.append(f"Invalid language tag '{original_language}'. Using default: {language}")
+
+            # calibre's canonicalize_lang() only accepts ISO 639-2 terminological (T) codes; it
+            # silently discards the bibliographic (B) variants ('fre', 'ger', 'dut', ...), which
+            # leaves the imported book invisible in the library (#1495). Convert B -> T once the
+            # language has been resolved, so the earlier normalization notes stay accurate.
+            if language in ISO_639_2B_TO_T:
+                converted = ISO_639_2B_TO_T[language]
+                self.fixed_problems.append(
+                    f"Converted ISO 639-2/B language code '{language}' to '{converted}' for calibre compatibility"
+                )
+                language = converted
 
             # Update or create language tag
             if not language_tags:
@@ -1157,6 +1228,8 @@ def get_all_epubs_in_library() -> list[str]:
 
 
 def main():
+    acquire_lock()
+
     parser = argparse.ArgumentParser(
         prog='kindle-epub-fixer',
         description='Checks the encoding of a given EPUB file and automatically corrects any errors that could \

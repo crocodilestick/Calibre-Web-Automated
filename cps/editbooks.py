@@ -36,11 +36,18 @@ from .file_helper import validate_mime_type
 from .cwa_functions import get_ingest_dir
 from .usermanagement import user_login_required, login_required_if_no_ano
 from .string_helper import strip_whitespaces
-from werkzeug.utils import secure_filename
+from .utils.filename_sanitizer import get_ingest_filename
 import uuid
 
 editbook = Blueprint('edit-book', __name__)
 log = logger.create()
+
+
+def _upload_response(location):
+    """Return an XHR payload or a browser redirect after an upload."""
+    if request.headers.get("X-Requested-With") == "XMLHttpRequest":
+        return Response(json.dumps({"location": location}), mimetype='application/json')
+    return redirect(location)
 
 
 def upload_required(f):
@@ -111,7 +118,7 @@ def upload():
             log.error_or_exception("Ingest directory not writable: %s", e)
             flash(_("Ingest folder is not writable. Check your /cwa-book-ingest volume permissions."),
                   category="error")
-            return Response(json.dumps({"location": url_for("web.index")}), mimetype='application/json')
+            return _upload_response(url_for("web.index"))
         raw_book_id = request.form.get('book_id', -1)
         try:
             book_id = int(raw_book_id)
@@ -119,17 +126,17 @@ def upload():
             book_id = -1
         if book_id == -1:
             flash(_("Missing or invalid book id for format upload"), category="error")
-            return Response(json.dumps({"location": url_for("web.index")}), mimetype='application/json')
+            return _upload_response(url_for("web.index"))
 
         # Validate that the book exists before creating manifest
         book = calibre_db.get_book(book_id)
         if not book:
             flash(_("Cannot upload format: Book no longer exists in library"), category="error")
-            return Response(json.dumps({"location": url_for("web.index")}), mimetype='application/json')
+            return _upload_response(url_for("web.index"))
 
         for requested_file in request.files.getlist("btn-upload-format"):
             if not _validate_uploaded_file(requested_file):
-                return Response(json.dumps({"location": url_for('edit-book.show_edit_book', book_id=book_id)}), mimetype='application/json')
+                return _upload_response(url_for('edit-book.show_edit_book', book_id=book_id))
 
             try:
                 final_path = _get_ingest_path(requested_file, prefix_parts=["format", book_id])
@@ -155,10 +162,10 @@ def upload():
             except Exception as e:
                 log.error_or_exception("Failed to queue format upload for ingest: {}".format(e))
                 flash(_("Failed to queue upload for processing"), category="error")
-                return Response(json.dumps({"location": url_for('edit-book.show_edit_book', book_id=book_id)}), mimetype='application/json')
+                return _upload_response(url_for('edit-book.show_edit_book', book_id=book_id))
 
         # Redirect back to the book edit page
-        return Response(json.dumps({"location": url_for('edit-book.show_edit_book', book_id=book_id)}), mimetype='application/json')
+        return _upload_response(url_for('edit-book.show_edit_book', book_id=book_id))
 
     # New book uploads: queue files to ingest atomically
     elif len(request.files.getlist("btn-upload")):
@@ -168,10 +175,10 @@ def upload():
             log.error_or_exception("Ingest directory not writable: %s", e)
             flash(_("Ingest folder is not writable. Check your /cwa-book-ingest volume permissions."),
                   category="error")
-            return Response(json.dumps({"location": url_for("web.index")}), mimetype='application/json')
+            return _upload_response(url_for("web.index"))
         for requested_file in request.files.getlist("btn-upload"):
             if not _validate_uploaded_file(requested_file):
-                return Response(json.dumps({"location": url_for('web.index')}), mimetype='application/json')
+                return _upload_response(url_for('web.index'))
             try:
                 final_path = _get_ingest_path(requested_file, prefix_parts=["new", current_user.id])
                 tmp_path, final_path = _save_to_ingest_atomic_rename(requested_file, final_path)
@@ -181,9 +188,9 @@ def upload():
             except Exception as e:
                 log.error_or_exception("Failed to queue upload for ingest: {}".format(e))
                 flash(_("Failed to queue upload for processing"), category="error")
-                return Response(json.dumps({"location": url_for('tasks.get_tasks_status')}), mimetype='application/json')
+                return _upload_response(url_for('tasks.get_tasks_status'))
 
-        return Response(json.dumps({"location": url_for('tasks.get_tasks_status')}), mimetype='application/json')
+        return _upload_response(url_for('tasks.get_tasks_status'))
     abort(400)
 
 
@@ -377,6 +384,38 @@ def _validate_uploaded_file(uploaded_file):
         return False
     return True
 
+# Files created around an upload share the final name, so all of their suffixes
+# must fit within the filesystem's per-component name limit. The processor also
+# truncates basenames over 150 characters before looking up their manifest.
+_UPLOAD_SUFFIXES = (".uploading", ".cwa.json", ".cwa.failed.json")
+_INGEST_PROCESSOR_NAME_MAX = 150
+# 255 is the POSIX NAME_MAX used by supported Linux deployments. This fallback
+# is intentionally documented and tested for filesystems that reject pathconf.
+_FALLBACK_NAME_MAX = 255
+
+
+def _get_ingest_name_max(ingest_dir):
+    """Return the filesystem name limit for the ingest directory."""
+    try:
+        name_max = int(os.pathconf(ingest_dir, "PC_NAME_MAX"))
+    except (AttributeError, OSError, TypeError, ValueError):
+        return _FALLBACK_NAME_MAX
+    return name_max if name_max > 0 else _FALLBACK_NAME_MAX
+
+
+def _truncate_utf8(value, max_chars, max_bytes):
+    """Keep as much of value as fits both character and UTF-8 byte budgets."""
+    result = []
+    used_bytes = 0
+    for character in value:
+        encoded_size = len(character.encode("utf-8"))
+        if len(result) >= max_chars or used_bytes + encoded_size > max_bytes:
+            break
+        result.append(character)
+        used_bytes += encoded_size
+    return "".join(result)
+
+
 # Helper to get a unique, prefixed path in the ingest directory
 def _get_ingest_path(uploaded_file, prefix_parts=None):
     ingest_dir = get_ingest_dir()
@@ -401,11 +440,22 @@ def _get_ingest_path(uploaded_file, prefix_parts=None):
 
     _ensure_ingest_dir_writable(ingest_dir)
 
-    base_name = secure_filename(uploaded_file.filename)
+    base_name = get_ingest_filename(uploaded_file.filename)
+    stem, extension = os.path.splitext(base_name)
     # CWA change: use timestamp for more predictable sorting vs uuid
     unique = datetime.now(timezone.utc).strftime("%Y%m%d_%H%M%S_%f")
     prefix = "_".join([str(p) for p in (prefix_parts or []) if p])
-    final_name = f"{prefix + '_' if prefix else ''}{unique}_{base_name}"
+    name_prefix = f"{prefix + '_' if prefix else ''}{unique}_"
+
+    name_max = _get_ingest_name_max(ingest_dir)
+    reserved_bytes = max(len(suffix.encode("utf-8")) for suffix in _UPLOAD_SUFFIXES)
+    fixed_bytes = len(name_prefix.encode("utf-8")) + len(extension.encode("utf-8"))
+    byte_budget = name_max - reserved_bytes - fixed_bytes
+    char_budget = _INGEST_PROCESSOR_NAME_MAX - len(name_prefix) - len(extension)
+    if byte_budget < 0 or char_budget < 0:
+        raise ValueError("Upload filename fixed components exceed the available name limit")
+    stem = _truncate_utf8(stem, char_budget, byte_budget)
+    final_name = f"{name_prefix}{stem}{extension}"
     final_path = os.path.join(ingest_dir, final_name)
     return final_path
 
@@ -1343,8 +1393,10 @@ def delete_whole_book(book_id, book):
                 else:
                     del_cc = getattr(book, cc_string)[0]
                     getattr(book, cc_string).remove(del_cc)
-                    log.debug('remove ' + str(c.id))
-                    calibre_db.session.delete(del_cc)
+                    # text/enumeration values are shared between books: only drop an orphaned row
+                    if c.datatype in ('int', 'datetime', 'comments') or len(del_cc.books) == 0:
+                        log.debug('remove ' + str(c.id))
+                        calibre_db.session.delete(del_cc)
                     calibre_db.session.commit()
         else:
             modify_database_object([u''], getattr(book, cc_string), db.cc_classes[c.id],
@@ -1976,7 +2028,16 @@ def remove_objects(db_book_object, db_session, del_elements):
         for del_element in del_elements:
             db_book_object.remove(del_element)
             changed = True
-            if len(del_element.books) == 0:
+            # Ask the database whether any book still links to this element instead of
+            # loading del_element.books: for a common language or tag that pulls every
+            # linked book (plus all its selectin relationships) into memory, which took
+            # ~40 s per deleted book on a 190k-book library.
+            db_session.flush()
+            still_used = (db_session.query(db.Books.id)
+                          .with_parent(del_element, type(del_element).books)
+                          .limit(1)
+                          .first())
+            if still_used is None:
                 db_session.delete(del_element)
                 db_session.flush()
     return changed

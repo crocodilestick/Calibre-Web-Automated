@@ -163,9 +163,6 @@ RUN \
 # ============================================================================
 # STAGE 2: Final - Build the final runtime image
 # ============================================================================
-FROM ghcr.io/linuxserver/baseimage-ubuntu:noble AS unrar-stage
-FROM ghcr.io/linuxserver/unrar:latest AS unrar
-
 FROM ghcr.io/linuxserver/baseimage-ubuntu:noble
 
 ARG BUILD_DATE
@@ -226,6 +223,7 @@ RUN \
   libxdamage1 \
   libgl1 \
   libglx-mesa0 \
+  unar \
   xz-utils \
   curl && \
   # Create python3 symlink to point to python3.13
@@ -282,9 +280,6 @@ RUN \
   echo "$KEPUBIFY_RELEASE" >| /app/KEPUBIFY_RELEASE && \
   echo "$CALIBRE_RELEASE" > /CALIBRE_RELEASE
 
-# Add unrar from unrar stage
-COPY --from=unrar /usr/bin/unrar-ubuntu /usr/bin/unrar
-
 # Set calibre environment variable
 ENV CALIBRE_CONFIG_DIR=/config/.config/calibre
 
@@ -298,8 +293,8 @@ VOLUME /calibre-library
 
 # Health check for container orchestration
 # Uses shell form to support environment variable substitution for CWA_PORT_OVERRIDE
-# -L follows redirects so the 302 to /login on the root path is treated as healthy.
+# No -L: curl -f fails only on 400 and above, so the 302 to /login already passes.
 # curl gets its own time limits so a hung web server fails the check cleanly instead of
 # Docker killing curl at --timeout and leaving the connection open (from #1335).
 HEALTHCHECK --interval=30s --timeout=3s --start-period=120s --retries=3 \
-  CMD curl -fsL --connect-timeout 1 --max-time 2 http://localhost:${CWA_PORT_OVERRIDE:-8083}/ || curl -fsL -k --connect-timeout 1 --max-time 2 https://localhost:${CWA_PORT_OVERRIDE:-8083}/ || exit 1
+  CMD curl -fs --connect-timeout 1 --max-time 2 http://localhost:${CWA_PORT_OVERRIDE:-8083}/ || curl -fs -k --connect-timeout 1 --max-time 2 https://localhost:${CWA_PORT_OVERRIDE:-8083}/ || exit 1

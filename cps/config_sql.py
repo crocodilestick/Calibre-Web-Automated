@@ -71,6 +71,7 @@ class _Settings(_Base):
     config_random_books = Column(Integer, default=4)
     config_authors_max = Column(Integer, default=0)
     config_read_column = Column(Integer, default=0)
+    config_subtitle_column = Column(Integer, default=0)
     config_title_regex = Column(String,
                                 default=r'^(A|The|An|Der|Die|Das|Den|Ein|Eine'
                                         r'|Einen|Dem|Des|Einem|Eines|Le|La|Les|L\'|Un|Une)\s+')
@@ -119,6 +120,11 @@ class _Settings(_Base):
     config_login_type = Column(Integer, default=0)
 
     config_kobo_proxy = Column(Boolean, default=False)
+    config_kobo_pages_cc = Column(SmallInteger, default=0)
+    config_kobo_words_cc = Column(SmallInteger, default=0)
+    config_kobo_subtitle_cc = Column(SmallInteger, default=0)
+    config_kobo_subtitle_prefix = Column(String, default="")
+    config_kobo_subtitle_suffix = Column(String, default="")
 
     config_ldap_provider_url = Column(String, default='example.org')
     config_ldap_port = Column(SmallInteger, default=389)
@@ -152,6 +158,8 @@ class _Settings(_Base):
     config_reverse_proxy_login_header_name = Column(String)
     config_allow_reverse_proxy_header_login = Column(Boolean, default=False)
     config_reverse_proxy_auto_create_users = Column(Boolean, default=False)
+    config_reverse_proxy_access_team_domain = Column(String)
+    config_reverse_proxy_access_aud = Column(String)
     config_ldap_auto_create_users = Column(Boolean, default=True)
     config_oauth_redirect_host = Column(String, default='')
     config_disable_standard_login = Column(Boolean, default=False)
@@ -223,11 +231,11 @@ class ConfigSQL(object):
             change = True
             self.config_kepubifypath = autodetect_kepubify_binary()
 
-        # Autodetect UnRar if not configured or empty string
+        # Autodetect Unar if not configured or empty string
         # (empty string can occur from failed previous autodetection or manual clearing)
         if not self.config_rarfile_location:
             change = True
-            self.config_rarfile_location = autodetect_unrar_binary()
+            self.config_rarfile_location = autodetect_unar_binary()
         if change:
             self.save()
 
@@ -388,7 +396,7 @@ class ConfigSQL(object):
             db_file = os.path.join(self.config_calibre_dir, 'metadata.db')
             have_metadata_db = os.path.isfile(db_file)
         self.db_configured = have_metadata_db
-        
+
         from . import cli_param
         if os.environ.get('FLASK_DEBUG'):
             logfile = logger.setup(logger.LOG_TO_STDOUT, logger.logging.DEBUG)
@@ -479,6 +487,7 @@ def _migrate_table(session, orm_class, secret_key=None):
     if secret_key:
         _encrypt_fields(session, secret_key)
     changed = False
+    new_columns = set()
 
     for column_name, column in orm_class.__dict__.items():
         if column_name[0] != '_':
@@ -506,6 +515,7 @@ def _migrate_table(session, orm_class, secret_key=None):
                 log.debug(alter_table)
                 session.execute(alter_table)
                 changed = True
+                new_columns.add(column_name)
             except json.decoder.JSONDecodeError as e:
                 log.error("Database corrupt column: {}".format(column_name))
                 log.debug(e)
@@ -515,6 +525,8 @@ def _migrate_table(session, orm_class, secret_key=None):
             session.commit()
         except OperationalError:
             session.rollback()
+
+    return new_columns
 
 
 def autodetect_calibre_binaries():
@@ -537,7 +549,7 @@ def autodetect_calibre_binaries():
             if all(values):
                 version = values[0].group(1)
                 log.debug("calibre version %s", version)
-                return element 
+                return element
     return ""
 
 
@@ -551,14 +563,14 @@ def autodetect_converter_binary(calibre_path):
     return ""
 
 
-def autodetect_unrar_binary():
+def autodetect_unar_binary():
     if sys.platform == "win32":
-        calibre_path = ["C:\\program files\\WinRar\\unRAR.exe",
-                        "C:\\program files(x86)\\WinRar\\unRAR.exe"]
+        calibre_path = ["C:\\program files\\unar\\unar.exe",
+                        "C:\\program files(x86)\\unar\\unar.exe"]
     elif sys.platform.startswith("freebsd"):
-        calibre_path = ["/usr/local/bin/unrar"]
+        calibre_path = ["/usr/local/bin/unar"]
     else:
-        calibre_path = ["/usr/bin/unrar"]
+        calibre_path = ["/usr/bin/unar"]
     for element in calibre_path:
         if os.path.isfile(element) and os.access(element, os.X_OK):
             return element
@@ -582,15 +594,18 @@ def autodetect_kepubify_binary():
 def _migrate_database(session, secret_key):
     # make sure the table is created, if it does not exist
     _Base.metadata.create_all(session.bind)
-    _migrate_table(session, _Settings, secret_key)
+    new_settings_columns = _migrate_table(session, _Settings, secret_key)
     _migrate_table(session, _Flask_Settings)
+    return new_settings_columns
 
 
 def load_configuration(session, secret_key):
-    _migrate_database(session, secret_key)
+    new_columns = _migrate_database(session, secret_key)
     if not session.query(_Settings).count():
         session.add(_Settings())
         session.commit()
+        return True
+    return 'config_subtitle_column' in new_columns
 
 
 def get_flask_session_key(_session):

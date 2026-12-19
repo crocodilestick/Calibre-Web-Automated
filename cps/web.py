@@ -17,6 +17,7 @@ import xml.etree.ElementTree as ET
 from flask import Blueprint, jsonify
 from flask import request, redirect, send_from_directory, send_file, make_response, flash, abort, url_for, Response, g
 from flask import session as flask_session
+from flask import current_app
 from flask_babel import gettext as _
 from flask_babel import get_locale
 from .cw_login import login_user, logout_user, current_user
@@ -29,6 +30,7 @@ from sqlalchemy.sql.functions import coalesce
 from werkzeug.datastructures import Headers
 from werkzeug.security import generate_password_hash, check_password_hash
 
+from .ereader_emails import ereader_addresses
 from . import constants, logger, isoLanguages, services, helper
 from . import db, ub, config, app
 from . import calibre_db, kobo_sync_status
@@ -242,17 +244,17 @@ def get_comic_book(book_id, book_format, page):
                 cbr_file = os.path.join(config.config_calibre_dir, book.path, bookformat.name) + "." + book_format
                 if book_format in ("cbr", "rar"):
                     if feature_support['rar'] == True:
-                        rarfile.UNRAR_TOOL = config.config_rarfile_location
+                        rarfile.UNAR_TOOL = config.config_rarfile_location
                         try:
                             rf = rarfile.RarFile(cbr_file)
                             names = sort(rf.namelist())
                             extract = lambda page: rf.read(names[page])
                         except:
                             # rarfile not valid
-                            log.error('Unrar binary not found, or unable to decompress file %s', cbr_file)
+                            log.error('Unar binary not found, or unable to decompress file %s', cbr_file)
                             return "", 204
                     else:
-                        log.info('Unrar is not supported please install python rarfile extension')
+                        log.info('Unar is not supported please install python rarfile extension')
                         # no support means return nothing
                         return "", 204
                 elif book_format in ("cbz", "zip"):
@@ -369,9 +371,9 @@ def get_sort_function(sort_param, data):
     else:
         current_user.set_view_property(data, 'stored', sort_param)
     if sort_param == 'pubnew':
-        order = [db.Books.pubdate.desc()]
+        order = [db.Books.pubdate.desc(), db.Books.series_index]
     if sort_param == 'pubold':
-        order = [db.Books.pubdate]
+        order = [db.Books.pubdate, db.Books.series_index]
     if sort_param == 'abc':
         order = [db.Books.sort]
     if sort_param == 'zyx':
@@ -1011,10 +1013,37 @@ def health_check():
 
 # ################################### View Books list ##################################################################
 
+def _should_auto_start_generic_oauth():
+    """Check whether Generic OAuth should start automatically."""
+
+    configured_hosts = {
+        host.strip().lower()
+        for host in os.environ.get(
+            "CWA_OAUTH_AUTO_LOGIN_HOSTS", ""
+        ).split(",")
+        if host.strip()
+    }
+
+    return (
+        request.method == "GET"
+        and request.path == "/"
+        and request.host.lower() in configured_hosts
+        and "generic.login" in current_app.view_functions
+        and not current_user.is_authenticated
+        and not flask_session.get(
+            "_cwa_auto_oauth_attempted", False
+        )
+    )
+    
 @web.route("/", defaults={'page': 1})
 @web.route('/page/<int:page>')
 @login_required_if_no_ano
 def index(page):
+    # Optional automatic Generic OAuth on selected hosts.
+    if _should_auto_start_generic_oauth():
+        flask_session["_cwa_auto_oauth_attempted"] = True
+        return redirect(url_for("generic.login"))
+        
     if current_user.is_authenticated and current_user.role_admin():
         arch_warning = helper.check_architecture()
         if arch_warning:
@@ -2025,8 +2054,8 @@ def send_to_selected_ereaders(book_id):
         return Response(json.dumps(response), mimetype='application/json')
 
     if not getattr(current_user, 'allow_additional_ereader_emails', True):
-        allowed = [email.strip().lower() for email in (current_user.kindle_mail or "").split(',') if email.strip()]
-        selected_list = [email.strip().lower() for email in selected_emails.split(',') if email.strip()]
+        allowed = [email.lower() for email in ereader_addresses(current_user.kindle_mail)]
+        selected_list = [email.lower() for email in ereader_addresses(selected_emails)]
         if any(email not in allowed for email in selected_list):
             response = [{'type': "danger", 'message': _("Additional email addresses are disabled for your account.")}]
             return Response(json.dumps(response), mimetype='application/json')
@@ -2962,6 +2991,7 @@ def show_book(book_id):
         return render_title_template('detail.html',
                                      entry=entry,
                                      cc=cc,
+                                     subtitle_cc=config.config_subtitle_column,
                                      is_xhr=request.headers.get('X-Requested-With') == 'XMLHttpRequest',
                                      title=entry.title,
                                      books_shelfs=book_in_shelves,

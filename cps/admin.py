@@ -38,6 +38,7 @@ from . import db, calibre_db, ub, web_server, config, updater_thread, gdriveutil
 from .helper import check_valid_domain, send_test_mail, reset_password, generate_password_hash, check_email, \
     valid_email, check_username
 from .embed_helper import get_calibre_binarypath
+from .calibre_cli import get_calibre_cli_context
 from .gdriveutils import is_gdrive_ready, gdrive_support
 from .render_template import render_title_template, get_sidebar_config
 from .services.worker import WorkerThread
@@ -552,8 +553,21 @@ def db_configuration():
 @user_login_required
 @admin_required
 def configuration():
+    wordspages_columns = calibre_db.session.query(db.CustomColumns) \
+        .filter(and_(db.CustomColumns.datatype == 'int', db.CustomColumns.mark_for_delete == 0)).all()
+    subtitle_columns = (
+        calibre_db.session
+        .query(db.CustomColumns)
+        .filter(
+            db.CustomColumns.datatype.notin_(db.cc_exceptions),
+            db.CustomColumns.mark_for_delete == 0
+        )
+        .all()
+    )
     return render_title_template("config_edit.html",
                                  config=config,
+                                 wordsPagesColumns=wordspages_columns,
+                                 subtitleColumns=subtitle_columns,
                                  provider=oauth_bb.oauthblueprints,
                                  feature_support=feature_support,
                                  is_proxied=current_app.wsgi_app.is_proxied,
@@ -589,10 +603,13 @@ def view_configuration():
         .filter(and_(db.CustomColumns.datatype == 'bool', db.CustomColumns.mark_for_delete == 0)).all()
     restrict_columns = calibre_db.session.query(db.CustomColumns) \
         .filter(and_(db.CustomColumns.datatype == 'text', db.CustomColumns.mark_for_delete == 0)).all()
+    subtitle_columns = calibre_db.session.query(db.CustomColumns) \
+        .filter(and_(or_(db.CustomColumns.datatype == 'text', db.CustomColumns.datatype == 'comments'), db.CustomColumns.mark_for_delete == 0)).all()
     languages = calibre_db.speaking_language()
     translations = get_available_locale()
     return render_title_template("config_view_edit.html", conf=config, readColumns=read_column,
                                  restrictColumns=restrict_columns,
+                                 subtitleColumns=subtitle_columns,
                                  languages=languages,
                                  translations=translations,
                                  title=_("UI Configuration"), page="uiconfig")
@@ -891,6 +908,12 @@ def update_view_configuration():
         log.debug("Invalid Read column")
         return view_configuration()
     _config_int(to_save, "config_read_column")
+
+    if not check_valid_subtitle_column(to_save.get("config_subtitle_column", "0")):
+        flash(_("Invalid Subtitle Column"), category="error")
+        log.debug("Invalid Subtitle column")
+        return view_configuration()
+    _config_int(to_save, "config_subtitle_column")
 
     if not check_valid_restricted_column(to_save.get("config_restricted_column", "0")):
         flash(_("Invalid Restricted Column"), category="error")
@@ -1260,6 +1283,14 @@ def check_valid_read_column(column):
     if column != "0":
         if not calibre_db.session.query(db.CustomColumns).filter(db.CustomColumns.id == column) \
           .filter(and_(db.CustomColumns.datatype == 'bool', db.CustomColumns.mark_for_delete == 0)).all():
+            return False
+    return True
+
+
+def check_valid_subtitle_column(column):
+    if column != "0":
+        if not calibre_db.session.query(db.CustomColumns).filter(db.CustomColumns.id == column) \
+          .filter(and_(or_(db.CustomColumns.datatype == 'text', db.CustomColumns.datatype == 'comments'), db.CustomColumns.mark_for_delete == 0)).all():
             return False
     return True
 
@@ -1964,6 +1995,10 @@ def reset_user_password(user_id):
         elif ret == 0:
             log.error("An unknown error occurred. Please try again later.")
             flash(_("Oops! An unknown error occurred. Please try again later."), category="error")
+        elif ret == 3:
+            log.error("Password for user %s not reset: no email address set", message)
+            flash(_("Password for user %(user)s was not reset because the user has no email address", user=message),
+                  category="error")
         else:
             log.error("Please configure the SMTP mail settings.")
             flash(_("Oops! Please configure the SMTP mail settings."), category="error")
@@ -2284,6 +2319,29 @@ def _db_configuration_update_helper():
     return _db_configuration_result(None, gdrive_error)
 
 
+def _cloudflare_access_error(to_save):
+    """Check the submitted Cloudflare Access fields. Return an error message, or None.
+
+    This only reads. A refused save does not roll back values already set on config
+    (load() finds nothing to copy back once the settings row has been committed), so
+    the fields are validated here before _config_string applies them.
+    """
+    team = strip_whitespaces(to_save.get("config_reverse_proxy_access_team_domain",
+                                         config.config_reverse_proxy_access_team_domain) or "")
+    aud = strip_whitespaces(to_save.get("config_reverse_proxy_access_aud",
+                                        config.config_reverse_proxy_access_aud) or "")
+    if bool(team) != bool(aud):
+        return _('Cloudflare Access verification needs both a team domain and an AUD tag')
+    # A wrong team domain would refuse every header login, so check it can serve
+    # signing keys before saving. Only when it changed, so other saves don't call out.
+    if team and team != (config.config_reverse_proxy_access_team_domain or ""):
+        from . import cloudflare_access
+        problem = cloudflare_access.team_domain_problem(team)
+        if problem:
+            return _('Could not get signing keys from that Cloudflare Access team domain: %(error)s', error=problem)
+    return None
+
+
 def _configuration_update_helper():
     reboot_required = False
     to_save = request.form.to_dict()
@@ -2311,7 +2369,12 @@ def _configuration_update_helper():
         else:
             _config_int(to_save, "config_external_port")
         _config_checkbox_int(to_save, "config_kobo_proxy")
+        _config_int(to_save, "config_kobo_pages_cc")
+        _config_int(to_save, "config_kobo_words_cc")
         _config_checkbox_int(to_save, "config_hardcover_sync")
+        _config_int(to_save, "config_kobo_subtitle_cc")
+        _config_string(to_save, "config_kobo_subtitle_prefix")
+        _config_string(to_save, "config_kobo_subtitle_suffix")
 
         if "config_upload_formats" in to_save:
             to_save["config_upload_formats"] = ','.join(
@@ -2364,6 +2427,13 @@ def _configuration_update_helper():
         _config_checkbox(to_save, "config_allow_reverse_proxy_header_login")
         _config_string(to_save, "config_reverse_proxy_login_header_name")
         _config_checkbox(to_save, "config_reverse_proxy_auto_create_users")
+
+        # Validate the Cloudflare Access fields before applying them, see _cloudflare_access_error()
+        access_error = _cloudflare_access_error(to_save)
+        if access_error:
+            return _configuration_result(access_error)
+        _config_string(to_save, "config_reverse_proxy_access_team_domain")
+        _config_string(to_save, "config_reverse_proxy_access_aud")
 
         # Validate reverse proxy configuration
         if config.config_reverse_proxy_auto_create_users and not config.config_allow_reverse_proxy_header_login:
@@ -2436,12 +2506,12 @@ def _configuration_update_helper():
 
         # Rarfile Content configuration
         _config_string(to_save, "config_rarfile_location")
-        unrar_warning = None
+        unar_warning = None
         if "config_rarfile_location" in to_save:
-            unrar_status = helper.check_unrar(config.config_rarfile_location)
-            if unrar_status:
+            unar_status = helper.check_unar(config.config_rarfile_location)
+            if unar_status:
                 # Store warning but don't prevent saving other settings
-                unrar_warning = unrar_status
+                unar_warning = unar_status
     except (OperationalError, InvalidRequestError) as e:
         ub.session.rollback()
         log.error_or_exception("Settings Database error: {}".format(e))
@@ -2451,7 +2521,7 @@ def _configuration_update_helper():
     if reboot_required:
         web_server.stop(True)
 
-    return _configuration_result(None, reboot_required, " ".join(filter(None, [unrar_warning, arch_warning])))
+    return _configuration_result(None, reboot_required, " ".join(filter(None, [unar_warning, arch_warning])))
 
 
 def _configuration_result(error_flash=None, reboot=False, warning_flash=None):
@@ -3033,11 +3103,18 @@ def restore_calibre_db():
 
         # 2. Run calibredb check_library (pre)
         calibredb_binary = get_calibre_binarypath("calibredb") or "/app/calibre/calibredb"
+        calibre_library_path, calibre_env = get_calibre_cli_context(config)
         check_cmd = [
             calibredb_binary, "check_library",
-            "--with-library", config.config_calibre_dir
+            "--with-library", calibre_library_path
         ]
-        check_result = subprocess.run(check_cmd, capture_output=True, text=True, timeout=300)
+        check_result = subprocess.run(
+            check_cmd,
+            capture_output=True,
+            text=True,
+            timeout=300,
+            env=calibre_env,
+        )
         log.info("calibredb check_library (pre) output: %s\n%s", check_result.stdout, check_result.stderr)
         if check_result.returncode != 0:
             log.warning("calibredb check_library (pre) returned code %s", check_result.returncode)
@@ -3049,10 +3126,16 @@ def restore_calibre_db():
         # 3. Run calibredb restore_database
         restore_cmd = [
             calibredb_binary, "restore_database",
-            "--with-library", config.config_calibre_dir,
+            "--with-library", calibre_library_path,
             "--really-do-it"
         ]
-        result = subprocess.run(restore_cmd, capture_output=True, text=True, timeout=1200)
+        result = subprocess.run(
+            restore_cmd,
+            capture_output=True,
+            text=True,
+            timeout=1200,
+            env=calibre_env,
+        )
         log.info("calibredb restore_database output: %s\n%s", result.stdout, result.stderr)
         with open(log_path, "a", encoding="utf-8") as log_file:
             log_file.write("\n[restore_database]\n")
@@ -3080,7 +3163,13 @@ def restore_calibre_db():
             return redirect(url_for("admin.db_configuration"))
 
         # 5. Run calibredb check_library (post)
-        check_result_post = subprocess.run(check_cmd, capture_output=True, text=True, timeout=300)
+        check_result_post = subprocess.run(
+            check_cmd,
+            capture_output=True,
+            text=True,
+            timeout=300,
+            env=calibre_env,
+        )
         log.info("calibredb check_library (post) output: %s\n%s", check_result_post.stdout, check_result_post.stderr)
         if check_result_post.returncode != 0:
             log.warning("calibredb check_library (post) returned code %s", check_result_post.returncode)

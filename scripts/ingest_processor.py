@@ -53,7 +53,15 @@ _duplicate_scan_timer = None
 _duplicate_scan_lock = threading.Lock()
 
 class ProcessLock:
-    """Robust process lock using both file locking and PID tracking"""
+    """Process lock based on flock(); the PID in the file is informational only.
+
+    The kernel releases a flock() when its holder's descriptors close, including
+    when the process dies, so a lock left behind by a crashed process is never
+    held and needs no cleanup. The lock file is therefore never truncated before
+    the lock is held and never unlinked: removing or replacing the path while
+    another process holds (or waits on) the lock would let a third caller lock a
+    different inode and run concurrently.
+    """
 
     def __init__(self, lock_name="ingest_processor"):
         self.lock_name = lock_name
@@ -64,31 +72,31 @@ class ProcessLock:
     def acquire(self, timeout=5):
         """Acquire the lock with timeout. Returns True if successful, False if another process has it."""
         try:
-            # Try to open/create the lock file
-            self.lock_file = open(self.lock_path, 'w+')
+            # Open (or create) the lock file without truncating it, so a
+            # contender never erases the PID written by the current owner.
+            fd = os.open(self.lock_path, os.O_RDWR | os.O_CREAT, 0o666)
+            self.lock_file = os.fdopen(fd, 'r+')
 
             # Try to acquire an exclusive lock with timeout
             start_time = time.time()
             while time.time() - start_time < timeout:
                 try:
                     fcntl.flock(self.lock_file.fileno(), fcntl.LOCK_EX | fcntl.LOCK_NB)
-
-                    # Successfully acquired lock, write our PID
-                    self.lock_file.seek(0)
-                    self.lock_file.write(str(os.getpid()))
-                    self.lock_file.flush()
-                    self.lock_file.truncate()  # Truncate at current position to remove any leftover data
-
-                    self.acquired = True
-                    print(f"[ingest-processor] Lock acquired successfully (PID: {os.getpid()})")
-                    return True
-
                 except (IOError, OSError):
-                    # Lock is held by another process
-                    # Check if the holding process is still alive
-                    if self._check_stale_lock():
-                        continue  # Try again as we cleaned up a stale lock
-                    time.sleep(0.1)  # Brief wait before retry
+                    # Lock is held by another live process (a dead holder's
+                    # flock is released by the kernel), so wait and retry.
+                    time.sleep(0.1)
+                    continue
+
+                # Successfully acquired lock, replace any old content with our PID
+                self.lock_file.seek(0)
+                self.lock_file.truncate()
+                self.lock_file.write(str(os.getpid()))
+                self.lock_file.flush()
+
+                self.acquired = True
+                print(f"[ingest-processor] Lock acquired successfully (PID: {os.getpid()})")
+                return True
 
             # Timeout reached
             holding_pid = self._get_holding_pid()
@@ -112,70 +120,18 @@ class ProcessLock:
             pass
         return "unknown"
 
-    def _check_stale_lock(self):
-        """Check if the lock is stale (holding process no longer exists) and clean it up"""
-        try:
-            if not self.lock_file:
-                return False
-
-            self.lock_file.seek(0)
-            pid_str = self.lock_file.read().strip()
-
-            if not pid_str.isdigit():
-                print("[ingest-processor] Lock file contains invalid PID, treating as stale")
-                return self._cleanup_stale_lock()
-
-            holding_pid = int(pid_str)
-
-            # Check if process is still running
-            try:
-                os.kill(holding_pid, 0)  # Signal 0 just checks if process exists
-                return False  # Process is still running
-            except ProcessLookupError:
-                # Process doesn't exist, lock is stale
-                print(f"[ingest-processor] Detected stale lock from non-existent process {holding_pid}, cleaning up")
-                return self._cleanup_stale_lock()
-            except PermissionError:
-                # Process exists but we can't signal it (different user), assume it's running
-                return False
-
-        except Exception as e:
-            print(f"[ingest-processor] Error checking stale lock: {e}")
-            return False
-
-    def _cleanup_stale_lock(self):
-        """Clean up a stale lock file"""
-        try:
-            if self.lock_file:
-                try:
-                    fcntl.flock(self.lock_file.fileno(), fcntl.LOCK_UN)
-                except (OSError, IOError):
-                    # We might not have had the lock in the first place
-                    pass
-                self.lock_file.close()
-                self.lock_file = None
-
-            # Remove the lock file
-            if os.path.exists(self.lock_path):
-                os.remove(self.lock_path)
-                print(f"[ingest-processor] Cleaned up stale lock file: {self.lock_path}")
-
-            return True
-        except Exception as e:
-            print(f"[ingest-processor] Error cleaning up stale lock: {e}")
-            return False
-
     def release(self):
         """Release the lock"""
         if self.acquired and self.lock_file:
             try:
+                # Clear our PID while we still hold the lock. The file itself
+                # stays in place (see the class docstring).
+                self.lock_file.seek(0)
+                self.lock_file.truncate()
+                self.lock_file.flush()
                 fcntl.flock(self.lock_file.fileno(), fcntl.LOCK_UN)
                 self.lock_file.close()
                 self.lock_file = None
-
-                # Remove lock file
-                if os.path.exists(self.lock_path):
-                    os.remove(self.lock_path)
 
                 self.acquired = False
                 print(f"[ingest-processor] Lock released (PID: {os.getpid()})")
@@ -584,6 +540,7 @@ class NewBookProcessor:
         # Track the last added Calibre book id(s) from calibredb output
         self.last_added_book_id: int | None = None
         self.last_added_book_ids: list[int] = []
+        self.last_import_was_duplicate: bool = False
         self._title_sort_regex = self._get_title_sort_regex()
 
     @staticmethod
@@ -620,6 +577,21 @@ class NewBookProcessor:
             return ids
         except Exception:
             return []
+
+    @staticmethod
+    def _calibredb_ignored_duplicate(output: str) -> bool:
+        """Return True when calibredb added nothing because the book exists.
+
+        With automerge set to "ignore", a duplicate prints only the
+        "not added as they already exist" notice and no Added/Merged ids.
+        That is a successful no-op, not output that failed to parse, so
+        the most-recently-modified fallback must not run for it.
+        """
+        normalized = " ".join((output or "").lower().split())
+        return (
+            "not added as they already exist" in normalized
+            or "not added as it already exists" in normalized
+        )
 
     def _fallback_last_added_book_id(self) -> None:
         """Fallback to the most recently modified book when calibredb output lacks IDs."""
@@ -661,6 +633,105 @@ class NewBookProcessor:
         except Exception as e:
             print(f"[ingest-processor] WARN: Could not register title_sort function: {e}", flush=True)
             return False
+
+    def _fix_unicode_path(self, book_id: int) -> None:
+        """Rename the path calibredb add generated with ascii_filename() to the
+        CWA-canonical form produced by get_valid_filename_shared().
+
+        calibredb always uses its internal ascii_filename() UDF when constructing
+        on-disk paths, which transliterates Unicode (e.g. CJK characters) to
+        romanized ASCII regardless of any preference. For example, a book by
+        小野不由美 lands at Xiao Ye Bu You Mei/... on disk even when the library
+        is configured for Unicode filenames.
+
+        CWA's web-UI edit/save path already calls get_valid_filename_shared() and
+        preserves Unicode. This method applies the same logic immediately after
+        calibredb add so ingest and the web UI produce consistent paths.
+        """
+        try:
+            _ensure_project_root_on_path()
+            from cps.utils.filename_sanitizer import get_valid_filename_shared
+        except ImportError as e:
+            print(f"[ingest-processor] WARN: filename_sanitizer unavailable; skipping path fix: {e}", flush=True)
+            return
+
+        try:
+            with sqlite3.connect(get_app_db_path(), timeout=30) as con:
+                row = con.execute(
+                    "SELECT config_unicode_filename FROM settings LIMIT 1"
+                ).fetchone()
+            unicode_filename = bool(row[0]) if row and row[0] is not None else False
+        except Exception as e:
+            print(f"[ingest-processor] WARN: Could not read unicode_filename setting; skipping path fix: {e}", flush=True)
+            return
+
+        if unicode_filename:
+            return  # user wants ASCII filenames; calibredb already produced them
+
+        try:
+            with sqlite3.connect(self.metadata_db, timeout=30) as con:
+                if not self._register_title_sort_function(con):
+                    print(f"[ingest-processor] INFO: Skipping path fix for book {book_id} (title_sort unavailable).", flush=True)
+                    return
+                cur = con.cursor()
+                row = cur.execute(
+                    """SELECT b.title, b.path,
+                              (SELECT a.name FROM authors a
+                               JOIN books_authors_link l ON a.id = l.author
+                               WHERE l.book = b.id ORDER BY l.id ASC LIMIT 1)
+                       FROM books b WHERE b.id = ?""",
+                    (book_id,),
+                ).fetchone()
+                if not row:
+                    return
+                title, old_path, first_author = row
+                first_author = first_author or "Unknown"
+
+                try:
+                    author_dir = get_valid_filename_shared(first_author, chars=96)
+                    title_dir  = get_valid_filename_shared(title, chars=96)
+                    new_name   = (get_valid_filename_shared(title, chars=42)
+                                  + " - "
+                                  + get_valid_filename_shared(first_author, chars=42))
+                except ValueError as e:
+                    print(f"[ingest-processor] WARN: Skipping path fix for book {book_id}: invalid filename: {e}", flush=True)
+                    return
+
+                new_path = f"{author_dir}/{title_dir} ({book_id})"
+                if old_path == new_path:
+                    return  # already correct (ASCII-only title/author, or already fixed)
+
+                data_rows = cur.execute(
+                    "SELECT id, name, format FROM data WHERE book = ?", (book_id,)
+                ).fetchall()
+
+                old_abs = os.path.join(self.library_dir, old_path)
+                new_abs = os.path.join(self.library_dir, new_path)
+
+                if os.path.exists(old_abs):
+                    os.makedirs(os.path.dirname(new_abs), exist_ok=True)
+                    shutil.move(old_abs, new_abs)
+                elif not os.path.exists(new_abs):
+                    print(f"[ingest-processor] WARN: Path fix skipped for book {book_id}: directory not found at {old_abs!r}", flush=True)
+                    return
+
+                for data_id, old_name, fmt in data_rows:
+                    ext = fmt.lower()
+                    src = os.path.join(new_abs, f"{old_name}.{ext}")
+                    dst = os.path.join(new_abs, f"{new_name}.{ext}")
+                    if src != dst and os.path.exists(src):
+                        shutil.move(src, dst)
+                    cur.execute("UPDATE data SET name = ? WHERE id = ?", (new_name, data_id))
+
+                cur.execute("UPDATE books SET path = ? WHERE id = ?", (new_path, book_id))
+                print(
+                    f"[ingest-processor] INFO: Fixed path for book {book_id}: "
+                    f"{old_path!r} → {new_path!r}",
+                    flush=True,
+                )
+        except Exception as e:
+            print(f"[ingest-processor] WARN: Failed to fix path for book {book_id}: {e}", flush=True)
+
     def get_split_library(self) -> dict[str, str] | None:
         """Checks whether or not the user has split library enabled. Returns None if they don't and the path of the Split Library location if True."""
         app_db_path = get_app_db_path()
@@ -857,6 +928,11 @@ class NewBookProcessor:
 
 
     def add_book_to_library(self, book_path:str, text: bool=True, format: str="text" ) -> None:
+        # Each import attempt starts clean, so a previous book's id can
+        # never be mistaken for this one's.
+        self.last_added_book_id = None
+        self.last_added_book_ids = []
+        self.last_import_was_duplicate = False
         # If kindle-epub-fixer is on, run it first and import the *fixed* file.
         if self.target_format == "epub" and self.is_kindle_epub_fixer:
             fixed_epub_path = Path(self.tmp_conversion_dir) / os.path.basename(book_path)
@@ -906,12 +982,6 @@ class NewBookProcessor:
                 result = subprocess.run([
                     "calibredb", "add", str(staged_path), "--automerge", self.cwa_settings['auto_ingest_automerge'], f"--library-path={self.library_dir}"
                 ], env=self.calibre_env, check=True, capture_output=True, text=True)
-                added_ids = self._parse_added_book_ids((result.stdout or '') + '\n' + (result.stderr or ''))
-                if added_ids:
-                    self.last_added_book_ids = added_ids
-                    self.last_added_book_id = added_ids[-1]
-                else:
-                    self._fallback_last_added_book_id()
             else:  # audiobook path
                 meta = audiobook.get_audio_file_info(str(staged_path), format, os.path.basename(str(staged_path)), False)
 
@@ -953,12 +1023,20 @@ class NewBookProcessor:
                         add_command.extend(["--identifier", ident.strip()])
 
                 result = subprocess.run(add_command, env=self.calibre_env, check=True, capture_output=True, text=True)
-                added_ids = self._parse_added_book_ids((result.stdout or '') + '\n' + (result.stderr or ''))
-                if added_ids:
-                    self.last_added_book_ids = added_ids
-                    self.last_added_book_id = added_ids[-1]
-                else:
-                    self._fallback_last_added_book_id()
+            calibredb_output = (result.stdout or '') + '\n' + (result.stderr or '')
+            added_ids = self._parse_added_book_ids(calibredb_output)
+            if added_ids:
+                self.last_added_book_ids = added_ids
+                self.last_added_book_id = added_ids[-1]
+            elif self._calibredb_ignored_duplicate(calibredb_output):
+                # calibredb imported nothing: the book is already in the
+                # library. End here so no post-import step touches an
+                # unrelated book via the fallback below.
+                self.last_import_was_duplicate = True
+                print(f"[ingest-processor] {staged_path.stem} is already in the Calibre database, skipping duplicate.", flush=True)
+                return
+            else:
+                self._fallback_last_added_book_id()
             print(f"[ingest-processor] Added {staged_path.stem} to Calibre database", flush=True)
 
             if self.cwa_settings['auto_backup_imports']:
@@ -977,6 +1055,11 @@ class NewBookProcessor:
                 self.fetch_metadata_if_enabled(book_id=self.last_added_book_id)
             else:
                 self.fetch_metadata_if_enabled(staged_path.stem)
+
+            # Fix paths garbled by calibredb add's ascii_filename() transliteration.
+            # Runs after fetch_metadata so any author-name update is already in the DB.
+            if self.last_added_book_id is not None:
+                self._fix_unicode_path(self.last_added_book_id)
 
             # Trigger auto-send for users who have it enabled
             if self.last_added_book_id is not None:
@@ -1272,7 +1355,10 @@ class NewBookProcessor:
             if not is_koreader_sync_enabled():
                 return
 
-            calibre_db_path = os.path.join(self.library_dir, 'metadata.db')
+            # self.library_dir points at the book-files root in split-library
+            # mode. self.metadata_db is captured before that switch and always
+            # points at the configured Calibre database.
+            calibre_db_path = self.metadata_db
 
             with sqlite3.connect(calibre_db_path, timeout=30) as con:
                 cur = con.cursor()
@@ -1349,7 +1435,13 @@ class NewBookProcessor:
         try:
             nsm = os.getenv("NETWORK_SHARE_MODE", "false").strip().lower() in ("1", "true", "yes", "on")
             if not nsm:
-                subprocess.run(["chown", "-R", "abc:abc", self.library_dir], check=True)
+                # Only touch entries whose ownership actually differs. A blanket
+                # "chown -R" issues an fchownat() for every inode in the library on
+                # every single book, which is O(library size) instead of O(new files).
+                # -h matches "chown -R", which uses AT_SYMLINK_NOFOLLOW.
+                subprocess.run(["find", self.library_dir,
+                                "(", "!", "-user", "abc", "-o", "!", "-group", "abc", ")",
+                                "-exec", "chown", "-h", "abc:abc", "{}", "+"], check=True)
             else:
                 print(f"[ingest-processor] NETWORK_SHARE_MODE=true detected; skipping chown of {self.library_dir}", flush=True)
         except subprocess.CalledProcessError as e:
@@ -1496,8 +1588,10 @@ def main(filepath=None):
                 if convert_successful: # If previous conversion process was successful, remove tmp files and import into library
                     nbp.add_book_to_library(converted_filepath) # type: ignore
 
-                    # If the original format should be retained, also add it as an additional format
-                    if nbp.input_format in nbp.convert_retained_formats and nbp.input_format not in nbp.ingest_ignored_formats:
+                    # If the original format should be retained, also add it as an additional format.
+                    # Never retain onto a guessed book when calibredb ignored
+                    # the converted file as a duplicate (#1693).
+                    if nbp.input_format in nbp.convert_retained_formats and nbp.input_format not in nbp.ingest_ignored_formats and not getattr(nbp, "last_import_was_duplicate", False):
                         print(f"[ingest-processor]: Retaining original format ({nbp.input_format}) for {nbp.filename}...", flush=True)
                         # Find the book that was just added to get its ID
                         try:
@@ -1526,6 +1620,10 @@ def main(filepath=None):
                 nbp.add_book_to_library(filepath)
             else:
                 print(f"[ingest-processor]: Cannot convert {nbp.filepath}. {nbp.input_format} is currently unsupported / is not a known ebook format.", flush=True)
+                # Keep a copy in processed_books/failed before cleanup deletes
+                # the ingest original - without this the file is lost entirely.
+                nbp.backup(filepath, backup_type="failed")
+                print(f"[ingest-processor]: Kept a copy of {nbp.filename} in processed_books/failed.", flush=True)
 
         return 0
 

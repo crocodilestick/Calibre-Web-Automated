@@ -240,6 +240,13 @@ def handle_sync_error(error: KOSyncError) -> tuple:
     }, 400)
 
 
+def _as_utc(value: datetime) -> datetime:
+    """SQLite returns naive datetimes that hold UTC wall time; make them aware."""
+    if value is not None and value.tzinfo is None:
+        return value.replace(tzinfo=timezone.utc)
+    return value
+
+
 def get_book_by_checksum(document_checksum: str, version: str = None):
     """
     Lookup a book in the Calibre library by its partial MD5 checksum.
@@ -490,6 +497,7 @@ def kosync_plugin_page():
 
 @csrf.exempt
 @kosync.route("/kosync/users/auth", methods=["GET"])
+@kosync.route("/users/auth", methods=["GET"], strict_slashes=False)
 def auth_user():
     """
     Authenticate user endpoint (KOSync protocol).
@@ -520,6 +528,7 @@ def auth_user():
 
 @csrf.exempt
 @kosync.route("/kosync/syncs/progress/<document>", methods=["GET"])
+@kosync.route("/syncs/progress/<document>", methods=["GET"], strict_slashes=False)
 def get_progress(document: str):
     """
     Get reading progress for a document (KOSync protocol).
@@ -587,7 +596,7 @@ def get_progress(document: str):
             "percentage": percentage_decimal,
             "device": progress_record.device,
             "device_id": progress_record.device_id,
-            "timestamp": int(progress_record.timestamp.timestamp())
+            "timestamp": int(_as_utc(progress_record.timestamp).timestamp())
         }
 
         response_data = {**response_data, **response_updates}
@@ -608,6 +617,7 @@ def get_progress(document: str):
 
 @csrf.exempt
 @kosync.route("/kosync/syncs/progress", methods=["PUT"])
+@kosync.route("/syncs/progress", methods=["PUT"], strict_slashes=False)
 def update_progress():
     """
     Update reading progress for a document (KOSync protocol).

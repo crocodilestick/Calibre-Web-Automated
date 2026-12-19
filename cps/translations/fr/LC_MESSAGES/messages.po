@@ -1451,12 +1451,12 @@ msgstr "Ce courriel a été envoyé depuis Calibre-Web Automated."
 #: cps/helper.py:129
 #, python-format
 msgid "Conversion timed out for book id: %(book)d"
-msgstr "Time out pour la conversion pour le livre id : %(book)d"
+msgstr "Délai de conversion dépassé pour le livre nº %(book)d"
 
 #: cps/helper.py:131
 #, python-format
 msgid "Conversion failed for book id: %(book)d"
-msgstr "La conversion a échoué pour le livre : %(book)d"
+msgstr "Échec de la conversion du livre nº %(book)d"
 
 #: cps/helper.py:139
 msgid "Calibre-Web Automated Test Email"
@@ -3400,7 +3400,7 @@ msgstr "Désarchiver"
 
 #: cps/templates/book_table.html:56 cps/templates/book_table.html:250
 msgid "Mark as read"
-msgstr "Marquer comme lu"
+msgstr "Marquer comme non lu"
 
 #: cps/templates/book_table.html:59 cps/templates/book_table.html:270
 msgid "Mark as unread"
@@ -6571,9 +6571,8 @@ msgid "Read"
 msgstr "Lu"
 
 #: cps/templates/login.html:11
-#, fuzzy
 msgid "Sign in to your library"
-msgstr "Séries dans la librairie"
+msgstr "Connectez-vous à votre bibliothèque"
 
 #: cps/templates/login.html:34
 msgid "Show Password"
@@ -6588,28 +6587,24 @@ msgid "Forgot Password?"
 msgstr "Mot de passe oublié ?"
 
 #: cps/templates/login.html:56
-#, fuzzy
 msgid "or"
-msgstr "Port"
+msgstr "ou"
 
 #: cps/templates/login.html:63
 msgid "Log in with SSO"
 msgstr "Se connecter avec SSO"
 
 #: cps/templates/login.html:72
-#, fuzzy
 msgid "Login with GitHub"
-msgstr "Échec de la connexion avec GitHub."
+msgstr "Se connecter avec GitHub"
 
 #: cps/templates/login.html:83
-#, fuzzy
 msgid "Login with Google"
-msgstr "Échec de la connexion avec Google."
+msgstr "Se connecter avec Google"
 
 #: cps/templates/login.html:90
-#, fuzzy
 msgid "Log in with Magic Link"
-msgstr "Connectez-vous avec Magic Link"
+msgstr "Se connecter avec un lien magique"
 
 #: cps/templates/login.html:98
 msgid ""
@@ -6620,7 +6615,7 @@ msgstr ""
 
 #: cps/templates/login.html:109
 msgid "Continue as guest"
-msgstr "Continuer comme invité"
+msgstr "Continuer en tant qu’invité"
 
 #: cps/templates/logviewer.html:6
 msgid "Show Calibre-Web Log: "

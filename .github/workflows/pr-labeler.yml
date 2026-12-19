@@ -1,0 +1,19 @@
+name: Label PRs by path
+
+# pull_request_target so labels can be added to PRs from forks.
+# Safe: actions/labeler reads only the list of changed files and never checks out or runs PR code.
+on:
+  pull_request_target:
+    types: [opened, synchronize, reopened]
+
+jobs:
+  label:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: write
+    steps:
+      - uses: actions/labeler@v6
+        with:
+          configuration-path: .github/labeler.yml
+          sync-labels: false

@@ -1,0 +1,29 @@
+name: Lock old closed threads
+
+# Locks issues and PRs that have been closed and quiet for 60 days, so new reports
+# go into fresh issues instead of "+1" comments on long-fixed bugs. No comment is posted.
+# Runs only when the repository variable MAINTENANCE_BOTS_LIVE is "true".
+on:
+  schedule:
+    - cron: '41 3 * * 1'
+  workflow_dispatch:
+
+permissions:
+  issues: write
+  pull-requests: write
+
+concurrency:
+  group: lock-threads
+  cancel-in-progress: false
+
+jobs:
+  lock:
+    if: vars.MAINTENANCE_BOTS_LIVE == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: dessant/lock-threads@v6
+        with:
+          process-only: 'issues, prs'
+          issue-inactive-days: 60
+          pr-inactive-days: 60
+          log-output: true

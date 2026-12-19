@@ -7,10 +7,11 @@ msgstr ""
 "Project-Id-Version: Calibre-Web Automated\n"
 "Report-Msgid-Bugs-To: https://github.com/crocodilestick/Calibre-Web-"
 "Automated\n"
-"POT-Creation-Date: 2026-12-14 09:44+0000\n"
+"POT-Creation-Date: 2026-12-19 17:09+0000\n"
 "PO-Revision-Date: 2025-09-08 00:53+0900\n"
 "Last-Translator: limeade23 <admin@limeade.me>\n"
-"Language-Team: Korean <>\n"
+"Language-Team: Korean <https://hosted.weblate.org/projects/calibre-web-"
+"automated/calibre-web-automated/ko/>\n"
 "Language: ko\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -1435,63 +1436,63 @@ msgstr "올바른 이메일 주소가 아닙니다."
 msgid "Password doesn't comply with password validation rules"
 msgstr "비밀번호가 설정된 규칙에 맞지 않습니다."
 
-#: cps/helper.py:1071
+#: cps/helper.py:1073
 msgid ""
 "Python module 'advocate' is not installed but is needed for cover uploads"
 msgstr "표지 업로드에 필요한 Python 모듈 'advocate'이 설치되지 않았습니다."
 
-#: cps/helper.py:1076 cps/helper.py:1084
+#: cps/helper.py:1078 cps/helper.py:1086
 #, python-format
 msgid "Cover image exceeds maximum size of %(size)s MB"
 msgstr "표지 이미지가 최대 크기인 %(size)s MB를 초과합니다"
 
-#: cps/helper.py:1095
+#: cps/helper.py:1097
 msgid "Error Downloading Cover"
 msgstr "표지 다운로드 중 오류가 발생했습니다."
 
-#: cps/helper.py:1098
+#: cps/helper.py:1100
 msgid "Cover Format Error"
 msgstr "표지 형식 오류입니다."
 
-#: cps/helper.py:1101
+#: cps/helper.py:1103
 msgid ""
 "You are not allowed to access localhost or the local network for cover "
 "uploads"
 msgstr "표지 업로드를 위해 로컬 호스트나 로컬 네트워크에 접근할 수 없습니다."
 
-#: cps/helper.py:1117
+#: cps/helper.py:1119
 msgid "Failed to create path for cover"
 msgstr "표지 경로 생성에 실패했습니다."
 
-#: cps/helper.py:1133
+#: cps/helper.py:1135
 msgid "Cover-file is not a valid image file, or could not be stored"
 msgstr "표지 파일이 올바른 이미지 파일이 아니거나 저장할 수 없습니다."
 
-#: cps/helper.py:1150
+#: cps/helper.py:1152
 msgid "Only jpg/jpeg/png/webp/bmp files are supported as coverfile"
 msgstr "jpg/jpeg/png/webp/bmp 형식만 지원합니다."
 
-#: cps/helper.py:1164
+#: cps/helper.py:1166
 msgid "Invalid cover file content"
 msgstr "올바르지 않은 표지 파일입니다."
 
-#: cps/helper.py:1168
+#: cps/helper.py:1170
 msgid "Only jpg/jpeg files are supported as coverfile"
 msgstr "표지 파일은 jpg/jpeg 형식만 지원합니다."
 
-#: cps/helper.py:1327 cps/helper.py:1576
+#: cps/helper.py:1329 cps/helper.py:1578
 msgid "Cover"
 msgstr "표지"
 
-#: cps/helper.py:1344
+#: cps/helper.py:1346
 msgid "UnRar binary file not found"
 msgstr "UnRar 바이너리 파일을 찾을 수 없습니다."
 
-#: cps/helper.py:1355
+#: cps/helper.py:1357
 msgid "Error executing UnRar"
 msgstr "UnRar 실행 중 오류가 발생했습니다."
 
-#: cps/helper.py:1361
+#: cps/helper.py:1363
 #, python-format
 msgid ""
 "Unsupported architecture detected: %(arch)s. CWA is optimized for x86_64 and "
@@ -1500,33 +1501,33 @@ msgstr ""
 "지원하지 않는 아키텍처가 감지되었습니다: %(arch)s. CWA는 x86_64와 aarch64에 "
 "최적화되어 있습니다."
 
-#: cps/helper.py:1370
+#: cps/helper.py:1372
 msgid "Could not find the specified directory"
 msgstr "지정된 디렉토리를 찾을 수 없습니다."
 
-#: cps/helper.py:1373
+#: cps/helper.py:1375
 msgid "Please specify a directory, not a file"
 msgstr "파일이 아닌 폴더를 지정하세요."
 
-#: cps/helper.py:1387
+#: cps/helper.py:1389
 msgid "Calibre binaries not viable"
 msgstr "Calibre 바이너리 파일을 사용할 수 없습니다."
 
-#: cps/helper.py:1396
+#: cps/helper.py:1398
 #, python-format
 msgid "Missing calibre binaries: %(missing)s"
 msgstr "Calibre 바이너리 파일이 누락되었습니다: %(missing)s"
 
-#: cps/helper.py:1398
+#: cps/helper.py:1400
 #, python-format
 msgid "Missing executable permissions: %(missing)s"
 msgstr "실행 권한이 없습니다: %(missing)s"
 
-#: cps/helper.py:1403
+#: cps/helper.py:1405
 msgid "Error executing Calibre"
 msgstr "Calibre 실행 오류"
 
-#: cps/helper.py:1578 cps/templates/admin.html:240
+#: cps/helper.py:1580 cps/templates/admin.html:240
 msgid "Queue all books for metadata backup"
 msgstr "메타데이터 백업이 작업에 추가되었습니다."
 
@@ -1799,7 +1800,7 @@ msgstr "카테고리 보기"
 
 #: cps/render_template.py:107 cps/templates/book_edit.html:98
 #: cps/templates/book_table.html:107 cps/templates/cwa_settings.html:362
-#: cps/templates/cwa_settings.html:364 cps/templates/cwa_settings.html:1103
+#: cps/templates/cwa_settings.html:364 cps/templates/cwa_settings.html:1125
 #: cps/templates/hardcover_review_matches.html:140
 #: cps/templates/search_form.html:70 cps/web.py:1649 cps/web.py:1661
 msgid "Series"
@@ -3052,7 +3053,7 @@ msgid "Upload Format"
 msgstr "다른 형식 업로드"
 
 #: cps/templates/book_edit.html:90 cps/templates/book_edit.html:371
-#: cps/templates/cwa_settings.html:1091 cps/templates/search_form.html:12
+#: cps/templates/cwa_settings.html:1113 cps/templates/search_form.html:12
 msgid "Author"
 msgstr "저자"
 
@@ -3070,13 +3071,13 @@ msgstr "발행일"
 
 #: cps/templates/book_edit.html:114 cps/templates/book_edit.html:372
 #: cps/templates/cwa_settings.html:348 cps/templates/cwa_settings.html:350
-#: cps/templates/cwa_settings.html:1109 cps/templates/detail.html:781
+#: cps/templates/cwa_settings.html:1131 cps/templates/detail.html:781
 #: cps/templates/hardcover_review_matches.html:148
 #: cps/templates/listenmp3.html:102 cps/templates/search_form.html:16
 msgid "Publisher"
 msgstr "출판사"
 
-#: cps/templates/book_edit.html:118 cps/templates/cwa_settings.html:1097
+#: cps/templates/book_edit.html:118 cps/templates/cwa_settings.html:1119
 #: cps/templates/listenmp3.html:69
 msgid "Language"
 msgstr "언어"
@@ -3250,7 +3251,7 @@ msgstr "제목 입력"
 
 #: cps/templates/book_table.html:102 cps/templates/config_view_edit.html:39
 #: cps/templates/cwa_settings.html:327 cps/templates/cwa_settings.html:329
-#: cps/templates/cwa_settings.html:1085 cps/templates/shelf_edit.html:8
+#: cps/templates/cwa_settings.html:1107 cps/templates/shelf_edit.html:8
 #: cps/templates/tasks.html:41 cps/templates/tasks.html:64
 msgid "Title"
 msgstr "제목"
@@ -4445,51 +4446,51 @@ msgstr ""
 msgid "Cleanup Schedule:"
 msgstr "정리 일정:"
 
-#: cps/templates/cwa_settings.html:213 cps/templates/cwa_settings.html:582
+#: cps/templates/cwa_settings.html:213 cps/templates/cwa_settings.html:604
 msgid "Frequent Intervals"
 msgstr "짧은 주기"
 
-#: cps/templates/cwa_settings.html:214 cps/templates/cwa_settings.html:583
+#: cps/templates/cwa_settings.html:214 cps/templates/cwa_settings.html:605
 msgid "Every 15 Minutes"
 msgstr "15분마다"
 
-#: cps/templates/cwa_settings.html:215 cps/templates/cwa_settings.html:584
+#: cps/templates/cwa_settings.html:215 cps/templates/cwa_settings.html:606
 msgid "Every 30 Minutes"
 msgstr "30분마다"
 
-#: cps/templates/cwa_settings.html:216 cps/templates/cwa_settings.html:585
+#: cps/templates/cwa_settings.html:216 cps/templates/cwa_settings.html:607
 msgid "Every Hour"
 msgstr "1시간마다"
 
-#: cps/templates/cwa_settings.html:217 cps/templates/cwa_settings.html:586
+#: cps/templates/cwa_settings.html:217 cps/templates/cwa_settings.html:608
 msgid "Every 2 Hours"
 msgstr "2시간마다"
 
-#: cps/templates/cwa_settings.html:218 cps/templates/cwa_settings.html:587
+#: cps/templates/cwa_settings.html:218 cps/templates/cwa_settings.html:609
 msgid "Every 4 Hours"
 msgstr "4시간마다"
 
-#: cps/templates/cwa_settings.html:219 cps/templates/cwa_settings.html:588
+#: cps/templates/cwa_settings.html:219 cps/templates/cwa_settings.html:610
 msgid "Every 6 Hours"
 msgstr "6시간마다"
 
-#: cps/templates/cwa_settings.html:220 cps/templates/cwa_settings.html:589
+#: cps/templates/cwa_settings.html:220 cps/templates/cwa_settings.html:611
 msgid "Every 12 Hours"
 msgstr "12시간마다"
 
-#: cps/templates/cwa_settings.html:222 cps/templates/cwa_settings.html:591
+#: cps/templates/cwa_settings.html:222 cps/templates/cwa_settings.html:613
 msgid "Daily/Weekly/Monthly"
 msgstr "매일/매주/매월"
 
-#: cps/templates/cwa_settings.html:223 cps/templates/cwa_settings.html:592
+#: cps/templates/cwa_settings.html:223 cps/templates/cwa_settings.html:614
 msgid "Daily at Specific Time"
 msgstr "매일 지정 시간에"
 
-#: cps/templates/cwa_settings.html:224 cps/templates/cwa_settings.html:593
+#: cps/templates/cwa_settings.html:224 cps/templates/cwa_settings.html:615
 msgid "Weekly on Specific Day"
 msgstr "매주 지정 요일에"
 
-#: cps/templates/cwa_settings.html:225 cps/templates/cwa_settings.html:594
+#: cps/templates/cwa_settings.html:225 cps/templates/cwa_settings.html:616
 msgid "Monthly on Specific Day"
 msgstr "매월 지정일에"
 
@@ -4497,51 +4498,51 @@ msgstr "매월 지정일에"
 msgid "Default: daily at 03:00"
 msgstr "기본값: 매일 03:00"
 
-#: cps/templates/cwa_settings.html:231 cps/templates/cwa_settings.html:601
+#: cps/templates/cwa_settings.html:231 cps/templates/cwa_settings.html:623
 msgid "Day of Week:"
 msgstr "요일:"
 
-#: cps/templates/cwa_settings.html:235 cps/templates/cwa_settings.html:606
+#: cps/templates/cwa_settings.html:235 cps/templates/cwa_settings.html:628
 msgid "Monday"
 msgstr "월요일"
 
-#: cps/templates/cwa_settings.html:236 cps/templates/cwa_settings.html:607
+#: cps/templates/cwa_settings.html:236 cps/templates/cwa_settings.html:629
 msgid "Tuesday"
 msgstr "화요일"
 
-#: cps/templates/cwa_settings.html:237 cps/templates/cwa_settings.html:608
+#: cps/templates/cwa_settings.html:237 cps/templates/cwa_settings.html:630
 msgid "Wednesday"
 msgstr "수요일"
 
-#: cps/templates/cwa_settings.html:238 cps/templates/cwa_settings.html:609
+#: cps/templates/cwa_settings.html:238 cps/templates/cwa_settings.html:631
 msgid "Thursday"
 msgstr "목요일"
 
-#: cps/templates/cwa_settings.html:239 cps/templates/cwa_settings.html:610
+#: cps/templates/cwa_settings.html:239 cps/templates/cwa_settings.html:632
 msgid "Friday"
 msgstr "금요일"
 
-#: cps/templates/cwa_settings.html:240 cps/templates/cwa_settings.html:611
+#: cps/templates/cwa_settings.html:240 cps/templates/cwa_settings.html:633
 msgid "Saturday"
 msgstr "토요일"
 
-#: cps/templates/cwa_settings.html:241 cps/templates/cwa_settings.html:612
+#: cps/templates/cwa_settings.html:241 cps/templates/cwa_settings.html:634
 msgid "Sunday"
 msgstr "일요일"
 
-#: cps/templates/cwa_settings.html:246 cps/templates/cwa_settings.html:618
+#: cps/templates/cwa_settings.html:246 cps/templates/cwa_settings.html:640
 msgid "Day of Month:"
 msgstr "일자:"
 
-#: cps/templates/cwa_settings.html:254 cps/templates/cwa_settings.html:627
+#: cps/templates/cwa_settings.html:254 cps/templates/cwa_settings.html:649
 msgid "(1-28)"
 msgstr "(1~28)"
 
-#: cps/templates/cwa_settings.html:258 cps/templates/cwa_settings.html:632
+#: cps/templates/cwa_settings.html:258 cps/templates/cwa_settings.html:654
 msgid "Time of Day:"
 msgstr "시각:"
 
-#: cps/templates/cwa_settings.html:266 cps/templates/cwa_settings.html:641
+#: cps/templates/cwa_settings.html:266 cps/templates/cwa_settings.html:663
 #, python-format
 msgid "(Server timezone: %(tz)s)"
 msgstr "(서버 시간대: %(tz)s)"
@@ -4606,8 +4607,9 @@ msgid "Cover Image"
 msgstr "표지 이미지"
 
 #: cps/templates/cwa_settings.html:398 cps/templates/cwa_settings.html:419
-#: cps/templates/cwa_settings.html:526 cps/templates/cwa_settings.html:731
-#: cps/templates/user_edit.html:389 cps/templates/user_edit.html:480
+#: cps/templates/cwa_settings.html:526 cps/templates/cwa_settings.html:565
+#: cps/templates/cwa_settings.html:753 cps/templates/user_edit.html:389
+#: cps/templates/user_edit.html:480
 msgid "Tip"
 msgstr "팁"
 
@@ -4736,11 +4738,30 @@ msgstr "활성화된 메타데이터 제공자"
 msgid "Unchecked providers are disabled globally."
 msgstr "선택 해제된 제공자는 전역적으로 비활성화됩니다."
 
-#: cps/templates/cwa_settings.html:550
+#: cps/templates/cwa_settings.html:549
+msgid "Amazon Store"
+msgstr ""
+
+#: cps/templates/cwa_settings.html:551
+msgid ""
+"Amazon store used by the Amazon metadata provider. Pick your country to get "
+"titles and descriptions of local editions, like the region setting of "
+"Calibre desktop."
+msgstr ""
+
+#: cps/templates/cwa_settings.html:558
+msgid "Store:"
+msgstr ""
+
+#: cps/templates/cwa_settings.html:565
+msgid "Amazon Japan has its own provider (AmazonJp)."
+msgstr ""
+
+#: cps/templates/cwa_settings.html:572
 msgid "Hardcover Auto-Fetch Settings"
 msgstr "Hardcover 자동 가져오기 설정"
 
-#: cps/templates/cwa_settings.html:552
+#: cps/templates/cwa_settings.html:574
 msgid ""
 "Automatically fetch and assign Hardcover IDs to books in your library. "
 "Hardcover IDs enable reading progress sync and annotation sync with "
@@ -4750,11 +4771,11 @@ msgstr ""
 "있으면 호환되는 전자책 리더 사용 시 Hardcover.app과 읽기 진행률 및 주석 동기"
 "화가 가능합니다."
 
-#: cps/templates/cwa_settings.html:557
+#: cps/templates/cwa_settings.html:579
 msgid "Hardcover Token Required"
 msgstr "Hardcover 토큰 필요"
 
-#: cps/templates/cwa_settings.html:558
+#: cps/templates/cwa_settings.html:580
 msgid ""
 "To enable Hardcover auto-fetch, you must set a valid HARDCOVER_TOKEN in your "
 "docker-compose environment variables or configure a global token in Basic "
@@ -4764,11 +4785,11 @@ msgstr ""
 "HARDCOVER_TOKEN을 설정하거나, 기본 설정에서 전역 토큰을 구성해야 합니다. 유효"
 "한 토큰이 없으면 이 기능은 비활성화된 상태로 유지됩니다."
 
-#: cps/templates/cwa_settings.html:569
+#: cps/templates/cwa_settings.html:591
 msgid "Enable Hardcover Auto-Fetch"
 msgstr "Hardcover 자동 가져오기 활성화"
 
-#: cps/templates/cwa_settings.html:571
+#: cps/templates/cwa_settings.html:593
 msgid ""
 "Automatically search Hardcover for books without Hardcover IDs. High-"
 "confidence matches are applied automatically; low-confidence matches are "
@@ -4778,23 +4799,23 @@ msgstr ""
 "치 항목은 자동으로 적용되며, 신뢰도가 낮은 항목은 수동 검토 대기열에 추가됩니"
 "다."
 
-#: cps/templates/cwa_settings.html:576
+#: cps/templates/cwa_settings.html:598
 msgid "Run Schedule:"
 msgstr "실행 일정:"
 
-#: cps/templates/cwa_settings.html:597
+#: cps/templates/cwa_settings.html:619
 msgid "How often to automatically run the Hardcover ID fetch task"
 msgstr "Hardcover ID 가져오기 작업을 자동으로 실행할 주기"
 
-#: cps/templates/cwa_settings.html:677
+#: cps/templates/cwa_settings.html:699
 msgid "Minimum Confidence Threshold:"
 msgstr "최소 신뢰도 임계값:"
 
-#: cps/templates/cwa_settings.html:687
+#: cps/templates/cwa_settings.html:709
 msgid "Range: 0.50-1.00 (default: 0.85)"
 msgstr "범위: 0.50~1.00 (기본값: 0.85)"
 
-#: cps/templates/cwa_settings.html:689
+#: cps/templates/cwa_settings.html:711
 msgid ""
 "Matches with confidence scores above this threshold are automatically "
 "applied. Lower scores are queued for manual review. Higher values = fewer "
@@ -4804,15 +4825,15 @@ msgstr ""
 "동 검토 대기열에 추가됩니다. 값이 높을수록 자동 일치 수는 줄지만 정확도는 높"
 "아집니다."
 
-#: cps/templates/cwa_settings.html:695
+#: cps/templates/cwa_settings.html:717
 msgid "Batch Size:"
 msgstr "배치 크기:"
 
-#: cps/templates/cwa_settings.html:705
+#: cps/templates/cwa_settings.html:727
 msgid "Range: 10-200 books per run (default: 50)"
 msgstr "범위: 실행당 10~200권 (기본값: 50)"
 
-#: cps/templates/cwa_settings.html:707
+#: cps/templates/cwa_settings.html:729
 msgid ""
 "Number of books to process in each scheduled run. Smaller batches reduce API "
 "load; larger batches process your library faster."
@@ -4820,15 +4841,15 @@ msgstr ""
 "예약 실행마다 처리할 책의 수입니다. 배치가 작을수록 API 부하가 줄고, 클수록 "
 "라이브러리를 더 빠르게 처리합니다."
 
-#: cps/templates/cwa_settings.html:713
+#: cps/templates/cwa_settings.html:735
 msgid "Rate Limit Delay (seconds):"
 msgstr "요청 제한 지연 시간 (초):"
 
-#: cps/templates/cwa_settings.html:723
+#: cps/templates/cwa_settings.html:745
 msgid "Range: 0-60 seconds (default: 5.0)"
 msgstr "범위: 0~60초 (기본값: 5.0)"
 
-#: cps/templates/cwa_settings.html:725
+#: cps/templates/cwa_settings.html:747
 msgid ""
 "Delay between API requests to Hardcover. Prevents rate limiting and protects "
 "your API key. Uses exponential backoff on errors."
@@ -4836,7 +4857,7 @@ msgstr ""
 "Hardcover API 요청 사이의 지연 시간입니다. 요청 제한을 방지하고 API 키를 보호"
 "합니다. 오류 발생 시 지수 백오프를 사용합니다."
 
-#: cps/templates/cwa_settings.html:731
+#: cps/templates/cwa_settings.html:753
 msgid ""
 "You can manually trigger the Hardcover auto-fetch task from the Admin panel "
 "at any time. Check the CWA Stats page to see progress and review queued "
@@ -4846,25 +4867,25 @@ msgstr ""
 "습니다. 진행 상황과 수동 승인이 필요한 대기 중인 일치 항목은 CWA 통계 페이지"
 "에서 확인하세요."
 
-#: cps/templates/cwa_settings.html:738
+#: cps/templates/cwa_settings.html:760
 msgid "Web UI Settings"
 msgstr "Web UI 설정"
 
-#: cps/templates/cwa_settings.html:745
+#: cps/templates/cwa_settings.html:767
 msgid "Enable CWA Update Notifications"
 msgstr "CWA 업데이트 알림 켜기"
 
-#: cps/templates/cwa_settings.html:747
+#: cps/templates/cwa_settings.html:769
 msgid ""
 "When active, you will receive notifications in the Web UI when a new version "
 "of CWA is released"
 msgstr "켜진 경우, Web UI에서 새 CWA 버전 알림을 받습니다."
 
-#: cps/templates/cwa_settings.html:755
+#: cps/templates/cwa_settings.html:777
 msgid "Enable Contribute Translations Notifications"
 msgstr "번역 공헌 알림 켜기"
 
-#: cps/templates/cwa_settings.html:757
+#: cps/templates/cwa_settings.html:779
 msgid ""
 "When disabled, you will no longer receive notifications in the Web UI when "
 "using a language other than English if the translations for your chosen "
@@ -4873,11 +4894,11 @@ msgstr ""
 "비활성화된 경우, 사용중인 언어가 번역 미완료인 경우 Web UI에서 알림을 받지 않"
 "습니다. (영어 제외)"
 
-#: cps/templates/cwa_settings.html:765
+#: cps/templates/cwa_settings.html:787
 msgid "Sync Magic Shelves to Kobo"
 msgstr "매직 책장을 Kobo와 동기화"
 
-#: cps/templates/cwa_settings.html:767
+#: cps/templates/cwa_settings.html:789
 msgid ""
 "When active, your Magic Shelves will be synced to your Kobo device as "
 "collections. Note: You must also enable Kobo Sync in Basic Configuration."
@@ -4885,11 +4906,11 @@ msgstr ""
 "활성화하면 매직 책장이 컬렉션으로 Kobo 기기와 동기화됩니다. 참고: 기본 설정에"
 "서 Kobo 동기화도 활성화해야 합니다."
 
-#: cps/templates/cwa_settings.html:775
+#: cps/templates/cwa_settings.html:797
 msgid "Enable Blurred Backgrounds on Mobile (&lt;768px)"
 msgstr "모바일에서 흐린 배경 활성화 (&lt;768px)"
 
-#: cps/templates/cwa_settings.html:777
+#: cps/templates/cwa_settings.html:799
 msgid ""
 "When active, the blurred cover background effect is also rendered on small "
 "screens. Disable if you notice scrolling or animation lag."
@@ -4897,15 +4918,15 @@ msgstr ""
 "활성화된 경우, 흐림 효과는 작은 창에서도 나타납니다. 스크롤이나 전환 효과가 "
 "느린 경우 비활성화하십시오."
 
-#: cps/templates/cwa_settings.html:782
+#: cps/templates/cwa_settings.html:804
 msgid "Automatic Backup Settings"
 msgstr "자동 백업 설정"
 
-#: cps/templates/cwa_settings.html:789
+#: cps/templates/cwa_settings.html:811
 msgid "Enable CWA Import Auto-Backup"
 msgstr "CWA 자동 백업 불러오기 활성화"
 
-#: cps/templates/cwa_settings.html:791
+#: cps/templates/cwa_settings.html:813
 msgid ""
 "When active, a copy of all imported files will be stored in <i>/config/"
 "processed_books/imported</i>"
@@ -4913,11 +4934,11 @@ msgstr ""
 "활성화된 경우, 모든 불러온 파일의 복사본이 <i>/config/processed_books/"
 "imported</i>에 저장됩니다."
 
-#: cps/templates/cwa_settings.html:799
+#: cps/templates/cwa_settings.html:821
 msgid "Enable CWA Conversion Auto-Backup"
 msgstr "CWA 변환 자동 백업 활성화"
 
-#: cps/templates/cwa_settings.html:801
+#: cps/templates/cwa_settings.html:823
 msgid ""
 "When active, the originals of ingested files that undergo conversion will be "
 "stored in /config/processed_books/converted"
@@ -4925,11 +4946,11 @@ msgstr ""
 "활성화된 경우, 변환 대상인 원본 파일이 /config/processed_books/converted에 저"
 "장됩니다."
 
-#: cps/templates/cwa_settings.html:809
+#: cps/templates/cwa_settings.html:831
 msgid "Enable CWA EPUB Fixer Auto-Backup"
 msgstr "CWA EPUB Fixer 자동 백업 활성화"
 
-#: cps/templates/cwa_settings.html:811
+#: cps/templates/cwa_settings.html:833
 msgid ""
 "When active, the originals of EPUBs processed by the CWA Kindle EPUB Fixer "
 "service will be stored in /config/processed_books/fixed_originals"
@@ -4937,11 +4958,11 @@ msgstr ""
 "활성화된 경우, CWA Kindle EPUB Fixer 서비스 대상인 원본 EPUB 파일이 /config/"
 "processed_books/fixed_originals에 저장됩니다."
 
-#: cps/templates/cwa_settings.html:821
+#: cps/templates/cwa_settings.html:843
 msgid "Enable CWA Auto-Zip Backups"
 msgstr "CWA 자동 압축 백업 활성화"
 
-#: cps/templates/cwa_settings.html:823
+#: cps/templates/cwa_settings.html:845
 msgid ""
 "When active, just before midnight each day, the cwa-auto-zipper service will "
 "make zip archives of all the backed up converted, imported and failed files "
@@ -4953,11 +4974,11 @@ msgstr ""
 "포합합니다. /config/processed_books 이하 경로를 정리하고 저장소 사용량을 최소"
 "화합니다."
 
-#: cps/templates/cwa_settings.html:828
+#: cps/templates/cwa_settings.html:850
 msgid "CWA Auto-Conversion Target Format - EPUB by Default"
 msgstr "CWA 자동 변환 목표 확장자 - 기본값 EPUB"
 
-#: cps/templates/cwa_settings.html:831
+#: cps/templates/cwa_settings.html:853
 msgid ""
 "When the Auto-Convert feature is active, all ingested books will be "
 "automatically converted to the format chosen here (except those formats "
@@ -4966,11 +4987,11 @@ msgstr ""
 "자동 변환이 활성화된 경우, 가져오기 한 모든 책이 지정된 형식으로 변환됩니다. "
 "(예외처리된 이하의 형식 목록 제외)"
 
-#: cps/templates/cwa_settings.html:833
+#: cps/templates/cwa_settings.html:855
 msgid "Choose a target format:"
 msgstr "목표 책 형식 지정:"
 
-#: cps/templates/cwa_settings.html:845
+#: cps/templates/cwa_settings.html:867
 msgid ""
 "Note: CWA's Metadata Enforcement service can currently only support file in "
 "either EPUB and AZW3 format. Files in other formats will simply be ignored "
@@ -4979,11 +5000,11 @@ msgstr ""
 "참고: CWA 메타데이터 적용 서비스는 현재 EPUB과 AZW3 형식의 파일만 지원합니"
 "다. 다른 형식의 파일은 이 서비스에서 무시됩니다"
 
-#: cps/templates/cwa_settings.html:851
+#: cps/templates/cwa_settings.html:873
 msgid "CWA Auto-Convert - Ignored Formats"
 msgstr "CWA 자동 변환 - 무시할 형식"
 
-#: cps/templates/cwa_settings.html:853
+#: cps/templates/cwa_settings.html:875
 msgid ""
 "The formats selected here will be ignored by CWA's Auto-Conversion feature "
 "when it's active, meaning they will be imported as is."
@@ -4991,11 +5012,11 @@ msgstr ""
 "지정된 형식은 CWA 자동 변환이 활성화되어 있어도 변환하지 않고, 현재 형식 그대"
 "로 가져옵니다."
 
-#: cps/templates/cwa_settings.html:878
+#: cps/templates/cwa_settings.html:900
 msgid "CWA Auto-Convert - Retained Formats"
 msgstr "CWA 자동 변환 - 유지할 형식"
 
-#: cps/templates/cwa_settings.html:880
+#: cps/templates/cwa_settings.html:902
 msgid ""
 "The formats selected here will always be added to the library, even after "
 "they have been converted to the target format. However, if the format is in "
@@ -5006,19 +5027,19 @@ msgstr ""
 "다. 단, 해당 형식이 \"CWA 자동 가져오기 - 무시할 형식\" 목록에 있으면 가져오"
 "지 않습니다. 목표 형식은 항상 유지됩니다."
 
-#: cps/templates/cwa_settings.html:907
+#: cps/templates/cwa_settings.html:929
 msgid "CWA Auto-Ingest Automerge"
 msgstr "CWA 자동 가져오기 자동병합"
 
-#: cps/templates/cwa_settings.html:910
+#: cps/templates/cwa_settings.html:932
 msgid "Calibre can detect Duplicate Book Titles on Import and depending on the"
 msgstr "Calibre는 가져오기 중 중복된 책을 감지합니다. 책 제목과 "
 
-#: cps/templates/cwa_settings.html:910
+#: cps/templates/cwa_settings.html:932
 msgid "automerge"
 msgstr "자동병합"
 
-#: cps/templates/cwa_settings.html:911
+#: cps/templates/cwa_settings.html:933
 msgid ""
 "setting. It can be set to delete either instance of a duplicated book or "
 "keep both (default)."
@@ -5026,23 +5047,23 @@ msgstr ""
 "설정. 중복된 책 중 한 쪽을 삭제하거나, 모두 유지(기본값) 중 선택할 수 있습니"
 "다."
 
-#: cps/templates/cwa_settings.html:929
+#: cps/templates/cwa_settings.html:951
 msgid "Discards duplicate import, keeps library copy"
 msgstr "중복으로 가져오기 된 책을 삭제하고, 현재 서재에 있는 파일을 유지합니다"
 
-#: cps/templates/cwa_settings.html:933
+#: cps/templates/cwa_settings.html:955
 msgid "Overwrites library copy with newly imported file"
 msgstr "서재에 있는 책을 새로 가져오기한 파일로 덮어씁니다"
 
-#: cps/templates/cwa_settings.html:937
+#: cps/templates/cwa_settings.html:959
 msgid "Creates a duplicate record, keeping both copies"
 msgstr "중복된 항목을 모두 저장합니다."
 
-#: cps/templates/cwa_settings.html:943
+#: cps/templates/cwa_settings.html:965
 msgid "CWA Auto-Ingest - Ignored Formats"
 msgstr "CWA 자동 가져오기 - 무시할 형식"
 
-#: cps/templates/cwa_settings.html:945
+#: cps/templates/cwa_settings.html:967
 msgid ""
 "The formats selected here will be ignored by CWA's Auto-Ingest feature, "
 "meaning files in these formats won't be added to the library by CWA during "
@@ -5051,11 +5072,11 @@ msgstr ""
 "지정된 형식은 CWA 자동 가져오기 기능을 사용하지 않습니다. 이 형식의 파일들은 "
 "CWA 가져오기 프로세스를 통해서는 서재에 추가되지 않습니다."
 
-#: cps/templates/cwa_settings.html:970
+#: cps/templates/cwa_settings.html:992
 msgid "CWA Duplicate Detection System"
 msgstr "CWA 중복 감지 시스템"
 
-#: cps/templates/cwa_settings.html:973
+#: cps/templates/cwa_settings.html:995
 msgid ""
 "Enable or disable the duplicate detection system. When disabled, duplicate "
 "scanning will not run and no notifications will be shown."
@@ -5063,31 +5084,31 @@ msgstr ""
 "중복 감지 시스템을 활성화하거나 비활성화합니다. 비활성화하면 중복 검사가 실행"
 "되지 않고 알림도 표시되지 않습니다."
 
-#: cps/templates/cwa_settings.html:978
+#: cps/templates/cwa_settings.html:1000
 msgid "Enable Duplicate Detection"
 msgstr "중복 감지 활성화"
 
-#: cps/templates/cwa_settings.html:982
+#: cps/templates/cwa_settings.html:1004
 msgid "When enabled, CWA will scan for duplicate books after each import"
 msgstr "활성화하면 CWA가 가져오기마다 중복된 책을 검사합니다"
 
-#: cps/templates/cwa_settings.html:990
+#: cps/templates/cwa_settings.html:1012
 msgid "Duplicate Detection Method"
 msgstr "중복 감지 방식"
 
-#: cps/templates/cwa_settings.html:993
+#: cps/templates/cwa_settings.html:1015
 msgid "Hybrid (SQL prefilter + Python validation)"
 msgstr "하이브리드 (SQL 사전 필터 + Python 검증)"
 
-#: cps/templates/cwa_settings.html:996
+#: cps/templates/cwa_settings.html:1018
 msgid "Python only (slowest, most robust)"
 msgstr "Python 전용 (가장 느리지만 가장 견고함)"
 
-#: cps/templates/cwa_settings.html:999
+#: cps/templates/cwa_settings.html:1021
 msgid "Legacy SQL only (experimental)"
 msgstr "레거시 SQL 전용 (실험적)"
 
-#: cps/templates/cwa_settings.html:1005
+#: cps/templates/cwa_settings.html:1027
 msgid ""
 "Hybrid mode uses a fast SQL pre-filter to narrow candidates, then applies "
 "the robust Python logic for final results."
@@ -5095,52 +5116,52 @@ msgstr ""
 "하이브리드 모드는 빠른 SQL 사전 필터로 후보를 좁힌 뒤, 견고한 Python 로직으"
 "로 최종 결과를 산출합니다."
 
-#: cps/templates/cwa_settings.html:1014
+#: cps/templates/cwa_settings.html:1036
 msgid "Automatic Duplicate Scanning"
 msgstr "자동 중복 검사"
 
-#: cps/templates/cwa_settings.html:1017
+#: cps/templates/cwa_settings.html:1039
 msgid ""
 "Configure background duplicate scans. These run automatically without "
 "blocking the UI."
 msgstr "백그라운드 중복 검사를 설정하세요. UI를 막지 않고 자동으로 실행됩니다."
 
-#: cps/templates/cwa_settings.html:1022
+#: cps/templates/cwa_settings.html:1044
 msgid "Enable automatic duplicate scans"
 msgstr "자동 중복 검사 활성화"
 
-#: cps/templates/cwa_settings.html:1026
+#: cps/templates/cwa_settings.html:1048
 msgid "After import scans"
 msgstr "가져오기 후 검사"
 
-#: cps/templates/cwa_settings.html:1029
+#: cps/templates/cwa_settings.html:1051
 msgid "Run after each import (debounced)"
 msgstr "각 가져오기 후 실행 (디바운스 적용)"
 
-#: cps/templates/cwa_settings.html:1032
+#: cps/templates/cwa_settings.html:1054
 msgid "Manual only"
 msgstr "수동만"
 
-#: cps/templates/cwa_settings.html:1038
+#: cps/templates/cwa_settings.html:1060
 msgid "After import debounce (seconds)"
 msgstr "가져오기 후 디바운스 (초)"
 
-#: cps/templates/cwa_settings.html:1046
+#: cps/templates/cwa_settings.html:1068
 msgid ""
 "Wait this many seconds after the last import before starting a background "
 "scan."
 msgstr ""
 "마지막 가져오기 이후 백그라운드 검사를 시작하기까지 대기할 시간(초)입니다."
 
-#: cps/templates/cwa_settings.html:1051
+#: cps/templates/cwa_settings.html:1073
 msgid "Scheduled scans (cron expression)"
 msgstr "예약 검사 (cron 표현식)"
 
-#: cps/templates/cwa_settings.html:1057
+#: cps/templates/cwa_settings.html:1079
 msgid "Leave blank to disable scheduled scans. Example:"
 msgstr "예약 검사를 비활성화하려면 비워두세요. 예:"
 
-#: cps/templates/cwa_settings.html:1062
+#: cps/templates/cwa_settings.html:1084
 msgid ""
 "If enabled, after-import scans and cron scans can both run. Use “Manual "
 "only” to disable after-import scans while keeping cron schedules."
@@ -5148,15 +5169,15 @@ msgstr ""
 "활성화하면 가져오기 후 검사와 예약(cron) 검사가 모두 실행될 수 있습니다. "
 "cron 일정은 유지하면서 가져오기 후 검사만 끄려면 “수동만”을 사용하세요."
 
-#: cps/templates/cwa_settings.html:1069 cps/templates/duplicates.html:522
+#: cps/templates/cwa_settings.html:1091 cps/templates/duplicates.html:522
 msgid "Next scheduled scan:"
 msgstr "다음 예약된 검사:"
 
-#: cps/templates/cwa_settings.html:1076
+#: cps/templates/cwa_settings.html:1098
 msgid "CWA Duplicate Detection Criteria"
 msgstr "CWA 중복 감지 기준"
 
-#: cps/templates/cwa_settings.html:1079
+#: cps/templates/cwa_settings.html:1101
 msgid ""
 "Configure which metadata fields are used to determine if books are "
 "duplicates. Books must match ALL selected criteria to be considered "
@@ -5165,50 +5186,50 @@ msgstr ""
 "책이 중복인지 판단하는 데 사용할 메타데이터 필드를 설정하세요. 선택한 모든 기"
 "준이 일치해야 중복으로 간주됩니다."
 
-#: cps/templates/cwa_settings.html:1086
+#: cps/templates/cwa_settings.html:1108
 msgid "Consider book titles when detecting duplicates"
 msgstr "중복 감지 시 책 제목 고려"
 
-#: cps/templates/cwa_settings.html:1092
+#: cps/templates/cwa_settings.html:1114
 msgid "Consider book authors when detecting duplicates"
 msgstr "중복 감지 시 저자 고려"
 
-#: cps/templates/cwa_settings.html:1098
+#: cps/templates/cwa_settings.html:1120
 msgid "Consider book language when detecting duplicates"
 msgstr "중복 감지 시 언어 고려"
 
-#: cps/templates/cwa_settings.html:1104
+#: cps/templates/cwa_settings.html:1126
 msgid "Consider book series when detecting duplicates"
 msgstr "중복 감지 시 시리즈 고려"
 
-#: cps/templates/cwa_settings.html:1110
+#: cps/templates/cwa_settings.html:1132
 msgid "Consider book publisher when detecting duplicates"
 msgstr "중복 감지 시 출판사 고려"
 
-#: cps/templates/cwa_settings.html:1115
+#: cps/templates/cwa_settings.html:1137
 msgid "Format"
 msgstr "형식"
 
-#: cps/templates/cwa_settings.html:1116
+#: cps/templates/cwa_settings.html:1138
 msgid "Consider file format when detecting duplicates"
 msgstr "중복 감지 시 파일 형식 고려"
 
-#: cps/templates/cwa_settings.html:1122 cps/templates/cwa_settings.html:1208
+#: cps/templates/cwa_settings.html:1144 cps/templates/cwa_settings.html:1230
 msgid "Note:"
 msgstr "참고:"
 
-#: cps/templates/cwa_settings.html:1122
+#: cps/templates/cwa_settings.html:1144
 msgid ""
 "At least one criterion must be selected. Title and Author are recommended as "
 "core criteria."
 msgstr ""
 "최소 하나의 기준을 선택해야 합니다. 핵심 기준으로 제목과 저자를 권장합니다."
 
-#: cps/templates/cwa_settings.html:1128
+#: cps/templates/cwa_settings.html:1150
 msgid "Duplicate Format Priority Ranking"
 msgstr "중복 형식 우선순위"
 
-#: cps/templates/cwa_settings.html:1131
+#: cps/templates/cwa_settings.html:1153
 msgid ""
 "Configure which file formats are preferred when using the \"Highest Quality "
 "Format\" auto-resolution strategy. Drag and drop to reorder formats by "
@@ -5217,11 +5238,11 @@ msgstr ""
 "\"최고 품질 형식\" 자동 해결 전략을 사용할 때 선호할 파일 형식을 설정하세요. "
 "드래그 앤 드롭으로 우선순위를 조정할 수 있습니다 (위쪽일수록 우선)."
 
-#: cps/templates/cwa_settings.html:1144
+#: cps/templates/cwa_settings.html:1166
 msgid "Tip:"
 msgstr "팁:"
 
-#: cps/templates/cwa_settings.html:1144
+#: cps/templates/cwa_settings.html:1166
 msgid ""
 "When resolving duplicates with \"Highest Quality Format\" strategy, books "
 "with higher-ranked formats will be kept. Lower priority formats will be "
@@ -5230,22 +5251,22 @@ msgstr ""
 "\"최고 품질 형식\" 전략으로 중복을 해결할 때, 우선순위가 높은 형식의 책이 유"
 "지됩니다. 우선순위가 낮은 형식은 삭제됩니다."
 
-#: cps/templates/cwa_settings.html:1152
+#: cps/templates/cwa_settings.html:1174
 msgid "Duplicate Notifications & Auto-Resolution"
 msgstr "중복 알림 및 자동 해결"
 
-#: cps/templates/cwa_settings.html:1155
+#: cps/templates/cwa_settings.html:1177
 msgid ""
 "Configure how you are notified about duplicate books and optionally enable "
 "automatic resolution."
 msgstr ""
 "중복된 책에 대한 알림 방식을 설정하고, 필요하면 자동 해결을 활성화하세요."
 
-#: cps/templates/cwa_settings.html:1160
+#: cps/templates/cwa_settings.html:1182
 msgid "Enable Duplicate Notifications"
 msgstr "중복 알림 활성화"
 
-#: cps/templates/cwa_settings.html:1162
+#: cps/templates/cwa_settings.html:1184
 msgid ""
 "Show popup notifications when unresolved duplicates are detected. Admins and "
 "users with edit rights will see a badge on the Duplicates sidebar button and "
@@ -5254,86 +5275,86 @@ msgstr ""
 "해결되지 않은 중복이 감지되면 팝업 알림을 표시합니다. 관리자와 편집 권한이 있"
 "는 사용자는 중복 사이드바 버튼에 배지와 로그인 시 알림 팝업을 보게 됩니다."
 
-#: cps/templates/cwa_settings.html:1166
+#: cps/templates/cwa_settings.html:1188
 msgid "Enable Automatic Duplicate Resolution"
 msgstr "자동 중복 해결 활성화"
 
-#: cps/templates/cwa_settings.html:1169 cps/templates/duplicates.html:593
+#: cps/templates/cwa_settings.html:1191 cps/templates/duplicates.html:593
 msgid "Warning:"
 msgstr "경고:"
 
-#: cps/templates/cwa_settings.html:1169
+#: cps/templates/cwa_settings.html:1191
 msgid ""
 "This will automatically delete books based on the strategy below. Original "
 "files will be backed up to"
 msgstr ""
 "아래 전략에 따라 책이 자동으로 삭제됩니다. 원본 파일은 다음 위치에 백업됩니다"
 
-#: cps/templates/cwa_settings.html:1173
+#: cps/templates/cwa_settings.html:1195
 msgid "Auto-Resolution Strategy"
 msgstr "자동 해결 전략"
 
-#: cps/templates/cwa_settings.html:1176
+#: cps/templates/cwa_settings.html:1198
 msgid "Keep Newest"
 msgstr "최신 항목 유지"
 
-#: cps/templates/cwa_settings.html:1176
+#: cps/templates/cwa_settings.html:1198
 msgid "Delete older copies, keep the most recently added book"
 msgstr "오래된 사본을 삭제하고 가장 최근에 추가된 책을 유지합니다"
 
-#: cps/templates/cwa_settings.html:1179
+#: cps/templates/cwa_settings.html:1201
 msgid "Keep Oldest"
 msgstr "가장 오래된 항목 유지"
 
-#: cps/templates/cwa_settings.html:1179
+#: cps/templates/cwa_settings.html:1201
 msgid "Delete newer copies, keep the earliest added"
 msgstr "최신 사본을 삭제하고 가장 먼저 추가된 책을 유지합니다"
 
-#: cps/templates/cwa_settings.html:1182
+#: cps/templates/cwa_settings.html:1204
 msgid "Merge Formats"
 msgstr "형식 병합"
 
-#: cps/templates/cwa_settings.html:1182
+#: cps/templates/cwa_settings.html:1204
 msgid "Merge formats into the newest book, delete the rest"
 msgstr "가장 최신 책에 형식을 병합하고 나머지는 삭제합니다"
 
-#: cps/templates/cwa_settings.html:1185
+#: cps/templates/cwa_settings.html:1207
 msgid "Keep Highest Quality Format"
 msgstr "최고 품질 형식 유지"
 
-#: cps/templates/cwa_settings.html:1185
+#: cps/templates/cwa_settings.html:1207
 msgid "Prefer formats based on your Duplicate Format Priority Ranking"
 msgstr "중복 형식 우선순위 설정을 기준으로 형식을 선택합니다"
 
-#: cps/templates/cwa_settings.html:1188
+#: cps/templates/cwa_settings.html:1210
 msgid "Keep Most Metadata"
 msgstr "메타데이터가 가장 많은 항목 유지"
 
-#: cps/templates/cwa_settings.html:1188
+#: cps/templates/cwa_settings.html:1210
 msgid "Keep book with most complete information"
 msgstr "정보가 가장 완전한 책을 유지합니다"
 
-#: cps/templates/cwa_settings.html:1191
+#: cps/templates/cwa_settings.html:1213
 msgid "Keep Largest File Size"
 msgstr "가장 큰 파일 유지"
 
-#: cps/templates/cwa_settings.html:1191
+#: cps/templates/cwa_settings.html:1213
 msgid "Keep book with largest total file size"
 msgstr "전체 파일 크기가 가장 큰 책을 유지합니다"
 
-#: cps/templates/cwa_settings.html:1194
+#: cps/templates/cwa_settings.html:1216
 msgid "Choose which book to keep when duplicates are automatically resolved."
 msgstr "중복이 자동으로 해결될 때 유지할 책을 선택하세요."
 
-#: cps/templates/cwa_settings.html:1198
+#: cps/templates/cwa_settings.html:1220
 msgid "Rate Limiting"
 msgstr "요청 제한"
 
-#: cps/templates/cwa_settings.html:1199
+#: cps/templates/cwa_settings.html:1221
 msgid "Cooldown Period (minutes)"
 msgstr "대기 시간 (분)"
 
-#: cps/templates/cwa_settings.html:1203
+#: cps/templates/cwa_settings.html:1225
 msgid ""
 "Minimum time between automatic resolutions (0 to disable). Prevents rapid-"
 "fire deletions during batch imports."
@@ -5341,7 +5362,7 @@ msgstr ""
 "자동 해결 사이의 최소 대기 시간입니다 (0이면 비활성화). 일괄 가져오기 중 연"
 "속 삭제를 방지합니다."
 
-#: cps/templates/cwa_settings.html:1208
+#: cps/templates/cwa_settings.html:1230
 msgid ""
 "Auto-resolution runs after duplicate scans detect new duplicates. Dismissed "
 "duplicate groups are never auto-resolved."

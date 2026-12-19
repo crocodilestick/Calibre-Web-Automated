@@ -10,11 +10,12 @@ msgstr ""
 "Project-Id-Version: Calibre-Web (GPLV3)\n"
 "Report-Msgid-Bugs-To: https://github.com/crocodilestick/Calibre-Web-"
 "Automated\n"
-"POT-Creation-Date: 2026-12-14 09:44+0000\n"
+"POT-Creation-Date: 2026-12-19 17:09+0000\n"
 "PO-Revision-Date: 2026-04-26 13:31+0200\n"
 "Last-Translator: Michiel Cornelissen <michiel.cornelissen+gitbhun at "
 "proton.me>\n"
-"Language-Team: ed.driesen@telenet.be\n"
+"Language-Team: Dutch <https://hosted.weblate.org/projects/calibre-web-"
+"automated/calibre-web-automated/nl/>\n"
 "Language: nl\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -29,7 +30,8 @@ msgstr "Statistieken"
 
 #: cps/admin.py:128
 msgid "Calibre database unavailable. Please reconfigure the library path."
-msgstr "Calibre database niet beschikbaar. Configureer het Library pad opnieuw."
+msgstr ""
+"Calibre database niet beschikbaar. Configureer het Library pad opnieuw."
 
 #: cps/admin.py:180
 msgid "Server restarted, please reload page."
@@ -284,15 +286,16 @@ msgstr ""
 
 #: cps/admin.py:949
 msgid "Are you sure you want to change Calibre library location?"
-msgstr "Weet je zeker dat je de locatie van de Calibre-bibliotheek wil veranderen?"
+msgstr ""
+"Weet je zeker dat je de locatie van de Calibre-bibliotheek wil veranderen?"
 
 #: cps/admin.py:951
 msgid ""
 "Calibre-Web Automated will search for updated Covers and update Cover "
 "Thumbnails, this may take a while?"
 msgstr ""
-"Calibre-web gaat zoeken naar bijgewerkte omslagen en miniaturen "
-"bijwerken, dit kan even duren?"
+"Calibre-web gaat zoeken naar bijgewerkte omslagen en miniaturen bijwerken, "
+"dit kan even duren?"
 
 #: cps/admin.py:954
 msgid ""
@@ -300,8 +303,7 @@ msgid ""
 "a full sync with your Kobo Reader?"
 msgstr ""
 "Weet u zeker dat u de volledige Calibre-Web synchronisatiedatabase wilt "
-"verwijderen om een volledige synchronisatie met uw Kobo Reader te "
-"forceren?"
+"verwijderen om een volledige synchronisatie met uw Kobo Reader te forceren?"
 
 #: cps/admin.py:1193 cps/admin.py:1199 cps/admin.py:1209 cps/admin.py:1219
 #: cps/templates/modal_dialogs.html:29 cps/templates/user_table.html:41
@@ -580,8 +582,8 @@ msgid ""
 "Auto-create users cannot be enabled without enabling reverse proxy "
 "authentication"
 msgstr ""
-"Automatisch gebruikers aanmaken kan niet worden geactiveerd zonder "
-"reverse proxy authenticatie te activeren"
+"Automatisch gebruikers aanmaken kan niet worden geactiveerd zonder reverse "
+"proxy authenticatie te activeren"
 
 #: cps/admin.py:2373
 msgid "Auto-create users requires a valid reverse proxy header name"
@@ -602,8 +604,8 @@ msgid ""
 "OAuth Redirect Host should not include a path. Use only the base URL (e.g., "
 "https://your-domain.com)"
 msgstr ""
-"De OAuth-omleidingshost mag geen pad bevatten. Gebruik alleen de basis-"
-"URL (bijv. https://jouw-domein.com)."
+"De OAuth-omleidingshost mag geen pad bevatten. Gebruik alleen de basis-URL "
+"(bijv. https://jouw-domein.com)."
 
 #: cps/admin.py:2431
 msgid "Password length has to be between 1 and 40"
@@ -636,7 +638,8 @@ msgstr "Gebruiker '%(user)s' aangemaakt"
 
 #: cps/admin.py:2559
 msgid "Oops! An account already exists for this Email. or name."
-msgstr "Bestaand account met dit e-mailadres of deze gebruikersnaam aangetroffen."
+msgstr ""
+"Bestaand account met dit e-mailadres of deze gebruikersnaam aangetroffen."
 
 #: cps/admin.py:2589
 #, python-format
@@ -665,16 +668,15 @@ msgstr "Gebruiker '%(nick)s' bijgewerkt"
 msgid ""
 "Connection successful! OIDC discovery endpoint is accessible.%(endpoints)s"
 msgstr ""
-"Verbinding geslaagd! Het OIDC-discovery-endpoint is "
-"bereikbaar.%(endpoints)s"
+"Verbinding geslaagd! Het OIDC-discovery-endpoint is bereikbaar.%(endpoints)s"
 
 #: cps/admin.py:2896
 msgid ""
 "Connection failed: OIDC discovery endpoint not found (404). Check if the "
 "base URL is correct."
 msgstr ""
-"Verbinding mislukt: OIDC-discovery-endpoint niet gevonden (404). "
-"Controleer of de basis-URL juist is."
+"Verbinding mislukt: OIDC-discovery-endpoint niet gevonden (404). Controleer "
+"of de basis-URL juist is."
 
 #: cps/admin.py:2898 cps/admin.py:2955
 #, python-format
@@ -686,8 +688,8 @@ msgid ""
 "Connection failed: Could not connect to server. Check the URL and network "
 "connectivity."
 msgstr ""
-"Verbinding mislukt: Kon geen verbinding maken met de server. Controleer "
-"de URL en de netwerkverbinding."
+"Verbinding mislukt: Kon geen verbinding maken met de server. Controleer de "
+"URL en de netwerkverbinding."
 
 #: cps/admin.py:2902
 msgid ""
@@ -782,8 +784,7 @@ msgstr "Hertel mislukt: %(err)s"
 #: cps/admin.py:3079
 msgid "Restore completed but app.db cleanup failed. See logs for details."
 msgstr ""
-"Herstel succesvol maar app.db cleanup mislukt. Bekijk de log voor de "
-"details."
+"Herstel succesvol maar app.db cleanup mislukt. Bekijk de log voor de details."
 
 #: cps/admin.py:3098
 #, python-format
@@ -791,8 +792,8 @@ msgid ""
 "Restore complete. Backups and restore log saved to %(dir)s. All book-linked "
 "data was reset."
 msgstr ""
-"Herstel succesvol. Backups en restore log opgeslagen in %(dir)s. Alle "
-"boek gerelateerde data is gereset."
+"Herstel succesvol. Backups en restore log opgeslagen in %(dir)s. Alle boek "
+"gerelateerde data is gereset."
 
 #: cps/constants.py:207
 msgid "Czech"
@@ -1102,8 +1103,7 @@ msgstr "Ongeldig afbeeldingstype. Alleen PNG en JPEG zijn toegestaan."
 #: cps/cwa_functions.py:2300
 msgid "Image is too large. Please use an image smaller than 500KB."
 msgstr ""
-"Afbeelding te groot. Probeer opnieuw met een afbeelding van maximaal "
-"500KB."
+"Afbeelding te groot. Probeer opnieuw met een afbeelding van maximaal 500KB."
 
 #: cps/cwa_functions.py:2304
 msgid "Invalid Base64 image data."
@@ -1157,8 +1157,8 @@ msgstr "Groep duplicaten niet afgewezen"
 #: cps/duplicates.py:1316
 msgid "Import is in progress. Run a full duplicate scan after ingest finishes."
 msgstr ""
-"Import in behandeling. Draai een volledige duplicaten scan wanneer ingest"
-" is afgerond."
+"Import in behandeling. Draai een volledige duplicaten scan wanneer ingest is "
+"afgerond."
 
 #: cps/duplicates.py:1337
 msgid "Duplicate scan queued"
@@ -1191,7 +1191,8 @@ msgstr "Ontbrekend of ongeldig boek-ID voor formaat upload"
 
 #: cps/editbooks.py:127
 msgid "Cannot upload format: Book no longer exists in library"
-msgstr "Kan formaat niet uploaden: het boek bestaat niet meer in de bibliotheek"
+msgstr ""
+"Kan formaat niet uploaden: het boek bestaat niet meer in de bibliotheek"
 
 #: cps/editbooks.py:152 cps/editbooks.py:179 cps/templates/book_edit.html:52
 #: cps/templates/layout.html:153
@@ -1434,7 +1435,8 @@ msgstr "Verwijderen van boek %(id)s mislukt: %(message)s"
 msgid ""
 "Deleting book %(id)s from database only, book path in database not valid: "
 "%(path)s"
-msgstr "Verwijder boek %(id)s alleen uit database, boek pad is ongeldig: %(path)s"
+msgstr ""
+"Verwijder boek %(id)s alleen uit database, boek pad is ongeldig: %(path)s"
 
 #: cps/helper.py:537
 #, python-format
@@ -1473,26 +1475,26 @@ msgstr "Ongeldig e-mailadresformaat"
 msgid "Password doesn't comply with password validation rules"
 msgstr "Het wachtwoord voldoet niet aan de validatieregels"
 
-#: cps/helper.py:1071
+#: cps/helper.py:1073
 msgid ""
 "Python module 'advocate' is not installed but is needed for cover uploads"
 msgstr ""
 "Pythonmodule 'advocate' is niet geïnstalleerd maar is nodig omslag uploads"
 
-#: cps/helper.py:1076 cps/helper.py:1084
+#: cps/helper.py:1078 cps/helper.py:1086
 #, python-format
 msgid "Cover image exceeds maximum size of %(size)s MB"
 msgstr "Omslag afbeelding is groter dan het maximum van %(size)s MB"
 
-#: cps/helper.py:1095
+#: cps/helper.py:1097
 msgid "Error Downloading Cover"
 msgstr "Fout bij downloaden omslag"
 
-#: cps/helper.py:1098
+#: cps/helper.py:1100
 msgid "Cover Format Error"
 msgstr "Onjuist omslagformaat"
 
-#: cps/helper.py:1101
+#: cps/helper.py:1103
 msgid ""
 "You are not allowed to access localhost or the local network for cover "
 "uploads"
@@ -1500,39 +1502,39 @@ msgstr ""
 "Toegang tot localhost of het lokale netwerk niet toegestaant voor omslag "
 "uploaden"
 
-#: cps/helper.py:1117
+#: cps/helper.py:1119
 msgid "Failed to create path for cover"
 msgstr "Locatie aanmaken voor omslag mislukt"
 
-#: cps/helper.py:1133
+#: cps/helper.py:1135
 msgid "Cover-file is not a valid image file, or could not be stored"
 msgstr "Omslag-bestand is geen afbeelding of kon niet opgeslagen worden"
 
-#: cps/helper.py:1150
+#: cps/helper.py:1152
 msgid "Only jpg/jpeg/png/webp/bmp files are supported as coverfile"
 msgstr "Alleen jpg/jpeg/png/webp/bmp bestanden worden ondersteund als omslag"
 
-#: cps/helper.py:1164
+#: cps/helper.py:1166
 msgid "Invalid cover file content"
 msgstr "Ongeldig omslagbestand"
 
-#: cps/helper.py:1168
+#: cps/helper.py:1170
 msgid "Only jpg/jpeg files are supported as coverfile"
 msgstr "Alleen jpg/jpeg bestanden zijn toegestaan als omslag"
 
-#: cps/helper.py:1327 cps/helper.py:1576
+#: cps/helper.py:1329 cps/helper.py:1578
 msgid "Cover"
 msgstr "Omslag"
 
-#: cps/helper.py:1344
+#: cps/helper.py:1346
 msgid "UnRar binary file not found"
 msgstr "UnRar executable niet gevonden"
 
-#: cps/helper.py:1355
+#: cps/helper.py:1357
 msgid "Error executing UnRar"
 msgstr "Fout bij het uitvoeren van UnRar"
 
-#: cps/helper.py:1361
+#: cps/helper.py:1363
 #, python-format
 msgid ""
 "Unsupported architecture detected: %(arch)s. CWA is optimized for x86_64 and "
@@ -1541,33 +1543,33 @@ msgstr ""
 "Niet-ondersteunde architectuur gedetecteerd: %(arch)s. CWA is "
 "geoptimaliseerd voor x86_64 en aarch64."
 
-#: cps/helper.py:1370
+#: cps/helper.py:1372
 msgid "Could not find the specified directory"
 msgstr "Kon de opgegeven map niet vinden"
 
-#: cps/helper.py:1373
+#: cps/helper.py:1375
 msgid "Please specify a directory, not a file"
 msgstr "Geef een map op, geen bestand"
 
-#: cps/helper.py:1387
+#: cps/helper.py:1389
 msgid "Calibre binaries not viable"
 msgstr "Calibre-programma's zijn niet bruikbaar"
 
-#: cps/helper.py:1396
+#: cps/helper.py:1398
 #, python-format
 msgid "Missing calibre binaries: %(missing)s"
 msgstr "Ontbrekende calibre programmabestanden: %(missing)s"
 
-#: cps/helper.py:1398
+#: cps/helper.py:1400
 #, python-format
 msgid "Missing executable permissions: %(missing)s"
 msgstr "Uitvoerbare rechten ontbreken: %(missing)s"
 
-#: cps/helper.py:1403
+#: cps/helper.py:1405
 msgid "Error executing Calibre"
 msgstr "Fout bij het uitvoeren van Calibre"
 
-#: cps/helper.py:1578 cps/templates/admin.html:240
+#: cps/helper.py:1580 cps/templates/admin.html:240
 msgid "Queue all books for metadata backup"
 msgstr ""
 "Voeg alle boeken toe aan de wachtrij voor het maken van een metagegevens "
@@ -1578,8 +1580,8 @@ msgid ""
 "Please access Calibre-Web Automated from non localhost to get valid "
 "api_endpoint for kobo device"
 msgstr ""
-"Open Calibre-Web Automated via een ander adres dan localhost om een "
-"geldig api_endpoint voor je Kobo-apparaat te krijgen"
+"Open Calibre-Web Automated via een ander adres dan localhost om een geldig "
+"api_endpoint voor je Kobo-apparaat te krijgen"
 
 #: cps/kobo_auth.py:106
 msgid "Kobo Setup"
@@ -1596,24 +1598,23 @@ msgid ""
 "configuration mismatch. Please check your OAuth scopes configuration or "
 "contact your administrator."
 msgstr ""
-"Inloggen mislukt: fout bij het valideren van het OAuth-token. Dit kan "
-"komen door een afwijkende scopeconfiguratie. Controleer je OAuth-scopes "
-"of neem contact op met je beheerder."
+"Inloggen mislukt: fout bij het valideren van het OAuth-token. Dit kan komen "
+"door een afwijkende scopeconfiguratie. Controleer je OAuth-scopes of neem "
+"contact op met je beheerder."
 
 #: cps/oauth_bb.py:259
 msgid "Login failed: OAuth token expired. Please try logging in again."
 msgstr ""
-"Inloggen mislukt: het OAuth-token is verlopen. Probeer opnieuw in te "
-"loggen."
+"Inloggen mislukt: het OAuth-token is verlopen. Probeer opnieuw in te loggen."
 
 #: cps/oauth_bb.py:263
 msgid ""
 "Login failed: Could not connect to the OAuth provider's user info endpoint. "
 "Please try again or contact your administrator."
 msgstr ""
-"Inloggen mislukt: geen verbinding met het endpoint voor "
-"gebruikersinformatie van de OAuth-provider. Probeer het opnieuw of neem "
-"contact op met je beheerder."
+"Inloggen mislukt: geen verbinding met het endpoint voor gebruikersinformatie "
+"van de OAuth-provider. Probeer het opnieuw of neem contact op met je "
+"beheerder."
 
 #: cps/oauth_bb.py:268
 msgid ""
@@ -1630,9 +1631,9 @@ msgid ""
 "%(fields)s. Please check your OAuth configuration or contact your "
 "administrator."
 msgstr ""
-"Inloggen mislukt: het antwoord van de OAuth-provider mist verplichte "
-"velden: %(fields)s. Controleer je OAuth-configuratie of neem contact op "
-"met je beheerder."
+"Inloggen mislukt: het antwoord van de OAuth-provider mist verplichte velden: "
+"%(fields)s. Controleer je OAuth-configuratie of neem contact op met je "
+"beheerder."
 
 #: cps/oauth_bb.py:316 cps/oauth_bb.py:560
 msgid "Failed to link OAuth account. Please try again."
@@ -1642,8 +1643,8 @@ msgstr "Koppelen van het OAuth-account is mislukt. Probeer het opnieuw."
 msgid ""
 "OAuth error: Provider returned invalid user information. Please try again."
 msgstr ""
-"OAuth-fout: de provider gaf ongeldige gebruikersgegevens terug. Probeer "
-"het opnieuw."
+"OAuth-fout: de provider gaf ongeldige gebruikersgegevens terug. Probeer het "
+"opnieuw."
 
 #: cps/oauth_bb.py:544 cps/remotelogin.py:149
 #, python-format
@@ -1662,15 +1663,15 @@ msgid ""
 "contact your administrator to create an account or link your existing "
 "account."
 msgstr ""
-"Inloggen mislukt: er is geen gebruikersaccount gekoppeld aan je "
-"%(provider)s-account. Neem contact op met je beheerder om een account aan"
-" te maken of je bestaande account te koppelen."
+"Inloggen mislukt: er is geen gebruikersaccount gekoppeld aan je %(provider)s-"
+"account. Neem contact op met je beheerder om een account aan te maken of je "
+"bestaande account te koppelen."
 
 #: cps/oauth_bb.py:570
 msgid "OAuth authentication failed. Please try again or contact administrator."
 msgstr ""
-"OAuth-authenticatie mislukt. Probeer het opnieuw of neem contact op met "
-"de beheerder."
+"OAuth-authenticatie mislukt. Probeer het opnieuw of neem contact op met de "
+"beheerder."
 
 #: cps/oauth_bb.py:574
 msgid "OAuth system error. Please contact administrator."
@@ -1714,16 +1715,16 @@ msgstr "Inloggen met generieke OAuth is mislukt."
 #: cps/oauth_bb.py:897
 msgid "OAuth authentication failed: Token validation error. Please try again."
 msgstr ""
-"OAuth-authenticatie mislukt: fout bij het valideren van het token. "
-"Probeer het opnieuw."
+"OAuth-authenticatie mislukt: fout bij het valideren van het token. Probeer "
+"het opnieuw."
 
 #: cps/oauth_bb.py:901
 msgid ""
 "OAuth authentication failed due to an unexpected error. Please contact "
 "administrator."
 msgstr ""
-"OAuth-authenticatie mislukt door een onverwachte fout. Neem contact op "
-"met de beheerder."
+"OAuth-authenticatie mislukt door een onverwachte fout. Neem contact op met "
+"de beheerder."
 
 #: cps/oauth_bb.py:909 cps/oauth_bb.py:927 cps/oauth_bb.py:945
 msgid ""
@@ -1731,9 +1732,9 @@ msgid ""
 "repeatedly, please configure the 'OAuth Redirect Host' setting in Admin > "
 "Basic Configuration > OAuth."
 msgstr ""
-"OAuth-fout: ongeldige omleidings-URI. Als je deze fout herhaaldelijk "
-"ziet, stel dan 'OAuth-omleidingshost' in via Systeembeheer > "
-"Basisconfiguratie > OAuth."
+"OAuth-fout: ongeldige omleidings-URI. Als je deze fout herhaaldelijk ziet, "
+"stel dan 'OAuth-omleidingshost' in via Systeembeheer > Basisconfiguratie > "
+"OAuth."
 
 #: cps/oauth_bb.py:981
 msgid "GitHub Oauth error, please retry later."
@@ -1786,8 +1787,7 @@ msgid ""
 "can run after imports and metadata changes. "
 msgstr ""
 "Duplicaatscans hebben een eenmalige volledige scan nodig voordat snelle "
-"duplicaatcontroles kunnen draaien na imports en wijzigingen in "
-"metagegevens. "
+"duplicaatcontroles kunnen draaien na imports en wijzigingen in metagegevens. "
 
 #: cps/render_template.py:74
 msgid "Books"
@@ -1857,7 +1857,7 @@ msgstr "Categorieën tonen"
 
 #: cps/render_template.py:107 cps/templates/book_edit.html:98
 #: cps/templates/book_table.html:107 cps/templates/cwa_settings.html:362
-#: cps/templates/cwa_settings.html:364 cps/templates/cwa_settings.html:1103
+#: cps/templates/cwa_settings.html:364 cps/templates/cwa_settings.html:1125
 #: cps/templates/hardcover_review_matches.html:140
 #: cps/templates/search_form.html:70 cps/web.py:1649 cps/web.py:1661
 msgid "Series"
@@ -2303,8 +2303,8 @@ msgid ""
 "System shelves cannot be deleted. You can hide them in your user profile "
 "settings."
 msgstr ""
-"Systeemboekenplanken kunnen niet worden verwijderd. Je kunt ze verbergen "
-"in de instellingen van je gebruikersprofiel."
+"Systeemboekenplanken kunnen niet worden verwijderd. Je kunt ze verbergen in "
+"de instellingen van je gebruikersprofiel."
 
 #: cps/web.py:1366
 msgid "Error deleting shelf"
@@ -2314,8 +2314,8 @@ msgstr "Fout bij verwijderen boekenplank"
 msgid ""
 "You cannot hide your own shelves. Delete them instead if you don't want them."
 msgstr ""
-"Je kunt je eigen boekenplanken niet verbergen. Verwijder ze als je ze "
-"niet wilt houden."
+"Je kunt je eigen boekenplanken niet verbergen. Verwijder ze als je ze niet "
+"wilt houden."
 
 #: cps/web.py:1392
 msgid "Shelf already hidden"
@@ -2390,8 +2390,8 @@ msgstr "Registreren"
 #: cps/web.py:2076 cps/web.py:2241
 msgid "Connection error to limiter backend, please contact your administrator"
 msgstr ""
-"Verbindingsfout met de backend van het snelheidslimiet. Neem contact op "
-"met je beheerder."
+"Verbindingsfout met de backend van het snelheidslimiet. Neem contact op met "
+"je beheerder."
 
 #: cps/web.py:2081 cps/web.py:2133
 msgid ""
@@ -2411,8 +2411,8 @@ msgid ""
 "Authentication loop detected. If you're experiencing login issues, please "
 "contact your administrator."
 msgstr ""
-"Authenticatielus gedetecteerd. Als je problemen hebt met inloggen, neem "
-"dan contact op met je beheerder."
+"Authenticatielus gedetecteerd. Als je problemen hebt met inloggen, neem dan "
+"contact op met je beheerder."
 
 #: cps/web.py:2215
 msgid ""
@@ -2457,8 +2457,8 @@ msgid ""
 "Authentication successful, but account creation failed. Please contact your "
 "administrator."
 msgstr ""
-"Authenticatie geslaagd, maar het aanmaken van het account is mislukt. "
-"Neem contact op met je beheerder."
+"Authenticatie geslaagd, maar het aanmaken van het account is mislukt. Neem "
+"contact op met je beheerder."
 
 #: cps/web.py:2298
 msgid ""
@@ -2474,8 +2474,8 @@ msgid ""
 "Fallback Login as: '%(nickname)s', LDAP Server not reachable, or user not "
 "known"
 msgstr ""
-"Terugval-login als: '%(nickname)s'. De LDAP-server is onbereikbaar, of de"
-" gebruiker is onbekend"
+"Terugval-login als: '%(nickname)s'. De LDAP-server is onbereikbaar, of de "
+"gebruiker is onbekend"
 
 #: cps/web.py:2312
 #, fuzzy, python-format
@@ -3134,7 +3134,7 @@ msgid "Upload Format"
 msgstr "Uploadformaat"
 
 #: cps/templates/book_edit.html:90 cps/templates/book_edit.html:371
-#: cps/templates/cwa_settings.html:1091 cps/templates/search_form.html:12
+#: cps/templates/cwa_settings.html:1113 cps/templates/search_form.html:12
 msgid "Author"
 msgstr "Auteur"
 
@@ -3152,13 +3152,13 @@ msgstr "Publicatiedatum"
 
 #: cps/templates/book_edit.html:114 cps/templates/book_edit.html:372
 #: cps/templates/cwa_settings.html:348 cps/templates/cwa_settings.html:350
-#: cps/templates/cwa_settings.html:1109 cps/templates/detail.html:781
+#: cps/templates/cwa_settings.html:1131 cps/templates/detail.html:781
 #: cps/templates/hardcover_review_matches.html:148
 #: cps/templates/listenmp3.html:102 cps/templates/search_form.html:16
 msgid "Publisher"
 msgstr "Uitgever"
 
-#: cps/templates/book_edit.html:118 cps/templates/cwa_settings.html:1097
+#: cps/templates/book_edit.html:118 cps/templates/cwa_settings.html:1119
 #: cps/templates/listenmp3.html:69
 msgid "Language"
 msgstr "Taal"
@@ -3335,7 +3335,7 @@ msgstr "Geef titel"
 
 #: cps/templates/book_table.html:102 cps/templates/config_view_edit.html:39
 #: cps/templates/cwa_settings.html:327 cps/templates/cwa_settings.html:329
-#: cps/templates/cwa_settings.html:1085 cps/templates/shelf_edit.html:8
+#: cps/templates/cwa_settings.html:1107 cps/templates/shelf_edit.html:8
 #: cps/templates/tasks.html:41 cps/templates/tasks.html:64
 msgid "Title"
 msgstr "Titel"
@@ -3452,9 +3452,8 @@ msgid ""
 "Multiple values are supported for Authors, Tags/Categories, Languages, and "
 "Publishers. Use comma-separated values (e.g., \"Name1, Name2\")."
 msgstr ""
-"Meerdere waarden worden ondersteund voor auteurs, labels/categorieën, "
-"talen en uitgevers. Gebruik kommagescheiden waarden (bijv. \"Naam1, "
-"Naam2\")."
+"Meerdere waarden worden ondersteund voor auteurs, labels/categorieën, talen "
+"en uitgevers. Gebruik kommagescheiden waarden (bijv. \"Naam1, Naam2\")."
 
 #: cps/templates/book_table.html:343
 msgid "Select a Shelf"
@@ -3492,14 +3491,13 @@ msgid ""
 "        <a href=\"https://github.com/crocodilestick/Calibre-Web-Automated/"
 "wiki/Configuration#database-configuration\">see here</a>!"
 msgstr ""
-"CWA is zo ingesteld dat je Calibre-database (het bestand "
-"<code>metadata.db</code>) altijd ergens in <code>/calibre-library</code> "
-"moet staan.\n"
+"CWA is zo ingesteld dat je Calibre-database (het bestand <code>metadata.db</"
+"code>) altijd ergens in <code>/calibre-library</code> moet staan.\n"
 "        Bij het opstarten doorzoekt CWA automatisch de map die je in je "
-"docker-compose-bestand aan <code>/calibre-library</code> hebt gekoppeld, "
-"op bestaande Calibre-bibliotheken\n"
-"        en metadata.db-bestanden. Vindt CWA er precies één, dan wordt die"
-" automatisch gekoppeld. Vindt CWA er meerdere, dan wordt standaard\n"
+"docker-compose-bestand aan <code>/calibre-library</code> hebt gekoppeld, op "
+"bestaande Calibre-bibliotheken\n"
+"        en metadata.db-bestanden. Vindt CWA er precies één, dan wordt die "
+"automatisch gekoppeld. Vindt CWA er meerdere, dan wordt standaard\n"
 "        de grootste automatisch gekoppeld. Vindt CWA er geen, dan wordt "
 "automatisch een nieuwe aangemaakt en gekoppeld. Meer informatie\n"
 "        vind je <a href=\"https://github.com/crocodilestick/Calibre-Web-"
@@ -3595,14 +3593,13 @@ msgid ""
 "databases will be automatically backed up in /config/backup before any "
 "destructive action.</b> A restore log will be saved alongside the backups."
 msgstr ""
-"Als je Calibre-bibliotheek beschadigd is en niet kan worden geopend, kun "
-"je proberen deze te herstellen vanuit de OPF-bestanden in je bibliotheek."
-" Hierbij worden <b>alle gegevens per boek gewist</b> (leesvoortgang, "
+"Als je Calibre-bibliotheek beschadigd is en niet kan worden geopend, kun je "
+"proberen deze te herstellen vanuit de OPF-bestanden in je bibliotheek. "
+"Hierbij worden <b>alle gegevens per boek gewist</b> (leesvoortgang, "
 "bladwijzers, koppelingen met boekenplanken, downloads, enz.) in de app-"
-"database, maar gebruikersaccounts en instellingen blijven behouden. "
-"<b>Beide databases worden automatisch geback-upt in /config/backup "
-"voordat er iets destructiefs gebeurt.</b> Een herstellog wordt naast de "
-"back-ups opgeslagen."
+"database, maar gebruikersaccounts en instellingen blijven behouden. <b>Beide "
+"databases worden automatisch geback-upt in /config/backup voordat er iets "
+"destructiefs gebeurt.</b> Een herstellog wordt naast de back-ups opgeslagen."
 
 #: cps/templates/config_db.html:122
 msgid "Are you sure? This cannot be undone."
@@ -3666,7 +3663,8 @@ msgstr "Logbestanden"
 
 #: cps/templates/config_edit.html:149
 msgid "Location and name of logfile (/dev/stdout for no entry)"
-msgstr "Locatie en naam van het logbestand (/dev/stdout om niets vast te leggen)"
+msgstr ""
+"Locatie en naam van het logbestand (/dev/stdout om niets vast te leggen)"
 
 #: cps/templates/config_edit.html:154
 msgid "Enable Access Log"
@@ -3689,8 +3687,8 @@ msgid ""
 "Embed Metadata to Ebook File on Download/Conversion/e-mail (needs Calibre/"
 "Kepubify binaries)"
 msgstr ""
-"Metagegevens insluiten in het e-boekbestand bij "
-"downloaden/conversie/e-mail (vereist Calibre-/Kepubify-programma's)"
+"Metagegevens insluiten in het e-boekbestand bij downloaden/conversie/e-mail "
+"(vereist Calibre-/Kepubify-programma's)"
 
 #: cps/templates/config_edit.html:174
 msgid "Enable Uploads"
@@ -3737,20 +3735,20 @@ msgid ""
 "A reverse proxy was detected. Leave blank unless you need to override the "
 "port for direct access."
 msgstr ""
-"Er is een reverse proxy gedetecteerd. Laat dit leeg, tenzij je de poort "
-"wilt overschrijven voor directe toegang."
+"Er is een reverse proxy gedetecteerd. Laat dit leeg, tenzij je de poort wilt "
+"overschrijven voor directe toegang."
 
 #: cps/templates/config_edit.html:217
 msgid "Sync Kobo read progress to Hardcover (Requires API key per user)"
 msgstr ""
-"Synchroniseer Kobo-leesvoortgang met Hardcover (vereist een API-sleutel "
-"per gebruiker)"
+"Synchroniseer Kobo-leesvoortgang met Hardcover (vereist een API-sleutel per "
+"gebruiker)"
 
 #: cps/templates/config_edit.html:221
 msgid "Sync Kobo annotations to Hardcover (Requires API key per user)"
 msgstr ""
-"Synchroniseer Kobo-aantekeningen met Hardcover (vereist een API-sleutel "
-"per gebruiker)"
+"Synchroniseer Kobo-aantekeningen met Hardcover (vereist een API-sleutel per "
+"gebruiker)"
 
 #: cps/templates/config_edit.html:228
 msgid "Use Goodreads"
@@ -3791,8 +3789,8 @@ msgid ""
 "Enables secure cookie settings (Secure, SameSite=Lax). Enable this ONLY if "
 "you are accessing the server via HTTPS, otherwise you will be locked out."
 msgstr ""
-"Schakelt beveiligde cookie-instellingen in (Secure, SameSite=Lax). "
-"Schakel dit ALLEEN in als je de server via HTTPS bezoekt, anders word je "
+"Schakelt beveiligde cookie-instellingen in (Secure, SameSite=Lax). Schakel "
+"dit ALLEEN in als je de server via HTTPS bezoekt, anders word je "
 "buitengesloten."
 
 #: cps/templates/config_edit.html:264
@@ -3806,8 +3804,8 @@ msgid ""
 "secured."
 msgstr ""
 "Maak automatisch gebruikersaccounts aan wanneer geldige headers van de "
-"reverse proxy worden ontvangen. Schakel dit alleen in als de "
-"authenticatie van je reverse proxy goed is beveiligd."
+"reverse proxy worden ontvangen. Schakel dit alleen in als de authenticatie "
+"van je reverse proxy goed is beveiligd."
 
 #: cps/templates/config_edit.html:271
 msgid "Login type"
@@ -3899,8 +3897,8 @@ msgid ""
 "Automatically create user accounts when LDAP authentication succeeds for new "
 "users. Recommended for enterprise environments."
 msgstr ""
-"Maak automatisch gebruikersaccounts aan wanneer LDAP-authenticatie slaagt"
-" voor nieuwe gebruikers. Aanbevolen voor bedrijfsomgevingen."
+"Maak automatisch gebruikersaccounts aan wanneer LDAP-authenticatie slaagt "
+"voor nieuwe gebruikers. Aanbevolen voor bedrijfsomgevingen."
 
 #: cps/templates/config_edit.html:360
 msgid "Following Settings are Needed For User Import"
@@ -3944,8 +3942,8 @@ msgid ""
 "OAuth authentication requires this server to be accessed via HTTPS. If you "
 "are using HTTP, login will fail."
 msgstr ""
-"OAuth-authenticatie vereist dat deze server via HTTPS wordt benaderd. Als"
-" je HTTP gebruikt, mislukt het inloggen."
+"OAuth-authenticatie vereist dat deze server via HTTPS wordt benaderd. Als je "
+"HTTP gebruikt, mislukt het inloggen."
 
 #: cps/templates/config_edit.html:395
 msgid "Generic OAuth Provider"
@@ -4026,8 +4024,8 @@ msgid ""
 "Required if: accessing via multiple hostnames, behind reverse proxy, or "
 "getting \"invalid redirect URI\" errors."
 msgstr ""
-"Nodig bij: toegang via meerdere hostnamen, gebruik achter een reverse "
-"proxy, of fouten over een ongeldige omleidings-URI."
+"Nodig bij: toegang via meerdere hostnamen, gebruik achter een reverse proxy, "
+"of fouten over een ongeldige omleidings-URI."
 
 #: cps/templates/config_edit.html:470
 msgid "OAuth Client Id"
@@ -4123,9 +4121,9 @@ msgid ""
 "Hides the standard login form. Users must log in via OAuth or LDAP. Ensure "
 "you have a working alternative login method before enabling."
 msgstr ""
-"Verbergt het standaard inlogformulier. Gebruikers moeten inloggen via "
-"OAuth of LDAP. Zorg dat je een werkende alternatieve inlogmethode hebt "
-"voordat je dit inschakelt."
+"Verbergt het standaard inlogformulier. Gebruikers moeten inloggen via OAuth "
+"of LDAP. Zorg dat je een werkende alternatieve inlogmethode hebt voordat je "
+"dit inschakelt."
 
 #: cps/templates/config_edit.html:559
 msgid "Enable OAuth Group-Based Admin Role Management"
@@ -4138,8 +4136,8 @@ msgid ""
 "user management panel, preventing OAuth logins from overriding local role "
 "assignments."
 msgstr ""
-"Als dit is ingeschakeld, worden beheerdersrechten automatisch toegekend "
-"of ingetrokken op basis van OAuth-groepslidmaatschap. Schakel dit uit om "
+"Als dit is ingeschakeld, worden beheerdersrechten automatisch toegekend of "
+"ingetrokken op basis van OAuth-groepslidmaatschap. Schakel dit uit om "
 "beheerdersrollen handmatig te beheren in het gebruikersbeheer, zodat "
 "aanmelden via OAuth lokale roltoewijzingen niet overschrijft."
 
@@ -4275,8 +4273,8 @@ msgstr "Bekijk restricties gebaseerd op Calibre kolommen"
 msgid ""
 "Restrict book visibility based on values in a Calibre text custom column."
 msgstr ""
-"Beperk de zichtbaarheid van boeken op basis van waarden in een aangepaste"
-" Calibre-tekstkolom."
+"Beperk de zichtbaarheid van boeken op basis van waarden in een aangepaste "
+"Calibre-tekstkolom."
 
 #: cps/templates/config_view_edit.html:99
 msgid "Regular Expression for Title Sorting"
@@ -4362,7 +4360,8 @@ msgstr "Standaard zichtbaar voor nieuwe gebruikers"
 
 #: cps/templates/config_view_edit.html:181
 msgid "Choose which sidebar sections are visible by default for new users."
-msgstr "Kies welke zijbalksecties standaard zichtbaar zijn voor nieuwe gebruikers."
+msgstr ""
+"Kies welke zijbalksecties standaard zichtbaar zijn voor nieuwe gebruikers."
 
 #: cps/templates/config_view_edit.html:194 cps/templates/user_edit.html:365
 #: cps/templates/user_table.html:155
@@ -4494,8 +4493,8 @@ msgstr ""
 "Als dit actief is, worden de codering en andere kenmerken van alle EPUB-"
 "bestanden die CWA verwerkt gecontroleerd en hersteld, voor maximale \n"
 "        compatibiliteit met Amazons Verstuur-naar-Kindle-service. Deze "
-"functie is vooral nuttig voor gebruikers die vaak EPUB-bestanden naar hun"
-" Kindle sturen en problemen hebben gehad met \n"
+"functie is vooral nuttig voor gebruikers die vaak EPUB-bestanden naar hun "
+"Kindle sturen en problemen hebben gehad met \n"
 "        afgewezen bestanden of opmaakproblemen."
 
 #: cps/templates/cwa_settings.html:174
@@ -4504,9 +4503,9 @@ msgid ""
 "\">kindle-epub-fix.netlify.app</a> tool made by <a href=\"https://github.com/"
 "innocenat\">innocenat</a>."
 msgstr ""
-"Dit hulpmiddel is afgeleid van <a href=\"https://kindle-epub-"
-"fix.netlify.app/\">kindle-epub-fix.netlify.app</a>, gemaakt door <a "
-"href=\"https://github.com/innocenat\">innocenat</a>."
+"Dit hulpmiddel is afgeleid van <a href=\"https://kindle-epub-fix.netlify.app/"
+"\">kindle-epub-fix.netlify.app</a>, gemaakt door <a href=\"https://"
+"github.com/innocenat\">innocenat</a>."
 
 #: cps/templates/cwa_settings.html:181
 msgid "Enable KOReader Sync (CWA Plugin)"
@@ -4518,8 +4517,8 @@ msgid ""
 "compatible checksums in metadata.db for progress syncing. Requires the "
 "KOReader plugin on your device."
 msgstr ""
-"Als dit is ingeschakeld, stelt CWA de /kosync-endpoints beschikbaar en "
-"slaat KOReader-compatibele controlesommen op in metadata.db voor het "
+"Als dit is ingeschakeld, stelt CWA de /kosync-endpoints beschikbaar en slaat "
+"KOReader-compatibele controlesommen op in metadata.db voor het "
 "synchroniseren van voortgang. Vereist de KOReader-plug-in op je apparaat."
 
 #: cps/templates/cwa_settings.html:185
@@ -4528,10 +4527,10 @@ msgid ""
 "temporarily lock metadata.db. To stop a running backfill, restart the "
 "container after disabling."
 msgstr ""
-"Opmerking: als je dit inschakelt, start bij het opstarten een service die"
-" controlesommen aanvult. Die kan metadata.db tijdelijk vergrendelen. Om "
-"een lopende aanvulling te stoppen, herstart je de container nadat je dit "
-"hebt uitgeschakeld."
+"Opmerking: als je dit inschakelt, start bij het opstarten een service die "
+"controlesommen aanvult. Die kan metadata.db tijdelijk vergrendelen. Om een "
+"lopende aanvulling te stoppen, herstart je de container nadat je dit hebt "
+"uitgeschakeld."
 
 #: cps/templates/cwa_settings.html:192
 msgid "Enable Aggressive EPUB Fixer Mode (riskier)"
@@ -4543,8 +4542,8 @@ msgid ""
 "confidence encoding conversions. Safe mode is recommended for most libraries."
 msgstr ""
 "De agressieve modus past ingrijpendere reparaties toe en probeert ook "
-"conversies van de codering met een lagere betrouwbaarheid. Voor de meeste"
-" bibliotheken wordt de veilige modus aanbevolen."
+"conversies van de codering met een lagere betrouwbaarheid. Voor de meeste "
+"bibliotheken wordt de veilige modus aanbevolen."
 
 #: cps/templates/cwa_settings.html:202
 msgid "Enable Archived Book Cleanup"
@@ -4556,58 +4555,58 @@ msgid ""
 "exists in the Calibre library. Helps keep archived counts accurate."
 msgstr ""
 "Verwijdert verouderde verwijzingen naar gearchiveerde boeken in app.db "
-"wanneer het boek niet meer in de Calibre-bibliotheek bestaat. Zo blijven "
-"de archieftellingen kloppen."
+"wanneer het boek niet meer in de Calibre-bibliotheek bestaat. Zo blijven de "
+"archieftellingen kloppen."
 
 #: cps/templates/cwa_settings.html:208
 msgid "Cleanup Schedule:"
 msgstr "Opschoonschema:"
 
-#: cps/templates/cwa_settings.html:213 cps/templates/cwa_settings.html:582
+#: cps/templates/cwa_settings.html:213 cps/templates/cwa_settings.html:604
 msgid "Frequent Intervals"
 msgstr "Korte intervallen"
 
-#: cps/templates/cwa_settings.html:214 cps/templates/cwa_settings.html:583
+#: cps/templates/cwa_settings.html:214 cps/templates/cwa_settings.html:605
 msgid "Every 15 Minutes"
 msgstr "Iedere 15 minuten"
 
-#: cps/templates/cwa_settings.html:215 cps/templates/cwa_settings.html:584
+#: cps/templates/cwa_settings.html:215 cps/templates/cwa_settings.html:606
 msgid "Every 30 Minutes"
 msgstr "Iedere 30 minuten"
 
-#: cps/templates/cwa_settings.html:216 cps/templates/cwa_settings.html:585
+#: cps/templates/cwa_settings.html:216 cps/templates/cwa_settings.html:607
 msgid "Every Hour"
 msgstr "Ieder uur"
 
-#: cps/templates/cwa_settings.html:217 cps/templates/cwa_settings.html:586
+#: cps/templates/cwa_settings.html:217 cps/templates/cwa_settings.html:608
 msgid "Every 2 Hours"
 msgstr "Iedere 2 uur"
 
-#: cps/templates/cwa_settings.html:218 cps/templates/cwa_settings.html:587
+#: cps/templates/cwa_settings.html:218 cps/templates/cwa_settings.html:609
 msgid "Every 4 Hours"
 msgstr "Iedere 4 uur"
 
-#: cps/templates/cwa_settings.html:219 cps/templates/cwa_settings.html:588
+#: cps/templates/cwa_settings.html:219 cps/templates/cwa_settings.html:610
 msgid "Every 6 Hours"
 msgstr "Iedere 6 uur"
 
-#: cps/templates/cwa_settings.html:220 cps/templates/cwa_settings.html:589
+#: cps/templates/cwa_settings.html:220 cps/templates/cwa_settings.html:611
 msgid "Every 12 Hours"
 msgstr "Iedere 12 uur"
 
-#: cps/templates/cwa_settings.html:222 cps/templates/cwa_settings.html:591
+#: cps/templates/cwa_settings.html:222 cps/templates/cwa_settings.html:613
 msgid "Daily/Weekly/Monthly"
 msgstr "Dagelijks/Wekelijks/Maandelijks"
 
-#: cps/templates/cwa_settings.html:223 cps/templates/cwa_settings.html:592
+#: cps/templates/cwa_settings.html:223 cps/templates/cwa_settings.html:614
 msgid "Daily at Specific Time"
 msgstr "Dagelijks op vaste tijd"
 
-#: cps/templates/cwa_settings.html:224 cps/templates/cwa_settings.html:593
+#: cps/templates/cwa_settings.html:224 cps/templates/cwa_settings.html:615
 msgid "Weekly on Specific Day"
 msgstr "Wekelijks op vaste dag"
 
-#: cps/templates/cwa_settings.html:225 cps/templates/cwa_settings.html:594
+#: cps/templates/cwa_settings.html:225 cps/templates/cwa_settings.html:616
 msgid "Monthly on Specific Day"
 msgstr "Maandelijks op vaste dag"
 
@@ -4615,51 +4614,51 @@ msgstr "Maandelijks op vaste dag"
 msgid "Default: daily at 03:00"
 msgstr "Standaard: dagelijks om 03:00"
 
-#: cps/templates/cwa_settings.html:231 cps/templates/cwa_settings.html:601
+#: cps/templates/cwa_settings.html:231 cps/templates/cwa_settings.html:623
 msgid "Day of Week:"
 msgstr "Dag van de week:"
 
-#: cps/templates/cwa_settings.html:235 cps/templates/cwa_settings.html:606
+#: cps/templates/cwa_settings.html:235 cps/templates/cwa_settings.html:628
 msgid "Monday"
 msgstr "Maandag"
 
-#: cps/templates/cwa_settings.html:236 cps/templates/cwa_settings.html:607
+#: cps/templates/cwa_settings.html:236 cps/templates/cwa_settings.html:629
 msgid "Tuesday"
 msgstr "Dinsdag"
 
-#: cps/templates/cwa_settings.html:237 cps/templates/cwa_settings.html:608
+#: cps/templates/cwa_settings.html:237 cps/templates/cwa_settings.html:630
 msgid "Wednesday"
 msgstr "Woensdag"
 
-#: cps/templates/cwa_settings.html:238 cps/templates/cwa_settings.html:609
+#: cps/templates/cwa_settings.html:238 cps/templates/cwa_settings.html:631
 msgid "Thursday"
 msgstr "Donderdag"
 
-#: cps/templates/cwa_settings.html:239 cps/templates/cwa_settings.html:610
+#: cps/templates/cwa_settings.html:239 cps/templates/cwa_settings.html:632
 msgid "Friday"
 msgstr "Vrijdag"
 
-#: cps/templates/cwa_settings.html:240 cps/templates/cwa_settings.html:611
+#: cps/templates/cwa_settings.html:240 cps/templates/cwa_settings.html:633
 msgid "Saturday"
 msgstr "Zaterdag"
 
-#: cps/templates/cwa_settings.html:241 cps/templates/cwa_settings.html:612
+#: cps/templates/cwa_settings.html:241 cps/templates/cwa_settings.html:634
 msgid "Sunday"
 msgstr "Zondag"
 
-#: cps/templates/cwa_settings.html:246 cps/templates/cwa_settings.html:618
+#: cps/templates/cwa_settings.html:246 cps/templates/cwa_settings.html:640
 msgid "Day of Month:"
 msgstr "Dag van de maand:"
 
-#: cps/templates/cwa_settings.html:254 cps/templates/cwa_settings.html:627
+#: cps/templates/cwa_settings.html:254 cps/templates/cwa_settings.html:649
 msgid "(1-28)"
 msgstr "(1-28)"
 
-#: cps/templates/cwa_settings.html:258 cps/templates/cwa_settings.html:632
+#: cps/templates/cwa_settings.html:258 cps/templates/cwa_settings.html:654
 msgid "Time of Day:"
 msgstr "Tijdstip op de dag:"
 
-#: cps/templates/cwa_settings.html:266 cps/templates/cwa_settings.html:641
+#: cps/templates/cwa_settings.html:266 cps/templates/cwa_settings.html:663
 #, python-format
 msgid "(Server timezone: %(tz)s)"
 msgstr "(Tijdzone van de server: %(tz)s)"
@@ -4677,9 +4676,9 @@ msgid ""
 msgstr ""
 "Als dit actief is, probeert CWA automatisch metagegevens (titel, auteur, "
 "beschrijving, omslag, enz.) op te halen en toe te passen voor nieuw "
-"opgenomen boeken, volgens de ingestelde volgorde van "
-"metagegevensproviders. Dit verbetert de kwaliteit van de boekinformatie, "
-"vooral bij boeken met slechte of ontbrekende metagegevens."
+"opgenomen boeken, volgens de ingestelde volgorde van metagegevensproviders. "
+"Dit verbetert de kwaliteit van de boekinformatie, vooral bij boeken met "
+"slechte of ontbrekende metagegevens."
 
 #: cps/templates/cwa_settings.html:312
 msgid "Enable Smart Metadata Application"
@@ -4710,8 +4709,8 @@ msgid ""
 msgstr ""
 "Selecteer welke metagegevensvelden worden bijgewerkt bij automatisch "
 "ophalen. Niet-aangevinkte velden worden nooit gewijzigd tijdens het "
-"automatisch ophalen van metagegevens, zodat je bestaande gegevens "
-"behouden blijven."
+"automatisch ophalen van metagegevens, zodat je bestaande gegevens behouden "
+"blijven."
 
 #: cps/templates/cwa_settings.html:355 cps/templates/cwa_settings.html:357
 msgid "Tags/Genres"
@@ -4730,8 +4729,9 @@ msgid "Cover Image"
 msgstr "Kaft-afbeelding"
 
 #: cps/templates/cwa_settings.html:398 cps/templates/cwa_settings.html:419
-#: cps/templates/cwa_settings.html:526 cps/templates/cwa_settings.html:731
-#: cps/templates/user_edit.html:389 cps/templates/user_edit.html:480
+#: cps/templates/cwa_settings.html:526 cps/templates/cwa_settings.html:565
+#: cps/templates/cwa_settings.html:753 cps/templates/user_edit.html:389
+#: cps/templates/user_edit.html:480
 msgid "Tip"
 msgstr "Tip"
 
@@ -4742,9 +4742,9 @@ msgid ""
 "while Direct mode will replace all selected fields with provider data."
 msgstr ""
 "Deze veldselectie geldt voor zowel de slimme als de directe "
-"vervangingsmodus. De slimme modus past daarnaast kwaliteitscriteria toe "
-"op de geselecteerde velden, terwijl de directe modus alle geselecteerde "
-"velden vervangt door gegevens van de provider."
+"vervangingsmodus. De slimme modus past daarnaast kwaliteitscriteria toe op "
+"de geselecteerde velden, terwijl de directe modus alle geselecteerde velden "
+"vervangt door gegevens van de provider."
 
 #: cps/templates/cwa_settings.html:403
 msgid "Cover File Max Size (MB):"
@@ -4759,9 +4759,8 @@ msgid ""
 "Limits the maximum size of cover images downloaded from metadata providers "
 "or URLs to prevent slow or stalled saves."
 msgstr ""
-"Beperkt de maximale grootte van omslagafbeeldingen die worden gedownload "
-"van metagegevensproviders of URL's, om trage of vastlopende opslag te "
-"voorkomen."
+"Beperkt de maximale grootte van omslagafbeeldingen die worden gedownload van "
+"metagegevensproviders of URL's, om trage of vastlopende opslag te voorkomen."
 
 #: cps/templates/cwa_settings.html:428
 msgid "Ingest Processing Timeout"
@@ -4795,10 +4794,9 @@ msgid ""
 "after a set age. Setting either value to 0 disables cleanup. Changes apply "
 "on the next cleanup cycle."
 msgstr ""
-"Genegeerde tijdelijke uploadbestanden (.uploading, .part, enz.) kunnen na"
-" een ingestelde leeftijd worden opgeschoond. Zet een van de waarden op 0 "
-"om opschonen uit te schakelen. Wijzigingen gelden bij de volgende "
-"opschoonronde."
+"Genegeerde tijdelijke uploadbestanden (.uploading, .part, enz.) kunnen na "
+"een ingestelde leeftijd worden opgeschoond. Zet een van de waarden op 0 om "
+"opschonen uit te schakelen. Wijzigingen gelden bij de volgende opschoonronde."
 
 #: cps/templates/cwa_settings.html:454
 msgid "Stale temp age (minutes):"
@@ -4850,15 +4848,15 @@ msgid ""
 "automatically fetching metadata for new books. Drag and drop to reorder "
 "providers. Only enabled providers will be used."
 msgstr ""
-"Stel de volgorde in waarin metagegevensproviders worden doorzocht bij het"
-" automatisch ophalen van metagegevens voor nieuwe boeken. Sleep om "
-"providers te herschikken. Alleen ingeschakelde providers worden gebruikt."
+"Stel de volgorde in waarin metagegevensproviders worden doorzocht bij het "
+"automatisch ophalen van metagegevens voor nieuwe boeken. Sleep om providers "
+"te herschikken. Alleen ingeschakelde providers worden gebruikt."
 
 #: cps/templates/cwa_settings.html:526
 msgid "Providers are tried in order from top to bottom. Drag to reorder."
 msgstr ""
-"Providers worden van boven naar beneden geprobeerd. Sleep om de volgorde "
-"te wijzigen."
+"Providers worden van boven naar beneden geprobeerd. Sleep om de volgorde te "
+"wijzigen."
 
 #: cps/templates/cwa_settings.html:535
 msgid "Enabled Metadata Providers"
@@ -4868,11 +4866,30 @@ msgstr "Ingeschakelde metagegevensproviders"
 msgid "Unchecked providers are disabled globally."
 msgstr "Niet-aangevinkte providers zijn overal uitgeschakeld."
 
-#: cps/templates/cwa_settings.html:550
+#: cps/templates/cwa_settings.html:549
+msgid "Amazon Store"
+msgstr ""
+
+#: cps/templates/cwa_settings.html:551
+msgid ""
+"Amazon store used by the Amazon metadata provider. Pick your country to get "
+"titles and descriptions of local editions, like the region setting of "
+"Calibre desktop."
+msgstr ""
+
+#: cps/templates/cwa_settings.html:558
+msgid "Store:"
+msgstr ""
+
+#: cps/templates/cwa_settings.html:565
+msgid "Amazon Japan has its own provider (AmazonJp)."
+msgstr ""
+
+#: cps/templates/cwa_settings.html:572
 msgid "Hardcover Auto-Fetch Settings"
 msgstr "Instellingen voor automatisch ophalen van Hardcover"
 
-#: cps/templates/cwa_settings.html:552
+#: cps/templates/cwa_settings.html:574
 msgid ""
 "Automatically fetch and assign Hardcover IDs to books in your library. "
 "Hardcover IDs enable reading progress sync and annotation sync with "
@@ -4882,100 +4899,100 @@ msgstr ""
 "bibliotheek. Hardcover-ID's maken synchronisatie van leesvoortgang en "
 "aantekeningen met Hardcover.app mogelijk bij compatibele eReaders."
 
-#: cps/templates/cwa_settings.html:557
+#: cps/templates/cwa_settings.html:579
 msgid "Hardcover Token Required"
 msgstr "Hardcover-token vereist"
 
-#: cps/templates/cwa_settings.html:558
+#: cps/templates/cwa_settings.html:580
 msgid ""
 "To enable Hardcover auto-fetch, you must set a valid HARDCOVER_TOKEN in your "
 "docker-compose environment variables or configure a global token in Basic "
 "Configuration. Without a valid token, this feature will remain disabled."
 msgstr ""
 "Om Hardcover automatisch ophalen in te schakelen, moet je een geldige "
-"HARDCOVER_TOKEN instellen in de omgevingsvariabelen van docker-compose, "
-"of een globale token configureren in de basisconfiguratie. Zonder geldige"
-" token blijft deze functie uitgeschakeld."
+"HARDCOVER_TOKEN instellen in de omgevingsvariabelen van docker-compose, of "
+"een globale token configureren in de basisconfiguratie. Zonder geldige token "
+"blijft deze functie uitgeschakeld."
 
-#: cps/templates/cwa_settings.html:569
+#: cps/templates/cwa_settings.html:591
 msgid "Enable Hardcover Auto-Fetch"
 msgstr "Automatisch ophalen van Hardcover inschakelen"
 
-#: cps/templates/cwa_settings.html:571
+#: cps/templates/cwa_settings.html:593
 msgid ""
 "Automatically search Hardcover for books without Hardcover IDs. High-"
 "confidence matches are applied automatically; low-confidence matches are "
 "queued for manual review."
 msgstr ""
 "Zoek automatisch op Hardcover naar boeken zonder Hardcover-ID. "
-"Overeenkomsten met een hoge betrouwbaarheid worden automatisch toegepast;"
-" overeenkomsten met een lage betrouwbaarheid komen in de wachtrij voor "
+"Overeenkomsten met een hoge betrouwbaarheid worden automatisch toegepast; "
+"overeenkomsten met een lage betrouwbaarheid komen in de wachtrij voor "
 "handmatige beoordeling."
 
-#: cps/templates/cwa_settings.html:576
+#: cps/templates/cwa_settings.html:598
 msgid "Run Schedule:"
 msgstr "Uitvoeringsschema:"
 
-#: cps/templates/cwa_settings.html:597
+#: cps/templates/cwa_settings.html:619
 msgid "How often to automatically run the Hardcover ID fetch task"
 msgstr ""
 "Hoe vaak de taak voor het ophalen van Hardcover-ID's automatisch wordt "
 "uitgevoerd"
 
-#: cps/templates/cwa_settings.html:677
+#: cps/templates/cwa_settings.html:699
 msgid "Minimum Confidence Threshold:"
 msgstr "Minimale betrouwbaarheidsdrempel:"
 
-#: cps/templates/cwa_settings.html:687
+#: cps/templates/cwa_settings.html:709
 msgid "Range: 0.50-1.00 (default: 0.85)"
 msgstr "Bereik: 0.50-1.00 (standaard: 0.85)"
 
-#: cps/templates/cwa_settings.html:689
+#: cps/templates/cwa_settings.html:711
 msgid ""
 "Matches with confidence scores above this threshold are automatically "
 "applied. Lower scores are queued for manual review. Higher values = fewer "
 "auto-matches but higher accuracy."
 msgstr ""
 "Overeenkomsten met een betrouwbaarheidsscore boven deze drempel worden "
-"automatisch toegepast. Lagere scores komen in de wachtrij voor handmatige"
-" beoordeling. Hogere waarden betekenen minder automatische "
-"overeenkomsten, maar een hogere nauwkeurigheid."
+"automatisch toegepast. Lagere scores komen in de wachtrij voor handmatige "
+"beoordeling. Hogere waarden betekenen minder automatische overeenkomsten, "
+"maar een hogere nauwkeurigheid."
 
-#: cps/templates/cwa_settings.html:695
+#: cps/templates/cwa_settings.html:717
 msgid "Batch Size:"
 msgstr "Batchgrootte:"
 
-#: cps/templates/cwa_settings.html:705
+#: cps/templates/cwa_settings.html:727
 msgid "Range: 10-200 books per run (default: 50)"
 msgstr "Bereik: 10-200 boeken per uitvoering (default: 50)"
 
-#: cps/templates/cwa_settings.html:707
+#: cps/templates/cwa_settings.html:729
 msgid ""
 "Number of books to process in each scheduled run. Smaller batches reduce API "
 "load; larger batches process your library faster."
 msgstr ""
-"Aantal boeken dat per geplande uitvoering wordt verwerkt. Kleinere "
-"batches verminderen de API-belasting; grotere batches verwerken je "
-"bibliotheek sneller."
+"Aantal boeken dat per geplande uitvoering wordt verwerkt. Kleinere batches "
+"verminderen de API-belasting; grotere batches verwerken je bibliotheek "
+"sneller."
 
-#: cps/templates/cwa_settings.html:713
+#: cps/templates/cwa_settings.html:735
 msgid "Rate Limit Delay (seconds):"
 msgstr "Wachttijd bij snelheidslimiet (seconden):"
 
-#: cps/templates/cwa_settings.html:723
+#: cps/templates/cwa_settings.html:745
 msgid "Range: 0-60 seconds (default: 5.0)"
 msgstr "Bereik: 5-60 seconden (standaard: 5.0)"
 
-#: cps/templates/cwa_settings.html:725
+#: cps/templates/cwa_settings.html:747
 msgid ""
 "Delay between API requests to Hardcover. Prevents rate limiting and protects "
 "your API key. Uses exponential backoff on errors."
 msgstr ""
-"Vertraging tussen API-verzoeken naar Hardcover. Voorkomt "
-"snelheidslimieten en beschermt je API-sleutel. Gebruikt een steeds "
-"langere wachttijd bij fouten."
+"Vertraging tussen API-verzoeken naar Hardcover. Voorkomt snelheidslimieten "
+"en beschermt je API-sleutel. Gebruikt een steeds langere wachttijd bij "
+"fouten."
 
-#: cps/templates/cwa_settings.html:731
+#: cps/templates/cwa_settings.html:753
 msgid ""
 "You can manually trigger the Hardcover auto-fetch task from the Admin panel "
 "at any time. Check the CWA Stats page to see progress and review queued "
@@ -4983,18 +5000,18 @@ msgid ""
 msgstr ""
 "Je kunt de taak voor het automatisch ophalen van Hardcover op elk moment "
 "handmatig starten vanuit systeembeheer. Bekijk de CWA-statistiekenpagina "
-"voor de voortgang en beoordeel overeenkomsten in de wachtrij die "
-"handmatige goedkeuring nodig hebben."
+"voor de voortgang en beoordeel overeenkomsten in de wachtrij die handmatige "
+"goedkeuring nodig hebben."
 
-#: cps/templates/cwa_settings.html:738
+#: cps/templates/cwa_settings.html:760
 msgid "Web UI Settings"
 msgstr "Instellingen van de webinterface"
 
-#: cps/templates/cwa_settings.html:745
+#: cps/templates/cwa_settings.html:767
 msgid "Enable CWA Update Notifications"
 msgstr "Schakel CWA Update Meldingen in"
 
-#: cps/templates/cwa_settings.html:747
+#: cps/templates/cwa_settings.html:769
 msgid ""
 "When active, you will receive notifications in the Web UI when a new version "
 "of CWA is released"
@@ -5002,25 +5019,25 @@ msgstr ""
 "Wanneer actief, ontvang je meldingen in de Web UI wanneer een nieuwe versie "
 "van CWA is uitgebracht"
 
-#: cps/templates/cwa_settings.html:755
+#: cps/templates/cwa_settings.html:777
 msgid "Enable Contribute Translations Notifications"
 msgstr "Schakel Bijdragen Vertalingen Meldingen in"
 
-#: cps/templates/cwa_settings.html:757
+#: cps/templates/cwa_settings.html:779
 msgid ""
 "When disabled, you will no longer receive notifications in the Web UI when "
 "using a language other than English if the translations for your chosen "
 "language are not complete."
 msgstr ""
-"Als dit is uitgeschakeld, ontvang je geen meldingen meer in de "
-"webinterface wanneer je een andere taal dan Engels gebruikt en de "
-"vertalingen voor die taal niet volledig zijn."
+"Als dit is uitgeschakeld, ontvang je geen meldingen meer in de webinterface "
+"wanneer je een andere taal dan Engels gebruikt en de vertalingen voor die "
+"taal niet volledig zijn."
 
-#: cps/templates/cwa_settings.html:765
+#: cps/templates/cwa_settings.html:787
 msgid "Sync Magic Shelves to Kobo"
 msgstr "Magische boekenplanken synchroniseren met Kobo"
 
-#: cps/templates/cwa_settings.html:767
+#: cps/templates/cwa_settings.html:789
 msgid ""
 "When active, your Magic Shelves will be synced to your Kobo device as "
 "collections. Note: You must also enable Kobo Sync in Basic Configuration."
@@ -5029,11 +5046,11 @@ msgstr ""
 "gesynchroniseerd met je Kobo-apparaat. Opmerking: je moet ook Kobo-"
 "synchronisatie inschakelen in de basisconfiguratie."
 
-#: cps/templates/cwa_settings.html:775
+#: cps/templates/cwa_settings.html:797
 msgid "Enable Blurred Backgrounds on Mobile (&lt;768px)"
 msgstr "Schakel Onscherpe Achtergronden in op Mobiel (&lt;768px)"
 
-#: cps/templates/cwa_settings.html:777
+#: cps/templates/cwa_settings.html:799
 msgid ""
 "When active, the blurred cover background effect is also rendered on small "
 "screens. Disable if you notice scrolling or animation lag."
@@ -5042,15 +5059,15 @@ msgstr ""
 "op kleine schermen. Schakel uit als je scroll- of animatie vertraging "
 "opmerkt."
 
-#: cps/templates/cwa_settings.html:782
+#: cps/templates/cwa_settings.html:804
 msgid "Automatic Backup Settings"
 msgstr "Instellingen voor automatische back-ups"
 
-#: cps/templates/cwa_settings.html:789
+#: cps/templates/cwa_settings.html:811
 msgid "Enable CWA Import Auto-Backup"
 msgstr "Schakel CWA Import Auto-Backup in"
 
-#: cps/templates/cwa_settings.html:791
+#: cps/templates/cwa_settings.html:813
 msgid ""
 "When active, a copy of all imported files will be stored in <i>/config/"
 "processed_books/imported</i>"
@@ -5058,11 +5075,11 @@ msgstr ""
 "Wanneer actief, wordt een kopie van alle geïmporteerde bestanden opgeslagen "
 "in <i>/config/processed_books/imported</i>"
 
-#: cps/templates/cwa_settings.html:799
+#: cps/templates/cwa_settings.html:821
 msgid "Enable CWA Conversion Auto-Backup"
 msgstr "Schakel CWA Conversie Auto-Backup in"
 
-#: cps/templates/cwa_settings.html:801
+#: cps/templates/cwa_settings.html:823
 msgid ""
 "When active, the originals of ingested files that undergo conversion will be "
 "stored in /config/processed_books/converted"
@@ -5070,11 +5087,11 @@ msgstr ""
 "Wanneer actief, worden de originelen van opgenomen bestanden die conversie "
 "ondergaan opgeslagen in /config/processed_books/converted"
 
-#: cps/templates/cwa_settings.html:809
+#: cps/templates/cwa_settings.html:831
 msgid "Enable CWA EPUB Fixer Auto-Backup"
 msgstr "Schakel CWA EPUB Reparatie Auto-Backup in"
 
-#: cps/templates/cwa_settings.html:811
+#: cps/templates/cwa_settings.html:833
 msgid ""
 "When active, the originals of EPUBs processed by the CWA Kindle EPUB Fixer "
 "service will be stored in /config/processed_books/fixed_originals"
@@ -5083,11 +5100,11 @@ msgstr ""
 "Reparatie service worden verwerkt opgeslagen in /config/processed_books/"
 "fixed_originals"
 
-#: cps/templates/cwa_settings.html:821
+#: cps/templates/cwa_settings.html:843
 msgid "Enable CWA Auto-Zip Backups"
 msgstr "Schakel CWA Auto-Zip Backups in"
 
-#: cps/templates/cwa_settings.html:823
+#: cps/templates/cwa_settings.html:845
 msgid ""
 "When active, just before midnight each day, the cwa-auto-zipper service will "
 "make zip archives of all the backed up converted, imported and failed files "
@@ -5100,11 +5117,11 @@ msgstr ""
 "processed_books georganiseerd te houden en om schijfruimtegebruik te "
 "minimaliseren."
 
-#: cps/templates/cwa_settings.html:828
+#: cps/templates/cwa_settings.html:850
 msgid "CWA Auto-Conversion Target Format - EPUB by Default"
 msgstr "CWA Auto-Conversie Doelformaat - Standaard EPUB"
 
-#: cps/templates/cwa_settings.html:831
+#: cps/templates/cwa_settings.html:853
 msgid ""
 "When the Auto-Convert feature is active, all ingested books will be "
 "automatically converted to the format chosen here (except those formats "
@@ -5114,11 +5131,11 @@ msgstr ""
 "automatisch geconverteerd worden naar het hier gekozen formaat (behalve de "
 "formaten geselecteerd in de negeerlijst hieronder)"
 
-#: cps/templates/cwa_settings.html:833
+#: cps/templates/cwa_settings.html:855
 msgid "Choose a target format:"
 msgstr "Kies een doelformaat:"
 
-#: cps/templates/cwa_settings.html:845
+#: cps/templates/cwa_settings.html:867
 msgid ""
 "Note: CWA's Metadata Enforcement service can currently only support file in "
 "either EPUB and AZW3 format. Files in other formats will simply be ignored "
@@ -5128,11 +5145,11 @@ msgstr ""
 "alleen bestanden in EPUB- of AZW3-formaat. Bestanden in andere formaten "
 "worden door de service genegeerd."
 
-#: cps/templates/cwa_settings.html:851
+#: cps/templates/cwa_settings.html:873
 msgid "CWA Auto-Convert - Ignored Formats"
 msgstr "CWA Auto-Conversie - Genegeerde Formaten"
 
-#: cps/templates/cwa_settings.html:853
+#: cps/templates/cwa_settings.html:875
 msgid ""
 "The formats selected here will be ignored by CWA's Auto-Conversion feature "
 "when it's active, meaning they will be imported as is."
@@ -5141,36 +5158,36 @@ msgstr ""
 "functie wanneer deze actief is, wat betekent dat ze worden geïmporteerd "
 "zoals ze zijn."
 
-#: cps/templates/cwa_settings.html:878
+#: cps/templates/cwa_settings.html:900
 msgid "CWA Auto-Convert - Retained Formats"
 msgstr "CWA Auto-Conversie - Behouden formaten"
 
-#: cps/templates/cwa_settings.html:880
+#: cps/templates/cwa_settings.html:902
 msgid ""
 "The formats selected here will always be added to the library, even after "
 "they have been converted to the target format. However, if the format is in "
 "the \"CWA Auto-Ingest - Ignored Formats\" list, it will not be imported. "
 "Note that the target format is always retained."
 msgstr ""
-"De hier geselecteerde formaten worden altijd aan de bibliotheek "
-"toegevoegd, ook nadat ze naar het doelformaat zijn geconverteerd. Staat "
-"het formaat echter in de lijst \"CWA Auto-Opname - Genegeerde Formaten\","
-" dan wordt het niet geïmporteerd. Het doelformaat blijft altijd behouden."
+"De hier geselecteerde formaten worden altijd aan de bibliotheek toegevoegd, "
+"ook nadat ze naar het doelformaat zijn geconverteerd. Staat het formaat "
+"echter in de lijst \"CWA Auto-Opname - Genegeerde Formaten\", dan wordt het "
+"niet geïmporteerd. Het doelformaat blijft altijd behouden."
 
-#: cps/templates/cwa_settings.html:907
+#: cps/templates/cwa_settings.html:929
 msgid "CWA Auto-Ingest Automerge"
 msgstr "CWA Auto-Opname Autosamenvoegen"
 
-#: cps/templates/cwa_settings.html:910
+#: cps/templates/cwa_settings.html:932
 msgid "Calibre can detect Duplicate Book Titles on Import and depending on the"
 msgstr ""
 "Calibre kan Dubbele Boektitels detecteren bij Import en afhankelijk van de"
 
-#: cps/templates/cwa_settings.html:910
+#: cps/templates/cwa_settings.html:932
 msgid "automerge"
 msgstr "autosamenvoegen"
 
-#: cps/templates/cwa_settings.html:911
+#: cps/templates/cwa_settings.html:933
 msgid ""
 "setting. It can be set to delete either instance of a duplicated book or "
 "keep both (default)."
@@ -5178,23 +5195,23 @@ msgstr ""
 "instelling. Deze kan ingesteld worden om een van de instanties van een "
 "gedupliceerd boek te verwijderen of beide te behouden (standaard)."
 
-#: cps/templates/cwa_settings.html:929
+#: cps/templates/cwa_settings.html:951
 msgid "Discards duplicate import, keeps library copy"
 msgstr "Verwijdert dubbele import, behoudt bibliotheekexemplaar"
 
-#: cps/templates/cwa_settings.html:933
+#: cps/templates/cwa_settings.html:955
 msgid "Overwrites library copy with newly imported file"
 msgstr "Overschrijft bibliotheekexemplaar met nieuw geïmporteerd bestand"
 
-#: cps/templates/cwa_settings.html:937
+#: cps/templates/cwa_settings.html:959
 msgid "Creates a duplicate record, keeping both copies"
 msgstr "Creëert een dubbel record, behoudt beide exemplaren"
 
-#: cps/templates/cwa_settings.html:943
+#: cps/templates/cwa_settings.html:965
 msgid "CWA Auto-Ingest - Ignored Formats"
 msgstr "CWA Auto-Opname - Genegeerde Formaten"
 
-#: cps/templates/cwa_settings.html:945
+#: cps/templates/cwa_settings.html:967
 msgid ""
 "The formats selected here will be ignored by CWA's Auto-Ingest feature, "
 "meaning files in these formats won't be added to the library by CWA during "
@@ -5204,85 +5221,83 @@ msgstr ""
 "functie, wat betekent dat bestanden in deze formaten niet aan de bibliotheek "
 "worden toegevoegd door CWA tijdens het opnameproces"
 
-#: cps/templates/cwa_settings.html:970
+#: cps/templates/cwa_settings.html:992
 msgid "CWA Duplicate Detection System"
 msgstr "CWA-duplicaatdetectiesysteem"
 
-#: cps/templates/cwa_settings.html:973
+#: cps/templates/cwa_settings.html:995
 msgid ""
 "Enable or disable the duplicate detection system. When disabled, duplicate "
 "scanning will not run and no notifications will be shown."
 msgstr ""
-"Schakel het duplicaatdetectiesysteem in of uit. Als het is uitgeschakeld,"
-" worden er geen duplicaatscans uitgevoerd en verschijnen er geen "
-"meldingen."
+"Schakel het duplicaatdetectiesysteem in of uit. Als het is uitgeschakeld, "
+"worden er geen duplicaatscans uitgevoerd en verschijnen er geen meldingen."
 
-#: cps/templates/cwa_settings.html:978
+#: cps/templates/cwa_settings.html:1000
 msgid "Enable Duplicate Detection"
 msgstr "Duplicaatdetectie inschakelen"
 
-#: cps/templates/cwa_settings.html:982
+#: cps/templates/cwa_settings.html:1004
 msgid "When enabled, CWA will scan for duplicate books after each import"
 msgstr "Als dit is ingeschakeld, zoekt CWA na elke import naar dubbele boeken"
 
-#: cps/templates/cwa_settings.html:990
+#: cps/templates/cwa_settings.html:1012
 msgid "Duplicate Detection Method"
 msgstr "Methode voor duplicaatdetectie"
 
-#: cps/templates/cwa_settings.html:993
+#: cps/templates/cwa_settings.html:1015
 msgid "Hybrid (SQL prefilter + Python validation)"
 msgstr "Hybride (SQL-voorfilter + Python-validatie)"
 
-#: cps/templates/cwa_settings.html:996
+#: cps/templates/cwa_settings.html:1018
 msgid "Python only (slowest, most robust)"
 msgstr "Alleen Python (langzaamst, meest robuust)"
 
-#: cps/templates/cwa_settings.html:999
+#: cps/templates/cwa_settings.html:1021
 msgid "Legacy SQL only (experimental)"
 msgstr "Alleen verouderde SQL (experimenteel)"
 
-#: cps/templates/cwa_settings.html:1005
+#: cps/templates/cwa_settings.html:1027
 msgid ""
 "Hybrid mode uses a fast SQL pre-filter to narrow candidates, then applies "
 "the robust Python logic for final results."
 msgstr ""
-"De hybride modus gebruikt een snel SQL-voorfilter om kandidaten te "
-"beperken en past daarna de robuuste Python-logica toe voor het "
-"eindresultaat."
+"De hybride modus gebruikt een snel SQL-voorfilter om kandidaten te beperken "
+"en past daarna de robuuste Python-logica toe voor het eindresultaat."
 
-#: cps/templates/cwa_settings.html:1014
+#: cps/templates/cwa_settings.html:1036
 msgid "Automatic Duplicate Scanning"
 msgstr "Automatisch scannen op duplicaten"
 
-#: cps/templates/cwa_settings.html:1017
+#: cps/templates/cwa_settings.html:1039
 msgid ""
 "Configure background duplicate scans. These run automatically without "
 "blocking the UI."
 msgstr ""
-"Stel duplicaatscans op de achtergrond in. Deze draaien automatisch zonder"
-" de interface te blokkeren."
+"Stel duplicaatscans op de achtergrond in. Deze draaien automatisch zonder de "
+"interface te blokkeren."
 
-#: cps/templates/cwa_settings.html:1022
+#: cps/templates/cwa_settings.html:1044
 msgid "Enable automatic duplicate scans"
 msgstr "Automatische duplicaatscans inschakelen"
 
-#: cps/templates/cwa_settings.html:1026
+#: cps/templates/cwa_settings.html:1048
 msgid "After import scans"
 msgstr "Scans na import"
 
-#: cps/templates/cwa_settings.html:1029
+#: cps/templates/cwa_settings.html:1051
 msgid "Run after each import (debounced)"
 msgstr "Uitvoeren na elke import (met wachttijd)"
 
-#: cps/templates/cwa_settings.html:1032
+#: cps/templates/cwa_settings.html:1054
 msgid "Manual only"
 msgstr "Alleen handmatig"
 
-#: cps/templates/cwa_settings.html:1038
+#: cps/templates/cwa_settings.html:1060
 msgid "After import debounce (seconds)"
 msgstr "Wachttijd na import (seconden)"
 
-#: cps/templates/cwa_settings.html:1046
+#: cps/templates/cwa_settings.html:1068
 msgid ""
 "Wait this many seconds after the last import before starting a background "
 "scan."
@@ -5290,74 +5305,75 @@ msgstr ""
 "Wacht dit aantal seconden na de laatste import voordat een scan op de "
 "achtergrond start."
 
-#: cps/templates/cwa_settings.html:1051
+#: cps/templates/cwa_settings.html:1073
 msgid "Scheduled scans (cron expression)"
 msgstr "Geplande scans (cron-expressie)"
 
-#: cps/templates/cwa_settings.html:1057
+#: cps/templates/cwa_settings.html:1079
 msgid "Leave blank to disable scheduled scans. Example:"
 msgstr "Laat leeg om geplande scans uit te schakelen. Voorbeeld:"
 
-#: cps/templates/cwa_settings.html:1062
+#: cps/templates/cwa_settings.html:1084
 msgid ""
 "If enabled, after-import scans and cron scans can both run. Use “Manual "
 "only” to disable after-import scans while keeping cron schedules."
 msgstr ""
 "Als dit is ingeschakeld, kunnen zowel scans na import als cron-scans "
-"draaien. Gebruik “Alleen handmatig” om scans na import uit te schakelen "
-"en cron-schema's te behouden."
+"draaien. Gebruik “Alleen handmatig” om scans na import uit te schakelen en "
+"cron-schema's te behouden."
 
-#: cps/templates/cwa_settings.html:1069 cps/templates/duplicates.html:522
+#: cps/templates/cwa_settings.html:1091 cps/templates/duplicates.html:522
 msgid "Next scheduled scan:"
 msgstr "Volgende geplande scan:"
 
-#: cps/templates/cwa_settings.html:1076
+#: cps/templates/cwa_settings.html:1098
 msgid "CWA Duplicate Detection Criteria"
 msgstr "Criteria voor CWA-duplicaatdetectie"
 
-#: cps/templates/cwa_settings.html:1079
+#: cps/templates/cwa_settings.html:1101
 msgid ""
 "Configure which metadata fields are used to determine if books are "
 "duplicates. Books must match ALL selected criteria to be considered "
 "duplicates."
 msgstr ""
-"Stel in welke metagegevensvelden bepalen of boeken duplicaten zijn. "
-"Boeken moeten aan ALLE geselecteerde criteria voldoen om als duplicaat te"
-" gelden."
+"Stel in welke metagegevensvelden bepalen of boeken duplicaten zijn. Boeken "
+"moeten aan ALLE geselecteerde criteria voldoen om als duplicaat te gelden."
 
-#: cps/templates/cwa_settings.html:1086
+#: cps/templates/cwa_settings.html:1108
 msgid "Consider book titles when detecting duplicates"
 msgstr "Houd rekening met boektitels bij het detecteren van duplicaten"
 
-#: cps/templates/cwa_settings.html:1092
+#: cps/templates/cwa_settings.html:1114
 msgid "Consider book authors when detecting duplicates"
 msgstr "Houd rekening met auteurs bij het detecteren van duplicaten"
 
-#: cps/templates/cwa_settings.html:1098
+#: cps/templates/cwa_settings.html:1120
 msgid "Consider book language when detecting duplicates"
-msgstr "Houd rekening met de taal van het boek bij het detecteren van duplicaten"
+msgstr ""
+"Houd rekening met de taal van het boek bij het detecteren van duplicaten"
 
-#: cps/templates/cwa_settings.html:1104
+#: cps/templates/cwa_settings.html:1126
 msgid "Consider book series when detecting duplicates"
 msgstr "Houd rekening met de boekenreeks bij het detecteren van duplicaten"
 
-#: cps/templates/cwa_settings.html:1110
+#: cps/templates/cwa_settings.html:1132
 msgid "Consider book publisher when detecting duplicates"
 msgstr "Houd rekening met de uitgever bij het detecteren van duplicaten"
 
-#: cps/templates/cwa_settings.html:1115
+#: cps/templates/cwa_settings.html:1137
 msgid "Format"
 msgstr "Formaat"
 
-#: cps/templates/cwa_settings.html:1116
+#: cps/templates/cwa_settings.html:1138
 msgid "Consider file format when detecting duplicates"
-msgstr "Houd rekening met het bestandsformaat bij het detecteren van duplicaten"
+msgstr ""
+"Houd rekening met het bestandsformaat bij het detecteren van duplicaten"
 
-#: cps/templates/cwa_settings.html:1122 cps/templates/cwa_settings.html:1208
+#: cps/templates/cwa_settings.html:1144 cps/templates/cwa_settings.html:1230
 msgid "Note:"
 msgstr "Opmerking:"
 
-#: cps/templates/cwa_settings.html:1122
+#: cps/templates/cwa_settings.html:1144
 msgid ""
 "At least one criterion must be selected. Title and Author are recommended as "
 "core criteria."
@@ -5365,11 +5381,11 @@ msgstr ""
 "Er moet minstens één criterium zijn geselecteerd. Titel en auteur worden "
 "aanbevolen als basiscriteria."
 
-#: cps/templates/cwa_settings.html:1128
+#: cps/templates/cwa_settings.html:1150
 msgid "Duplicate Format Priority Ranking"
 msgstr "Prioriteitsvolgorde van duplicaatformaten"
 
-#: cps/templates/cwa_settings.html:1131
+#: cps/templates/cwa_settings.html:1153
 msgid ""
 "Configure which file formats are preferred when using the \"Highest Quality "
 "Format\" auto-resolution strategy. Drag and drop to reorder formats by "
@@ -5379,11 +5395,11 @@ msgstr ""
 "\"Formaat van hoogste kwaliteit\". Sleep om formaten op prioriteit te "
 "ordenen (hoger = beter)."
 
-#: cps/templates/cwa_settings.html:1144
+#: cps/templates/cwa_settings.html:1166
 msgid "Tip:"
 msgstr "Tip:"
 
-#: cps/templates/cwa_settings.html:1144
+#: cps/templates/cwa_settings.html:1166
 msgid ""
 "When resolving duplicates with \"Highest Quality Format\" strategy, books "
 "with higher-ranked formats will be kept. Lower priority formats will be "
@@ -5393,23 +5409,23 @@ msgstr ""
 "kwaliteit\" blijven boeken met hoger gerangschikte formaten behouden. "
 "Formaten met een lagere prioriteit worden verwijderd."
 
-#: cps/templates/cwa_settings.html:1152
+#: cps/templates/cwa_settings.html:1174
 msgid "Duplicate Notifications & Auto-Resolution"
 msgstr "Duplicaatmeldingen en automatisch oplossen"
 
-#: cps/templates/cwa_settings.html:1155
+#: cps/templates/cwa_settings.html:1177
 msgid ""
 "Configure how you are notified about duplicate books and optionally enable "
 "automatic resolution."
 msgstr ""
-"Stel in hoe je meldingen krijgt over dubbele boeken, en schakel optioneel"
-" automatisch oplossen in."
+"Stel in hoe je meldingen krijgt over dubbele boeken, en schakel optioneel "
+"automatisch oplossen in."
 
-#: cps/templates/cwa_settings.html:1160
+#: cps/templates/cwa_settings.html:1182
 msgid "Enable Duplicate Notifications"
 msgstr "Duplicaatmeldingen inschakelen"
 
-#: cps/templates/cwa_settings.html:1162
+#: cps/templates/cwa_settings.html:1184
 msgid ""
 "Show popup notifications when unresolved duplicates are detected. Admins and "
 "users with edit rights will see a badge on the Duplicates sidebar button and "
@@ -5419,91 +5435,91 @@ msgstr ""
 "Beheerders en gebruikers met bewerkrechten zien een badge bij de knop "
 "Duplicaten in de zijbalk en een melding wanneer ze inloggen."
 
-#: cps/templates/cwa_settings.html:1166
+#: cps/templates/cwa_settings.html:1188
 msgid "Enable Automatic Duplicate Resolution"
 msgstr "Automatisch oplossen van duplicaten inschakelen"
 
-#: cps/templates/cwa_settings.html:1169 cps/templates/duplicates.html:593
+#: cps/templates/cwa_settings.html:1191 cps/templates/duplicates.html:593
 msgid "Warning:"
 msgstr "Waarschuwing:"
 
-#: cps/templates/cwa_settings.html:1169
+#: cps/templates/cwa_settings.html:1191
 msgid ""
 "This will automatically delete books based on the strategy below. Original "
 "files will be backed up to"
 msgstr ""
-"Hiermee worden boeken automatisch verwijderd volgens de strategie "
-"hieronder. Originele bestanden worden geback-upt naar"
+"Hiermee worden boeken automatisch verwijderd volgens de strategie hieronder. "
+"Originele bestanden worden geback-upt naar"
 
-#: cps/templates/cwa_settings.html:1173
+#: cps/templates/cwa_settings.html:1195
 msgid "Auto-Resolution Strategy"
 msgstr "Strategie voor automatisch oplossen"
 
-#: cps/templates/cwa_settings.html:1176
+#: cps/templates/cwa_settings.html:1198
 msgid "Keep Newest"
 msgstr "Nieuwste behouden"
 
-#: cps/templates/cwa_settings.html:1176
+#: cps/templates/cwa_settings.html:1198
 msgid "Delete older copies, keep the most recently added book"
 msgstr "Verwijder oudere exemplaren en behoud het laatst toegevoegde boek"
 
-#: cps/templates/cwa_settings.html:1179
+#: cps/templates/cwa_settings.html:1201
 msgid "Keep Oldest"
 msgstr "Oudste behouden"
 
-#: cps/templates/cwa_settings.html:1179
+#: cps/templates/cwa_settings.html:1201
 msgid "Delete newer copies, keep the earliest added"
 msgstr "Verwijder nieuwere exemplaren en behoud het eerst toegevoegde boek"
 
-#: cps/templates/cwa_settings.html:1182
+#: cps/templates/cwa_settings.html:1204
 msgid "Merge Formats"
 msgstr "Formaten samenvoegen"
 
-#: cps/templates/cwa_settings.html:1182
+#: cps/templates/cwa_settings.html:1204
 msgid "Merge formats into the newest book, delete the rest"
 msgstr "Voeg formaten samen in het nieuwste boek en verwijder de rest"
 
-#: cps/templates/cwa_settings.html:1185
+#: cps/templates/cwa_settings.html:1207
 msgid "Keep Highest Quality Format"
 msgstr "Formaat van hoogste kwaliteit behouden"
 
-#: cps/templates/cwa_settings.html:1185
+#: cps/templates/cwa_settings.html:1207
 msgid "Prefer formats based on your Duplicate Format Priority Ranking"
 msgstr ""
 "Geef de voorkeur aan formaten volgens je prioriteitsvolgorde van "
 "duplicaatformaten"
 
-#: cps/templates/cwa_settings.html:1188
+#: cps/templates/cwa_settings.html:1210
 msgid "Keep Most Metadata"
 msgstr "Meeste metadata behouden"
 
-#: cps/templates/cwa_settings.html:1188
+#: cps/templates/cwa_settings.html:1210
 msgid "Keep book with most complete information"
 msgstr "Boek met de meest volledige informatie behouden"
 
-#: cps/templates/cwa_settings.html:1191
+#: cps/templates/cwa_settings.html:1213
 msgid "Keep Largest File Size"
 msgstr "Grootste bestand behouden"
 
-#: cps/templates/cwa_settings.html:1191
+#: cps/templates/cwa_settings.html:1213
 msgid "Keep book with largest total file size"
 msgstr "Behoud het boek met de grootste totale bestandsgrootte"
 
-#: cps/templates/cwa_settings.html:1194
+#: cps/templates/cwa_settings.html:1216
 msgid "Choose which book to keep when duplicates are automatically resolved."
 msgstr ""
 "Kies welk boek behouden blijft wanneer duplicaten automatisch worden "
 "opgelost."
 
-#: cps/templates/cwa_settings.html:1198
+#: cps/templates/cwa_settings.html:1220
 msgid "Rate Limiting"
 msgstr "Snelheidsbeperking"
 
-#: cps/templates/cwa_settings.html:1199
+#: cps/templates/cwa_settings.html:1221
 msgid "Cooldown Period (minutes)"
 msgstr "Afkoelperiode (minuten)"
 
-#: cps/templates/cwa_settings.html:1203
+#: cps/templates/cwa_settings.html:1225
 msgid ""
 "Minimum time between automatic resolutions (0 to disable). Prevents rapid-"
 "fire deletions during batch imports."
@@ -5511,13 +5527,13 @@ msgstr ""
 "Minimale tijd tussen automatische oplossingen (0 om uit te schakelen). "
 "Voorkomt snelle opeenvolgende verwijderingen tijdens batchimports."
 
-#: cps/templates/cwa_settings.html:1208
+#: cps/templates/cwa_settings.html:1230
 msgid ""
 "Auto-resolution runs after duplicate scans detect new duplicates. Dismissed "
 "duplicate groups are never auto-resolved."
 msgstr ""
-"Automatisch oplossen start nadat duplicaatscans nieuwe duplicaten vinden."
-" Genegeerde groepen duplicaten worden nooit automatisch opgelost."
+"Automatisch oplossen start nadat duplicaatscans nieuwe duplicaten vinden. "
+"Genegeerde groepen duplicaten worden nooit automatisch opgelost."
 
 #: cps/templates/cwa_stats.html:66 cps/templates/cwa_stats_system.html:58
 #, python-format
@@ -5714,8 +5730,8 @@ msgid ""
 "Books with matching titles, authors, and languages. Books in different "
 "languages are not considered duplicates."
 msgstr ""
-"Boeken met overeenkomende titels, auteurs en talen. Boeken in "
-"verschillende talen worden niet als duplicaten beschouwd."
+"Boeken met overeenkomende titels, auteurs en talen. Boeken in verschillende "
+"talen worden niet als duplicaten beschouwd."
 
 #: cps/templates/duplicates.html:507
 msgid "Run Full Duplicate Scan"
@@ -5748,16 +5764,16 @@ msgid ""
 "initial baseline."
 msgstr ""
 "CWA gebruikt nu een duplicaatindex zodat controles tijdens imports en "
-"wijzigingen van metagegevens snel blijven. Voordat incrementele scans "
-"kunnen draaien, heeft de index een eerste basis nodig."
+"wijzigingen van metagegevens snel blijven. Voordat incrementele scans kunnen "
+"draaien, heeft de index een eerste basis nodig."
 
 #: cps/templates/duplicates.html:534
 msgid ""
 "Click \"Run Full Duplicate Scan\" to build it. This may take several minutes "
 "on large libraries, and you can keep using CWA while it runs."
 msgstr ""
-"Klik op \"Volledige duplicaatscan uitvoeren\" om die op te bouwen. Dit "
-"kan bij grote bibliotheken enkele minuten duren, en je kunt CWA blijven "
+"Klik op \"Volledige duplicaatscan uitvoeren\" om die op te bouwen. Dit kan "
+"bij grote bibliotheken enkele minuten duren, en je kunt CWA blijven "
 "gebruiken terwijl de scan draait."
 
 #: cps/templates/duplicates.html:541
@@ -5785,8 +5801,8 @@ msgid ""
 "Automatically resolve all duplicate groups by keeping one book and deleting "
 "others based on a strategy."
 msgstr ""
-"Los alle groepen duplicaten automatisch op door één boek te behouden en "
-"de andere te verwijderen volgens een strategie."
+"Los alle groepen duplicaten automatisch op door één boek te behouden en de "
+"andere te verwijderen volgens een strategie."
 
 #: cps/templates/duplicates.html:573
 msgid "Strategy:"
@@ -5807,8 +5823,8 @@ msgstr ""
 #: cps/templates/duplicates.html:577
 msgid "Merge Formats - Merge formats into the newest book, delete the rest"
 msgstr ""
-"Formaten samenvoegen - voeg formaten samen in het nieuwste boek en "
-"verwijder de rest"
+"Formaten samenvoegen - voeg formaten samen in het nieuwste boek en verwijder "
+"de rest"
 
 #: cps/templates/duplicates.html:578
 msgid ""
@@ -6060,9 +6076,9 @@ msgid ""
 "%(count)s book(s) have ambiguous Hardcover matches. Please review each match "
 "and select the correct result, or skip/reject if no good match exists."
 msgstr ""
-"%(count)s boek(en) hebben onduidelijke Hardcover-overeenkomsten. "
-"Beoordeel elke overeenkomst en kies het juiste resultaat, of sla over of "
-"wijs af als er geen goede overeenkomst is."
+"%(count)s boek(en) hebben onduidelijke Hardcover-overeenkomsten. Beoordeel "
+"elke overeenkomst en kies het juiste resultaat, of sla over of wijs af als "
+"er geen goede overeenkomst is."
 
 #: cps/templates/hardcover_review_matches.html:73
 msgid "Pending Matches"
@@ -6074,8 +6090,8 @@ msgid ""
 "confidence matches are applied automatically; these require manual "
 "verification."
 msgstr ""
-"Beoordeel en keur onduidelijke Hardcover-ID-overeenkomsten voor je boeken"
-" goed. Overeenkomsten met een hoge betrouwbaarheid worden automatisch "
+"Beoordeel en keur onduidelijke Hardcover-ID-overeenkomsten voor je boeken "
+"goed. Overeenkomsten met een hoge betrouwbaarheid worden automatisch "
 "toegepast; deze vragen om handmatige controle."
 
 #: cps/templates/hardcover_review_matches.html:81
@@ -6142,8 +6158,8 @@ msgid ""
 "Are you sure you want to reject all matches for this book? This cannot be "
 "undone."
 msgstr ""
-"Weet je zeker dat je alle matches voor dit boek wil afwijzen? Dit kan "
-"niet ongedaan worden gemaakt."
+"Weet je zeker dat je alle matches voor dit boek wil afwijzen? Dit kan niet "
+"ongedaan worden gemaakt."
 
 #: cps/templates/hardcover_review_matches.html:324
 #: cps/templates/hardcover_review_matches.html:333
@@ -6184,8 +6200,8 @@ msgid ""
 "Calibre-Web Automated Instance is unconfigured, please contact your "
 "administrator"
 msgstr ""
-"Deze Calibre-Web Automated-instantie is niet geconfigureerd. Neem contact"
-" op met je beheerder."
+"Deze Calibre-Web Automated-instantie is niet geconfigureerd. Neem contact op "
+"met je beheerder."
 
 #: cps/templates/http_error.html:44
 msgid "Create Issue"
@@ -6282,8 +6298,8 @@ msgstr "CWA-instellingen openen"
 #: cps/templates/kosync_plugin.html:139
 msgid "Download is available after enabling KOReader Sync in CWA Settings."
 msgstr ""
-"Downloaden is beschikbaar nadat je KOReader-synchronisatie hebt "
-"ingeschakeld in de CWA-instellingen."
+"Downloaden is beschikbaar nadat je KOReader-synchronisatie hebt ingeschakeld "
+"in de CWA-instellingen."
 
 #: cps/templates/layout.html:94
 msgid "Home"
@@ -6479,7 +6495,8 @@ msgstr "Systeemsjabloon"
 
 #: cps/templates/magic_shelf_edit.html:332
 msgid "This is a pre-configured template shelf. You can edit it freely."
-msgstr "Dit is een vooraf ingestelde sjabloonplank. Je kunt deze vrij bewerken."
+msgstr ""
+"Dit is een vooraf ingestelde sjabloonplank. Je kunt deze vrij bewerken."
 
 #: cps/templates/magic_shelf_edit.html:399
 msgid "Share with Everyone (Public)"
@@ -6490,9 +6507,8 @@ msgid ""
 "Other users can view this shelf. Users with \"Edit Public Shelves\" "
 "permission can edit/delete it."
 msgstr ""
-"Andere gebruikers kunnen deze boekenplank bekijken. Gebruikers met het "
-"recht \"Openbare boekenplank bewerken\" kunnen deze bewerken of "
-"verwijderen."
+"Andere gebruikers kunnen deze boekenplank bekijken. Gebruikers met het recht "
+"\"Openbare boekenplank bewerken\" kunnen deze bewerken of verwijderen."
 
 #: cps/templates/modal_dialogs.html:6
 msgid "Select Allowed/Denied Tags"
@@ -6823,8 +6839,8 @@ msgid ""
 "Automatically refresh all thumbnails during scheduled maintenance. "
 "Thumbnails are always generated on-demand regardless of this setting."
 msgstr ""
-"Ververs tijdens gepland onderhoud automatisch alle miniaturen. Miniaturen"
-" worden altijd op aanvraag gemaakt, ongeacht deze instelling."
+"Ververs tijdens gepland onderhoud automatisch alle miniaturen. Miniaturen "
+"worden altijd op aanvraag gemaakt, ongeacht deze instelling."
 
 #: cps/templates/schedule_edit.html:34
 msgid "Generate Series Cover Thumbnails"
@@ -7027,9 +7043,9 @@ msgid ""
 "Upcoming sends are persisted and will enqueue as tasks at the scheduled "
 "time. You can cancel a pending send before it runs."
 msgstr ""
-"Aankomende verzendingen blijven bewaard en worden op het geplande "
-"tijdstip als taak in de wachtrij gezet. Je kunt een verzending annuleren "
-"voordat die start."
+"Aankomende verzendingen blijven bewaard en worden op het geplande tijdstip "
+"als taak in de wachtrij gezet. Je kunt een verzending annuleren voordat die "
+"start."
 
 #: cps/templates/tasks.html:55
 msgid "Upcoming scheduled operations"
@@ -7045,8 +7061,7 @@ msgid ""
 "restarts. Cancel to prevent them from triggering."
 msgstr ""
 "Hier geplande uitvoeringen van Bibliotheek converteren en EPUB-reparatie "
-"blijven behouden na een herstart. Annuleer ze om te voorkomen dat ze "
-"starten."
+"blijven behouden na een herstart. Annuleer ze om te voorkomen dat ze starten."
 
 #: cps/templates/tasks.html:88
 msgid ""
@@ -7107,7 +7122,8 @@ msgstr "Gebruik een komma om meerdere adressen te scheiden"
 msgid ""
 "Email address(es) for your eReader devices. Separate multiple addresses with "
 "commas."
-msgstr "E-mailadres(sen) van je eReaders. Scheid meerdere adressen met komma's."
+msgstr ""
+"E-mailadres(sen) van je eReaders. Scheid meerdere adressen met komma's."
 
 #: cps/templates/user_edit.html:228
 msgid "Enable Send-to-eReader Pop-up Modal"
@@ -7119,17 +7135,17 @@ msgid ""
 "enter extra email addresses and only send to a selection of saved addresses "
 "when sending to eReader."
 msgstr ""
-"Schakelt het pop-upvenster Versturen naar eReader in of uit. Daarmee kun "
-"je extra e-mailadressen invoeren en alleen naar een selectie van "
-"opgeslagen adressen sturen."
+"Schakelt het pop-upvenster Versturen naar eReader in of uit. Daarmee kun je "
+"extra e-mailadressen invoeren en alleen naar een selectie van opgeslagen "
+"adressen sturen."
 
 #: cps/templates/user_edit.html:232
 msgid ""
 "When disabled, emails will be sent to all configured eReader addresses "
 "without prompting."
 msgstr ""
-"Als dit is uitgeschakeld, worden e-mails zonder vraag naar alle "
-"ingestelde eReader-adressen gestuurd."
+"Als dit is uitgeschakeld, worden e-mails zonder vraag naar alle ingestelde "
+"eReader-adressen gestuurd."
 
 #: cps/templates/user_edit.html:240
 msgid "Automatically send new books to my eReader(s)"
@@ -7140,8 +7156,8 @@ msgid ""
 "When enabled, newly ingested books will be automatically sent to all "
 "configured eReader email addresses above."
 msgstr ""
-"Als dit is ingeschakeld, worden nieuw opgenomen boeken automatisch naar "
-"alle hierboven ingestelde eReader-adressen gestuurd."
+"Als dit is ingeschakeld, worden nieuw opgenomen boeken automatisch naar alle "
+"hierboven ingestelde eReader-adressen gestuurd."
 
 #: cps/templates/user_edit.html:249
 msgid "Language & Theme Preferences"
@@ -7226,8 +7242,8 @@ msgid ""
 "Reorder the OPDS root catalog by listing entry IDs in the order you want. "
 "Unknown IDs are ignored and missing entries are appended automatically."
 msgstr ""
-"Herschik de OPDS-hoofdcatalogus door item-ID's in de gewenste volgorde te"
-" zetten. Onbekende ID's worden genegeerd en ontbrekende items worden "
+"Herschik de OPDS-hoofdcatalogus door item-ID's in de gewenste volgorde te "
+"zetten. Onbekende ID's worden genegeerd en ontbrekende items worden "
 "automatisch achteraan gezet."
 
 #: cps/templates/user_edit.html:389

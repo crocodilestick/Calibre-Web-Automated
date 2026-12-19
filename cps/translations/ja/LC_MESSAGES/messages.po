@@ -5,13 +5,14 @@
 # FIRST AUTHOR white<space_white@yahoo.com>, 2017.
 msgid ""
 msgstr ""
-"Project-Id-Version:  Calibre-Web Automated\n"
+"Project-Id-Version: Calibre-Web Automated\n"
 "Report-Msgid-Bugs-To: https://github.com/crocodilestick/Calibre-Web-"
 "Automated\n"
-"POT-Creation-Date: 2026-12-14 09:44+0000\n"
+"POT-Creation-Date: 2026-12-19 17:09+0000\n"
 "PO-Revision-Date: 2018-02-07 02:20-0500\n"
 "Last-Translator: subdiox <subdiox@gmail.com>\n"
-"Language-Team: ja <LL@li.org>\n"
+"Language-Team: Japanese <https://hosted.weblate.org/projects/calibre-web-"
+"automated/calibre-web-automated/ja/>\n"
 "Language: ja\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -1438,7 +1439,7 @@ msgstr "メールアドレスの形式が無効です"
 msgid "Password doesn't comply with password validation rules"
 msgstr "パスワードがパスワード検証ルールに準拠していません"
 
-#: cps/helper.py:1071
+#: cps/helper.py:1073
 msgid ""
 "Python module 'advocate' is not installed but is needed for cover uploads"
 msgstr ""
@@ -1446,20 +1447,20 @@ msgstr ""
 "ドに必要です表紙のアップロードに必要なPythonモジュール 'advocate' がインス"
 "トールされていません"
 
-#: cps/helper.py:1076 cps/helper.py:1084
+#: cps/helper.py:1078 cps/helper.py:1086
 #, python-format
 msgid "Cover image exceeds maximum size of %(size)s MB"
 msgstr ""
 
-#: cps/helper.py:1095
+#: cps/helper.py:1097
 msgid "Error Downloading Cover"
 msgstr "表紙のダウンロードに失敗しました"
 
-#: cps/helper.py:1098
+#: cps/helper.py:1100
 msgid "Cover Format Error"
 msgstr "表紙形式エラー"
 
-#: cps/helper.py:1101
+#: cps/helper.py:1103
 msgid ""
 "You are not allowed to access localhost or the local network for cover "
 "uploads"
@@ -1468,72 +1469,72 @@ msgstr ""
 "とは許可されていません表紙アップロードのためにlocalhostやローカルネットワーク"
 "にアクセスすることは許可されていません"
 
-#: cps/helper.py:1117
+#: cps/helper.py:1119
 msgid "Failed to create path for cover"
 msgstr "表紙ファイルの作成に失敗しました"
 
-#: cps/helper.py:1133
+#: cps/helper.py:1135
 msgid "Cover-file is not a valid image file, or could not be stored"
 msgstr "表紙ファイルが有効な画像ファイルでないか、または保存できませんでした"
 
-#: cps/helper.py:1150
+#: cps/helper.py:1152
 msgid "Only jpg/jpeg/png/webp/bmp files are supported as coverfile"
 msgstr "表紙ファイルは jpg/jpeg/png/webp/bmp のみ対応しています"
 
-#: cps/helper.py:1164
+#: cps/helper.py:1166
 msgid "Invalid cover file content"
 msgstr "表紙ファイルの内容が無効です"
 
-#: cps/helper.py:1168
+#: cps/helper.py:1170
 msgid "Only jpg/jpeg files are supported as coverfile"
 msgstr "表紙ファイルは jpg/jpeg のみ対応しています"
 
-#: cps/helper.py:1327 cps/helper.py:1576
+#: cps/helper.py:1329 cps/helper.py:1578
 msgid "Cover"
 msgstr "表紙"
 
-#: cps/helper.py:1344
+#: cps/helper.py:1346
 msgid "UnRar binary file not found"
 msgstr "UnRarのバイナリファイルが見つかりません"
 
-#: cps/helper.py:1355
+#: cps/helper.py:1357
 msgid "Error executing UnRar"
 msgstr "UnRarの実行中にエラーが発生しました"
 
-#: cps/helper.py:1361
+#: cps/helper.py:1363
 #, python-format
 msgid ""
 "Unsupported architecture detected: %(arch)s. CWA is optimized for x86_64 and "
 "aarch64."
 msgstr ""
 
-#: cps/helper.py:1370
+#: cps/helper.py:1372
 msgid "Could not find the specified directory"
 msgstr "指定されたディレクトリが見つかりませんでした"
 
-#: cps/helper.py:1373
+#: cps/helper.py:1375
 msgid "Please specify a directory, not a file"
 msgstr "ファイルではなくディレクトリを指定してください"
 
-#: cps/helper.py:1387
+#: cps/helper.py:1389
 msgid "Calibre binaries not viable"
 msgstr "Calibreバイナリが使用できません"
 
-#: cps/helper.py:1396
+#: cps/helper.py:1398
 #, python-format
 msgid "Missing calibre binaries: %(missing)s"
 msgstr "Calibreバイナリがありません：%(missing)s"
 
-#: cps/helper.py:1398
+#: cps/helper.py:1400
 #, python-format
 msgid "Missing executable permissions: %(missing)s"
 msgstr "実行権限がありません: %(missing)s"
 
-#: cps/helper.py:1403
+#: cps/helper.py:1405
 msgid "Error executing Calibre"
 msgstr "Calibreの実行中にエラーが発生しました"
 
-#: cps/helper.py:1578 cps/templates/admin.html:240
+#: cps/helper.py:1580 cps/templates/admin.html:240
 msgid "Queue all books for metadata backup"
 msgstr "すべての書籍をメタデータバックアップのキューに追加"
 
@@ -1793,7 +1794,7 @@ msgstr "カテゴリセクションを表示"
 
 #: cps/render_template.py:107 cps/templates/book_edit.html:98
 #: cps/templates/book_table.html:107 cps/templates/cwa_settings.html:362
-#: cps/templates/cwa_settings.html:364 cps/templates/cwa_settings.html:1103
+#: cps/templates/cwa_settings.html:364 cps/templates/cwa_settings.html:1125
 #: cps/templates/hardcover_review_matches.html:140
 #: cps/templates/search_form.html:70 cps/web.py:1649 cps/web.py:1661
 msgid "Series"
@@ -3068,7 +3069,7 @@ msgid "Upload Format"
 msgstr "アップロード形式"
 
 #: cps/templates/book_edit.html:90 cps/templates/book_edit.html:371
-#: cps/templates/cwa_settings.html:1091 cps/templates/search_form.html:12
+#: cps/templates/cwa_settings.html:1113 cps/templates/search_form.html:12
 msgid "Author"
 msgstr "著者"
 
@@ -3086,13 +3087,13 @@ msgstr "発売日"
 
 #: cps/templates/book_edit.html:114 cps/templates/book_edit.html:372
 #: cps/templates/cwa_settings.html:348 cps/templates/cwa_settings.html:350
-#: cps/templates/cwa_settings.html:1109 cps/templates/detail.html:781
+#: cps/templates/cwa_settings.html:1131 cps/templates/detail.html:781
 #: cps/templates/hardcover_review_matches.html:148
 #: cps/templates/listenmp3.html:102 cps/templates/search_form.html:16
 msgid "Publisher"
 msgstr "出版社"
 
-#: cps/templates/book_edit.html:118 cps/templates/cwa_settings.html:1097
+#: cps/templates/book_edit.html:118 cps/templates/cwa_settings.html:1119
 #: cps/templates/listenmp3.html:69
 msgid "Language"
 msgstr "言語"
@@ -3267,7 +3268,7 @@ msgstr "タイトルを入力"
 
 #: cps/templates/book_table.html:102 cps/templates/config_view_edit.html:39
 #: cps/templates/cwa_settings.html:327 cps/templates/cwa_settings.html:329
-#: cps/templates/cwa_settings.html:1085 cps/templates/shelf_edit.html:8
+#: cps/templates/cwa_settings.html:1107 cps/templates/shelf_edit.html:8
 #: cps/templates/tasks.html:41 cps/templates/tasks.html:64
 msgid "Title"
 msgstr "タイトル"
@@ -4430,51 +4431,51 @@ msgstr ""
 msgid "Cleanup Schedule:"
 msgstr ""
 
-#: cps/templates/cwa_settings.html:213 cps/templates/cwa_settings.html:582
+#: cps/templates/cwa_settings.html:213 cps/templates/cwa_settings.html:604
 msgid "Frequent Intervals"
 msgstr ""
 
-#: cps/templates/cwa_settings.html:214 cps/templates/cwa_settings.html:583
+#: cps/templates/cwa_settings.html:214 cps/templates/cwa_settings.html:605
 msgid "Every 15 Minutes"
 msgstr ""
 
-#: cps/templates/cwa_settings.html:215 cps/templates/cwa_settings.html:584
+#: cps/templates/cwa_settings.html:215 cps/templates/cwa_settings.html:606
 msgid "Every 30 Minutes"
 msgstr ""
 
-#: cps/templates/cwa_settings.html:216 cps/templates/cwa_settings.html:585
+#: cps/templates/cwa_settings.html:216 cps/templates/cwa_settings.html:607
 msgid "Every Hour"
 msgstr ""
 
-#: cps/templates/cwa_settings.html:217 cps/templates/cwa_settings.html:586
+#: cps/templates/cwa_settings.html:217 cps/templates/cwa_settings.html:608
 msgid "Every 2 Hours"
 msgstr ""
 
-#: cps/templates/cwa_settings.html:218 cps/templates/cwa_settings.html:587
+#: cps/templates/cwa_settings.html:218 cps/templates/cwa_settings.html:609
 msgid "Every 4 Hours"
 msgstr ""
 
-#: cps/templates/cwa_settings.html:219 cps/templates/cwa_settings.html:588
+#: cps/templates/cwa_settings.html:219 cps/templates/cwa_settings.html:610
 msgid "Every 6 Hours"
 msgstr ""
 
-#: cps/templates/cwa_settings.html:220 cps/templates/cwa_settings.html:589
+#: cps/templates/cwa_settings.html:220 cps/templates/cwa_settings.html:611
 msgid "Every 12 Hours"
 msgstr ""
 
-#: cps/templates/cwa_settings.html:222 cps/templates/cwa_settings.html:591
+#: cps/templates/cwa_settings.html:222 cps/templates/cwa_settings.html:613
 msgid "Daily/Weekly/Monthly"
 msgstr ""
 
-#: cps/templates/cwa_settings.html:223 cps/templates/cwa_settings.html:592
+#: cps/templates/cwa_settings.html:223 cps/templates/cwa_settings.html:614
 msgid "Daily at Specific Time"
 msgstr ""
 
-#: cps/templates/cwa_settings.html:224 cps/templates/cwa_settings.html:593
+#: cps/templates/cwa_settings.html:224 cps/templates/cwa_settings.html:615
 msgid "Weekly on Specific Day"
 msgstr ""
 
-#: cps/templates/cwa_settings.html:225 cps/templates/cwa_settings.html:594
+#: cps/templates/cwa_settings.html:225 cps/templates/cwa_settings.html:616
 msgid "Monthly on Specific Day"
 msgstr ""
 
@@ -4482,51 +4483,51 @@ msgstr ""
 msgid "Default: daily at 03:00"
 msgstr ""
 
-#: cps/templates/cwa_settings.html:231 cps/templates/cwa_settings.html:601
+#: cps/templates/cwa_settings.html:231 cps/templates/cwa_settings.html:623
 msgid "Day of Week:"
 msgstr ""
 
-#: cps/templates/cwa_settings.html:235 cps/templates/cwa_settings.html:606
+#: cps/templates/cwa_settings.html:235 cps/templates/cwa_settings.html:628
 msgid "Monday"
 msgstr ""
 
-#: cps/templates/cwa_settings.html:236 cps/templates/cwa_settings.html:607
+#: cps/templates/cwa_settings.html:236 cps/templates/cwa_settings.html:629
 msgid "Tuesday"
 msgstr ""
 
-#: cps/templates/cwa_settings.html:237 cps/templates/cwa_settings.html:608
+#: cps/templates/cwa_settings.html:237 cps/templates/cwa_settings.html:630
 msgid "Wednesday"
 msgstr ""
 
-#: cps/templates/cwa_settings.html:238 cps/templates/cwa_settings.html:609
+#: cps/templates/cwa_settings.html:238 cps/templates/cwa_settings.html:631
 msgid "Thursday"
 msgstr ""
 
-#: cps/templates/cwa_settings.html:239 cps/templates/cwa_settings.html:610
+#: cps/templates/cwa_settings.html:239 cps/templates/cwa_settings.html:632
 msgid "Friday"
 msgstr ""
 
-#: cps/templates/cwa_settings.html:240 cps/templates/cwa_settings.html:611
+#: cps/templates/cwa_settings.html:240 cps/templates/cwa_settings.html:633
 msgid "Saturday"
 msgstr ""
 
-#: cps/templates/cwa_settings.html:241 cps/templates/cwa_settings.html:612
+#: cps/templates/cwa_settings.html:241 cps/templates/cwa_settings.html:634
 msgid "Sunday"
 msgstr ""
 
-#: cps/templates/cwa_settings.html:246 cps/templates/cwa_settings.html:618
+#: cps/templates/cwa_settings.html:246 cps/templates/cwa_settings.html:640
 msgid "Day of Month:"
 msgstr ""
 
-#: cps/templates/cwa_settings.html:254 cps/templates/cwa_settings.html:627
+#: cps/templates/cwa_settings.html:254 cps/templates/cwa_settings.html:649
 msgid "(1-28)"
 msgstr ""
 
-#: cps/templates/cwa_settings.html:258 cps/templates/cwa_settings.html:632
+#: cps/templates/cwa_settings.html:258 cps/templates/cwa_settings.html:654
 msgid "Time of Day:"
 msgstr ""
 
-#: cps/templates/cwa_settings.html:266 cps/templates/cwa_settings.html:641
+#: cps/templates/cwa_settings.html:266 cps/templates/cwa_settings.html:663
 #, python-format
 msgid "(Server timezone: %(tz)s)"
 msgstr ""
@@ -4587,8 +4588,9 @@ msgid "Cover Image"
 msgstr "見つける"
 
 #: cps/templates/cwa_settings.html:398 cps/templates/cwa_settings.html:419
-#: cps/templates/cwa_settings.html:526 cps/templates/cwa_settings.html:731
-#: cps/templates/user_edit.html:389 cps/templates/user_edit.html:480
+#: cps/templates/cwa_settings.html:526 cps/templates/cwa_settings.html:565
+#: cps/templates/cwa_settings.html:753 cps/templates/user_edit.html:389
+#: cps/templates/user_edit.html:480
 msgid "Tip"
 msgstr ""
 
@@ -4702,118 +4704,137 @@ msgstr ""
 msgid "Unchecked providers are disabled globally."
 msgstr ""
 
-#: cps/templates/cwa_settings.html:550
+#: cps/templates/cwa_settings.html:549
+msgid "Amazon Store"
+msgstr ""
+
+#: cps/templates/cwa_settings.html:551
+msgid ""
+"Amazon store used by the Amazon metadata provider. Pick your country to get "
+"titles and descriptions of local editions, like the region setting of "
+"Calibre desktop."
+msgstr ""
+
+#: cps/templates/cwa_settings.html:558
+msgid "Store:"
+msgstr ""
+
+#: cps/templates/cwa_settings.html:565
+msgid "Amazon Japan has its own provider (AmazonJp)."
+msgstr ""
+
+#: cps/templates/cwa_settings.html:572
 #, fuzzy
 msgid "Hardcover Auto-Fetch Settings"
 msgstr "OAuth設定"
 
-#: cps/templates/cwa_settings.html:552
+#: cps/templates/cwa_settings.html:574
 msgid ""
 "Automatically fetch and assign Hardcover IDs to books in your library. "
 "Hardcover IDs enable reading progress sync and annotation sync with "
 "Hardcover.app when using compatible eReaders."
 msgstr ""
 
-#: cps/templates/cwa_settings.html:557
+#: cps/templates/cwa_settings.html:579
 msgid "Hardcover Token Required"
 msgstr ""
 
-#: cps/templates/cwa_settings.html:558
+#: cps/templates/cwa_settings.html:580
 msgid ""
 "To enable Hardcover auto-fetch, you must set a valid HARDCOVER_TOKEN in your "
 "docker-compose environment variables or configure a global token in Basic "
 "Configuration. Without a valid token, this feature will remain disabled."
 msgstr ""
 
-#: cps/templates/cwa_settings.html:569
+#: cps/templates/cwa_settings.html:591
 #, fuzzy
 msgid "Enable Hardcover Auto-Fetch"
 msgstr "Koboの同期を有効にする"
 
-#: cps/templates/cwa_settings.html:571
+#: cps/templates/cwa_settings.html:593
 msgid ""
 "Automatically search Hardcover for books without Hardcover IDs. High-"
 "confidence matches are applied automatically; low-confidence matches are "
 "queued for manual review."
 msgstr ""
 
-#: cps/templates/cwa_settings.html:576
+#: cps/templates/cwa_settings.html:598
 msgid "Run Schedule:"
 msgstr ""
 
-#: cps/templates/cwa_settings.html:597
+#: cps/templates/cwa_settings.html:619
 msgid "How often to automatically run the Hardcover ID fetch task"
 msgstr ""
 
-#: cps/templates/cwa_settings.html:677
+#: cps/templates/cwa_settings.html:699
 msgid "Minimum Confidence Threshold:"
 msgstr ""
 
-#: cps/templates/cwa_settings.html:687
+#: cps/templates/cwa_settings.html:709
 msgid "Range: 0.50-1.00 (default: 0.85)"
 msgstr ""
 
-#: cps/templates/cwa_settings.html:689
+#: cps/templates/cwa_settings.html:711
 msgid ""
 "Matches with confidence scores above this threshold are automatically "
 "applied. Lower scores are queued for manual review. Higher values = fewer "
 "auto-matches but higher accuracy."
 msgstr ""
 
-#: cps/templates/cwa_settings.html:695
+#: cps/templates/cwa_settings.html:717
 msgid "Batch Size:"
 msgstr ""
 
-#: cps/templates/cwa_settings.html:705
+#: cps/templates/cwa_settings.html:727
 msgid "Range: 10-200 books per run (default: 50)"
 msgstr ""
 
-#: cps/templates/cwa_settings.html:707
+#: cps/templates/cwa_settings.html:729
 msgid ""
 "Number of books to process in each scheduled run. Smaller batches reduce API "
 "load; larger batches process your library faster."
 msgstr ""
 
-#: cps/templates/cwa_settings.html:713
+#: cps/templates/cwa_settings.html:735
 msgid "Rate Limit Delay (seconds):"
 msgstr ""
 
-#: cps/templates/cwa_settings.html:723
+#: cps/templates/cwa_settings.html:745
 msgid "Range: 0-60 seconds (default: 5.0)"
 msgstr ""
 
-#: cps/templates/cwa_settings.html:725
+#: cps/templates/cwa_settings.html:747
 msgid ""
 "Delay between API requests to Hardcover. Prevents rate limiting and protects "
 "your API key. Uses exponential backoff on errors."
 msgstr ""
 
-#: cps/templates/cwa_settings.html:731
+#: cps/templates/cwa_settings.html:753
 msgid ""
 "You can manually trigger the Hardcover auto-fetch task from the Admin panel "
 "at any time. Check the CWA Stats page to see progress and review queued "
 "matches that need manual approval."
 msgstr ""
 
-#: cps/templates/cwa_settings.html:738
+#: cps/templates/cwa_settings.html:760
 msgid "Web UI Settings"
 msgstr "Web UI設定"
 
-#: cps/templates/cwa_settings.html:745
+#: cps/templates/cwa_settings.html:767
 msgid "Enable CWA Update Notifications"
 msgstr "CWA更新通知を有効にする"
 
-#: cps/templates/cwa_settings.html:747
+#: cps/templates/cwa_settings.html:769
 msgid ""
 "When active, you will receive notifications in the Web UI when a new version "
 "of CWA is released"
 msgstr "有効時、CWAの新バージョンがリリースされるとWeb UIで通知を受け取ります"
 
-#: cps/templates/cwa_settings.html:755
+#: cps/templates/cwa_settings.html:777
 msgid "Enable Contribute Translations Notifications"
 msgstr "翻訳貢献通知を有効にする"
 
-#: cps/templates/cwa_settings.html:757
+#: cps/templates/cwa_settings.html:779
 msgid ""
 "When disabled, you will no longer receive notifications in the Web UI when "
 "using a language other than English if the translations for your chosen "
@@ -4822,22 +4843,22 @@ msgstr ""
 "無効時、英語以外の言語を使用していて翻訳が完了していない場合、Web UIで通知を"
 "受け取らなくなります。"
 
-#: cps/templates/cwa_settings.html:765
+#: cps/templates/cwa_settings.html:787
 #, fuzzy
 msgid "Sync Magic Shelves to Kobo"
 msgstr "選択した本棚をKoboと同期"
 
-#: cps/templates/cwa_settings.html:767
+#: cps/templates/cwa_settings.html:789
 msgid ""
 "When active, your Magic Shelves will be synced to your Kobo device as "
 "collections. Note: You must also enable Kobo Sync in Basic Configuration."
 msgstr ""
 
-#: cps/templates/cwa_settings.html:775
+#: cps/templates/cwa_settings.html:797
 msgid "Enable Blurred Backgrounds on Mobile (&lt;768px)"
 msgstr "モバイルでぼかし背景を有効にする（&lt;768px）"
 
-#: cps/templates/cwa_settings.html:777
+#: cps/templates/cwa_settings.html:799
 msgid ""
 "When active, the blurred cover background effect is also rendered on small "
 "screens. Disable if you notice scrolling or animation lag."
@@ -4845,15 +4866,15 @@ msgstr ""
 "有効時、ぼかしカバー背景効果が小さな画面でも表示されます。スクロールやアニ"
 "メーションの遅延が発生する場合は無効にしてください。"
 
-#: cps/templates/cwa_settings.html:782
+#: cps/templates/cwa_settings.html:804
 msgid "Automatic Backup Settings"
 msgstr "自動バックアップ設定"
 
-#: cps/templates/cwa_settings.html:789
+#: cps/templates/cwa_settings.html:811
 msgid "Enable CWA Import Auto-Backup"
 msgstr "CWAインポート自動バックアップを有効にする"
 
-#: cps/templates/cwa_settings.html:791
+#: cps/templates/cwa_settings.html:813
 msgid ""
 "When active, a copy of all imported files will be stored in <i>/config/"
 "processed_books/imported</i>"
@@ -4861,11 +4882,11 @@ msgstr ""
 "有効時、インポートされたすべてのファイルのコピーが<i>/config/processed_books/"
 "imported</i>に保存されます"
 
-#: cps/templates/cwa_settings.html:799
+#: cps/templates/cwa_settings.html:821
 msgid "Enable CWA Conversion Auto-Backup"
 msgstr "CWA変換自動バックアップを有効にする"
 
-#: cps/templates/cwa_settings.html:801
+#: cps/templates/cwa_settings.html:823
 msgid ""
 "When active, the originals of ingested files that undergo conversion will be "
 "stored in /config/processed_books/converted"
@@ -4873,11 +4894,11 @@ msgstr ""
 "有効時、変換される取り込みファイルの元ファイルが/config/processed_books/"
 "convertedに保存されます"
 
-#: cps/templates/cwa_settings.html:809
+#: cps/templates/cwa_settings.html:831
 msgid "Enable CWA EPUB Fixer Auto-Backup"
 msgstr "CWA EPUB修正自動バックアップを有効にする"
 
-#: cps/templates/cwa_settings.html:811
+#: cps/templates/cwa_settings.html:833
 msgid ""
 "When active, the originals of EPUBs processed by the CWA Kindle EPUB Fixer "
 "service will be stored in /config/processed_books/fixed_originals"
@@ -4885,11 +4906,11 @@ msgstr ""
 "有効時、CWA Kindle EPUB修正サービスで処理されるEPUBの元ファイルが/config/"
 "processed_books/fixed_originalsに保存されます"
 
-#: cps/templates/cwa_settings.html:821
+#: cps/templates/cwa_settings.html:843
 msgid "Enable CWA Auto-Zip Backups"
 msgstr "CWA自動Zipバックアップを有効にする"
 
-#: cps/templates/cwa_settings.html:823
+#: cps/templates/cwa_settings.html:845
 msgid ""
 "When active, just before midnight each day, the cwa-auto-zipper service will "
 "make zip archives of all the backed up converted, imported and failed files "
@@ -4901,11 +4922,11 @@ msgstr ""
 "config/processed_booksのサブディレクトリを整理し、ディスク容量の使用を最小限"
 "に抑えるためです。"
 
-#: cps/templates/cwa_settings.html:828
+#: cps/templates/cwa_settings.html:850
 msgid "CWA Auto-Conversion Target Format - EPUB by Default"
 msgstr "CWA自動変換ターゲット形式 - デフォルトはEPUB"
 
-#: cps/templates/cwa_settings.html:831
+#: cps/templates/cwa_settings.html:853
 msgid ""
 "When the Auto-Convert feature is active, all ingested books will be "
 "automatically converted to the format chosen here (except those formats "
@@ -4914,11 +4935,11 @@ msgstr ""
 "自動変換機能が有効な場合、すべての取り込まれた書籍がここで選択した形式に自動"
 "的に変換されます（以下の無視リストで選択した形式を除く）"
 
-#: cps/templates/cwa_settings.html:833
+#: cps/templates/cwa_settings.html:855
 msgid "Choose a target format:"
 msgstr "変換先の形式を選択："
 
-#: cps/templates/cwa_settings.html:845
+#: cps/templates/cwa_settings.html:867
 msgid ""
 "Note: CWA's Metadata Enforcement service can currently only support file in "
 "either EPUB and AZW3 format. Files in other formats will simply be ignored "
@@ -4927,11 +4948,11 @@ msgstr ""
 "注意：CWAのメタデータ適用サービスは現在、EPUBとAZW3形式のファイルのみをサポー"
 "トしています。その他の形式のファイルはサービスによって無視されます"
 
-#: cps/templates/cwa_settings.html:851
+#: cps/templates/cwa_settings.html:873
 msgid "CWA Auto-Convert - Ignored Formats"
 msgstr "CWA自動変換 - 無視する形式"
 
-#: cps/templates/cwa_settings.html:853
+#: cps/templates/cwa_settings.html:875
 msgid ""
 "The formats selected here will be ignored by CWA's Auto-Conversion feature "
 "when it's active, meaning they will be imported as is."
@@ -4939,11 +4960,11 @@ msgstr ""
 "ここで選択した形式は、自動変換機能が有効な場合にCWAの自動変換機能によって無視"
 "され、そのままインポートされます。"
 
-#: cps/templates/cwa_settings.html:878
+#: cps/templates/cwa_settings.html:900
 msgid "CWA Auto-Convert - Retained Formats"
 msgstr ""
 
-#: cps/templates/cwa_settings.html:880
+#: cps/templates/cwa_settings.html:902
 msgid ""
 "The formats selected here will always be added to the library, even after "
 "they have been converted to the target format. However, if the format is in "
@@ -4951,41 +4972,41 @@ msgid ""
 "Note that the target format is always retained."
 msgstr ""
 
-#: cps/templates/cwa_settings.html:907
+#: cps/templates/cwa_settings.html:929
 msgid "CWA Auto-Ingest Automerge"
 msgstr ""
 
-#: cps/templates/cwa_settings.html:910
+#: cps/templates/cwa_settings.html:932
 msgid "Calibre can detect Duplicate Book Titles on Import and depending on the"
 msgstr ""
 
-#: cps/templates/cwa_settings.html:910
+#: cps/templates/cwa_settings.html:932
 msgid "automerge"
 msgstr ""
 
-#: cps/templates/cwa_settings.html:911
+#: cps/templates/cwa_settings.html:933
 msgid ""
 "setting. It can be set to delete either instance of a duplicated book or "
 "keep both (default)."
 msgstr ""
 
-#: cps/templates/cwa_settings.html:929
+#: cps/templates/cwa_settings.html:951
 msgid "Discards duplicate import, keeps library copy"
 msgstr ""
 
-#: cps/templates/cwa_settings.html:933
+#: cps/templates/cwa_settings.html:955
 msgid "Overwrites library copy with newly imported file"
 msgstr ""
 
-#: cps/templates/cwa_settings.html:937
+#: cps/templates/cwa_settings.html:959
 msgid "Creates a duplicate record, keeping both copies"
 msgstr ""
 
-#: cps/templates/cwa_settings.html:943
+#: cps/templates/cwa_settings.html:965
 msgid "CWA Auto-Ingest - Ignored Formats"
 msgstr "CWA自動取り込み - 無視する形式"
 
-#: cps/templates/cwa_settings.html:945
+#: cps/templates/cwa_settings.html:967
 msgid ""
 "The formats selected here will be ignored by CWA's Auto-Ingest feature, "
 "meaning files in these formats won't be added to the library by CWA during "
@@ -4994,283 +5015,283 @@ msgstr ""
 "ここで選択した形式はCWAの自動取り込み機能によって無視され、取り込みプロセス中"
 "にこれらの形式のファイルはCWAによってライブラリに追加されません"
 
-#: cps/templates/cwa_settings.html:970
+#: cps/templates/cwa_settings.html:992
 msgid "CWA Duplicate Detection System"
 msgstr ""
 
-#: cps/templates/cwa_settings.html:973
+#: cps/templates/cwa_settings.html:995
 msgid ""
 "Enable or disable the duplicate detection system. When disabled, duplicate "
 "scanning will not run and no notifications will be shown."
 msgstr ""
 
-#: cps/templates/cwa_settings.html:978
+#: cps/templates/cwa_settings.html:1000
 msgid "Enable Duplicate Detection"
 msgstr ""
 
-#: cps/templates/cwa_settings.html:982
+#: cps/templates/cwa_settings.html:1004
 msgid "When enabled, CWA will scan for duplicate books after each import"
 msgstr ""
 
-#: cps/templates/cwa_settings.html:990
+#: cps/templates/cwa_settings.html:1012
 msgid "Duplicate Detection Method"
 msgstr ""
 
-#: cps/templates/cwa_settings.html:993
+#: cps/templates/cwa_settings.html:1015
 msgid "Hybrid (SQL prefilter + Python validation)"
 msgstr ""
 
-#: cps/templates/cwa_settings.html:996
+#: cps/templates/cwa_settings.html:1018
 msgid "Python only (slowest, most robust)"
 msgstr ""
 
-#: cps/templates/cwa_settings.html:999
+#: cps/templates/cwa_settings.html:1021
 msgid "Legacy SQL only (experimental)"
 msgstr ""
 
-#: cps/templates/cwa_settings.html:1005
+#: cps/templates/cwa_settings.html:1027
 msgid ""
 "Hybrid mode uses a fast SQL pre-filter to narrow candidates, then applies "
 "the robust Python logic for final results."
 msgstr ""
 
-#: cps/templates/cwa_settings.html:1014
+#: cps/templates/cwa_settings.html:1036
 msgid "Automatic Duplicate Scanning"
 msgstr ""
 
-#: cps/templates/cwa_settings.html:1017
+#: cps/templates/cwa_settings.html:1039
 msgid ""
 "Configure background duplicate scans. These run automatically without "
 "blocking the UI."
 msgstr ""
 
-#: cps/templates/cwa_settings.html:1022
+#: cps/templates/cwa_settings.html:1044
 msgid "Enable automatic duplicate scans"
 msgstr ""
 
-#: cps/templates/cwa_settings.html:1026
+#: cps/templates/cwa_settings.html:1048
 msgid "After import scans"
 msgstr ""
 
-#: cps/templates/cwa_settings.html:1029
+#: cps/templates/cwa_settings.html:1051
 msgid "Run after each import (debounced)"
 msgstr ""
 
-#: cps/templates/cwa_settings.html:1032
+#: cps/templates/cwa_settings.html:1054
 msgid "Manual only"
 msgstr ""
 
-#: cps/templates/cwa_settings.html:1038
+#: cps/templates/cwa_settings.html:1060
 msgid "After import debounce (seconds)"
 msgstr ""
 
-#: cps/templates/cwa_settings.html:1046
+#: cps/templates/cwa_settings.html:1068
 msgid ""
 "Wait this many seconds after the last import before starting a background "
 "scan."
 msgstr ""
 
-#: cps/templates/cwa_settings.html:1051
+#: cps/templates/cwa_settings.html:1073
 msgid "Scheduled scans (cron expression)"
 msgstr ""
 
-#: cps/templates/cwa_settings.html:1057
+#: cps/templates/cwa_settings.html:1079
 msgid "Leave blank to disable scheduled scans. Example:"
 msgstr ""
 
-#: cps/templates/cwa_settings.html:1062
+#: cps/templates/cwa_settings.html:1084
 msgid ""
 "If enabled, after-import scans and cron scans can both run. Use “Manual "
 "only” to disable after-import scans while keeping cron schedules."
 msgstr ""
 
-#: cps/templates/cwa_settings.html:1069 cps/templates/duplicates.html:522
+#: cps/templates/cwa_settings.html:1091 cps/templates/duplicates.html:522
 msgid "Next scheduled scan:"
 msgstr ""
 
-#: cps/templates/cwa_settings.html:1076
+#: cps/templates/cwa_settings.html:1098
 msgid "CWA Duplicate Detection Criteria"
 msgstr ""
 
-#: cps/templates/cwa_settings.html:1079
+#: cps/templates/cwa_settings.html:1101
 msgid ""
 "Configure which metadata fields are used to determine if books are "
 "duplicates. Books must match ALL selected criteria to be considered "
 "duplicates."
 msgstr ""
 
-#: cps/templates/cwa_settings.html:1086
+#: cps/templates/cwa_settings.html:1108
 msgid "Consider book titles when detecting duplicates"
 msgstr ""
 
-#: cps/templates/cwa_settings.html:1092
+#: cps/templates/cwa_settings.html:1114
 msgid "Consider book authors when detecting duplicates"
 msgstr ""
 
-#: cps/templates/cwa_settings.html:1098
+#: cps/templates/cwa_settings.html:1120
 msgid "Consider book language when detecting duplicates"
 msgstr ""
 
-#: cps/templates/cwa_settings.html:1104
+#: cps/templates/cwa_settings.html:1126
 msgid "Consider book series when detecting duplicates"
 msgstr ""
 
-#: cps/templates/cwa_settings.html:1110
+#: cps/templates/cwa_settings.html:1132
 msgid "Consider book publisher when detecting duplicates"
 msgstr ""
 
-#: cps/templates/cwa_settings.html:1115
+#: cps/templates/cwa_settings.html:1137
 #, fuzzy
 msgid "Format"
 msgstr "アップロード形式"
 
-#: cps/templates/cwa_settings.html:1116
+#: cps/templates/cwa_settings.html:1138
 msgid "Consider file format when detecting duplicates"
 msgstr ""
 
-#: cps/templates/cwa_settings.html:1122 cps/templates/cwa_settings.html:1208
+#: cps/templates/cwa_settings.html:1144 cps/templates/cwa_settings.html:1230
 msgid "Note:"
 msgstr ""
 
-#: cps/templates/cwa_settings.html:1122
+#: cps/templates/cwa_settings.html:1144
 msgid ""
 "At least one criterion must be selected. Title and Author are recommended as "
 "core criteria."
 msgstr ""
 
-#: cps/templates/cwa_settings.html:1128
+#: cps/templates/cwa_settings.html:1150
 msgid "Duplicate Format Priority Ranking"
 msgstr ""
 
-#: cps/templates/cwa_settings.html:1131
+#: cps/templates/cwa_settings.html:1153
 msgid ""
 "Configure which file formats are preferred when using the \"Highest Quality "
 "Format\" auto-resolution strategy. Drag and drop to reorder formats by "
 "priority (higher = better)."
 msgstr ""
 
-#: cps/templates/cwa_settings.html:1144
+#: cps/templates/cwa_settings.html:1166
 msgid "Tip:"
 msgstr ""
 
-#: cps/templates/cwa_settings.html:1144
+#: cps/templates/cwa_settings.html:1166
 msgid ""
 "When resolving duplicates with \"Highest Quality Format\" strategy, books "
 "with higher-ranked formats will be kept. Lower priority formats will be "
 "deleted."
 msgstr ""
 
-#: cps/templates/cwa_settings.html:1152
+#: cps/templates/cwa_settings.html:1174
 msgid "Duplicate Notifications & Auto-Resolution"
 msgstr ""
 
-#: cps/templates/cwa_settings.html:1155
+#: cps/templates/cwa_settings.html:1177
 msgid ""
 "Configure how you are notified about duplicate books and optionally enable "
 "automatic resolution."
 msgstr ""
 
-#: cps/templates/cwa_settings.html:1160
+#: cps/templates/cwa_settings.html:1182
 #, fuzzy
 msgid "Enable Duplicate Notifications"
 msgstr "誰でも登録可能にする"
 
-#: cps/templates/cwa_settings.html:1162
+#: cps/templates/cwa_settings.html:1184
 msgid ""
 "Show popup notifications when unresolved duplicates are detected. Admins and "
 "users with edit rights will see a badge on the Duplicates sidebar button and "
 "a notification popup when they login."
 msgstr ""
 
-#: cps/templates/cwa_settings.html:1166
+#: cps/templates/cwa_settings.html:1188
 #, fuzzy
 msgid "Enable Automatic Duplicate Resolution"
 msgstr "誰でも登録可能にする"
 
-#: cps/templates/cwa_settings.html:1169 cps/templates/duplicates.html:593
+#: cps/templates/cwa_settings.html:1191 cps/templates/duplicates.html:593
 msgid "Warning:"
 msgstr ""
 
-#: cps/templates/cwa_settings.html:1169
+#: cps/templates/cwa_settings.html:1191
 msgid ""
 "This will automatically delete books based on the strategy below. Original "
 "files will be backed up to"
 msgstr ""
 
-#: cps/templates/cwa_settings.html:1173
+#: cps/templates/cwa_settings.html:1195
 msgid "Auto-Resolution Strategy"
 msgstr ""
 
-#: cps/templates/cwa_settings.html:1176
+#: cps/templates/cwa_settings.html:1198
 msgid "Keep Newest"
 msgstr ""
 
-#: cps/templates/cwa_settings.html:1176
+#: cps/templates/cwa_settings.html:1198
 msgid "Delete older copies, keep the most recently added book"
 msgstr ""
 
-#: cps/templates/cwa_settings.html:1179
+#: cps/templates/cwa_settings.html:1201
 msgid "Keep Oldest"
 msgstr ""
 
-#: cps/templates/cwa_settings.html:1179
+#: cps/templates/cwa_settings.html:1201
 msgid "Delete newer copies, keep the earliest added"
 msgstr ""
 
-#: cps/templates/cwa_settings.html:1182
+#: cps/templates/cwa_settings.html:1204
 #, fuzzy
 msgid "Merge Formats"
 msgstr "削除する形式:"
 
-#: cps/templates/cwa_settings.html:1182
+#: cps/templates/cwa_settings.html:1204
 msgid "Merge formats into the newest book, delete the rest"
 msgstr ""
 
-#: cps/templates/cwa_settings.html:1185
+#: cps/templates/cwa_settings.html:1207
 msgid "Keep Highest Quality Format"
 msgstr ""
 
-#: cps/templates/cwa_settings.html:1185
+#: cps/templates/cwa_settings.html:1207
 msgid "Prefer formats based on your Duplicate Format Priority Ranking"
 msgstr ""
 
-#: cps/templates/cwa_settings.html:1188
+#: cps/templates/cwa_settings.html:1210
 #, fuzzy
 msgid "Keep Most Metadata"
 msgstr "メタデータを取得"
 
-#: cps/templates/cwa_settings.html:1188
+#: cps/templates/cwa_settings.html:1210
 msgid "Keep book with most complete information"
 msgstr ""
 
-#: cps/templates/cwa_settings.html:1191
+#: cps/templates/cwa_settings.html:1213
 msgid "Keep Largest File Size"
 msgstr ""
 
-#: cps/templates/cwa_settings.html:1191
+#: cps/templates/cwa_settings.html:1213
 msgid "Keep book with largest total file size"
 msgstr ""
 
-#: cps/templates/cwa_settings.html:1194
+#: cps/templates/cwa_settings.html:1216
 msgid "Choose which book to keep when duplicates are automatically resolved."
 msgstr ""
 
-#: cps/templates/cwa_settings.html:1198
+#: cps/templates/cwa_settings.html:1220
 #, fuzzy
 msgid "Rate Limiting"
 msgstr "評価"
 
-#: cps/templates/cwa_settings.html:1199
+#: cps/templates/cwa_settings.html:1221
 msgid "Cooldown Period (minutes)"
 msgstr ""
 
-#: cps/templates/cwa_settings.html:1203
+#: cps/templates/cwa_settings.html:1225
 msgid ""
 "Minimum time between automatic resolutions (0 to disable). Prevents rapid-"
 "fire deletions during batch imports."
 msgstr ""
 
-#: cps/templates/cwa_settings.html:1208
+#: cps/templates/cwa_settings.html:1230
 msgid ""
 "Auto-resolution runs after duplicate scans detect new duplicates. Dismissed "
 "duplicate groups are never auto-resolved."

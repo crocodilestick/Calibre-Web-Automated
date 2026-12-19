@@ -85,7 +85,7 @@ msgstr "Ошибка при загрузке очереди проверок: %(
 
 #: cps/admin.py:384
 msgid "Hardcover ID applied successfully"
-msgstr "Идентификатор Hardcover успешно применён"
+msgstr "Идентификатор Hardcover ID успешно применен"
 
 #: cps/admin.py:401
 #, python-format
@@ -204,7 +204,7 @@ msgstr "Не указана допустимая локаль"
 
 #: cps/admin.py:851
 msgid "No Valid Book Language Given"
-msgstr "Не указан допустимый язык книги"
+msgstr "Не указан допустимый язык книг"
 
 #: cps/admin.py:853 cps/editbooks.py:596
 msgid "Parameter not found"
@@ -1378,12 +1378,12 @@ msgstr "Это письмо было отправлено через Calibre-Web
 #: cps/helper.py:129
 #, python-format
 msgid "Conversion timed out for book id: %(book)d"
-msgstr "Истекло время ожидания конвертации книги с ID: %(book)d"
+msgstr "Превышено время конвертации книги с id %(book)d"
 
 #: cps/helper.py:131
 #, python-format
 msgid "Conversion failed for book id: %(book)d"
-msgstr "Не удалось конвертировать книгу с ID: %(book)d"
+msgstr "Не удалось конвертировать книгу с id %(book)d"
 
 #: cps/helper.py:139
 msgid "Calibre-Web Automated Test Email"
@@ -1829,7 +1829,7 @@ msgstr "Книги с наивысшим рейтингом"
 
 #: cps/render_template.py:93 cps/templates/user_table.html:162
 msgid "Show Top Rated Books"
-msgstr "Показать книги с самым высоким рейтингом"
+msgstr "Показать книги с наивысшим рейтингом"
 
 #: cps/render_template.py:94 cps/web.py:851
 msgid "Read Books"
@@ -2055,7 +2055,7 @@ msgstr "Редактировать полку"
 
 #: cps/shelf.py:272
 msgid "Error deleting Shelf"
-msgstr "Ошибка при удалении полки"
+msgstr "Ошибка удаления полки"
 
 #: cps/shelf.py:274
 msgid "Shelf successfully deleted"
@@ -2524,7 +2524,7 @@ msgstr "Автоматическое получение ID Hardcover"
 
 #: cps/tasks/auto_send.py:34
 msgid "Preparing to send to eReader..."
-msgstr "Подготовка к отправке на устройство чтения..."
+msgstr "Подготовка к отправке на eReader..."
 
 #: cps/tasks/auto_send.py:56
 msgid "Checking available formats..."
@@ -2710,7 +2710,7 @@ msgstr "Имя пользователя"
 #: cps/templates/admin.html:15 cps/templates/register.html:14
 #: cps/templates/user_edit.html:193 cps/templates/user_table.html:135
 msgid "Email"
-msgstr "Электронная почта"
+msgstr "Email"
 
 #: cps/templates/admin.html:16
 msgid "Send to eReader Email"
@@ -3077,7 +3077,7 @@ msgstr "Удалить форматы:"
 
 #: cps/templates/book_edit.html:25
 msgid "Convert book format:"
-msgstr "Конвертировать книгу в другой формат:"
+msgstr "Конвертировать формат книги:"
 
 #: cps/templates/book_edit.html:30
 msgid "Convert from:"
@@ -3665,7 +3665,7 @@ msgstr "Включить журнал доступа"
 
 #: cps/templates/config_edit.html:157
 msgid "Location and name of access logfile (access.log for no entry)"
-msgstr "Расположение и имя журнала доступа (access.log — имя по умолчанию)"
+msgstr "Расположение и имя файла журнала доступа (access.log по умолчанию)"
 
 #: cps/templates/config_edit.html:163
 msgid "Feature Configuration"
@@ -4023,7 +4023,7 @@ msgstr ""
 
 #: cps/templates/config_edit.html:470
 msgid "OAuth Client Id"
-msgstr "ID клиента OAuth"
+msgstr "Идентификатор клиента OAuth"
 
 #: cps/templates/config_edit.html:474
 msgid "OAuth Client Secret"
@@ -4195,7 +4195,7 @@ msgstr "Требовать специальные символы"
 
 #: cps/templates/config_view_edit.html:36
 msgid "View Configuration"
-msgstr "Настройки отображения"
+msgstr "Конфигурация просмотра"
 
 #: cps/templates/config_view_edit.html:41
 msgid "The title displayed in the browser tab and navbar."
@@ -4254,7 +4254,7 @@ msgstr ""
 
 #: cps/templates/config_view_edit.html:77
 msgid "Link Read/Unread Status to Calibre Column"
-msgstr "Связать статус прочитано/не прочитано со столбцом Calibre"
+msgstr "Привязать статус прочитано/не прочитано к столбцу Calibre"
 
 #: cps/templates/config_view_edit.html:84
 msgid "Sync read/unread status with a Calibre boolean custom column."
@@ -4305,7 +4305,7 @@ msgstr "Пользователь-администратор"
 
 #: cps/templates/config_view_edit.html:119 cps/templates/user_edit.html:411
 msgid "Allow Downloads"
-msgstr "Разрешить скачивание"
+msgstr "Разрешить загрузки"
 
 #: cps/templates/config_view_edit.html:124 cps/templates/user_edit.html:416
 msgid "Allow eBook Viewer"
@@ -4313,7 +4313,7 @@ msgstr "Разрешить просмотр электронных книг"
 
 #: cps/templates/config_view_edit.html:130 cps/templates/user_edit.html:422
 msgid "Allow Uploads"
-msgstr "Разрешить загрузку"
+msgstr "Разрешить загрузки"
 
 #: cps/templates/config_view_edit.html:136 cps/templates/user_edit.html:428
 msgid "Allow Edit"
@@ -4353,7 +4353,7 @@ msgstr "Фильтр языка книг по умолчанию для новы
 
 #: cps/templates/config_view_edit.html:180
 msgid "Default Visibilities for New Users"
-msgstr "Настройки видимости по умолчанию для новых пользователей"
+msgstr "Видимости по умолчанию для новых пользователей"
 
 #: cps/templates/config_view_edit.html:181
 msgid "Choose which sidebar sections are visible by default for new users."
@@ -4477,7 +4477,7 @@ msgstr ""
 
 #: cps/templates/cwa_settings.html:167
 msgid "Enable CWA Kindle EPUB Fixer"
-msgstr "Включить исправление EPUB для Kindle в CWA"
+msgstr "Включить исправление EPUB для Kindle"
 
 #: cps/templates/cwa_settings.html:169
 msgid ""
@@ -4488,12 +4488,12 @@ msgid ""
 "devices and have experienced issues with \n"
 "        file rejections or formatting problems."
 msgstr ""
-"При включении этой функции кодировка и другие атрибуты всех EPUB-файлов, "
-"обрабатываемых CWA, будут проверяться и исправляться для обеспечения "
-"максимальной совместимости с сервисом Amazon «Отправить на Kindle». Эта "
-"функция особенно полезна пользователям, которые часто отправляют "
-"EPUB-файлы на Kindle и сталкиваются с отказом файлов или проблемами "
-"форматирования."
+"Когда функция активна, кодировка и другие атрибуты всех EPUB-файлов, "
+"обрабатываемых CWA, будут проверяться и исправляться для максимальной\n"
+"        совместимости с сервисом Amazon Send-to-Kindle. Это особенно "
+"полезно тем, кто часто отправляет EPUB-файлы на устройства Kindle и "
+"сталкивался с\n"
+"        отклонением файлов или проблемами форматирования."
 
 #: cps/templates/cwa_settings.html:174
 msgid ""
@@ -4545,7 +4545,7 @@ msgstr ""
 
 #: cps/templates/cwa_settings.html:202
 msgid "Enable Archived Book Cleanup"
-msgstr "Включить очистку архивированных книг"
+msgstr "Включить очистку архивных книг"
 
 #: cps/templates/cwa_settings.html:204
 msgid ""
@@ -4797,7 +4797,7 @@ msgstr ""
 
 #: cps/templates/cwa_settings.html:454
 msgid "Stale temp age (minutes):"
-msgstr "Возраст устаревших временных файлов (минуты):"
+msgstr "Возраст временных файлов (минуты):"
 
 #: cps/templates/cwa_settings.html:467
 msgid "Range: 0-10080 minutes (default: 120)"
@@ -4864,7 +4864,7 @@ msgstr "Неотмеченные поставщики отключены гло�
 
 #: cps/templates/cwa_settings.html:550
 msgid "Hardcover Auto-Fetch Settings"
-msgstr "Настройки автоматического получения данных из Hardcover"
+msgstr "Настройки автозагрузки Hardcover"
 
 #: cps/templates/cwa_settings.html:552
 msgid ""
@@ -4893,7 +4893,7 @@ msgstr ""
 
 #: cps/templates/cwa_settings.html:569
 msgid "Enable Hardcover Auto-Fetch"
-msgstr "Включить автоматическое получение данных из Hardcover"
+msgstr "Включить автозагрузку Hardcover"
 
 #: cps/templates/cwa_settings.html:571
 msgid ""
@@ -4938,7 +4938,7 @@ msgstr "Размер пакета:"
 
 #: cps/templates/cwa_settings.html:705
 msgid "Range: 10-200 books per run (default: 50)"
-msgstr "Диапазон: 10–200 книг за один запуск (по умолчанию: 50)"
+msgstr "Диапазон: 10–200 книг за запуск (по умолчанию: 50)"
 
 #: cps/templates/cwa_settings.html:707
 msgid ""
@@ -4982,7 +4982,7 @@ msgstr "Настройки веб-интерфейса"
 
 #: cps/templates/cwa_settings.html:745
 msgid "Enable CWA Update Notifications"
-msgstr "Включить уведомления об обновлениях CWA"
+msgstr "Включить уведомления о обновлениях CWA"
 
 #: cps/templates/cwa_settings.html:747
 msgid ""
@@ -5008,7 +5008,7 @@ msgstr ""
 
 #: cps/templates/cwa_settings.html:765
 msgid "Sync Magic Shelves to Kobo"
-msgstr "Синхронизировать «Волшебные полки» с Kobo"
+msgstr "Синхронизировать волшебные полки с Kobo"
 
 #: cps/templates/cwa_settings.html:767
 msgid ""
@@ -5049,7 +5049,7 @@ msgstr ""
 
 #: cps/templates/cwa_settings.html:799
 msgid "Enable CWA Conversion Auto-Backup"
-msgstr "Включить автоматическое резервное копирование конверсий CWA"
+msgstr "Включить автоматическое резервное копирование конвертаций CWA"
 
 #: cps/templates/cwa_settings.html:801
 msgid ""
@@ -5095,7 +5095,7 @@ msgstr ""
 
 #: cps/templates/cwa_settings.html:828
 msgid "CWA Auto-Conversion Target Format - EPUB by Default"
-msgstr "Целевой формат автоматической конверсии CWA — по умолчанию EPUB"
+msgstr "Целевой формат автоматической конвертации CWA — по умолчанию EPUB"
 
 #: cps/templates/cwa_settings.html:831
 msgid ""
@@ -5103,9 +5103,9 @@ msgid ""
 "automatically converted to the format chosen here (except those formats "
 "selected in the ignore list below)"
 msgstr ""
-"Когда функция автоматической конверсии активна, все импортированные книги "
-"будут автоматически конвертированы в выбранный здесь формат (за исключением "
-"форматов, указанных в списке игнорируемых ниже)."
+"Когда функция автоматической конвертации активна, все импортированные "
+"книги будут автоматически конвертированы в выбранный здесь формат (за "
+"исключением форматов, указанных в списке игнорируемых ниже)."
 
 #: cps/templates/cwa_settings.html:833
 msgid "Choose a target format:"
@@ -5117,16 +5117,13 @@ msgid ""
 "either EPUB and AZW3 format. Files in other formats will simply be ignored "
 "by the service"
 msgstr ""
-"Примечание: сервис контроля метаданных CWA в настоящее время поддерживает"
-" только файлы в форматах EPUB и AZW3. Файлы в других форматах будут "
-"проигнорированы."
+"ПРИМЕЧАНИЕ: Сервис проверки метаданных CWA в настоящее время поддерживает"
+" только файлы форматов EPUB и AZW3. Файлы в других форматах будут просто "
+"игнорироваться сервисом."
 
 #: cps/templates/cwa_settings.html:851
 msgid "CWA Auto-Convert - Ignored Formats"
-msgstr ""
-"Форматы, выбранные здесь, будут игнорироваться функцией автоматической "
-"крнвертации CWA при её активации, то есть они будут импортированы без "
-"изменений."
+msgstr "Автоматическая конвертация CWA — игнорируемые форматы"
 
 #: cps/templates/cwa_settings.html:853
 msgid ""
@@ -5134,12 +5131,11 @@ msgid ""
 "when it's active, meaning they will be imported as is."
 msgstr ""
 "Форматы, выбранные здесь, будут игнорироваться функцией автоматической "
-"конверсии CWA при её активации, то есть они будут импортированы без "
-"изменений."
+"конвертации CWA, то есть их исходные файлы останутся без изменений."
 
 #: cps/templates/cwa_settings.html:878
 msgid "CWA Auto-Convert - Retained Formats"
-msgstr "Автоконвертация CWA — сохраняемые форматы"
+msgstr "Автоматическая конвертация CWA — сохраняемые форматы"
 
 #: cps/templates/cwa_settings.html:880
 msgid ""
@@ -5155,7 +5151,7 @@ msgstr ""
 
 #: cps/templates/cwa_settings.html:907
 msgid "CWA Auto-Ingest Automerge"
-msgstr "Автослияние автоматического импорта CWA"
+msgstr "Автоматическая обработка дубликатов при импорте CWA"
 
 #: cps/templates/cwa_settings.html:910
 msgid "Calibre can detect Duplicate Book Titles on Import and depending on the"
@@ -5177,7 +5173,7 @@ msgstr ""
 
 #: cps/templates/cwa_settings.html:929
 msgid "Discards duplicate import, keeps library copy"
-msgstr "Отбрасывает дублирующий импорт, сохраняет копию в библиотеке"
+msgstr "Оставляет копию в библиотеке, новый файл не добавляет"
 
 #: cps/templates/cwa_settings.html:933
 msgid "Overwrites library copy with newly imported file"
@@ -5185,7 +5181,7 @@ msgstr "Перезаписывает копию в библиотеке новы
 
 #: cps/templates/cwa_settings.html:937
 msgid "Creates a duplicate record, keeping both copies"
-msgstr "Создает дубликат записи, сохраняя обе копии"
+msgstr "Создаёт дубликат записи, сохраняя обе копии"
 
 #: cps/templates/cwa_settings.html:943
 msgid "CWA Auto-Ingest - Ignored Formats"
@@ -5203,7 +5199,7 @@ msgstr ""
 
 #: cps/templates/cwa_settings.html:970
 msgid "CWA Duplicate Detection System"
-msgstr "Система обнаружения дубликатов CWA"
+msgstr "Система поиска дубликатов CWA"
 
 #: cps/templates/cwa_settings.html:973
 msgid ""
@@ -5216,7 +5212,7 @@ msgstr ""
 
 #: cps/templates/cwa_settings.html:978
 msgid "Enable Duplicate Detection"
-msgstr "Включить обнаружение дубликатов"
+msgstr "Включить поиск дубликатов"
 
 #: cps/templates/cwa_settings.html:982
 msgid "When enabled, CWA will scan for duplicate books after each import"
@@ -5251,7 +5247,7 @@ msgstr ""
 
 #: cps/templates/cwa_settings.html:1014
 msgid "Automatic Duplicate Scanning"
-msgstr "Автоматическая проверка на дубликаты"
+msgstr "Автоматическое сканирование дубликатов"
 
 #: cps/templates/cwa_settings.html:1017
 msgid ""
@@ -5312,7 +5308,7 @@ msgstr "Следующее запланированное сканировани
 
 #: cps/templates/cwa_settings.html:1076
 msgid "CWA Duplicate Detection Criteria"
-msgstr "Критерии обнаружения дубликатов CWA"
+msgstr "Критерии поиска дубликатов CWA"
 
 #: cps/templates/cwa_settings.html:1079
 msgid ""
@@ -5473,7 +5469,7 @@ msgstr "Предпочитать форматы в соответствии с �
 
 #: cps/templates/cwa_settings.html:1188
 msgid "Keep Most Metadata"
-msgstr "Сохранить максимум метаданных"
+msgstr "Оставить книгу с наиболее полными данными"
 
 #: cps/templates/cwa_settings.html:1188
 msgid "Keep book with most complete information"
@@ -6180,7 +6176,7 @@ msgstr "Экземпляр Calibre-Web Automated не настроен. Обра
 
 #: cps/templates/http_error.html:44
 msgid "Create Issue"
-msgstr "Создать обращение"
+msgstr "Создать issue"
 
 #: cps/templates/http_error.html:51
 msgid "Return to Home"
@@ -6316,7 +6312,7 @@ msgstr "Открыть дубликаты"
 
 #: cps/templates/layout.html:242
 msgid "Contribute here!"
-msgstr "Внести свой вклад"
+msgstr "Внести вклад можно здесь!"
 
 #: cps/templates/layout.html:285
 msgid "Please do not refresh the page"
@@ -6364,7 +6360,7 @@ msgstr "В вашей библиотеке есть неразрешённые �
 
 #: cps/templates/layout.html:453
 msgid "Duplicate Groups Found"
-msgstr "Найдены группы дубликатов"
+msgstr "Найдены дубликаты групп"
 
 #: cps/templates/layout.html:461
 msgid "Remind Me Later"
@@ -6372,7 +6368,7 @@ msgstr "Напомнить позже"
 
 #: cps/templates/layout.html:464
 msgid "View & Resolve Duplicates"
-msgstr "Просмотреть и разрешить дубликаты"
+msgstr "Просмотр и удаление дубликатов"
 
 #: cps/templates/list.html:25 cps/templates/list.html:27
 msgid "Filter by initial"
@@ -6387,9 +6383,8 @@ msgid "Read"
 msgstr "Прочитано"
 
 #: cps/templates/login.html:11
-#, fuzzy
 msgid "Sign in to your library"
-msgstr "Серий в библиотеке"
+msgstr "Вход в библиотеку"
 
 #: cps/templates/login.html:34
 msgid "Show Password"
@@ -6404,26 +6399,22 @@ msgid "Forgot Password?"
 msgstr "Забыли пароль?"
 
 #: cps/templates/login.html:56
-#, fuzzy
 msgid "or"
-msgstr "Порт"
+msgstr "или"
 
 #: cps/templates/login.html:63
 msgid "Log in with SSO"
 msgstr "Войти через SSO"
 
 #: cps/templates/login.html:72
-#, fuzzy
 msgid "Login with GitHub"
-msgstr "Не удалось войти через GitHub."
+msgstr "Войти через GitHub"
 
 #: cps/templates/login.html:83
-#, fuzzy
 msgid "Login with Google"
-msgstr "Не удалось войти через Google."
+msgstr "Войти через Google"
 
 #: cps/templates/login.html:90
-#, fuzzy
 msgid "Log in with Magic Link"
 msgstr "Войти по волшебной ссылке"
 
@@ -6448,7 +6439,7 @@ msgstr "Журнал Calibre-Web: "
 
 #: cps/templates/logviewer.html:8
 msgid "Stream output, can't be displayed"
-msgstr "Потоковый вывод невозможно отобразить"
+msgstr "Потоковый вывод, не может быть отображен"
 
 #: cps/templates/logviewer.html:12
 msgid "Show Access Log: "
@@ -6474,7 +6465,7 @@ msgstr ""
 
 #: cps/templates/magic_shelf_edit.html:399
 msgid "Share with Everyone (Public)"
-msgstr "Поделиться со всеми (публично)"
+msgstr "Поделиться со всеми"
 
 #: cps/templates/magic_shelf_edit.html:402
 msgid ""
@@ -6513,11 +6504,11 @@ msgstr "Добавить ограничение просмотра"
 
 #: cps/templates/modal_dialogs.html:50
 msgid "This book format will be permanently erased from database"
-msgstr "Этот формат книги будет навсегда удалён из базы данных"
+msgstr "Этот формат книги будет окончательно удалён из базы данных"
 
 #: cps/templates/modal_dialogs.html:51
 msgid "This book will be permanently erased from database"
-msgstr "Эта книга будет навсегда удалена из базы данных"
+msgstr "Эта книга будет окончательно удалена из базы данных"
 
 #: cps/templates/modal_dialogs.html:52
 msgid "and hard disk"
@@ -6792,15 +6783,15 @@ msgstr "Выберите имя пользователя"
 
 #: cps/templates/register.html:15
 msgid "Your Email"
-msgstr "Ваш адрес электронной почты"
+msgstr "Ваш Email"
 
 #: cps/templates/remote_login.html:5
 msgid "Magic Link - Authorise New Device"
-msgstr "Магическая ссылка — авторизация нового устройства"
+msgstr "Волшебная ссылка - авторизация нового устройства"
 
 #: cps/templates/remote_login.html:7
 msgid "On another device, login and visit:"
-msgstr "На другом устройстве войдите в систему и откройте:"
+msgstr "На другом устройстве войдите и посетите:"
 
 #: cps/templates/remote_login.html:17
 msgid "Once verified, you will automatically be logged in on this device."
@@ -7086,7 +7077,7 @@ msgstr "Сбросить пароль пользователя"
 
 #: cps/templates/user_edit.html:212
 msgid "eReader Configuration"
-msgstr "Настройки устройства чтения"
+msgstr "конфигурация eReader-а"
 
 #: cps/templates/user_edit.html:215
 msgid "Send to eReader Email Address"
@@ -7311,7 +7302,7 @@ msgstr "Системные полки по умолчанию:"
 
 #: cps/templates/user_edit.html:515
 msgid "Public Shelves:"
-msgstr "Общедоступные полки:"
+msgstr "Публичные полки:"
 
 #: cps/templates/user_edit.html:540
 #, python-format
@@ -7341,7 +7332,7 @@ msgstr "Выбрать..."
 
 #: cps/templates/user_table.html:124
 msgid "Remove Selections"
-msgstr "Снять выделение"
+msgstr "Удалить выделение"
 
 #: cps/templates/user_table.html:131
 msgid "Edit User"
@@ -7353,15 +7344,15 @@ msgstr "Введите имя пользователя"
 
 #: cps/templates/user_table.html:135
 msgid "Enter Email"
-msgstr "Введите адрес электронной почты"
+msgstr "Введите Email"
 
 #: cps/templates/user_table.html:136
 msgid "Enter eReader Email"
-msgstr "Введите адрес электронной почты устройства чтения"
+msgstr "Введите Email eReader"
 
 #: cps/templates/user_table.html:136
 msgid "eReader Email"
-msgstr "Адрес электронной почты устройства чтения"
+msgstr "Адрес электронной почты eReader"
 
 #: cps/templates/user_table.html:137
 msgid "Enter eReader Email Subject"

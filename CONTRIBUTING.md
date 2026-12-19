@@ -10,7 +10,7 @@ Thanks for helping. This page says where each kind of contribution goes, so it r
 | Suggest a feature | [Discussions, Ideas](https://github.com/crocodilestick/Calibre-Web-Automated/discussions/categories/ideas) |
 | Report a bug | [Bug report form](https://github.com/crocodilestick/Calibre-Web-Automated/issues/new/choose) |
 | Fix a bug or build a feature | A pull request (read below first) |
-| Translate | See [Translations](#translations) |
+| Translate | [Hosted Weblate](https://hosted.weblate.org/projects/calibre-web-automated/) |
 | Chat | [Discord](https://discord.gg/EjgSeek94R) |
 
 ## Reporting a bug
@@ -32,14 +32,18 @@ Start in [Ideas](https://github.com/crocodilestick/Calibre-Web-Automated/discuss
 - **Link the issue** with `Fixes #123` in the description.
 - **Test on a running container** built from your branch, and say how you tested.
 - **Screenshots** for any UI change, before and after.
-- **No translation changes** in code PRs. Translation files are regenerated automatically.
+- **No translation changes** in code PRs. Translations go through Weblate.
 - **AI-assisted code is fine** as long as you have read, understood and tested every line. Tick the box in the PR template.
 - **The web UI is being rebuilt.** Large changes to the current templates and CSS are unlikely to be merged; small fixes are welcome.
 - Keep the PR up to date with `main`. PRs waiting on the author for a long time are marked stale and closed; you can always reopen.
 
 ## Translations
 
-Translation files live in `cps/translations/<language>/LC_MESSAGES/messages.po`. Until hosted translation is set up, open **one PR per language** that changes only that language's `messages.po` and nothing else. This section will link the web translation editor once it is live.
+Translations are managed on **[Hosted Weblate](https://hosted.weblate.org/projects/calibre-web-automated/)**. Sign in, pick your language and translate in the browser; Weblate checks placeholders for you and sends the work to this repository as a pull request.
+
+[![Translation status](https://hosted.weblate.org/widget/calibre-web-automated/svg-badge.svg)](https://hosted.weblate.org/projects/calibre-web-automated/)
+
+Please don't open pull requests that edit `messages.po` files directly; they conflict with Weblate and are closed automatically with a link back here. Missing your language? Use "Start new translation" on Weblate.
 
 ## What to expect
 

@@ -2366,7 +2366,10 @@ def login_post():
     else:
         # Use request.remote_addr (already corrected by ProxyFix) instead of raw header
         ip_address = request.remote_addr
-        if form.get('forgot', "") == 'forgot':
+        # A browser or password manager can press Enter with the password filled in and land
+        # on the Forgot button, which reset the password and locked people out (#1710). Only an
+        # empty password field asks for a reset; with a password typed this is a login.
+        if form.get('forgot', "") == 'forgot' and not form.get('password', ""):
             if user is not None and user.name != "Guest":
                 ret, __ = reset_password(user.id)
                 if ret == 1:

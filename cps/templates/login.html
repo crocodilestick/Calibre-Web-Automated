@@ -44,7 +44,7 @@
           <span>{{ _('Remember Me') }}</span>
         </label>
         {% if config.config_login_type == 0 and mail %}
-        <button type="submit" name="forgot" value="forgot" class="cwa-link-button">{{ _('Forgot Password?') }}</button>
+        <button type="submit" name="forgot" value="forgot" class="cwa-link-button" id="forgot-password">{{ _('Forgot Password?') }}</button>
         {% endif %}
       </div>
 
@@ -116,6 +116,13 @@
 {% endblock %}
 {% block js %}
 <script>
+  (function () {
+    // A real click on "Forgot Password?" means a reset: the server only resets when the
+    // password field is empty, so clear it first (#1710).
+    var forgot = document.getElementById('forgot-password');
+    var pw = document.getElementById('password');
+    if (forgot && pw) { forgot.addEventListener('click', function () { pw.value = ''; }); }
+  })();
   (function () {
     var toggle = document.getElementById('password-toggle');
     var field = document.getElementById('password');

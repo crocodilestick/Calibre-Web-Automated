@@ -409,7 +409,7 @@ msgstr "Le filtre objet de l'utilisateur LDAP a une parenthèse non gérée"
 msgid "LDAP Member User Filter needs to Have One \"%s\" Format Identifier"
 msgstr ""
 "Le filtre utilisateur des membres LDAP doit avoir un identificateur de "
-"format \"%s\\ »"
+"format \"%s\\ »"
 
 #: cps/admin.py:1651
 msgid "LDAP Member User Filter Has Unmatched Parenthesis"
@@ -502,7 +502,7 @@ msgstr ""
 
 #: cps/admin.py:1969
 msgid "Oops! Please configure the SMTP mail settings."
-msgstr "Oups ! Veuillez configurer les paramètres de messagerie SMTP."
+msgstr "Oups ! Veuillez configurer les paramètres de messagerie SMTP."
 
 #: cps/admin.py:1980
 msgid "Logfile viewer"
@@ -2922,7 +2922,7 @@ msgstr "Port externe"
 
 #: cps/templates/admin.html:123
 msgid "Not set — reverse proxy detected"
-msgstr "Non défini - proxy inversé détecté "
+msgstr "Non défini — reverse proxy détecté"
 
 #: cps/templates/admin.html:134 cps/templates/config_view_edit.html:45
 msgid "Books per Page"
@@ -3863,8 +3863,8 @@ msgid ""
 "A reverse proxy was detected. Leave blank unless you need to override the "
 "port for direct access."
 msgstr ""
-"Un proxy inversé a été détecté. Laissez ce champ vide, sauf si vous devez"
-" modifier le port pour un accès direct."
+"Un reverse proxy a été détecté. Laissez ce champ vide, sauf si vous devez"
+" forcer un override sur le port pour un accès direct."
 
 #: cps/templates/config_edit.html:217
 msgid "Sync Kobo read progress to Hardcover (Requires API key per user)"
@@ -4066,7 +4066,7 @@ msgstr "Filtre utilisateur des membres LDAP"
 
 #: cps/templates/config_edit.html:392
 msgid "Important:"
-msgstr "Important :"
+msgstr "Important :"
 
 #: cps/templates/config_edit.html:392
 msgid ""
@@ -5547,7 +5547,7 @@ msgstr ""
 
 #: cps/templates/cwa_settings.html:1144
 msgid "Tip:"
-msgstr "Astuce :"
+msgstr "Astuce :"
 
 #: cps/templates/cwa_settings.html:1144
 msgid ""
@@ -6615,7 +6615,7 @@ msgstr ""
 
 #: cps/templates/login.html:109
 msgid "Continue as guest"
-msgstr "Continuer comme invité"
+msgstr "Continuer en tant qu’invité"
 
 #: cps/templates/logviewer.html:6
 msgid "Show Calibre-Web Log: "

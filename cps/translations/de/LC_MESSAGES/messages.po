@@ -696,7 +696,7 @@ msgid ""
 "endpoint."
 msgstr ""
 "Verbindung fehlgeschlagen: Ungültiges JSON in der Antwort. Dies ist "
-"möglicherweise kein OIDC."
+"möglicherweise kein OIDC"
 
 #: cps/admin.py:2907
 #, python-format
@@ -1568,7 +1568,7 @@ msgstr "Bitte keine Datei sondern einen Ordner angeben"
 
 #: cps/helper.py:1387
 msgid "Calibre binaries not viable"
-msgstr "Calibre‑Binärdateien nicht verwendbar"
+msgstr "Die Calibre Programmdaten sind nicht verwendbar."
 
 #: cps/helper.py:1396
 #, python-format
@@ -1802,9 +1802,9 @@ msgid ""
 "Duplicate scanning needs a one-time full scan before fast duplicate checks "
 "can run after imports and metadata changes. "
 msgstr ""
-"Die Duplikat‑Erkennung benötigt einmalig einen vollständigen Scan, bevor "
-"nach Importen und Metadatenänderungen schnelle Duplikatprüfungen "
-"ausgeführt werden können. "
+"Die Duplikatsuche benötigt einen einmaligen vollständigen Scan, bevor "
+"nach Importen und Metadatenänderungen schnelle Duplikatprüfungen laufen "
+"können."
 
 #: cps/render_template.py:74
 msgid "Books"
@@ -2127,7 +2127,7 @@ msgstr "Aufgaben"
 
 #: cps/tasks_status.py:54
 msgid "Waiting"
-msgstr "Warte"
+msgstr "Warte..."
 
 #: cps/tasks_status.py:56
 msgid "Failed"
@@ -2841,7 +2841,7 @@ msgstr "Externer Port"
 
 #: cps/templates/admin.html:123
 msgid "Not set — reverse proxy detected"
-msgstr ""
+msgstr "Nicht gesetzt - Reverse Proxy erkannt"
 
 #: cps/templates/admin.html:134 cps/templates/config_view_edit.html:45
 msgid "Books per Page"
@@ -3279,7 +3279,7 @@ msgstr "Lade..."
 
 #: cps/templates/book_edit.html:312
 msgid "Apply"
-msgstr "Übernehmen"
+msgstr "Anwenden"
 
 #: cps/templates/book_edit.html:369
 msgid "Search error!"
@@ -3747,7 +3747,7 @@ msgstr "Synchronisation mit Kobo aktivieren"
 
 #: cps/templates/config_edit.html:208
 msgid "Proxy unknown requests to Kobo Store"
-msgstr "Unbekannte Anfragen an den Kobo‑Store weiterleiten"
+msgstr "unbekannte Anfragen an den Kobo Store weiterleiten"
 
 #: cps/templates/config_edit.html:211
 msgid "Server External Port (for port forwarded API calls)"
@@ -3758,6 +3758,8 @@ msgid ""
 "A reverse proxy was detected. Leave blank unless you need to override the "
 "port for direct access."
 msgstr ""
+"Ein Reverse Proxy wurde erkannt. Leerlassen, außer der Port soll für "
+"direkten Zugriff überschrieben werden."
 
 #: cps/templates/config_edit.html:217
 msgid "Sync Kobo read progress to Hardcover (Requires API key per user)"
@@ -5034,7 +5036,7 @@ msgid ""
 "of CWA is released"
 msgstr ""
 "Wenn aktiv, erscheint in der Web-Benutzeroberfläche eine "
-"Benachrichtigung, sobald eine neue Version von CWA veröffentlicht wird"
+"Benachrichtigung, sobald eine neue Version von CWA veröffentlicht wird."
 
 #: cps/templates/cwa_settings.html:755
 msgid "Enable Contribute Translations Notifications"
@@ -5159,7 +5161,7 @@ msgid ""
 msgstr ""
 "Hinweis: Der Metadatenerzwingungsdienst von CWA unterstützt derzeit nur "
 "Dateien im EPUB- oder AZW3-Format. Dateien in anderen Formaten werden vom"
-" Dienst einfach ignoriert"
+" Dienst einfach ignoriert."
 
 #: cps/templates/cwa_settings.html:851
 msgid "CWA Auto-Convert - Ignored Formats"
@@ -5258,7 +5260,7 @@ msgstr "Duplikaterkennung aktivieren"
 
 #: cps/templates/cwa_settings.html:982
 msgid "When enabled, CWA will scan for duplicate books after each import"
-msgstr "Wenn aktiviert, führt CWA nach jedem Import eine Duplikatprüfung durch"
+msgstr "Wenn aktiviert, scannt CWA nach jedem Import nach Dubletten."
 
 #: cps/templates/cwa_settings.html:990
 msgid "Duplicate Detection Method"
@@ -6395,7 +6397,7 @@ msgstr "Vorheriger Eintrag"
 
 #: cps/templates/layout.html:354
 msgid "Go to page"
-msgstr ""
+msgstr "Gehe zu Seite"
 
 #: cps/templates/layout.html:377
 msgid "Book Details"

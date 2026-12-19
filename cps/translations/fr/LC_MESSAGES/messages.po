@@ -47,8 +47,8 @@ msgstr "Statistiques"
 #: cps/admin.py:128
 msgid "Calibre database unavailable. Please reconfigure the library path."
 msgstr ""
-"Base de données Calibre indisponible. Veuillez reconfigurer le chemin de la "
-"bibliothèque"
+"Base de données Calibre indisponible. Veuillez reconfigurer le chemin de "
+"la bibliothèque."
 
 #: cps/admin.py:180
 msgid "Server restarted, please reload page."
@@ -122,7 +122,7 @@ msgstr "Aucune correspondance en attente à rejeter"
 #: cps/admin.py:445
 #, python-format
 msgid "Rejected %(count)s match(es)"
-msgstr "%(count)s Correspondance(s) rejetée(s) "
+msgstr "%(count)s Correspondance(s) rejetée(s)"
 
 #: cps/admin.py:482
 #, python-brace-format
@@ -1449,14 +1449,14 @@ msgid "This Email has been sent via Calibre-Web Automated."
 msgstr "Ce courriel a été envoyé depuis Calibre-Web Automated."
 
 #: cps/helper.py:129
-#, fuzzy, python-format
+#, python-format
 msgid "Conversion timed out for book id: %(book)d"
-msgstr "Format %(format)s introuvable pour le livre : %(book)d"
+msgstr "La conversion a expirée pour le livre id: %(book)d"
 
 #: cps/helper.py:131
-#, fuzzy, python-format
+#, python-format
 msgid "Conversion failed for book id: %(book)d"
-msgstr "Format %(format)s introuvable pour le livre : %(book)d"
+msgstr "La conversion a échouée pour le livre id : %(book)d"
 
 #: cps/helper.py:139
 msgid "Calibre-Web Automated Test Email"
@@ -2922,7 +2922,7 @@ msgstr "Port externe"
 
 #: cps/templates/admin.html:123
 msgid "Not set — reverse proxy detected"
-msgstr ""
+msgstr "Non défini — proxy inverse détecté"
 
 #: cps/templates/admin.html:134 cps/templates/config_view_edit.html:45
 msgid "Books per Page"
@@ -3364,7 +3364,7 @@ msgstr "Chargement..."
 
 #: cps/templates/book_edit.html:312
 msgid "Apply"
-msgstr ""
+msgstr "Appliquer"
 
 #: cps/templates/book_edit.html:369
 msgid "Search error!"
@@ -3863,6 +3863,8 @@ msgid ""
 "A reverse proxy was detected. Leave blank unless you need to override the "
 "port for direct access."
 msgstr ""
+"Un proxy inverse a été détecté. Laisse vide sauf si tu dois forcer le "
+"port pour un accès direct."
 
 #: cps/templates/config_edit.html:217
 msgid "Sync Kobo read progress to Hardcover (Requires API key per user)"
@@ -6530,7 +6532,7 @@ msgstr "Précédent"
 
 #: cps/templates/layout.html:354
 msgid "Go to page"
-msgstr ""
+msgstr "Aller à la page"
 
 #: cps/templates/layout.html:377
 msgid "Book Details"

@@ -1,10 +1,16 @@
 name: Label PRs by path
 
-# pull_request_target so labels can be added to PRs from forks.
-# Safe: actions/labeler reads only the list of changed files and never checks out or runs PR code.
+# Runs hourly instead of on pull_request_target, which GitHub restricts on public
+# repositories by default. Labels every open PR updated in the last two days.
+# Safe for fork PRs: it reads only the list of changed files and never checks out PR code.
 on:
-  pull_request_target:
-    types: [opened, synchronize, reopened]
+  schedule:
+    - cron: '23 * * * *'
+  workflow_dispatch:
+
+concurrency:
+  group: pr-labeler
+  cancel-in-progress: false
 
 jobs:
   label:
@@ -13,7 +19,26 @@ jobs:
       contents: read
       pull-requests: write
     steps:
-      - uses: actions/labeler@v6
+      - name: Find recently updated PRs
+        id: prs
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          since=$(date -u -d '2 days ago' +%Y-%m-%d)
+          numbers=$(gh pr list --repo "$GITHUB_REPOSITORY" --state open --limit 200 \
+            --search "updated:>=$since" --json number --jq '.[].number')
+          {
+            echo "list<<EOF"
+            echo "$numbers"
+            echo "EOF"
+          } >> "$GITHUB_OUTPUT"
+          echo "count=$(printf '%s' "$numbers" | grep -c . || true)" >> "$GITHUB_OUTPUT"
+          echo "PRs to label: $(echo $numbers)"
+
+      - name: Label them
+        if: steps.prs.outputs.count != '0'
+        uses: actions/labeler@v6
         with:
           configuration-path: .github/labeler.yml
+          pr-number: ${{ steps.prs.outputs.list }}
           sync-labels: false

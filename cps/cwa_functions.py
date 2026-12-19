@@ -8,7 +8,7 @@ from flask import Blueprint, redirect, flash, url_for, request, send_from_direct
 from flask_babel import gettext as _, lazy_gettext as _l
 
 from . import logger, config, constants, csrf, helper, ub, calibre_db
-from .usermanagement import login_required_if_no_ano, user_login_required
+from .usermanagement import user_login_required, user_login_or_anonymous
 from .admin import admin_required
 from .render_template import render_title_template
 from .cw_login import login_user, logout_user, current_user
@@ -87,24 +87,24 @@ def _duplicate_full_scan_running():
 def parse_metadata_providers_enabled(raw_value):
     """
     Parse the metadata_providers_enabled setting from various formats into a dict.
-    
+
     Args:
         raw_value: The raw value from database/settings (str, dict, bytes, or None)
-        
+
     Returns:
         dict: Provider ID to enabled status mapping. Empty dict on error.
     """
     import json
-    
+
     try:
         # Handle None/null values
         if raw_value is None:
             return {}
-            
+
         # Handle bytes (from some database drivers)
         if isinstance(raw_value, bytes):
             raw_value = raw_value.decode('utf-8', errors='ignore')
-        
+
         # Handle string (most common case)
         if isinstance(raw_value, str):
             s = raw_value.strip()
@@ -119,48 +119,48 @@ def parse_metadata_providers_enabled(raw_value):
                 return {}
             data = json.loads(s)
             return data if isinstance(data, dict) else {}
-        
+
         # Handle dict (already parsed)
         elif isinstance(raw_value, dict):
             return raw_value
-        
+
         # Unknown type, return empty dict
         else:
             return {}
-            
+
     except (json.JSONDecodeError, ValueError, TypeError, AttributeError):
         return {}
 
 def validate_and_cleanup_provider_enabled_map(enabled_map, available_provider_ids):
     """
     Validate and cleanup the provider enabled map.
-    
+
     Args:
         enabled_map (dict): Current provider enabled map
         available_provider_ids (list): List of valid provider IDs
-        
+
     Returns:
         dict: Cleaned up enabled map with only valid providers
     """
     if not isinstance(enabled_map, dict):
         return {}
-    
+
     if not isinstance(available_provider_ids, (list, tuple, set)):
         return {}
-    
+
     # Keep only valid provider IDs and boolean values
     cleaned_map = {}
     for provider_id, enabled in enabled_map.items():
-        if (isinstance(provider_id, str) and 
+        if (isinstance(provider_id, str) and
             provider_id.strip() and  # Non-empty string
             provider_id in available_provider_ids):
             # Convert to boolean, handling various truthy/falsy values
             cleaned_map[provider_id] = bool(enabled)
-    
+
     return cleaned_map
 
 @switch_theme.route("/cwa-switch-theme", methods=["GET", "POST"])
-@login_required_if_no_ano
+@user_login_or_anonymous
 def cwa_switch_theme():
     # Theme switching temporarily disabled for v5.0.0 frontend development
     flash(_("Theme switching is temporarily disabled until v5.0.0"), category="warning")
@@ -174,7 +174,7 @@ def cwa_switch_theme():
     except Exception:
         target = url_for("web.index")
     return redirect(target, code=302)
-    
+
     # Original theme switching logic (disabled)
     # try:
     #     # current_user.theme may not exist for old sessions before migration; default to 1 (caliBlur)
@@ -267,7 +267,7 @@ def refresh_library(app):
 
 @csrf.exempt
 @library_refresh.route("/cwa-library-refresh", methods=["GET", "POST"])
-@login_required_if_no_ano
+@user_login_or_anonymous
 def cwa_library_refresh():
     print("[library-refresh] Library refresh manually triggered by user...", flush=True)
     app = current_app._get_current_object()  # Get actual app instance
@@ -282,7 +282,7 @@ def cwa_library_refresh():
 
 @csrf.exempt
 @library_refresh.route("/cwa-library-refresh/messages", methods=["GET"])
-@login_required_if_no_ano
+@user_login_or_anonymous
 def get_library_refresh_messages():
     messages = current_app.config.get("library_refresh_messages", [])
 
@@ -609,7 +609,7 @@ def cwa_internal_reconnect_db():
 
 @csrf.exempt
 @cwa_stats.route('/cwa-scheduled/cancel', methods=["POST"])
-@login_required_if_no_ano
+@user_login_or_anonymous
 @admin_required
 def cwa_scheduled_cancel():
     """Cancel a pending scheduled auto-send by id.
@@ -654,7 +654,7 @@ def cwa_scheduled_cancel():
 
 @csrf.exempt
 @cwa_settings.route("/cwa-settings", methods=["GET", "POST"])
-@login_required_if_no_ano
+@user_login_or_anonymous
 @admin_required
 def set_cwa_settings():
     cwa_db = CWA_DB()
@@ -681,7 +681,7 @@ def set_cwa_settings():
     float_settings = ['hardcover_auto_fetch_min_confidence', 'hardcover_auto_fetch_rate_limit']  # Special handling for float settings
     json_settings = ['metadata_provider_hierarchy', 'metadata_providers_enabled', 'duplicate_format_priority']  # Special handling for JSON settings
     skip_settings = ['auto_convert_ignored_formats', 'auto_ingest_ignored_formats', 'auto_convert_retained_formats']  # Handled through individual format checkboxes
-    
+
     for setting in cwa_default_settings:
         if setting in integer_settings or setting in float_settings or setting in json_settings or setting in skip_settings:
             continue  # Handle separately
@@ -738,7 +738,7 @@ def set_cwa_settings():
                         value = cwa_db.cwa_settings['auto_convert_target_format']
 
                 result |= {setting:value}
-            
+
             # Prevent ignoring of target format
             if result['auto_convert_target_format'] in result['auto_convert_ignored_formats']:
                 result['auto_convert_ignored_formats'].remove(result['auto_convert_target_format'])
@@ -992,7 +992,7 @@ def set_cwa_settings():
     # Check if Hardcover token is available
     from os import getenv
     hardcover_token_available = bool(
-        getattr(config, "config_hardcover_token", None) or 
+        getattr(config, "config_hardcover_token", None) or
         getenv("HARDCOVER_TOKEN")
     )
 
@@ -1062,49 +1062,49 @@ headers = {
 }
 
 @cwa_stats.route("/cwa-stats-show", methods=["GET", "POST"])
-@login_required_if_no_ano
+@user_login_or_anonymous
 @admin_required
 def cwa_stats_show():
     from datetime import datetime, timedelta
-    
+
     # Check which tab to show (default to user activity)
     active_tab = request.args.get('tab', 'activity')
-    
+
     # Parse date range parameters
     start_date = request.args.get('start_date')
     end_date = request.args.get('end_date')
     days_param = request.args.get('days')
-    
+
     # Initialize defaults
     date_range_label = None
     show_warning = False
     today = datetime.now().strftime('%Y-%m-%d')
-    
+
     # Handle 'all' as a special string value, otherwise parse as int
     if days_param == 'all':
         days = None  # None means all time
         date_range_label = "All Time"
     else:
         days = int(days_param) if days_param else None
-    
+
     user_id = request.args.get('user_id', type=int)
-    
+
     # Set default label if not set
     if not date_range_label:
         date_range_label = "Last 30 days"
-    
+
     if start_date and end_date:
         try:
             start_dt = datetime.strptime(start_date, '%Y-%m-%d')
             end_dt = datetime.strptime(end_date, '%Y-%m-%d')
-            
+
             # Calculate range in days
             range_days = (end_dt - start_dt).days
-            
+
             # Show warning if range > 1 year
             if range_days > 365:
                 show_warning = True
-            
+
             date_range_label = f"{start_date} to {end_date}"
         except ValueError:
             # Invalid date format, fall back to 30 days
@@ -1121,9 +1121,9 @@ def cwa_stats_show():
         # Default to 30 days if no parameters provided
         days = 30
         date_range_label = "Last 30 days"
-    
+
     cwa_db = CWA_DB()
-    
+
     # Get list of active users for dropdown (resolve names via app.db)
     active_users_raw = cwa_db.get_active_users()
     active_user_ids = [row[0] for row in active_users_raw if row and row[0] is not None]
@@ -1170,7 +1170,7 @@ def cwa_stats_show():
     user_id_filter = user_id
     if user_id == -1:
         user_id_filter = list(unknown_user_ids)
-    
+
     # Get user activity dashboard stats with date range and optional user filter
     if start_date and end_date:
         dashboard_stats = cwa_db.get_dashboard_stats(start_date=start_date, end_date=end_date, user_id=user_id_filter)
@@ -1188,7 +1188,7 @@ def cwa_stats_show():
         discovery_sources = cwa_db.get_discovery_sources(days=days, user_id=user_id_filter)
         device_breakdown = cwa_db.get_device_breakdown(days=days, user_id=user_id_filter)
         failed_logins = cwa_db.get_failed_logins(days=days)
-    
+
     # Get library stats (for Library tab)
     if start_date and end_date:
         library_growth = cwa_db.get_library_growth(start_date=start_date, end_date=end_date)
@@ -1200,21 +1200,21 @@ def cwa_stats_show():
         library_formats = cwa_db.get_library_formats(days=days)
         conversion_stats = cwa_db.get_conversion_success_rate(days=days)
         books_added_stats = cwa_db.get_books_added_count(days=days)
-    
+
     # Get additional library stats (not time-dependent)
     series_completion = cwa_db.get_series_completion_stats(limit=10)
     publication_years = cwa_db.get_publication_year_distribution()
     most_fixed_books = cwa_db.get_most_fixed_books(limit=10)
-    
+
     # Get Sprint 6 advanced library metrics
     if start_date and end_date:
         rating_statistics = cwa_db.get_rating_statistics(start_date=start_date, end_date=end_date)
     else:
         rating_statistics = cwa_db.get_rating_statistics(days=days)
-    
+
     top_enforced_books = cwa_db.get_top_enforced_books(limit=10)
     import_source_flows = cwa_db.get_import_source_flows(limit=15)
-    
+
     # Get Sprint 5 user activity enhancements
     if start_date and end_date:
         session_duration = cwa_db.get_session_duration_stats(start_date=start_date, end_date=end_date, user_id=user_id_filter)
@@ -1230,7 +1230,7 @@ def cwa_stats_show():
         api_usage_breakdown = cwa_db.get_api_usage_breakdown(days=days, user_id=user_id_filter)
         endpoint_frequency = cwa_db.get_endpoint_frequency_grouped(days=days, user_id=user_id_filter, limit=20)
         api_timing = cwa_db.get_api_timing_heatmap(days=days, user_id=user_id_filter)
-    
+
     # Get system logs data
     data_enforcement = cwa_db.enforce_show(paths=False, verbose=False, web_ui=True)
     data_enforcement_with_paths = cwa_db.enforce_show(paths=True, verbose=False, web_ui=True)
@@ -1249,18 +1249,18 @@ def cwa_stats_show():
         total_auto_matched = cwa_db.execute_read(
             "SELECT SUM(auto_matched) FROM hardcover_auto_fetch_stats"
         )
-        
+
         # Get pending review count
         pending_review = ub.session.query(ub.HardcoverMatchQueue).filter(
             ub.HardcoverMatchQueue.reviewed == 0
         ).count()
-        
+
         # Get manually reviewed count
         manually_reviewed = ub.session.query(ub.HardcoverMatchQueue).filter(
             ub.HardcoverMatchQueue.reviewed == 1,
             ub.HardcoverMatchQueue.review_action == 'accept'
         ).count()
-        
+
         hardcover_stats = {
             'total_processed': total_processed[0][0] if total_processed and total_processed[0][0] else 0,
             'total_auto_matched': total_auto_matched[0][0] if total_auto_matched and total_auto_matched[0][0] else 0,
@@ -1308,15 +1308,15 @@ def cwa_stats_show():
                                 selected_user_id=user_id,
                                 cwa_stats=get_cwa_stats(),
                                 hardcover_stats=hardcover_stats,
-                                data_enforcement=data_enforcement, headers_enforcement=headers["enforcement"]["no_paths"], 
-                                data_enforcement_with_paths=data_enforcement_with_paths, headers_enforcement_with_paths=headers["enforcement"]["with_paths"], 
+                                data_enforcement=data_enforcement, headers_enforcement=headers["enforcement"]["no_paths"],
+                                data_enforcement_with_paths=data_enforcement_with_paths, headers_enforcement_with_paths=headers["enforcement"]["with_paths"],
                                 data_imports=data_imports, headers_import=headers["imports"],
                                 data_conversions=data_conversions, headers_conversion=headers["conversions"],
                                 data_epub_fixer=data_epub_fixer, headers_epub_fixer=headers["epub_fixer"]["no_fixes"],
                                 data_epub_fixer_with_fixes=data_epub_fixer_with_fixes, headers_epub_fixer_with_fixes=headers["epub_fixer"]["with_fixes"])
 
 @cwa_stats.route("/cwa-stats-export-csv/<tab_name>", methods=["GET"])
-@login_required_if_no_ano
+@user_login_or_anonymous
 @admin_required
 def export_stats_csv(tab_name):
     """Export stats data as CSV for the specified tab."""
@@ -1324,40 +1324,40 @@ def export_stats_csv(tab_name):
     from io import StringIO
     from flask import make_response
     from datetime import datetime
-    
+
     # Parse same filter parameters as main stats route
     start_date = request.args.get('start_date')
     end_date = request.args.get('end_date')
     days_param = request.args.get('days')
     user_id = request.args.get('user_id', type=int)
-    
+
     # Handle 'all' as special value
     if days_param == 'all':
         days = None
     else:
         days = int(days_param) if days_param else 30
-    
+
     cwa_db = CWA_DB()
     output = StringIO()
     writer = csv.writer(output)
-    
+
     try:
         if tab_name == 'activity':
             # User Activity Tab Export
             writer.writerow(['=== USER ACTIVITY STATISTICS ==='])
             writer.writerow([])
-            
+
             # Dashboard stats
             if start_date and end_date:
                 dashboard_stats = cwa_db.get_dashboard_stats(start_date=start_date, end_date=end_date, user_id=user_id)
             else:
                 dashboard_stats = cwa_db.get_dashboard_stats(days=days, user_id=user_id)
-            
+
             writer.writerow(['Metric', 'Value'])
             for key, value in dashboard_stats.get('totals', {}).items():
                 writer.writerow([key, value])
             writer.writerow([])
-            
+
             # Top users or most active days
             top_users = dashboard_stats.get('top_users', [])
             if user_id:
@@ -1371,14 +1371,14 @@ def export_stats_csv(tab_name):
                 for uid, username, count in top_users:
                     writer.writerow([uid, username, count])
             writer.writerow([])
-            
+
             # Format distribution
             writer.writerow(['=== FORMAT DISTRIBUTION ==='])
             writer.writerow(['Format', 'Download Count'])
             for format_name, count in dashboard_stats.get('format_distribution', []):
                 writer.writerow([format_name, count])
             writer.writerow([])
-            
+
             # Discovery sources
             writer.writerow(['=== DISCOVERY SOURCES ==='])
             writer.writerow(['Source', 'Access Count'])
@@ -1389,7 +1389,7 @@ def export_stats_csv(tab_name):
             for source, count in discovery:
                 writer.writerow([source, count])
             writer.writerow([])
-            
+
             # Device breakdown
             writer.writerow(['=== DEVICE BREAKDOWN ==='])
             writer.writerow(['Device', 'Access Count'])
@@ -1399,12 +1399,12 @@ def export_stats_csv(tab_name):
                 devices = cwa_db.get_device_breakdown(days=days, user_id=user_id)
             for device, count in devices:
                 writer.writerow([device, count])
-            
+
         elif tab_name == 'library':
             # Library Stats Tab Export
             writer.writerow(['=== LIBRARY STATISTICS ==='])
             writer.writerow([])
-            
+
             # Summary stats
             cwa_stats = get_cwa_stats()
             writer.writerow(['Total Books', cwa_stats['total_books']])
@@ -1417,7 +1417,7 @@ def export_stats_csv(tab_name):
             writer.writerow(['Books Added', books_added.get('total', 0)])
             writer.writerow(['Conversions', conversions.get('total', 0)])
             writer.writerow([])
-            
+
             # Library growth
             writer.writerow(['=== LIBRARY GROWTH ==='])
             writer.writerow(['Date', 'Books Added'])
@@ -1428,7 +1428,7 @@ def export_stats_csv(tab_name):
             for date, count in growth:
                 writer.writerow([date, count])
             writer.writerow([])
-            
+
             # Format distribution
             writer.writerow(['=== FORMAT DISTRIBUTION ==='])
             writer.writerow(['Format', 'Book Count'])
@@ -1439,7 +1439,7 @@ def export_stats_csv(tab_name):
             for format_name, count in formats:
                 writer.writerow([format_name, count])
             writer.writerow([])
-            
+
             # Series completion
             writer.writerow(['=== SERIES STATISTICS ==='])
             writer.writerow(['Series Name', 'Book Count', 'Highest Index'])
@@ -1447,7 +1447,7 @@ def export_stats_csv(tab_name):
             for series_name, book_count, highest_index in series:
                 writer.writerow([series_name, book_count, highest_index])
             writer.writerow([])
-            
+
             # Rating statistics
             writer.writerow(['=== RATING STATISTICS ==='])
             if start_date and end_date:
@@ -1461,19 +1461,19 @@ def export_stats_csv(tab_name):
             for stars, count in ratings.get('rating_distribution', []):
                 writer.writerow([stars, count])
             writer.writerow([])
-            
+
             # Top enforced books
             writer.writerow(['=== TOP ENFORCED BOOKS ==='])
             writer.writerow(['Book Title', 'Enforcement Count', 'Last Enforced'])
             top_enforced = cwa_db.get_top_enforced_books(limit=20)
             for book_id, title, count, last_enforced in top_enforced:
                 writer.writerow([title, count, last_enforced])
-            
+
         elif tab_name == 'api':
             # API Usage Tab Export
             writer.writerow(['=== API USAGE STATISTICS ==='])
             writer.writerow([])
-            
+
             # API usage breakdown
             writer.writerow(['=== USAGE BREAKDOWN ==='])
             writer.writerow(['Category', 'Access Count'])
@@ -1484,7 +1484,7 @@ def export_stats_csv(tab_name):
             for category, count in breakdown:
                 writer.writerow([category, count])
             writer.writerow([])
-            
+
             # Endpoint frequency
             writer.writerow(['=== ENDPOINT ACCESS FREQUENCY ==='])
             writer.writerow(['Endpoint', 'Category', 'Access Count', 'Last Accessed'])
@@ -1494,29 +1494,29 @@ def export_stats_csv(tab_name):
                 endpoints = cwa_db.get_endpoint_frequency_grouped(days=days, user_id=user_id, limit=50)
             for endpoint, category, count, last_accessed in endpoints:
                 writer.writerow([endpoint, category, count, last_accessed])
-        
+
         else:
             # Unknown tab
             writer.writerow(['Error: Unknown tab name'])
-        
+
         # Create response
         output.seek(0)
         csv_data = output.getvalue()
         response = make_response(csv_data)
         response.headers['Content-Type'] = 'text/csv; charset=utf-8'
-        
+
         # Generate filename with timestamp
         timestamp = datetime.now().strftime('%Y%m%d_%H%M%S')
         filename = f'cwa_stats_{tab_name}_{timestamp}.csv'
         response.headers['Content-Disposition'] = f'attachment; filename="{filename}"'
-        
+
         return response
-        
+
     except Exception as e:
         log.error(f"Error generating CSV export for tab {tab_name}: {e}")
         import traceback
         traceback.print_exc()
-        
+
         # Return error CSV
         output = StringIO()
         writer = csv.writer(output)
@@ -1530,17 +1530,17 @@ def export_stats_csv(tab_name):
 
 
 @cwa_stats.route("/cwa-stats-debug", methods=["GET"])
-@login_required_if_no_ano
+@user_login_or_anonymous
 @admin_required
 def debug_stats_data():
     """Debug endpoint to inspect raw activity data and diagnose parsing issues."""
     try:
         cwa_db = CWA_DB()
         import json as json_module
-        
+
         # Get sample of recent activity records WITHOUT json_extract to avoid errors
         cwa_db.cur.execute("""
-            SELECT 
+            SELECT
                 timestamp,
                 user_name,
                 event_type,
@@ -1551,17 +1551,17 @@ def debug_stats_data():
             ORDER BY timestamp DESC
             LIMIT 100
         """)
-        
+
         records = []
         json_valid = 0
         json_invalid = 0
-        
+
         for row in cwa_db.cur.fetchall():
             extra_data_raw = row[4]
             is_valid_json = False
             parsed_data = None
             error_msg = None
-            
+
             # Try to parse as JSON
             if extra_data_raw:
                 try:
@@ -1572,7 +1572,7 @@ def debug_stats_data():
                     is_valid_json = False
                     json_invalid += 1
                     error_msg = str(e)
-            
+
             records.append({
                 'timestamp': row[0],
                 'user': row[1],
@@ -1583,10 +1583,10 @@ def debug_stats_data():
                 'parsed_data': parsed_data,
                 'parse_error': error_msg
             })
-        
+
         # Get basic counts
         cwa_db.cur.execute("""
-            SELECT 
+            SELECT
                 event_type,
                 COUNT(*) as count,
                 COUNT(extra_data) as with_extra_data
@@ -1594,23 +1594,23 @@ def debug_stats_data():
             GROUP BY event_type
             ORDER BY count DESC
         """)
-        
-        event_counts = [{'event_type': row[0], 'total': row[1], 'with_extra_data': row[2]} 
+
+        event_counts = [{'event_type': row[0], 'total': row[1], 'with_extra_data': row[2]}
                        for row in cwa_db.cur.fetchall()]
-        
+
         # Try to get valid JSON count (might fail, that's okay)
         json_stats = {
             'valid_in_sample': json_valid,
             'invalid_in_sample': json_invalid,
             'sample_size': len(records)
         }
-        
+
         return jsonify({
             'event_counts': event_counts,
             'json_stats': json_stats,
             'sample_records': records[:20]  # Only return first 20 to keep response size manageable
         })
-        
+
     except Exception as e:
         import traceback
         return jsonify({
@@ -1620,7 +1620,7 @@ def debug_stats_data():
 
 
 @cwa_stats.route('/cwa-scheduled/upcoming', methods=["GET"])
-@login_required_if_no_ano
+@user_login_or_anonymous
 @admin_required
 def cwa_scheduled_upcoming():
     try:
@@ -1633,7 +1633,7 @@ def cwa_scheduled_upcoming():
         return jsonify({"items": []}), 200
 
 @cwa_stats.route('/cwa-scheduled/upcoming-ops', methods=["GET"])
-@login_required_if_no_ano
+@user_login_or_anonymous
 @admin_required
 def cwa_scheduled_upcoming_ops():
     """Return upcoming scheduled operations (non auto-send), e.g., convert_library, epub_fixer."""
@@ -1648,9 +1648,9 @@ def cwa_scheduled_upcoming_ops():
     except Exception as e:
         log.error(f"Error fetching upcoming scheduled ops: {e}")
         return jsonify({"items": []}), 200
-                                    
+
 @cwa_stats.route("/cwa-stats-show/full-enforcement", methods=["GET", "POST"])
-@login_required_if_no_ano
+@user_login_or_anonymous
 @admin_required
 def show_full_enforcement():
     cwa_db = CWA_DB()
@@ -1659,7 +1659,7 @@ def show_full_enforcement():
                                     table_headers=headers["enforcement"]["no_paths"], data=data)
 
 @cwa_stats.route("/cwa-stats-show/full-enforcement-with-paths", methods=["GET", "POST"])
-@login_required_if_no_ano
+@user_login_or_anonymous
 @admin_required
 def show_full_enforcement_path():
     cwa_db = CWA_DB()
@@ -1668,7 +1668,7 @@ def show_full_enforcement_path():
                                     table_headers=headers["enforcement"]["with_paths"], data=data)
 
 @cwa_stats.route("/cwa-stats-show/full-imports", methods=["GET", "POST"])
-@login_required_if_no_ano
+@user_login_or_anonymous
 @admin_required
 def show_full_imports():
     cwa_db = CWA_DB()
@@ -1677,7 +1677,7 @@ def show_full_imports():
                                     table_headers=headers["imports"], data=data)
 
 @cwa_stats.route("/cwa-stats-show/full-conversions", methods=["GET", "POST"])
-@login_required_if_no_ano
+@user_login_or_anonymous
 @admin_required
 def show_full_conversions():
     cwa_db = CWA_DB()
@@ -1686,7 +1686,7 @@ def show_full_conversions():
                                     table_headers=headers["conversions"], data=data)
 
 @cwa_stats.route("/cwa-stats-show/full-epub-fixer", methods=["GET", "POST"])
-@login_required_if_no_ano
+@user_login_or_anonymous
 @admin_required
 def show_full_epub_fixer():
     cwa_db = CWA_DB()
@@ -1695,7 +1695,7 @@ def show_full_epub_fixer():
                                     table_headers=headers["epub_fixer"]["no_fixes"], data=data)
 
 @cwa_stats.route("/cwa-stats-show/full-epub-fixer-with-paths-fixes", methods=["GET", "POST"])
-@login_required_if_no_ano
+@user_login_or_anonymous
 @admin_required
 def show_full_epub_fixer_with_paths_fixes():
     cwa_db = CWA_DB()
@@ -1710,7 +1710,7 @@ def show_full_epub_fixer_with_paths_fixes():
 ##————————————————————————————————————————————————————————————————————————————##
 
 @cwa_check_status.route("/cwa-check-monitoring", methods=["GET", "POST"])
-@login_required_if_no_ano
+@user_login_or_anonymous
 @admin_required
 def cwa_flash_status():
     result = subprocess.run(['/app/calibre-web-automated/scripts/check-cwa-services.sh'])
@@ -1737,16 +1737,16 @@ def cwa_flash_status():
 ##————————————————————————————————————————————————————————————————————————————##
 
 @cwa_logs.route('/cwa-logs/download/<log_filename>')
-@login_required_if_no_ano
+@user_login_or_anonymous
 @admin_required
 def download_log(log_filename):
     try:
         # Secure the filename to prevent directory traversal (e.g., '..')
         safe_filename = secure_filename(log_filename)
-        
+
         # Join the logs directory with the filename and get the absolute path
         file_path = os.path.abspath(os.path.join(LOG_ARCHIVE, safe_filename))
-        
+
         # Check if the file path is within the allowed directory
         if not file_path.startswith(os.path.abspath(LOG_ARCHIVE)):
             abort(403)  # Forbidden if it's not within the logs directory
@@ -1757,22 +1757,22 @@ def download_log(log_filename):
 
         # Send the file as an attachment (to trigger a download)
         return send_from_directory(LOG_ARCHIVE, safe_filename, as_attachment=True)
-    
+
     except Exception as e:
         # Handle any other errors
         abort(400)  # Bad request for malformed or unsafe file paths
 
 @cwa_logs.route('/cwa-logs/read/<log_filename>')
-@login_required_if_no_ano
+@user_login_or_anonymous
 @admin_required
 def read_log(log_filename):
     try:
         # Secure the filename to prevent directory traversal (e.g., '..')
         safe_filename = secure_filename(log_filename)
-        
+
         # Join the logs directory with the filename and get the absolute path
         file_path = os.path.abspath(os.path.join(LOG_ARCHIVE, safe_filename))
-        
+
         # Check if the file path is within the allowed directory
         if not file_path.startswith(os.path.abspath(LOG_ARCHIVE)):
             abort(403)  # Forbidden if it's not within the logs directory
@@ -1787,7 +1787,7 @@ def read_log(log_filename):
 
         return render_title_template('cwa_read_log.html', title=_(f"Calibre-Web Automated - Log Archive - Read Log - {log_filename}"), page="cwa-log-read",
                                     log_filename=log_filename, log=log)
-    
+
     except Exception as e:
         # Handle any other errors
         abort(400)  # Bad request for malformed or unsafe file paths
@@ -1900,14 +1900,14 @@ def kill_convert_library(queue):
             break
 
 @convert_library.route('/cwa-convert-library-overview', methods=["GET"])
-@login_required_if_no_ano
+@user_login_or_anonymous
 @admin_required
 def show_convert_library_page():
     return render_title_template('cwa_convert_library.html', title=_("Calibre-Web Automated - Convert Library"), page="cwa-library-convert",
                                 target_format=CWA_DB().cwa_settings['auto_convert_target_format'].upper())
 
 @convert_library.route('/cwa-convert-library/schedule/<int:delay>', methods=["GET"])
-@login_required_if_no_ano
+@user_login_or_anonymous
 @admin_required
 def schedule_convert_library(delay: int):
     # Clamp delay to sane range
@@ -1922,7 +1922,7 @@ def schedule_convert_library(delay: int):
     return redirect(url_for('convert_library.show_convert_library_page'))
 
 @convert_library.route('/cwa-convert-library/log-archive', methods=["GET"])
-@login_required_if_no_ano
+@user_login_or_anonymous
 @admin_required
 def show_convert_library_logs():
     logs=get_logs_from_archive("convert-library")
@@ -1931,7 +1931,7 @@ def show_convert_library_logs():
                                 logs=logs, log_dates=log_dates)
 
 @convert_library.route('/cwa-convert-library/download-current-log/<log_filename>')
-@login_required_if_no_ano
+@user_login_or_anonymous
 @admin_required
 def download_current_log(log_filename):
     log_filename = "convert-library.log"
@@ -1939,10 +1939,10 @@ def download_current_log(log_filename):
     try:
         # Secure the filename to prevent directory traversal (e.g., '..')
         safe_filename = secure_filename(log_filename)
-        
+
         # Join the logs directory with the filename and get the absolute path
         file_path = os.path.abspath(os.path.join(LOG_DIR, safe_filename))
-        
+
         # Check if the file path is within the allowed directory
         if not file_path.startswith(os.path.abspath(LOG_DIR)):
             abort(403)  # Forbidden if it's not within the logs directory
@@ -1953,7 +1953,7 @@ def download_current_log(log_filename):
 
         # Send the file as an attachment (to trigger a download)
         return send_from_directory(LOG_DIR, safe_filename, as_attachment=True)
-    
+
     except Exception as e:
         # Handle any other errors
         abort(400)  # Bad request for malformed or unsafe file paths
@@ -1984,21 +1984,21 @@ def request_convert_library_cancel():
     open(tempfile.gettempdir() + "/.kill_convert_library_trigger", 'w').close()
 
 @convert_library.route('/cwa-convert-library-start', methods=["GET"])
-@login_required_if_no_ano
+@user_login_or_anonymous
 @admin_required
 def start_conversion():
     start_convert_library_run()
     return redirect(url_for('convert_library.show_convert_library_page'))
 
 @convert_library.route('/convert-library-cancel', methods=["GET"])
-@login_required_if_no_ano
+@user_login_or_anonymous
 @admin_required
 def cancel_convert_library():
     request_convert_library_cancel()
     return redirect(url_for('convert_library.show_convert_library_page'))
 
 @convert_library.route('/convert-library-status', methods=["GET"])
-@login_required_if_no_ano
+@user_login_or_anonymous
 @admin_required
 def get_status():
     try:
@@ -2063,13 +2063,13 @@ def kill_epub_fixer(queue):
             break
 
 @epub_fixer.route('/cwa-epub-fixer-overview', methods=["GET"])
-@login_required_if_no_ano
+@user_login_or_anonymous
 @admin_required
 def show_epub_fixer_page():
     return render_title_template('cwa_epub_fixer.html', title=_("Calibre-Web Automated - EPUB Fixer Service"), page="cwa-epub-fixer")
 
 @epub_fixer.route('/cwa-epub-fixer/schedule/<int:delay>', methods=["GET"])
-@login_required_if_no_ano
+@user_login_or_anonymous
 @admin_required
 def schedule_epub_fixer(delay: int):
     delay = max(0, min(60, int(delay)))
@@ -2083,7 +2083,7 @@ def schedule_epub_fixer(delay: int):
     return redirect(url_for('epub_fixer.show_epub_fixer_page'))
 
 @epub_fixer.route('/cwa-epub-fixer/log-archive', methods=["GET"])
-@login_required_if_no_ano
+@user_login_or_anonymous
 @admin_required
 def show_epub_fixer_logs():
     logs = get_logs_from_archive("epub-fixer")
@@ -2092,7 +2092,7 @@ def show_epub_fixer_logs():
                                 logs=logs, log_dates=log_dates)
 
 @epub_fixer.route('/cwa-epub-fixer/download-current-log/<log_filename>')
-@login_required_if_no_ano
+@user_login_or_anonymous
 @admin_required
 def download_current_log(log_filename):
     log_filename = "epub-fixer.log"
@@ -2100,10 +2100,10 @@ def download_current_log(log_filename):
     try:
         # Secure the filename to prevent directory traversal (e.g., '..')
         safe_filename = secure_filename(log_filename)
-        
+
         # Join the logs directory with the filename and get the absolute path
         file_path = os.path.abspath(os.path.join(LOG_DIR, safe_filename))
-        
+
         # Check if the file path is within the allowed directory
         if not file_path.startswith(os.path.abspath(LOG_DIR)):
             abort(403)  # Forbidden if it's not within the logs directory
@@ -2114,7 +2114,7 @@ def download_current_log(log_filename):
 
         # Send the file as an attachment (to trigger a download)
         return send_from_directory(LOG_DIR, safe_filename, as_attachment=True)
-    
+
     except Exception as e:
         # Handle any other errors
         abort(400)  # Bad request for malformed or unsafe file paths
@@ -2153,7 +2153,7 @@ def request_epub_fixer_cancel():
         log.error(f"Failed to terminate epub fixer process: {e}")
 
 @epub_fixer.route('/cwa-epub-fixer-start', methods=["GET"])
-@login_required_if_no_ano
+@user_login_or_anonymous
 @admin_required
 def start_epub_fixer():
     start_epub_fixer_run()
@@ -2162,7 +2162,7 @@ def start_epub_fixer():
 
 @epub_fixer.route('/cwa-epub-fixer/run-book', methods=["POST"])
 @csrf.exempt
-@login_required_if_no_ano
+@user_login_or_anonymous
 def run_epub_fixer_for_book():
     # Rewrites the book's files, so require edit rights (anonymous browsing passes the login check).
     if not (current_user.role_edit() or current_user.role_admin()):
@@ -2212,14 +2212,14 @@ def run_epub_fixer_for_book():
         return jsonify({"success": False, "error": _("Failed to start EPUB Fixer for selected book.")}), 500
 
 @epub_fixer.route('/epub-fixer-cancel', methods=["GET"])
-@login_required_if_no_ano
+@user_login_or_anonymous
 @admin_required
 def cancel_epub_fixer():
     request_epub_fixer_cancel()
     return redirect(url_for('epub_fixer.show_epub_fixer_page'))
 
 @epub_fixer.route('/epub-fixer-status', methods=["GET"])
-@login_required_if_no_ano
+@user_login_or_anonymous
 @admin_required
 def get_status():
     try:
@@ -2280,15 +2280,15 @@ def set_profile_picture():
                 flash(_("Invalid image data format. Must be a valid image."), category="error")
                 log.warning(f"Invalid image data format from user: {username}")
                 return redirect(url_for('profile_pictures.set_profile_picture'))
-            
+
             # Verify it's a supported image type (PNG or JPEG)
-            if not (image_data.startswith('data:image/png;base64,') or 
+            if not (image_data.startswith('data:image/png;base64,') or
                     image_data.startswith('data:image/jpeg;base64,') or
                     image_data.startswith('data:image/jpg;base64,')):
                 flash(_("Unsupported image type. Only PNG and JPEG are allowed."), category="error")
                 log.warning(f"Unsupported image type from user: {username}")
                 return redirect(url_for('profile_pictures.set_profile_picture'))
-            
+
             # Extract and validate the Base64 portion
             if ';base64,' in image_data:
                 base64_part = image_data.split(';base64,')[1]
@@ -2308,7 +2308,7 @@ def set_profile_picture():
                 flash(_("Invalid image data format."), category="error")
                 log.warning(f"Invalid image data format (no base64 marker) from user: {username}")
                 return redirect(url_for('profile_pictures.set_profile_picture'))
-                
+
         except Exception as validation_error:
             flash(_("Error validating image data."), category="error")
             log.error(f"Image validation error: {str(validation_error)}")
@@ -2340,6 +2340,6 @@ def set_profile_picture():
 
     # Handle the GET request and render the page
     log.debug("Rendering GET view for profile_pictures page.")
-    return render_title_template("profile_pictures.html", 
-                                title=_("CWA Profile Picture Management (WIP)"), 
+    return render_title_template("profile_pictures.html",
+                                title=_("CWA Profile Picture Management (WIP)"),
                                 page="profile-picture")

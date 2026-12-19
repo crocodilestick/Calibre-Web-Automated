@@ -126,7 +126,7 @@ class TestKoboTokenOwnership:
 
 # (file, function) pairs that are intentionally reachable without these decorators. None today.
 PUBLIC_ROUTES = set()
-AUTH_DECORATORS = {"login_required_if_no_ano", "user_login_required", "admin_required",
+AUTH_DECORATORS = {"user_login_or_anonymous", "user_login_required", "admin_required",
                    "internal_only", "admin_or_edit_required"}
 
 
@@ -158,4 +158,4 @@ def test_admin_services_require_admin():
                   "start_epub_fixer", "cancel_epub_fixer", "download_log", "read_log"}
     routes = dict(_routes("cps/cwa_functions.py"))
     for name in admin_only:
-        assert {"login_required_if_no_ano", "admin_required"} <= routes[name], name
+        assert {"user_login_or_anonymous", "admin_required"} <= routes[name], name

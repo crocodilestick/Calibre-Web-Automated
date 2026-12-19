@@ -1,0 +1,41 @@
+name: Redirect translation PRs to Weblate
+
+# Translations are managed on Hosted Weblate, which sends its own PRs.
+# Hourly, this closes PRs from anyone else that change only translation files,
+# with a pointer to Weblate. Runs on a schedule because pull_request_target is
+# restricted on public repositories. It never checks out PR code.
+on:
+  schedule:
+    - cron: '37 * * * *'
+  workflow_dispatch:
+
+concurrency:
+  group: translation-pr-redirect
+  cancel-in-progress: false
+
+jobs:
+  redirect:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: write
+      issues: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      WEBLATE_URL: https://hosted.weblate.org/projects/calibre-web-automated/
+    steps:
+      - name: Close translation-only PRs
+        run: |
+          set -euo pipefail
+          for n in $(gh pr list --repo "$GITHUB_REPOSITORY" --state open --limit 200 \
+                       --json number,author --jq '.[] | select(.author.login != "weblate") | .number'); do
+            files=$(gh api "repos/$GITHUB_REPOSITORY/pulls/$n/files?per_page=100" --jq '.[].filename')
+            [ -z "$files" ] && continue
+            if echo "$files" | grep -qvE '^cps/translations/.+\.(po|mo)$'; then
+              continue
+            fi
+            echo "Closing #$n (translation files only)"
+            gh pr comment "$n" --repo "$GITHUB_REPOSITORY" --body "Thank you so much for this! Translations now live on Weblate, where you can edit them right in your browser: $WEBLATE_URL
+          Could you add your changes there? I'm closing this one so your work doesn't get stuck in merge conflicts <3"
+            gh pr close "$n" --repo "$GITHUB_REPOSITORY"
+          done

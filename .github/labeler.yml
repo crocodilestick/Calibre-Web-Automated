@@ -1,0 +1,58 @@
+# Path-based PR labels, applied by .github/workflows/pr-labeler.yml (actions/labeler).
+# Label names must exist in .github/labels.yml.
+
+translation:
+  - changed-files:
+      - any-glob-to-any-file: ['cps/translations/**', 'messages.pot']
+
+docs:
+  - changed-files:
+      - any-glob-to-any-file: ['**/*.md', 'wiki_images/**', 'README_images/**']
+
+chore:
+  - changed-files:
+      - any-glob-to-any-file: ['.github/**', 'requirements*.txt', 'optional-requirements.txt', 'pyproject.toml']
+
+"area: ingest":
+  - changed-files:
+      - any-glob-to-any-file: ['scripts/ingest_processor.py', 'scripts/watch_fallback.py', 'scripts/auto_zip.py', 'scripts/auto_library.py', 'cps/tasks/upload.py', 'cps/uploader.py']
+
+"area: metadata":
+  - changed-files:
+      - any-glob-to-any-file: ['cps/metadata_provider/**', 'cps/search_metadata.py', 'cps/auto_metadata.py', 'cps/metadata_helper.py', 'cps/services/hardcover.py', 'cps/services/Metadata.py', 'cps/tasks/auto_hardcover_id.py']
+
+"area: kobo":
+  - changed-files:
+      - any-glob-to-any-file: ['cps/kobo*.py', 'kobo_sync_utils.py', 'cps/services/SyncToken.py']
+
+"area: koreader":
+  - changed-files:
+      - any-glob-to-any-file: ['koreader/**', 'cps/progress_syncing/**']
+
+"area: reader":
+  - changed-files:
+      - any-glob-to-any-file: ['cps/templates/read*.html', 'cps/static/js/reading/**']
+
+"area: auth":
+  - changed-files:
+      - any-glob-to-any-file: ['cps/oauth*.py', 'cps/reverseproxy.py', 'cps/remotelogin.py', 'cps/cw_login/**', 'cps/MyLoginManager.py', 'cps/services/simpleldap.py', 'cps/usermanagement.py']
+
+"area: conversion":
+  - changed-files:
+      - any-glob-to-any-file: ['scripts/convert_library.py', 'scripts/kindle_epub_fixer.py', 'cps/tasks/convert.py', 'cps/converter.py']
+
+"area: opds":
+  - changed-files:
+      - any-glob-to-any-file: ['cps/opds.py', 'cps/templates/*.xml']
+
+"area: email":
+  - changed-files:
+      - any-glob-to-any-file: ['cps/tasks/mail.py', 'cps/tasks/auto_send.py', 'cps/services/gmail.py']
+
+"area: docker":
+  - changed-files:
+      - any-glob-to-any-file: ['Dockerfile', 'docker-compose*', 'root/**', 'build.sh', 'kubernetes/**', 'scripts/setup-cwa.sh', 'scripts/check-cwa-services.sh']
+
+"area: ui":
+  - changed-files:
+      - any-glob-to-any-file: ['cps/templates/**', 'cps/static/css/**']

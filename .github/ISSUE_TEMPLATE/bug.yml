@@ -1,0 +1,104 @@
+name: Bug report
+description: Something in CWA is broken or behaves wrongly.
+title: "[Bug] "
+labels: ["bug", "status: needs-triage"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for taking the time to report this. Reports with a version, steps and logs get fixed far faster.
+        Setup questions belong in [Help and setup](https://github.com/crocodilestick/Calibre-Web-Automated/discussions/categories/q-a).
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Before you start
+      options:
+        - label: I searched the existing issues (open and closed) and this hasn't been reported.
+          required: true
+        - label: I can reproduce this on the latest release.
+          required: true
+  - type: input
+    id: version
+    attributes:
+      label: CWA version and image tag
+      description: Shown in the web UI (About / Stats page). Include the image tag you pull, for example `latest`, `dev` or a version number.
+      placeholder: "v4.0.6 (crocodilestick/calibre-web-automated:latest)"
+    validations:
+      required: true
+  - type: dropdown
+    id: install
+    attributes:
+      label: How do you run CWA?
+      options:
+        - Docker / Docker Compose
+        - Unraid
+        - Kubernetes
+        - Synology / other NAS app
+        - Without Docker
+        - Other (describe below)
+    validations:
+      required: true
+  - type: input
+    id: host
+    attributes:
+      label: Host OS and CPU
+      placeholder: "Debian 12, x86_64"
+    validations:
+      required: true
+  - type: dropdown
+    id: storage
+    attributes:
+      label: Where does your library live?
+      description: Network shares are a frequent cause of freezes and database lock errors.
+      options:
+        - Local disk
+        - Network share (NFS / SMB / CIFS)
+        - Not sure
+    validations:
+      required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options:
+        - Ingest / auto-import
+        - Metadata fetching (incl. Hardcover)
+        - Kobo sync
+        - KOReader sync
+        - Web reader
+        - Login / OAuth / LDAP / reverse proxy
+        - Conversion / EPUB fixer
+        - OPDS
+        - Email / send to eReader
+        - Docker / permissions / startup
+        - Web UI
+        - Other
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened, and what did you expect?
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Go to ...
+        2. Click ...
+        3. See error
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs
+      description: Paste the relevant part of `docker logs <container>` and `/config/calibre-web.log`. Remove passwords and API keys.
+      render: shell
+  - type: textarea
+    id: extra
+    attributes:
+      label: Anything else
+      description: Screenshots, compose file (without secrets), related issues.

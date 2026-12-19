@@ -7,7 +7,7 @@ msgstr ""
 "Project-Id-Version: Calibre-Web Automated\n"
 "Report-Msgid-Bugs-To: https://github.com/crocodilestick/Calibre-Web-"
 "Automated\n"
-"POT-Creation-Date: 2026-10-01 13:53+0000\n"
+"POT-Creation-Date: 2026-12-14 09:44+0000\n"
 "PO-Revision-Date: 2025-09-08 00:53+0900\n"
 "Last-Translator: limeade23 <admin@limeade.me>\n"
 "Language-Team: Korean <>\n"
@@ -126,7 +126,7 @@ msgstr "기본 설정"
 msgid "UI Configuration"
 msgstr "UI 설정"
 
-#: cps/admin.py:622 cps/admin.py:1304 cps/db.py:988 cps/search.py:153
+#: cps/admin.py:622 cps/admin.py:1304 cps/db.py:1015 cps/search.py:153
 #: cps/web.py:832
 #, python-format
 msgid "Custom Column No.%(column)d does not exist in calibre database"
@@ -381,7 +381,7 @@ msgstr "Gmail 계정 인증에 성공했습니다."
 #: cps/admin.py:2563 cps/admin.py:2834 cps/editbooks.py:1062
 #: cps/editbooks.py:1860 cps/shelf.py:93 cps/shelf.py:167 cps/shelf.py:228
 #: cps/shelf.py:278 cps/shelf.py:315 cps/shelf.py:389 cps/shelf.py:511
-#: cps/tasks/convert.py:145 cps/web.py:2678
+#: cps/tasks/convert.py:145 cps/web.py:2685
 #, python-format
 msgid "Oops! Database Error: %(error)s."
 msgstr "데이터베이스 오류가 발생했습니다: %(error)s."
@@ -421,17 +421,13 @@ msgstr "작업 종료 시간이 올바르지 않습니다."
 msgid "Scheduled tasks settings updated"
 msgstr "예약 작업 설정이 업데이트되었습니다."
 
-#: cps/admin.py:1822 cps/admin.py:1966 cps/admin.py:2830 cps/web.py:2109
+#: cps/admin.py:1822 cps/admin.py:1966 cps/admin.py:2830 cps/web.py:2116
 msgid "Oops! An unknown error occurred. Please try again later."
 msgstr "알 수 없는 오류가 발생했습니다. 잠시 후 다시 시도해 주세요."
 
 #: cps/admin.py:1826
 msgid "Settings DB is not Writeable"
 msgstr "설정 데이터베이스에 저장할 수 없습니다."
-
-#: cps/admin.py:1845 cps/opds.py:199 cps/web.py:2604 cps/web.py:2729
-msgid "title"
-msgstr "제목"
 
 #: cps/admin.py:1951 cps/admin.py:2822
 #, python-format
@@ -595,7 +591,7 @@ msgstr "데이터베이스 설정이 업데이트되었습니다."
 msgid "Database Configuration"
 msgstr "데이터베이스 설정"
 
-#: cps/admin.py:2519 cps/web.py:2078
+#: cps/admin.py:2519 cps/web.py:2085
 msgid "Oops! Please complete all fields."
 msgstr "모든 항목을 입력해주세요."
 
@@ -629,7 +625,7 @@ msgstr "게스트 사용자는 삭제할 수 없습니다."
 msgid "No admin user remaining, can't delete user"
 msgstr "남은 관리자가 없어 사용자를 삭제할 수 없습니다."
 
-#: cps/admin.py:2785 cps/web.py:2413
+#: cps/admin.py:2785 cps/web.py:2420
 msgid "Email can't be empty and has to be a valid Email"
 msgstr "이메일 주소는 비워둘 수 없고, 올바른 형식이어야 합니다."
 
@@ -1099,12 +1095,12 @@ msgstr "프로필 사진이 갱신되었습니다."
 msgid "CWA Profile Picture Management (WIP)"
 msgstr "CWA 프로필 사진 관리자 (개발중)"
 
-#: cps/db.py:1273 cps/templates/config_edit.html:295
+#: cps/db.py:1300 cps/templates/config_edit.html:295
 #: cps/templates/config_view_edit.html:79
 #: cps/templates/config_view_edit.html:90 cps/templates/email_edit.html:41
 #: cps/web.py:645 cps/web.py:679 cps/web.py:724 cps/web.py:764 cps/web.py:793
-#: cps/web.py:1599 cps/web.py:1636 cps/web.py:1687 cps/web.py:1719
-#: cps/web.py:1758
+#: cps/web.py:1606 cps/web.py:1643 cps/web.py:1694 cps/web.py:1726
+#: cps/web.py:1765
 msgid "None"
 msgstr "없음"
 
@@ -1202,8 +1198,8 @@ msgstr "파일 확장자 '%(ext)s'은(는) 서버에 업로드할 수 없습니�
 msgid "File to be uploaded must have an extension"
 msgstr "확장자가 없는 파일은 업로드할 수 없습니다."
 
-#: cps/editbooks.py:861 cps/editbooks.py:1483 cps/web.py:612 cps/web.py:2790
-#: cps/web.py:2882 cps/web.py:2967
+#: cps/editbooks.py:861 cps/editbooks.py:1483 cps/web.py:612 cps/web.py:2797
+#: cps/web.py:2889 cps/web.py:2974
 msgid ""
 "Oops! Selected book is unavailable. File does not exist or is not accessible"
 msgstr "선택한 책을 사용할 수 없습니다. 파일이 없거나 접근할 수 없습니다."
@@ -1705,17 +1701,13 @@ msgstr "Google 인증 오류가 발생했습니다: {}"
 msgid "OAuth error: {}"
 msgstr "OAuth 오류: {}"
 
-#: cps/opds.py:200
-msgid "description"
-msgstr "설명"
-
 #: cps/opds.py:483
 #, python-brace-format
 msgid "{} Stars"
 msgstr "{} Stars"
 
 #: cps/remotelogin.py:76 cps/templates/layout.html:136
-#: cps/templates/layout.html:178 cps/templates/login.html:50 cps/web.py:2187
+#: cps/templates/layout.html:178 cps/templates/login.html:50 cps/web.py:2194
 msgid "Login"
 msgstr "로그인"
 
@@ -1797,7 +1789,7 @@ msgstr "둘러보기"
 msgid "Show Random Books"
 msgstr "무작위 추천 보기"
 
-#: cps/render_template.py:104 cps/templates/book_table.html:106 cps/web.py:1762
+#: cps/render_template.py:104 cps/templates/book_table.html:106 cps/web.py:1769
 msgid "Categories"
 msgstr "카테고리"
 
@@ -1809,7 +1801,7 @@ msgstr "카테고리 보기"
 #: cps/templates/book_table.html:107 cps/templates/cwa_settings.html:362
 #: cps/templates/cwa_settings.html:364 cps/templates/cwa_settings.html:1103
 #: cps/templates/hardcover_review_matches.html:140
-#: cps/templates/search_form.html:70 cps/web.py:1642 cps/web.py:1654
+#: cps/templates/search_form.html:70 cps/web.py:1649 cps/web.py:1661
 msgid "Series"
 msgstr "시리즈"
 
@@ -1827,7 +1819,7 @@ msgstr "저자"
 msgid "Show Author Section"
 msgstr "저자 보기"
 
-#: cps/render_template.py:114 cps/templates/book_table.html:111 cps/web.py:1610
+#: cps/render_template.py:114 cps/templates/book_table.html:111 cps/web.py:1617
 msgid "Publishers"
 msgstr "출판사"
 
@@ -1837,7 +1829,7 @@ msgstr "출판사 보기"
 
 #: cps/render_template.py:117 cps/templates/book_table.html:109
 #: cps/templates/detail.html:706 cps/templates/search_form.html:108
-#: cps/web.py:1734
+#: cps/web.py:1741
 msgid "Languages"
 msgstr "언어"
 
@@ -1845,7 +1837,7 @@ msgstr "언어"
 msgid "Show Language Section"
 msgstr "언어 보기"
 
-#: cps/render_template.py:121 cps/web.py:1694
+#: cps/render_template.py:121 cps/web.py:1701
 msgid "Ratings"
 msgstr "평점"
 
@@ -1869,7 +1861,7 @@ msgstr "보관함"
 msgid "Show Archived Books"
 msgstr "보관된 책 보기"
 
-#: cps/render_template.py:133 cps/web.py:1430
+#: cps/render_template.py:133 cps/web.py:1437
 msgid "Books List"
 msgstr "책 목록"
 
@@ -2178,205 +2170,205 @@ msgstr "매직 책장을 불러오는 중 오류가 발생했습니다"
 msgid "Magic Shelf&nbsp&nbsp&nbsp—&nbsp&nbsp&nbsp%(icon)s %(name)s"
 msgstr "매직 책장&nbsp&nbsp&nbsp—&nbsp&nbsp&nbsp%(icon)s %(name)s"
 
-#: cps/web.py:1038
+#: cps/web.py:1045
 msgid "No rules provided"
 msgstr "규칙이 제공되지 않았습니다"
 
-#: cps/web.py:1044
+#: cps/web.py:1051
 msgid "Invalid rules format"
 msgstr "규칙 형식이 올바르지 않습니다"
 
-#: cps/web.py:1066
+#: cps/web.py:1073
 msgid "Error processing rules"
 msgstr "규칙 처리 중 오류가 발생했습니다"
 
-#: cps/web.py:1070
+#: cps/web.py:1077
 msgid "Invalid request"
 msgstr "잘못된 요청입니다"
 
-#: cps/web.py:1114
+#: cps/web.py:1121
 msgid "Name and rules are required"
 msgstr "이름과 규칙은 필수입니다"
 
-#: cps/web.py:1117 cps/web.py:1214
+#: cps/web.py:1124 cps/web.py:1221
 msgid "Shelf name too long (max 100 characters)"
 msgstr "책장 이름이 너무 깁니다 (최대 100자)"
 
-#: cps/web.py:1139
+#: cps/web.py:1146
 msgid "Error creating shelf"
 msgstr "책장 생성 중 오류가 발생했습니다"
 
-#: cps/templates/layout.html:327 cps/web.py:1153
+#: cps/templates/layout.html:327 cps/web.py:1160
 msgid "Create Magic Shelf"
 msgstr "매직 책장 만들기"
 
-#: cps/web.py:1207
+#: cps/web.py:1214
 msgid "Permission denied to change public status"
 msgstr "공개 상태를 변경할 권한이 없습니다"
 
-#: cps/web.py:1211
+#: cps/web.py:1218
 msgid "Shelf name is required"
 msgstr "책장 이름은 필수입니다"
 
-#: cps/web.py:1245
+#: cps/web.py:1252
 msgid "Error updating shelf"
 msgstr "책장 업데이트 중 오류가 발생했습니다"
 
-#: cps/web.py:1260
+#: cps/web.py:1267
 msgid "Edit Magic Shelf"
 msgstr "매직 책장 편집"
 
-#: cps/web.py:1273
+#: cps/web.py:1280
 msgid "Shelf not found"
 msgstr "책장을 찾을 수 없습니다"
 
-#: cps/web.py:1278
+#: cps/web.py:1285
 msgid "Permission denied"
 msgstr "권한이 없습니다"
 
-#: cps/web.py:1309
+#: cps/web.py:1316
 msgid "Shelf duplicated successfully"
 msgstr "책장을 복제했습니다"
 
-#: cps/web.py:1315
+#: cps/web.py:1322
 msgid "Error duplicating shelf"
 msgstr "책장 복제 중 오류가 발생했습니다"
 
-#: cps/templates/magic_shelf_edit.html:450 cps/web.py:1342
+#: cps/templates/magic_shelf_edit.html:450 cps/web.py:1349
 msgid ""
 "System shelves cannot be deleted. You can hide them in your user profile "
 "settings."
 msgstr ""
 "시스템 책장은 삭제할 수 없습니다. 사용자 프로필 설정에서 숨길 수 있습니다."
 
-#: cps/web.py:1359
+#: cps/web.py:1366
 msgid "Error deleting shelf"
 msgstr "책장 삭제 중 오류가 발생했습니다"
 
-#: cps/web.py:1375
+#: cps/web.py:1382
 msgid ""
 "You cannot hide your own shelves. Delete them instead if you don't want them."
 msgstr "자신의 책장은 숨길 수 없습니다. 원하지 않는다면 삭제하세요."
 
-#: cps/web.py:1385
+#: cps/web.py:1392
 msgid "Shelf already hidden"
 msgstr "이미 숨겨진 책장입니다"
 
-#: cps/web.py:1399
+#: cps/web.py:1406
 msgid "Error hiding shelf"
 msgstr "책장 숨기기 중 오류가 발생했습니다"
 
-#: cps/web.py:1413
+#: cps/web.py:1420
 msgid "Shelf was not hidden"
 msgstr "숨겨지지 않은 책장입니다"
 
-#: cps/web.py:1422
+#: cps/web.py:1429
 msgid "Error unhiding shelf"
 msgstr "책장 숨김 해제 중 오류가 발생했습니다"
 
-#: cps/templates/admin.html:18 cps/web.py:1569
+#: cps/templates/admin.html:18 cps/web.py:1576
 msgid "Downloads"
 msgstr "다운로드"
 
-#: cps/web.py:1721
+#: cps/web.py:1728
 msgid "File formats list"
 msgstr "파일 형식 목록"
 
-#: cps/web.py:1961 cps/web.py:1999
+#: cps/web.py:1968 cps/web.py:2006
 msgid "Please configure the SMTP mail settings first..."
 msgstr "SMTP 메일 설정을 해주세요."
 
-#: cps/web.py:1965
+#: cps/web.py:1972
 msgid "Oops! Please update your profile with a valid eReader Email."
 msgstr ""
 "문제가 발생했습니다. 프로필에 유효한 전자책 리더 이메일을 설정해 주세요."
 
-#: cps/web.py:1987
+#: cps/web.py:1994
 #, python-format
 msgid "Success! Book queued for sending to %(eReadermail)s"
 msgstr "%(eReadermail)s에 전송 작업이 추가되었습니다."
 
-#: cps/web.py:1990 cps/web.py:2048
+#: cps/web.py:1997 cps/web.py:2055
 #, python-format
 msgid "Oops! There was an error sending book: %(res)s"
 msgstr "전송 중 오류가 발생했습니다: %(res)s"
 
-#: cps/web.py:2007 cps/web.py:2017
+#: cps/web.py:2014 cps/web.py:2024
 msgid "No email addresses selected"
 msgstr "선택된 이메일 주소가 없습니다"
 
-#: cps/web.py:2024
+#: cps/web.py:2031
 msgid "Additional email addresses are disabled for your account."
 msgstr "회원님의 계정에서는 추가 이메일 주소가 비활성화되어 있습니다."
 
-#: cps/web.py:2046
+#: cps/web.py:2053
 msgid "Success! Book queued for sending to the selected address(es)!"
 msgstr "성공! 선택한 주소로 책 전송이 대기열에 추가되었습니다!"
 
-#: cps/web.py:2065
+#: cps/web.py:2072
 msgid "Please wait one minute to register next user"
 msgstr "다음 사용자를 등록은 1분 뒤 가능합니다."
 
 #: cps/templates/layout.html:137 cps/templates/layout.html:179
-#: cps/templates/login.html:106 cps/templates/register.html:17 cps/web.py:2066
-#: cps/web.py:2070 cps/web.py:2075 cps/web.py:2079 cps/web.py:2085
-#: cps/web.py:2110 cps/web.py:2114 cps/web.py:2127 cps/web.py:2130
+#: cps/templates/login.html:106 cps/templates/register.html:17 cps/web.py:2073
+#: cps/web.py:2077 cps/web.py:2082 cps/web.py:2086 cps/web.py:2092
+#: cps/web.py:2117 cps/web.py:2121 cps/web.py:2134 cps/web.py:2137
 msgid "Register"
 msgstr "등록"
 
-#: cps/web.py:2069 cps/web.py:2234
+#: cps/web.py:2076 cps/web.py:2241
 msgid "Connection error to limiter backend, please contact your administrator"
 msgstr ""
 "Flask-Limiter 시스템 연결에 문제가 발생했습니다. 관리자에게 문의하세요."
 
-#: cps/web.py:2074 cps/web.py:2126
+#: cps/web.py:2081 cps/web.py:2133
 msgid ""
 "Oops! Email server is not configured, please contact your administrator."
 msgstr "이메일 서버가 설정되지 않았습니다. 관리자에게 문의하세요."
 
-#: cps/web.py:2112
+#: cps/web.py:2119
 msgid "Oops! Your Email is not allowed."
 msgstr "사용할 수 없는 이메일입니다."
 
-#: cps/web.py:2115
+#: cps/web.py:2122
 msgid "Success! Confirmation Email has been sent."
 msgstr "인증 이메일을 발송했습니다."
 
-#: cps/web.py:2163
+#: cps/web.py:2170
 msgid ""
 "Authentication loop detected. If you're experiencing login issues, please "
 "contact your administrator."
 msgstr ""
 "인증 루프가 감지되었습니다. 로그인 문제가 계속되면 관리자에게 문의하세요."
 
-#: cps/web.py:2208
+#: cps/web.py:2215
 msgid ""
 "OAuth authentication is not properly configured. Please contact "
 "administrator."
 msgstr "OAuth 인증이 올바르게 설정되지 않았습니다. 관리자에게 문의하세요."
 
-#: cps/web.py:2213 cps/web.py:2240
+#: cps/web.py:2220 cps/web.py:2247
 msgid "Cannot activate LDAP authentication"
 msgstr "LDAP 인증을 활성화할 수 없습니다."
 
-#: cps/web.py:2222
+#: cps/web.py:2229
 msgid "Standard login is disabled."
 msgstr "일반 로그인이 비활성화되어 있습니다."
 
-#: cps/web.py:2230
+#: cps/web.py:2237
 msgid "Please wait one minute before next login"
 msgstr "1분 후 시도해 주세요."
 
-#: cps/web.py:2248
+#: cps/web.py:2255
 msgid "Username cannot be empty"
 msgstr "사용자 이름은 비워둘 수 없습니다"
 
-#: cps/web.py:2260
+#: cps/web.py:2267
 #, python-format
 msgid "you are now logged in as: '%(nickname)s'"
 msgstr "'%(nickname)s'로 로그인했습니다."
 
-#: cps/web.py:2279
+#: cps/web.py:2286
 #, python-format
 msgid ""
 "Welcome! Your account has been automatically created. You are now logged in "
@@ -2385,13 +2377,13 @@ msgstr ""
 "환영합니다! 계정이 자동으로 생성되었습니다. 현재 '%(nickname)s'(으)로 로그인"
 "되어 있습니다."
 
-#: cps/web.py:2284 cps/web.py:2287
+#: cps/web.py:2291 cps/web.py:2294
 msgid ""
 "Authentication successful, but account creation failed. Please contact your "
 "administrator."
 msgstr "인증에는 성공했지만 계정 생성에 실패했습니다. 관리자에게 문의하세요."
 
-#: cps/web.py:2291
+#: cps/web.py:2298
 msgid ""
 "Authentication successful, but no local account found. Please contact your "
 "administrator to create your account."
@@ -2399,7 +2391,7 @@ msgstr ""
 "인증에 성공했지만 로컬 계정을 찾을 수 없습니다. 계정 생성을 위해 관리자에게 "
 "문의하세요."
 
-#: cps/web.py:2299
+#: cps/web.py:2306
 #, python-format
 msgid ""
 "Fallback Login as: '%(nickname)s', LDAP Server not reachable, or user not "
@@ -2408,41 +2400,41 @@ msgstr ""
 "'%(nickname)s'(으)로 대체 로그인했습니다. LDAP 서버에 연결할 수 없거나 존재하"
 "지 않는 사용자입니다."
 
-#: cps/web.py:2305
+#: cps/web.py:2312
 #, python-format
 msgid "Could not login: %(message)s"
 msgstr "로그인할 수 없습니다: %(message)s"
 
-#: cps/web.py:2328 cps/web.py:2329 cps/web.py:2372
+#: cps/web.py:2335 cps/web.py:2336 cps/web.py:2379
 msgid "Wrong Username or Password"
 msgstr "사용자 이름 또는 비밀번호가 올바르지 않습니다."
 
-#: cps/web.py:2337
+#: cps/web.py:2344
 msgid "New Password was sent to your email address"
 msgstr "새 비밀번호가 이메일로 전송되었습니다"
 
-#: cps/web.py:2341
+#: cps/web.py:2348
 msgid "An unknown error occurred. Please try again later."
 msgstr "알 수 없는 오류가 발생했습니다. 나중에 다시 시도해 주세요."
 
-#: cps/web.py:2343
+#: cps/web.py:2350
 msgid "Please enter valid username to reset password"
 msgstr "비밀번호를 재설정하려면 올바른 사용자 이름을 입력하세요."
 
-#: cps/web.py:2351
+#: cps/web.py:2358
 #, python-format
 msgid "You are now logged in as: '%(nickname)s'"
 msgstr "'%(nickname)s'로 로그인했습니다."
 
-#: cps/web.py:2667
+#: cps/web.py:2674
 msgid "Success! Profile Updated"
 msgstr "프로필이 업데이트되었습니다."
 
-#: cps/web.py:2673
+#: cps/web.py:2680
 msgid "Oops! An account already exists for this Email."
 msgstr "이미 등록된 이메일 주소입니다."
 
-#: cps/web.py:2895
+#: cps/web.py:2902
 msgid "Invalid book ID."
 msgstr "잘못된 "
 
@@ -2530,7 +2522,7 @@ msgstr "변환"
 msgid "Reconnecting Calibre database"
 msgstr "Calibre 데이터베이스를 다시 연결합니다."
 
-#: cps/tasks/database.py:35
+#: cps/tasks/database.py:39
 msgid "Clean archived book references"
 msgstr "보관된 책 참조 정리"
 
@@ -3447,8 +3439,8 @@ msgid ""
 msgstr ""
 "이 경로들은 CWA 내부에서만 사용됩니다. 콜론 왼쪽 경로는 자유롭게 변경가능하"
 "나,\n"
-"        오른쪽 경로는 변경할 이유가 없습니다.<br><br>만약 <code>metadata."
-"db<code> 파일을 나머지 서재와 다른 위치에 두고 싶다면, \n"
+"        오른쪽 경로는 변경할 이유가 없습니다.<br><br>만약 "
+"<code>metadata.db<code> 파일을 나머지 서재와 다른 위치에 두고 싶다면, \n"
 "<b>아래의 ‘책 파일을 서재와 분리하기’ 옵션을 사용하고, 거기에 라이브러리의 나"
 "머지 경로를 입력하십시오.</b>"
 
@@ -4446,8 +4438,8 @@ msgid ""
 "Removes stale archived book references in app.db when the book no longer "
 "exists in the Calibre library. Helps keep archived counts accurate."
 msgstr ""
-"Calibre 라이브러리에 더 이상 존재하지 않는 책에 대한 오래된 보관 참조를 app."
-"db에서 제거합니다. 보관된 책 수를 정확하게 유지하는 데 도움이 됩니다."
+"Calibre 라이브러리에 더 이상 존재하지 않는 책에 대한 오래된 보관 참조를 "
+"app.db에서 제거합니다. 보관된 책 수를 정확하게 유지하는 데 도움이 됩니다."
 
 #: cps/templates/cwa_settings.html:208
 msgid "Cleanup Schedule:"
@@ -7228,6 +7220,12 @@ msgstr "선택한 서재 Kobo 동기화"
 #: cps/templates/user_table.html:157
 msgid "Show Read/Unread Section"
 msgstr "읽음/읽지 않음 표시"
+
+#~ msgid "title"
+#~ msgstr "제목"
+
+#~ msgid "description"
+#~ msgstr "설명"
 
 #~ msgid "Convert Library scheduled successfully"
 #~ msgstr "라이브러리 변환이 예약되었습니다"

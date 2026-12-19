@@ -8,7 +8,7 @@ msgstr ""
 "Project-Id-Version: Calibre-Web Automated\n"
 "Report-Msgid-Bugs-To: https://github.com/crocodilestick/Calibre-Web-"
 "Automated\n"
-"POT-Creation-Date: 2026-10-01 13:53+0000\n"
+"POT-Creation-Date: 2026-12-14 09:44+0000\n"
 "PO-Revision-Date: 2026-05-14 01:36+0300\n"
 "Last-Translator: İsmail Hakkı Şen <hakki@outlook.com>\n"
 "Language-Team: \n"
@@ -89,7 +89,7 @@ msgstr "Basılı Kitap ID başarıyla uygulandı"
 #: cps/admin.py:401
 #, python-format
 msgid "Match %(action)s"
-msgstr ""
+msgstr "Eşleşme %(action)s"
 
 #: cps/admin.py:439
 msgid "No pending matches to reject"
@@ -128,7 +128,7 @@ msgstr "Temel Ayarlar"
 msgid "UI Configuration"
 msgstr "Arayüz Ayarları"
 
-#: cps/admin.py:622 cps/admin.py:1304 cps/db.py:988 cps/search.py:153
+#: cps/admin.py:622 cps/admin.py:1304 cps/db.py:1015 cps/search.py:153
 #: cps/web.py:832
 #, python-format
 msgid "Custom Column No.%(column)d does not exist in calibre database"
@@ -394,7 +394,7 @@ msgstr "Başarılı! Gmail hesabı doğrulandı."
 #: cps/admin.py:2563 cps/admin.py:2834 cps/editbooks.py:1062
 #: cps/editbooks.py:1860 cps/shelf.py:93 cps/shelf.py:167 cps/shelf.py:228
 #: cps/shelf.py:278 cps/shelf.py:315 cps/shelf.py:389 cps/shelf.py:511
-#: cps/tasks/convert.py:145 cps/web.py:2678
+#: cps/tasks/convert.py:145 cps/web.py:2685
 #, python-format
 msgid "Oops! Database Error: %(error)s."
 msgstr "Oops! Veri tabanı hatası: %(error)s."
@@ -436,17 +436,13 @@ msgstr "Özel görev için geçersiz zamanlama"
 msgid "Scheduled tasks settings updated"
 msgstr "Zamanlanmış görev ayarları güncellendi"
 
-#: cps/admin.py:1822 cps/admin.py:1966 cps/admin.py:2830 cps/web.py:2109
+#: cps/admin.py:1822 cps/admin.py:1966 cps/admin.py:2830 cps/web.py:2116
 msgid "Oops! An unknown error occurred. Please try again later."
 msgstr "Bilinmeyen bir hata oluştu. Lütfen daha sonra tekrar deneyiniz."
 
 #: cps/admin.py:1826
 msgid "Settings DB is not Writeable"
 msgstr "Ayar veri tabanı yazılabilir değil"
-
-#: cps/admin.py:1845 cps/opds.py:199 cps/web.py:2604 cps/web.py:2729
-msgid "title"
-msgstr "Başlık"
 
 #: cps/admin.py:1951 cps/admin.py:2822
 #, python-format
@@ -612,7 +608,7 @@ msgstr "Veri tabanı ayarları güncellendi"
 msgid "Database Configuration"
 msgstr "Veri yabanı ayarları"
 
-#: cps/admin.py:2519 cps/web.py:2078
+#: cps/admin.py:2519 cps/web.py:2085
 msgid "Oops! Please complete all fields."
 msgstr "Lütfen tüm alanları doldurun!"
 
@@ -647,7 +643,7 @@ msgstr "Misafir kullanıcı silinemez"
 msgid "No admin user remaining, can't delete user"
 msgstr "Başka yönetici kullanıcı olmadığından silinemedi"
 
-#: cps/admin.py:2785 cps/web.py:2413
+#: cps/admin.py:2785 cps/web.py:2420
 msgid "Email can't be empty and has to be a valid Email"
 msgstr "E-posta boş olamaz ve geçerli bir e-posta olmalıdır"
 
@@ -1119,12 +1115,12 @@ msgstr "Profil fotoğrafı başarıyla güncellendi."
 msgid "CWA Profile Picture Management (WIP)"
 msgstr "CWA Profile Fotoğraf Yönetimi (WIP)"
 
-#: cps/db.py:1273 cps/templates/config_edit.html:295
+#: cps/db.py:1300 cps/templates/config_edit.html:295
 #: cps/templates/config_view_edit.html:79
 #: cps/templates/config_view_edit.html:90 cps/templates/email_edit.html:41
 #: cps/web.py:645 cps/web.py:679 cps/web.py:724 cps/web.py:764 cps/web.py:793
-#: cps/web.py:1599 cps/web.py:1636 cps/web.py:1687 cps/web.py:1719
-#: cps/web.py:1758
+#: cps/web.py:1606 cps/web.py:1643 cps/web.py:1694 cps/web.py:1726
+#: cps/web.py:1765
 msgid "None"
 msgstr "Hiçbiri"
 
@@ -1151,6 +1147,8 @@ msgstr "Tekrarlı grup yoksayılmadı"
 #: cps/duplicates.py:1316
 msgid "Import is in progress. Run a full duplicate scan after ingest finishes."
 msgstr ""
+"İçe aktarma işlemi devam ediyor. İçe aktarma işlemi tamamlandıktan sonra "
+"tam bir kopya taraması gerçekleştirin."
 
 #: cps/duplicates.py:1337
 msgid "Duplicate scan queued"
@@ -1168,6 +1166,8 @@ msgstr "Geçersiz çözümleme stratejisi"
 msgid ""
 "Import is in progress. Execute duplicate resolution after ingest finishes."
 msgstr ""
+"İçe aktarma işlemi devam ediyor. İçe aktarma tamamlandıktan sonra "
+"yinelenen kayıt çözümleme işlemi gerçekleştirilecektir."
 
 #: cps/editbooks.py:112 cps/editbooks.py:169
 msgid ""
@@ -1222,8 +1222,8 @@ msgstr "'%(ext)s' uzantılı dosyaların bu sunucuya yüklenmesine izin verilmiy
 msgid "File to be uploaded must have an extension"
 msgstr "Yüklenecek dosyanın mutlaka bir uzantısı olması gerekli"
 
-#: cps/editbooks.py:861 cps/editbooks.py:1483 cps/web.py:612 cps/web.py:2790
-#: cps/web.py:2882 cps/web.py:2967
+#: cps/editbooks.py:861 cps/editbooks.py:1483 cps/web.py:612 cps/web.py:2797
+#: cps/web.py:2889 cps/web.py:2974
 msgid ""
 "Oops! Selected book is unavailable. File does not exist or is not accessible"
 msgstr "Oops! Seçilen kitap geçersiz. Dosya bulunamadı veya erişilemez"
@@ -1753,17 +1753,13 @@ msgstr "Google Oauth hatası: {}"
 msgid "OAuth error: {}"
 msgstr "OAuth hatası: {}"
 
-#: cps/opds.py:200
-msgid "description"
-msgstr "açıklama"
-
 #: cps/opds.py:483
 #, python-brace-format
 msgid "{} Stars"
 msgstr "{} Yıldız"
 
 #: cps/remotelogin.py:76 cps/templates/layout.html:136
-#: cps/templates/layout.html:178 cps/templates/login.html:50 cps/web.py:2187
+#: cps/templates/layout.html:178 cps/templates/login.html:50 cps/web.py:2194
 msgid "Login"
 msgstr "Giriş"
 
@@ -1784,6 +1780,10 @@ msgid ""
 "Duplicate scanning needs a one-time full scan before fast duplicate checks "
 "can run after imports and metadata changes. "
 msgstr ""
+"Yinelenen kayıtların taranması, içe aktarma ve meta veri "
+"değişikliklerinden sonra hızlı yinelenen kayıt kontrollerinin "
+"çalıştırılabilmesi için bir defaya mahsus tam tarama yapılmasını "
+"gerektirir."
 
 #: cps/render_template.py:74
 msgid "Books"
@@ -1843,7 +1843,7 @@ msgstr "Keşfet"
 msgid "Show Random Books"
 msgstr "Rastgele Kitap Göster"
 
-#: cps/render_template.py:104 cps/templates/book_table.html:106 cps/web.py:1762
+#: cps/render_template.py:104 cps/templates/book_table.html:106 cps/web.py:1769
 msgid "Categories"
 msgstr "Kategoriler"
 
@@ -1855,7 +1855,7 @@ msgstr "Kategori Bölümünü Göster"
 #: cps/templates/book_table.html:107 cps/templates/cwa_settings.html:362
 #: cps/templates/cwa_settings.html:364 cps/templates/cwa_settings.html:1103
 #: cps/templates/hardcover_review_matches.html:140
-#: cps/templates/search_form.html:70 cps/web.py:1642 cps/web.py:1654
+#: cps/templates/search_form.html:70 cps/web.py:1649 cps/web.py:1661
 msgid "Series"
 msgstr "Seriler"
 
@@ -1873,7 +1873,7 @@ msgstr "Yazarlar"
 msgid "Show Author Section"
 msgstr "Yazar Bölümünü Göster"
 
-#: cps/render_template.py:114 cps/templates/book_table.html:111 cps/web.py:1610
+#: cps/render_template.py:114 cps/templates/book_table.html:111 cps/web.py:1617
 msgid "Publishers"
 msgstr "Yayıncılar"
 
@@ -1883,7 +1883,7 @@ msgstr "Yayıncı Bölümünü Göster"
 
 #: cps/render_template.py:117 cps/templates/book_table.html:109
 #: cps/templates/detail.html:706 cps/templates/search_form.html:108
-#: cps/web.py:1734
+#: cps/web.py:1741
 msgid "Languages"
 msgstr "Diller"
 
@@ -1891,7 +1891,7 @@ msgstr "Diller"
 msgid "Show Language Section"
 msgstr "Dil Bölümünü Göster"
 
-#: cps/render_template.py:121 cps/web.py:1694
+#: cps/render_template.py:121 cps/web.py:1701
 msgid "Ratings"
 msgstr "Değerlendirmeler"
 
@@ -1915,7 +1915,7 @@ msgstr "Arşivlenen Kitaplar"
 msgid "Show Archived Books"
 msgstr "Arşivlenen Kitapları Göster"
 
-#: cps/render_template.py:133 cps/web.py:1430
+#: cps/render_template.py:133 cps/web.py:1437
 msgid "Books List"
 msgstr "Kitap Listesi"
 
@@ -2224,71 +2224,71 @@ msgstr "Sihirli kitaplık yükleme hatası"
 msgid "Magic Shelf&nbsp&nbsp&nbsp—&nbsp&nbsp&nbsp%(icon)s %(name)s"
 msgstr "Sihirli Kitaplık&nbsp&nbsp&nbsp—&nbsp&nbsp&nbsp%(icon)s %(name)s"
 
-#: cps/web.py:1038
+#: cps/web.py:1045
 msgid "No rules provided"
 msgstr "Bir kural sağlanmadı"
 
-#: cps/web.py:1044
+#: cps/web.py:1051
 msgid "Invalid rules format"
 msgstr "Geçersiz kural formatı"
 
-#: cps/web.py:1066
+#: cps/web.py:1073
 msgid "Error processing rules"
 msgstr "Kural işleme hatası"
 
-#: cps/web.py:1070
+#: cps/web.py:1077
 msgid "Invalid request"
 msgstr "Geçersiz istek"
 
-#: cps/web.py:1114
+#: cps/web.py:1121
 msgid "Name and rules are required"
 msgstr "İsim ve kural gereklidir"
 
-#: cps/web.py:1117 cps/web.py:1214
+#: cps/web.py:1124 cps/web.py:1221
 msgid "Shelf name too long (max 100 characters)"
 msgstr "Kitaplık adı çok uzun (en fazla 100 karakter)"
 
-#: cps/web.py:1139
+#: cps/web.py:1146
 msgid "Error creating shelf"
 msgstr "Kitaplık oluşturma hatası"
 
-#: cps/templates/layout.html:327 cps/web.py:1153
+#: cps/templates/layout.html:327 cps/web.py:1160
 msgid "Create Magic Shelf"
 msgstr "Sihirli Kitaplık oluştur"
 
-#: cps/web.py:1207
+#: cps/web.py:1214
 msgid "Permission denied to change public status"
-msgstr ""
+msgstr "Herkese açık durumu değiştirme izni reddedildi."
 
-#: cps/web.py:1211
+#: cps/web.py:1218
 msgid "Shelf name is required"
 msgstr "Kitaplık adı gereklidir"
 
-#: cps/web.py:1245
+#: cps/web.py:1252
 msgid "Error updating shelf"
 msgstr "Kitaplık güncelleme hatası"
 
-#: cps/web.py:1260
+#: cps/web.py:1267
 msgid "Edit Magic Shelf"
 msgstr "Sihirli Kitaplığı Düzenle"
 
-#: cps/web.py:1273
+#: cps/web.py:1280
 msgid "Shelf not found"
 msgstr "Kitaplık bulunamadı"
 
-#: cps/web.py:1278
+#: cps/web.py:1285
 msgid "Permission denied"
 msgstr "Yetki bulunamadı"
 
-#: cps/web.py:1309
+#: cps/web.py:1316
 msgid "Shelf duplicated successfully"
 msgstr "Kitaplık başarıyla kopyalandı"
 
-#: cps/web.py:1315
+#: cps/web.py:1322
 msgid "Error duplicating shelf"
 msgstr "Kitaplık kopyalama hatası"
 
-#: cps/templates/magic_shelf_edit.html:450 cps/web.py:1342
+#: cps/templates/magic_shelf_edit.html:450 cps/web.py:1349
 msgid ""
 "System shelves cannot be deleted. You can hide them in your user profile "
 "settings."
@@ -2296,140 +2296,140 @@ msgstr ""
 "Sistem kitaplıkları silinemez. Kullanıcı ayarlarınızdan sistem "
 "kitaplıklarını gizleyebilirsiniz."
 
-#: cps/web.py:1359
+#: cps/web.py:1366
 msgid "Error deleting shelf"
 msgstr "Kitaplık silme hatası"
 
-#: cps/web.py:1375
+#: cps/web.py:1382
 msgid ""
 "You cannot hide your own shelves. Delete them instead if you don't want them."
 msgstr ""
 "Kendi kitaplıklarınızı gizleyemezsiniz. Görmek istemediğiniz "
 "kitaplıklarınızı silebilirsiniz."
 
-#: cps/web.py:1385
+#: cps/web.py:1392
 msgid "Shelf already hidden"
 msgstr "Kitaplık zaten gizli"
 
-#: cps/web.py:1399
+#: cps/web.py:1406
 msgid "Error hiding shelf"
 msgstr "Kitaplık gizleme hatası"
 
-#: cps/web.py:1413
+#: cps/web.py:1420
 msgid "Shelf was not hidden"
 msgstr "Kitaplık gizli değildi"
 
-#: cps/web.py:1422
+#: cps/web.py:1429
 msgid "Error unhiding shelf"
-msgstr ""
+msgstr "Rafı gizlemeyi kaldırma hatası"
 
-#: cps/templates/admin.html:18 cps/web.py:1569
+#: cps/templates/admin.html:18 cps/web.py:1576
 msgid "Downloads"
 msgstr "İndirmeler"
 
-#: cps/web.py:1721
+#: cps/web.py:1728
 msgid "File formats list"
 msgstr "Dosya format listesi"
 
-#: cps/web.py:1961 cps/web.py:1999
+#: cps/web.py:1968 cps/web.py:2006
 msgid "Please configure the SMTP mail settings first..."
 msgstr "Lütfen önce e-posta SMTP ayarlarını güncelleyin..."
 
-#: cps/web.py:1965
+#: cps/web.py:1972
 msgid "Oops! Please update your profile with a valid eReader Email."
 msgstr ""
 "Oops! Lütfen geçerli bir eReader e-postası ile kullanıcı profilinizi "
 "güncelleyin."
 
-#: cps/web.py:1987
+#: cps/web.py:1994
 #, python-format
 msgid "Success! Book queued for sending to %(eReadermail)s"
 msgstr "%(eReadermail)s'a gönderilmek üzere başarıyla sıraya alındı"
 
-#: cps/web.py:1990 cps/web.py:2048
+#: cps/web.py:1997 cps/web.py:2055
 #, python-format
 msgid "Oops! There was an error sending book: %(res)s"
 msgstr "Kitap gönderilirken hata oluştu: %(res)s"
 
-#: cps/web.py:2007 cps/web.py:2017
+#: cps/web.py:2014 cps/web.py:2024
 msgid "No email addresses selected"
 msgstr "E-posta adresi seçilmedi"
 
-#: cps/web.py:2024
+#: cps/web.py:2031
 msgid "Additional email addresses are disabled for your account."
 msgstr "Ek e-posta adresleri kullanıcı hesabınız için pasif."
 
-#: cps/web.py:2046
+#: cps/web.py:2053
 msgid "Success! Book queued for sending to the selected address(es)!"
 msgstr "Kitap %(eReadermail)s'a gönderilmek üzere başarıyla sıraya alındı"
 
-#: cps/web.py:2065
+#: cps/web.py:2072
 msgid "Please wait one minute to register next user"
 msgstr "Sonraki kullanıcı kaydı için lütfen bir dakika bekleyin"
 
 #: cps/templates/layout.html:137 cps/templates/layout.html:179
-#: cps/templates/login.html:106 cps/templates/register.html:17 cps/web.py:2066
-#: cps/web.py:2070 cps/web.py:2075 cps/web.py:2079 cps/web.py:2085
-#: cps/web.py:2110 cps/web.py:2114 cps/web.py:2127 cps/web.py:2130
+#: cps/templates/login.html:106 cps/templates/register.html:17 cps/web.py:2073
+#: cps/web.py:2077 cps/web.py:2082 cps/web.py:2086 cps/web.py:2092
+#: cps/web.py:2117 cps/web.py:2121 cps/web.py:2134 cps/web.py:2137
 msgid "Register"
 msgstr "Kayıt ol"
 
-#: cps/web.py:2069 cps/web.py:2234
+#: cps/web.py:2076 cps/web.py:2241
 msgid "Connection error to limiter backend, please contact your administrator"
 msgstr ""
 "Arkaplan limitleyicisine bağlantı hatası, lütfen yöneticiniz ile iletişim "
 "kurunuz"
 
-#: cps/web.py:2074 cps/web.py:2126
+#: cps/web.py:2081 cps/web.py:2133
 msgid ""
 "Oops! Email server is not configured, please contact your administrator."
 msgstr "E-Posta sunucusu ayarlanmadı, lütfen yöneticinizle iletişime geçin!"
 
-#: cps/web.py:2112
+#: cps/web.py:2119
 msgid "Oops! Your Email is not allowed."
 msgstr "E-posta adresinizle kaydolunmasına izin verilmiyor"
 
-#: cps/web.py:2115
+#: cps/web.py:2122
 msgid "Success! Confirmation Email has been sent."
 msgstr "Başarılı! Onay e-postası hesabınıza gönderildi."
 
-#: cps/web.py:2163
+#: cps/web.py:2170
 #, fuzzy
 msgid ""
 "Authentication loop detected. If you're experiencing login issues, please "
 "contact your administrator."
 msgstr "E-Posta sunucusu ayarlanmadı, lütfen yöneticinizle iletişime geçin!"
 
-#: cps/web.py:2208
+#: cps/web.py:2215
 #, fuzzy
 msgid ""
 "OAuth authentication is not properly configured. Please contact "
 "administrator."
 msgstr "E-Posta sunucusu ayarlanmadı, lütfen yöneticinizle iletişime geçin!"
 
-#: cps/web.py:2213 cps/web.py:2240
+#: cps/web.py:2220 cps/web.py:2247
 #, fuzzy
 msgid "Cannot activate LDAP authentication"
 msgstr "LDAP Kimlik Doğrulaması etkinleştirilemiyor"
 
-#: cps/web.py:2222
+#: cps/web.py:2229
 msgid "Standard login is disabled."
 msgstr "Standart giriş aktif değil."
 
-#: cps/web.py:2230
+#: cps/web.py:2237
 msgid "Please wait one minute before next login"
 msgstr "Sonraki giriş için lütfen bir dakika bekleyin"
 
-#: cps/web.py:2248
+#: cps/web.py:2255
 msgid "Username cannot be empty"
 msgstr "Kullanıcı adı boş olamaz"
 
-#: cps/web.py:2260
+#: cps/web.py:2267
 #, python-format
 msgid "you are now logged in as: '%(nickname)s'"
 msgstr "giriş yaptığınız kullanıcı adı: '%(nickname)s'"
 
-#: cps/web.py:2279
+#: cps/web.py:2286
 #, python-format
 msgid ""
 "Welcome! Your account has been automatically created. You are now logged in "
@@ -2438,7 +2438,7 @@ msgstr ""
 "Hoşgeldiniz! Hesabınız otomatik olarak oluşturuldu. Şuanda '%(nickname)s' "
 "olarak giriş yaptınız."
 
-#: cps/web.py:2284 cps/web.py:2287
+#: cps/web.py:2291 cps/web.py:2294
 msgid ""
 "Authentication successful, but account creation failed. Please contact your "
 "administrator."
@@ -2446,7 +2446,7 @@ msgstr ""
 "Kimlik doğrulama başarılı fakat hesap oluşturma hatası. Lütfen yönetici ile "
 "iletişim kurunuz."
 
-#: cps/web.py:2291
+#: cps/web.py:2298
 msgid ""
 "Authentication successful, but no local account found. Please contact your "
 "administrator to create your account."
@@ -2454,7 +2454,7 @@ msgstr ""
 "Kimlik doğrulama başarılı fakat yerel hesap bulunamadı. Lütfen hesap "
 "oluşturmak için yönetici ile iletişim kurunuz."
 
-#: cps/web.py:2299
+#: cps/web.py:2306
 #, python-format
 msgid ""
 "Fallback Login as: '%(nickname)s', LDAP Server not reachable, or user not "
@@ -2463,42 +2463,42 @@ msgstr ""
 "Giriş yapılan kullanıcı: '%(nickname)s', LDAP sunucus erişilebilir değil ya "
 "da kullanıcı geçersiz"
 
-#: cps/web.py:2305
+#: cps/web.py:2312
 #, python-format
 msgid "Could not login: %(message)s"
 msgstr "Giriş yapılamadı: %(message)s"
 
-#: cps/web.py:2328 cps/web.py:2329 cps/web.py:2372
+#: cps/web.py:2335 cps/web.py:2336 cps/web.py:2379
 msgid "Wrong Username or Password"
 msgstr "Yanlış kullanıcı adı ya da şifre"
 
-#: cps/web.py:2337
+#: cps/web.py:2344
 msgid "New Password was sent to your email address"
 msgstr "Yeni şifre e-posta adresinize gönderildi"
 
-#: cps/web.py:2341
+#: cps/web.py:2348
 msgid "An unknown error occurred. Please try again later."
 msgstr "Bilinmeyen bir hata oluştu. Lütfen daha sonra tekrar deneyiniz."
 
-#: cps/web.py:2343
+#: cps/web.py:2350
 msgid "Please enter valid username to reset password"
 msgstr ""
 "Şifrenizi sıfırlayabilmek için lütfen geçerli bir kullanıcı adı giriniz"
 
-#: cps/web.py:2351
+#: cps/web.py:2358
 #, python-format
 msgid "You are now logged in as: '%(nickname)s'"
 msgstr "Giriş yaptınız: '%(nickname)s'"
 
-#: cps/web.py:2667
+#: cps/web.py:2674
 msgid "Success! Profile Updated"
 msgstr "Başarılı! Profil güncellendi"
 
-#: cps/web.py:2673
+#: cps/web.py:2680
 msgid "Oops! An account already exists for this Email."
 msgstr "Bu e-posta adresi için bir hesap mevcut."
 
-#: cps/web.py:2895
+#: cps/web.py:2902
 msgid "Invalid book ID."
 msgstr "Geçersiz kitap ID."
 
@@ -2587,7 +2587,7 @@ msgstr "Dönüştür"
 msgid "Reconnecting Calibre database"
 msgstr "Calibre veri tabanına yeniden bağlan"
 
-#: cps/tasks/database.py:35
+#: cps/tasks/database.py:39
 msgid "Clean archived book references"
 msgstr "Arşivlenmiş kitap referanslarını temizle"
 
@@ -2597,20 +2597,20 @@ msgstr "Tekrarlı taraması"
 
 #: cps/tasks/duplicate_scan.py:82
 msgid "Duplicate scan skipped: import in progress"
-msgstr ""
+msgstr "Yinelenen tarama atlandı: içe aktarma işlemi devam ediyor."
 
 #: cps/tasks/duplicate_scan.py:90
 msgid "Building duplicate index"
-msgstr ""
+msgstr "Yinelenen dizin oluşturma"
 
 #: cps/tasks/duplicate_scan.py:98
 #, python-format
 msgid "Building duplicate index: %(processed)s/%(total)s books"
-msgstr ""
+msgstr "Yinelenen dizin oluşturuluyor: %(processed)s/%(total)s kitap"
 
 #: cps/tasks/duplicate_scan.py:104
 msgid "Building duplicate index: no books"
-msgstr ""
+msgstr "Yinelenen dizin oluşturuluyor: kitap yok"
 
 #: cps/tasks/duplicate_scan.py:108
 #, fuzzy
@@ -2811,7 +2811,7 @@ msgstr "Harici Port"
 
 #: cps/templates/admin.html:123
 msgid "Not set — reverse proxy detected"
-msgstr ""
+msgstr "Ayarlanmadı — ters proxy algılandı"
 
 #: cps/templates/admin.html:134 cps/templates/config_view_edit.html:45
 msgid "Books per Page"
@@ -3203,19 +3203,19 @@ msgstr "Hayır"
 
 #: cps/templates/book_edit.html:228
 msgid "Hardcover Sync Blacklist"
-msgstr ""
+msgstr "Ciltli Senkronizasyon Kara Listesi"
 
 #: cps/templates/book_edit.html:232
 msgid "Blacklist annotations from syncing to Hardcover"
-msgstr ""
+msgstr "Cilt senkronizasyonundan kara liste açıklamaları"
 
 #: cps/templates/book_edit.html:239
 msgid "Blacklist reading progress from syncing to Hardcover"
-msgstr ""
+msgstr "Ciltli senkronizasyonundan kara liste okuma süreci"
 
 #: cps/templates/book_edit.html:248
 msgid "View Book on Save"
-msgstr ""
+msgstr "Kitabı Kaydet seçeneğiyle görüntüle"
 
 #: cps/templates/book_edit.html:251 cps/templates/book_edit.html:269
 msgid "Fetch Metadata"
@@ -3247,7 +3247,7 @@ msgstr "Yükleniyor..."
 
 #: cps/templates/book_edit.html:312
 msgid "Apply"
-msgstr ""
+msgstr "Uygula"
 
 #: cps/templates/book_edit.html:369
 msgid "Search error!"
@@ -3728,6 +3728,8 @@ msgid ""
 "A reverse proxy was detected. Leave blank unless you need to override the "
 "port for direct access."
 msgstr ""
+"Bir ters proxy algılandı. Doğrudan erişim için bağlantı noktasını "
+"geçersiz kılmanız gerekmiyorsa boş bırakın."
 
 #: cps/templates/config_edit.html:217
 msgid "Sync Kobo read progress to Hardcover (Requires API key per user)"
@@ -4496,8 +4498,8 @@ msgid ""
 "\">kindle-epub-fix.netlify.app</a> tool made by <a href=\"https://github.com/"
 "innocenat\">innocenat</a>."
 msgstr ""
-"Bu araç, <a href=\"https://kindle-epub-fix.netlify.app/\">kindle-epub-fix."
-"netlify.app</a> aracından uyarlanmıştır ve <a href=\"https://github.com/"
+"Bu araç, <a href=\"https://kindle-epub-fix.netlify.app/\">kindle-epub-"
+"fix.netlify.app</a> aracından uyarlanmıştır ve <a href=\"https://github.com/"
 "innocenat\">innocenat</a> tarafından geliştirilmiştir."
 
 #: cps/templates/cwa_settings.html:181
@@ -4898,6 +4900,9 @@ msgid ""
 "confidence matches are applied automatically; low-confidence matches are "
 "queued for manual review."
 msgstr ""
+"Ciltli baskı kimliği olmayan kitapları otomatik olarak arayın. Yüksek "
+"güvenilirlikteki eşleşmeler otomatik olarak uygulanır; düşük "
+"güvenilirlikteki eşleşmeler manuel inceleme için sıraya alınır."
 
 #: cps/templates/cwa_settings.html:576
 msgid "Run Schedule:"
@@ -4954,6 +4959,9 @@ msgid ""
 "Delay between API requests to Hardcover. Prevents rate limiting and protects "
 "your API key. Uses exponential backoff on errors."
 msgstr ""
+"Ciltli kitap için yapılan API istekleri arasındaki gecikme. Hız "
+"sınırlamasını önler ve API anahtarınızı korur. Hatalarda üstel geri "
+"çekilme kullanır."
 
 #: cps/templates/cwa_settings.html:731
 msgid ""
@@ -5273,7 +5281,7 @@ msgstr ""
 
 #: cps/templates/cwa_settings.html:1051
 msgid "Scheduled scans (cron expression)"
-msgstr ""
+msgstr "Planlı taramalar (cron ifadesi)"
 
 #: cps/templates/cwa_settings.html:1057
 msgid "Leave blank to disable scheduled scans. Example:"
@@ -5591,7 +5599,7 @@ msgstr "Puanlama temizlendi"
 #: cps/templates/detail.html:659 cps/templates/listenmp3.html:62
 #, python-format
 msgid "Book %(index)s of %(range)s"
-msgstr ""
+msgstr "Kitap %(index)s / %(range)s"
 
 #: cps/templates/detail.html:664
 msgid "ID"
@@ -5725,7 +5733,7 @@ msgstr "Seçilenleri Sil"
 
 #: cps/templates/duplicates.html:529
 msgid "Duplicate scanning needs a one-time full scan."
-msgstr ""
+msgstr "Kopya tarama işlemi için bir defaya mahsus tam tarama yapılması gerekir."
 
 #: cps/templates/duplicates.html:531
 msgid ""
@@ -5733,12 +5741,19 @@ msgid ""
 "and metadata changes. Before incremental scans can run, the index needs an "
 "initial baseline."
 msgstr ""
+"CWA artık içe aktarma ve meta veri değişiklikleri sırasında yinelenen "
+"kayıt kontrollerini hızlandırmak için yinelenen bir dizin kullanıyor. "
+"Artımlı taramalar çalıştırılmadan önce, dizinin başlangıç değerine "
+"ihtiyacı vardır."
 
 #: cps/templates/duplicates.html:534
 msgid ""
 "Click \"Run Full Duplicate Scan\" to build it. This may take several minutes "
 "on large libraries, and you can keep using CWA while it runs."
 msgstr ""
+"\"Tam Kopya Taramasını Çalıştır\" seçeneğine tıklayarak oluşturun. Bu "
+"işlem, büyük kütüphanelerde birkaç dakika sürebilir ve çalışırken CWA'yı "
+"kullanmaya devam edebilirsiniz."
 
 #: cps/templates/duplicates.html:541
 #, fuzzy
@@ -5747,7 +5762,7 @@ msgstr "eKitabı Sil"
 
 #: cps/templates/duplicates.html:542
 msgid "You can keep using CWA while it runs."
-msgstr ""
+msgstr "Çalışırken CWA'yı kullanmaya devam edebilirsiniz."
 
 #: cps/templates/duplicates.html:545 cps/templates/tasks.html:17
 msgid "Progress"
@@ -5755,7 +5770,7 @@ msgstr "İlerleme"
 
 #: cps/templates/duplicates.html:554
 msgid "View Background Tasks"
-msgstr ""
+msgstr "Arka Plan Görevlerini Görüntüle"
 
 #: cps/templates/duplicates.html:565
 msgid "Auto-Resolve Duplicates"
@@ -5859,13 +5874,15 @@ msgstr ""
 
 #: cps/templates/duplicates.html:685
 msgid "Execute Auto-Resolution"
-msgstr ""
+msgstr "Otomatik Çözümlemeyi Yürüt"
 
 #: cps/templates/duplicates.html:688
 msgid ""
 "CWA will resolve duplicate groups using the selected strategy and "
 "permanently delete duplicate books."
 msgstr ""
+"CWA, seçilen stratejiyi kullanarak yinelenen grupları çözecek ve "
+"yinelenen kitapları kalıcı olarak silecektir."
 
 #: cps/templates/duplicates.html:690
 #, fuzzy
@@ -6060,13 +6077,13 @@ msgstr "Aday Eşleşmeler"
 #: cps/templates/hardcover_review_matches.html:98
 #, python-format
 msgid "Top %(count)s"
-msgstr ""
+msgstr "En İyi %(count)s"
 
 #: cps/templates/hardcover_review_matches.html:108
 #: cps/templates/hardcover_review_matches.html:110
 #: cps/templates/hardcover_review_matches.html:112
 msgid "Confidence"
-msgstr ""
+msgstr "Güven"
 
 #: cps/templates/hardcover_review_matches.html:155
 msgid "Match Reason"
@@ -6239,6 +6256,8 @@ msgid ""
 "Enable it in CWA Settings to activate the /kosync endpoints and checksum "
 "generation."
 msgstr ""
+"/kosync uç noktalarını ve sağlama toplamı oluşturmayı etkinleştirmek için"
+" CWA Ayarlarında bu özelliği açın."
 
 #: cps/templates/kosync_plugin.html:115
 msgid "Open CWA Settings"
@@ -6326,7 +6345,7 @@ msgstr "Önceki"
 
 #: cps/templates/layout.html:354
 msgid "Go to page"
-msgstr ""
+msgstr "Sayfaya Git"
 
 #: cps/templates/layout.html:377
 msgid "Book Details"
@@ -6354,11 +6373,11 @@ msgstr "Tekrarlıları Görüntüle ve Çöz"
 
 #: cps/templates/list.html:25 cps/templates/list.html:27
 msgid "Filter by initial"
-msgstr ""
+msgstr "Başlangıç ​​değerine göre filtrele"
 
 #: cps/templates/list.html:43
 msgid "Grid"
-msgstr ""
+msgstr "Izgara"
 
 #: cps/templates/listenmp3.html:159
 msgid "Read"
@@ -7131,7 +7150,7 @@ msgstr "Kitap Dilleri"
 
 #: cps/templates/user_edit.html:268 cps/templates/user_edit.html:290
 msgid "Filter the library to only show books in a specific language."
-msgstr ""
+msgstr "Kütüphaneyi filtreleyerek yalnızca belirli bir dildeki kitapları gösterin."
 
 #: cps/templates/user_edit.html:280
 msgid "Book Language Filter"
@@ -7311,7 +7330,7 @@ msgstr "Kullanıcı Sil"
 
 #: cps/templates/user_edit.html:569
 msgid "Generate Kobo Auth URL"
-msgstr ""
+msgstr "Kobo Kimlik Doğrulama URL'si Oluştur"
 
 #: cps/templates/user_edit.html:631
 msgid "Visible"
@@ -7412,6 +7431,12 @@ msgstr "Seçilen Kitaplıkları Kobo İle Eşitle"
 #: cps/templates/user_table.html:157
 msgid "Show Read/Unread Section"
 msgstr "Okunan/Okunmaya Bölümünü Göster"
+
+#~ msgid "title"
+#~ msgstr "Başlık"
+
+#~ msgid "description"
+#~ msgstr "açıklama"
 
 #~ msgid "Convert Library scheduled successfully"
 #~ msgstr "Kütüphane dönüştürme başarıyla zamanlandı"

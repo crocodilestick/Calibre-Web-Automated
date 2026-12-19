@@ -16,7 +16,25 @@ def request_username():
     return request.authorization.username
 
 
+def _register_stack_dump_signal():
+    """On SIGUSR1, print every thread's Python stack to stderr (the container log).
+
+    faulthandler answers from its C signal handler without taking the GIL, so this works
+    even when the process is deadlocked. The web watchdog sends SIGUSR1 before it restarts
+    a hung cps.py, which leaves a record of where it was stuck. Anyone can also run
+    `kill -USR1 <pid of cps.py>` by hand.
+    """
+    try:
+        import faulthandler
+        import signal
+        if hasattr(signal, "SIGUSR1"):
+            faulthandler.register(signal.SIGUSR1, file=sys.stderr, all_threads=True)
+    except Exception:  # never stop the server from starting over diagnostics
+        pass
+
+
 def main():
+    _register_stack_dump_signal()
     app = create_app()
 
     from .cwa_functions import switch_theme, library_refresh, convert_library, epub_fixer, cwa_stats, cwa_check_status, cwa_settings, cwa_logs, profile_pictures, cwa_internal

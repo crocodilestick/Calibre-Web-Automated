@@ -10,7 +10,7 @@ msgstr ""
 "Project-Id-Version: Calibre-Web Automated v4.0.8\n"
 "Report-Msgid-Bugs-To: https://github.com/crocodilestick/Calibre-Web-"
 "Automated\n"
-"POT-Creation-Date: 2026-12-19 16:42+0000\n"
+"POT-Creation-Date: 2026-12-19 16:52+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -27,708 +27,708 @@ msgstr ""
 msgid "Calibre database unavailable. Please reconfigure the library path."
 msgstr ""
 
-#: cps/admin.py:180
+#: cps/admin.py:173
 msgid "Server restarted, please reload page."
 msgstr ""
 
-#: cps/admin.py:182
+#: cps/admin.py:175
 msgid "Performing Server shutdown, please close window."
 msgstr ""
 
-#: cps/admin.py:190
+#: cps/admin.py:183
 msgid "Success! Database Reconnected"
 msgstr ""
 
-#: cps/admin.py:193
+#: cps/admin.py:186
 msgid "Unknown command"
 msgstr ""
 
-#: cps/admin.py:204
+#: cps/admin.py:197
 msgid "Success! Books queued for Metadata Backup, please check Tasks for result"
 msgstr ""
 
-#: cps/admin.py:224
+#: cps/admin.py:217
 msgid ""
 "Error: No Hardcover token available. Set HARDCOVER_TOKEN environment "
 "variable or configure in Basic Configuration."
 msgstr ""
 
-#: cps/admin.py:252
+#: cps/admin.py:245
 msgid ""
 "Success! Hardcover auto-fetch task started. Check Tasks panel for "
 "progress."
 msgstr ""
 
-#: cps/admin.py:257
+#: cps/admin.py:250
 #, python-format
 msgid "Error starting Hardcover auto-fetch task: %(error)s"
 msgstr ""
 
-#: cps/admin.py:296 cps/templates/admin.html:223
+#: cps/admin.py:289 cps/templates/admin.html:223
 msgid "Review Hardcover Matches"
 msgstr ""
 
-#: cps/admin.py:303
+#: cps/admin.py:296
 #, python-format
 msgid "Error loading review queue: %(error)s"
 msgstr ""
 
-#: cps/admin.py:384
+#: cps/admin.py:377
 msgid "Hardcover ID applied successfully"
 msgstr ""
 
-#: cps/admin.py:401
+#: cps/admin.py:394
 #, python-format
 msgid "Match %(action)s"
 msgstr ""
 
-#: cps/admin.py:439
+#: cps/admin.py:432
 msgid "No pending matches to reject"
 msgstr ""
 
-#: cps/admin.py:445
+#: cps/admin.py:438
 #, python-format
 msgid "Rejected %(count)s match(es)"
 msgstr ""
 
-#: cps/admin.py:482
+#: cps/admin.py:475
 #, python-brace-format
 msgid ""
 "Thumbnail cache refresh started for {} book(s). This may take a few "
 "minutes."
 msgstr ""
 
-#: cps/admin.py:484
+#: cps/admin.py:477
 msgid "No books with covers found to process."
 msgstr ""
 
-#: cps/admin.py:496
+#: cps/admin.py:489
 #, python-brace-format
 msgid "Failed to start thumbnail refresh: {}"
 msgstr ""
 
-#: cps/admin.py:539
+#: cps/admin.py:532
 msgid "Admin page"
 msgstr ""
 
-#: cps/admin.py:560
+#: cps/admin.py:553
 msgid "Basic Configuration"
 msgstr ""
 
-#: cps/admin.py:598
+#: cps/admin.py:591
 msgid "UI Configuration"
 msgstr ""
 
-#: cps/admin.py:622 cps/admin.py:1304 cps/db.py:1015 cps/search.py:153
-#: cps/web.py:832
+#: cps/admin.py:615 cps/admin.py:1297 cps/db.py:1015 cps/search.py:153
+#: cps/web.py:831
 #, python-format
 msgid "Custom Column No.%(column)d does not exist in calibre database"
 msgstr ""
 
-#: cps/admin.py:640 cps/templates/admin.html:55
+#: cps/admin.py:633 cps/templates/admin.html:55
 msgid "Edit Users"
 msgstr ""
 
-#: cps/admin.py:684 cps/opds.py:803 cps/templates/grid.html:14
+#: cps/admin.py:677 cps/opds.py:802 cps/templates/grid.html:14
 #: cps/templates/list.html:19
 msgid "All"
 msgstr ""
 
-#: cps/admin.py:711 cps/admin.py:1895
+#: cps/admin.py:704 cps/admin.py:1888
 msgid "User not found"
 msgstr ""
 
-#: cps/admin.py:725
+#: cps/admin.py:718
 #, python-brace-format
 msgid "{} users deleted successfully"
 msgstr ""
 
-#: cps/admin.py:748 cps/templates/config_view_edit.html:169
+#: cps/admin.py:741 cps/templates/config_view_edit.html:169
 #: cps/templates/user_edit.html:263 cps/templates/user_edit.html:285
 #: cps/templates/user_table.html:81
 msgid "Show All"
 msgstr ""
 
-#: cps/admin.py:769 cps/admin.py:775
+#: cps/admin.py:762 cps/admin.py:768
 msgid "Malformed request"
 msgstr ""
 
-#: cps/admin.py:787 cps/admin.py:2791
+#: cps/admin.py:780 cps/admin.py:2784
 msgid "Guest Name can't be changed"
 msgstr ""
 
-#: cps/admin.py:801
+#: cps/admin.py:794
 msgid "Guest can't have this role"
 msgstr ""
 
-#: cps/admin.py:813 cps/admin.py:2616
+#: cps/admin.py:806 cps/admin.py:2609
 msgid "No admin user remaining, can't remove admin role"
 msgstr ""
 
-#: cps/admin.py:817 cps/admin.py:831
+#: cps/admin.py:810 cps/admin.py:824
 msgid "Value has to be true or false"
 msgstr ""
 
-#: cps/admin.py:819
+#: cps/admin.py:812
 msgid "Invalid role"
 msgstr ""
 
-#: cps/admin.py:823
+#: cps/admin.py:816
 msgid "Guest can't have this view"
 msgstr ""
 
-#: cps/admin.py:833
+#: cps/admin.py:826
 msgid "Invalid view"
 msgstr ""
 
-#: cps/admin.py:836
+#: cps/admin.py:829
 msgid "Guest's Locale is determined automatically and can't be set"
 msgstr ""
 
-#: cps/admin.py:840
+#: cps/admin.py:833
 msgid "No Valid Locale Given"
 msgstr ""
 
-#: cps/admin.py:851
+#: cps/admin.py:844
 msgid "No Valid Book Language Given"
 msgstr ""
 
-#: cps/admin.py:853 cps/editbooks.py:596
+#: cps/admin.py:846 cps/editbooks.py:596
 msgid "Parameter not found"
 msgstr ""
 
-#: cps/admin.py:890
+#: cps/admin.py:883
 msgid "Invalid Read Column"
 msgstr ""
 
-#: cps/admin.py:896
+#: cps/admin.py:889
 msgid "Invalid Restricted Column"
 msgstr ""
 
-#: cps/admin.py:916 cps/admin.py:2464
+#: cps/admin.py:909 cps/admin.py:2457
 msgid "Calibre-Web Automated configuration updated"
 msgstr ""
 
-#: cps/admin.py:928
+#: cps/admin.py:921
 msgid "Do you really want to delete the Kobo Token?"
 msgstr ""
 
-#: cps/admin.py:930
+#: cps/admin.py:923
 msgid "Do you really want to delete this domain?"
 msgstr ""
 
-#: cps/admin.py:932
+#: cps/admin.py:925
 msgid "Do you really want to delete this user?"
 msgstr ""
 
-#: cps/admin.py:934
+#: cps/admin.py:927
 msgid "Are you sure you want to delete this shelf?"
 msgstr ""
 
-#: cps/admin.py:936
+#: cps/admin.py:929
 msgid "Are you sure you want to change locales of selected user(s)?"
 msgstr ""
 
-#: cps/admin.py:938
+#: cps/admin.py:931
 msgid ""
 "Are you sure you want to change visible book languages for selected "
 "user(s)?"
 msgstr ""
 
-#: cps/admin.py:940
+#: cps/admin.py:933
 msgid ""
 "Are you sure you want to change the selected role for the selected "
 "user(s)?"
 msgstr ""
 
-#: cps/admin.py:942
+#: cps/admin.py:935
 msgid ""
 "Are you sure you want to change the selected restrictions for the "
 "selected user(s)?"
 msgstr ""
 
-#: cps/admin.py:944
+#: cps/admin.py:937
 msgid ""
 "Are you sure you want to change the selected visibility restrictions for "
 "the selected user(s)?"
 msgstr ""
 
-#: cps/admin.py:947
+#: cps/admin.py:940
 msgid ""
 "Are you sure you want to change shelf sync behavior for the selected "
 "user(s)?"
 msgstr ""
 
-#: cps/admin.py:949
+#: cps/admin.py:942
 msgid "Are you sure you want to change Calibre library location?"
 msgstr ""
 
-#: cps/admin.py:951
+#: cps/admin.py:944
 msgid ""
 "Calibre-Web Automated will search for updated Covers and update Cover "
 "Thumbnails, this may take a while?"
 msgstr ""
 
-#: cps/admin.py:954
+#: cps/admin.py:947
 msgid ""
 "Are you sure you want delete Calibre-Web Automated's sync database to "
 "force a full sync with your Kobo Reader?"
 msgstr ""
 
-#: cps/admin.py:1193 cps/admin.py:1199 cps/admin.py:1209 cps/admin.py:1219
+#: cps/admin.py:1186 cps/admin.py:1192 cps/admin.py:1202 cps/admin.py:1212
 #: cps/templates/modal_dialogs.html:29 cps/templates/user_table.html:41
 #: cps/templates/user_table.html:58
 msgid "Deny"
 msgstr ""
 
-#: cps/admin.py:1195 cps/admin.py:1201 cps/admin.py:1211 cps/admin.py:1221
+#: cps/admin.py:1188 cps/admin.py:1194 cps/admin.py:1204 cps/admin.py:1214
 #: cps/templates/modal_dialogs.html:28 cps/templates/user_table.html:44
 #: cps/templates/user_table.html:61
 msgid "Allow"
 msgstr ""
 
-#: cps/admin.py:1254
+#: cps/admin.py:1247
 #, python-brace-format
 msgid "{} sync entries deleted"
 msgstr ""
 
-#: cps/admin.py:1295
+#: cps/admin.py:1288
 msgid "Tag not found"
 msgstr ""
 
-#: cps/admin.py:1313
+#: cps/admin.py:1306
 msgid "Invalid Action"
 msgstr ""
 
-#: cps/admin.py:1440
+#: cps/admin.py:1433
 msgid "client_secrets.json Is Not Configured For Web Application"
 msgstr ""
 
-#: cps/admin.py:1579
+#: cps/admin.py:1572
 msgid "Logfile Location is not Valid, Please Enter Correct Path"
 msgstr ""
 
-#: cps/admin.py:1585
+#: cps/admin.py:1578
 msgid "Access Logfile Location is not Valid, Please Enter Correct Path"
 msgstr ""
 
-#: cps/admin.py:1620
+#: cps/admin.py:1613
 msgid "Please Enter a LDAP Provider, Port, DN and User Object Identifier"
 msgstr ""
 
-#: cps/admin.py:1626
+#: cps/admin.py:1619
 msgid "Please Enter a LDAP Service Account and Password"
 msgstr ""
 
-#: cps/admin.py:1629
+#: cps/admin.py:1622
 msgid "Please Enter a LDAP Service Account"
 msgstr ""
 
-#: cps/admin.py:1634
+#: cps/admin.py:1627
 #, python-format
 msgid "LDAP Group Object Filter Needs to Have One \"%s\" Format Identifier"
 msgstr ""
 
-#: cps/admin.py:1636
+#: cps/admin.py:1629
 msgid "LDAP Group Object Filter Has Unmatched Parenthesis"
 msgstr ""
 
-#: cps/admin.py:1640
+#: cps/admin.py:1633
 #, python-format
 msgid "LDAP User Object Filter needs to Have One \"%s\" Format Identifier"
 msgstr ""
 
-#: cps/admin.py:1642
+#: cps/admin.py:1635
 msgid "LDAP User Object Filter Has Unmatched Parenthesis"
 msgstr ""
 
-#: cps/admin.py:1649
+#: cps/admin.py:1642
 #, python-format
 msgid "LDAP Member User Filter needs to Have One \"%s\" Format Identifier"
 msgstr ""
 
-#: cps/admin.py:1651
+#: cps/admin.py:1644
 msgid "LDAP Member User Filter Has Unmatched Parenthesis"
 msgstr ""
 
-#: cps/admin.py:1658
+#: cps/admin.py:1651
 msgid ""
 "LDAP CACertificate, Certificate or Key Location is not Valid, Please "
 "Enter Correct Path"
 msgstr ""
 
-#: cps/admin.py:1691 cps/templates/admin.html:57
+#: cps/admin.py:1684 cps/templates/admin.html:57
 msgid "Add New User"
 msgstr ""
 
-#: cps/admin.py:1706 cps/templates/admin.html:105
+#: cps/admin.py:1699 cps/templates/admin.html:105
 msgid "Edit Email Server Settings"
 msgstr ""
 
-#: cps/admin.py:1725
+#: cps/admin.py:1718
 msgid "Success! Gmail Account Verified."
 msgstr ""
 
-#: cps/admin.py:1745 cps/admin.py:1748 cps/admin.py:2234 cps/admin.py:2448
-#: cps/admin.py:2563 cps/admin.py:2834 cps/editbooks.py:1062
+#: cps/admin.py:1738 cps/admin.py:1741 cps/admin.py:2227 cps/admin.py:2441
+#: cps/admin.py:2556 cps/admin.py:2827 cps/editbooks.py:1062
 #: cps/editbooks.py:1860 cps/shelf.py:93 cps/shelf.py:167 cps/shelf.py:228
 #: cps/shelf.py:278 cps/shelf.py:315 cps/shelf.py:389 cps/shelf.py:511
-#: cps/tasks/convert.py:145 cps/web.py:2685
+#: cps/tasks/convert.py:145 cps/web.py:2684
 #, python-format
 msgid "Oops! Database Error: %(error)s."
 msgstr ""
 
-#: cps/admin.py:1755
+#: cps/admin.py:1748
 #, python-format
 msgid "Test e-mail queued for sending to %(email)s, please check Tasks for result"
 msgstr ""
 
-#: cps/admin.py:1758
+#: cps/admin.py:1751
 #, python-format
 msgid "There was an error sending the Test e-mail: %(res)s"
 msgstr ""
 
-#: cps/admin.py:1760
+#: cps/admin.py:1753
 msgid "Please configure your e-mail address first..."
 msgstr ""
 
-#: cps/admin.py:1762
+#: cps/admin.py:1755
 msgid "Email Server Settings updated"
 msgstr ""
 
-#: cps/admin.py:1785 cps/templates/admin.html:201
+#: cps/admin.py:1778 cps/templates/admin.html:201
 msgid "Edit Scheduled Tasks Settings"
 msgstr ""
 
-#: cps/admin.py:1797
+#: cps/admin.py:1790
 msgid "Invalid start time for task specified"
 msgstr ""
 
-#: cps/admin.py:1802
+#: cps/admin.py:1795
 msgid "Invalid duration for task specified"
 msgstr ""
 
-#: cps/admin.py:1812
+#: cps/admin.py:1805
 msgid "Scheduled tasks settings updated"
 msgstr ""
 
-#: cps/admin.py:1822 cps/admin.py:1966 cps/admin.py:2830 cps/web.py:2116
+#: cps/admin.py:1815 cps/admin.py:1959 cps/admin.py:2823 cps/web.py:2115
 msgid "Oops! An unknown error occurred. Please try again later."
 msgstr ""
 
-#: cps/admin.py:1826
+#: cps/admin.py:1819
 msgid "Settings DB is not Writeable"
 msgstr ""
 
-#: cps/admin.py:1951 cps/admin.py:2822
+#: cps/admin.py:1944 cps/admin.py:2815
 #, python-format
 msgid "Edit User %(nick)s"
 msgstr ""
 
-#: cps/admin.py:1963
+#: cps/admin.py:1956
 #, python-format
 msgid "Success! Password for user %(user)s reset"
 msgstr ""
 
-#: cps/admin.py:1969
+#: cps/admin.py:1962
 msgid "Oops! Please configure the SMTP mail settings."
 msgstr ""
 
-#: cps/admin.py:1980
+#: cps/admin.py:1973
 msgid "Logfile viewer"
 msgstr ""
 
-#: cps/admin.py:2046
+#: cps/admin.py:2039
 msgid "Requesting update package"
 msgstr ""
 
-#: cps/admin.py:2047
+#: cps/admin.py:2040
 msgid "Downloading update package"
 msgstr ""
 
-#: cps/admin.py:2048
+#: cps/admin.py:2041
 msgid "Unzipping update package"
 msgstr ""
 
-#: cps/admin.py:2049
+#: cps/admin.py:2042
 msgid "Replacing files"
 msgstr ""
 
-#: cps/admin.py:2050
+#: cps/admin.py:2043
 msgid "Database connections are closed"
 msgstr ""
 
-#: cps/admin.py:2051
+#: cps/admin.py:2044
 msgid "Stopping server"
 msgstr ""
 
-#: cps/admin.py:2052
+#: cps/admin.py:2045
 msgid "Update finished, please press okay and reload page"
 msgstr ""
 
-#: cps/admin.py:2053 cps/admin.py:2054 cps/admin.py:2055 cps/admin.py:2056
-#: cps/admin.py:2057 cps/admin.py:2058
+#: cps/admin.py:2046 cps/admin.py:2047 cps/admin.py:2048 cps/admin.py:2049
+#: cps/admin.py:2050 cps/admin.py:2051
 msgid "Update failed:"
 msgstr ""
 
-#: cps/admin.py:2053 cps/updater.py:394 cps/updater.py:629 cps/updater.py:631
+#: cps/admin.py:2046 cps/updater.py:394 cps/updater.py:629 cps/updater.py:631
 msgid "HTTP Error"
 msgstr ""
 
-#: cps/admin.py:2054 cps/updater.py:396 cps/updater.py:633
+#: cps/admin.py:2047 cps/updater.py:396 cps/updater.py:633
 msgid "Connection error"
 msgstr ""
 
-#: cps/admin.py:2055 cps/updater.py:398 cps/updater.py:635
+#: cps/admin.py:2048 cps/updater.py:398 cps/updater.py:635
 msgid "Timeout while establishing connection"
 msgstr ""
 
-#: cps/admin.py:2056 cps/updater.py:400 cps/updater.py:637
+#: cps/admin.py:2049 cps/updater.py:400 cps/updater.py:637
 msgid "General error"
 msgstr ""
 
-#: cps/admin.py:2057
+#: cps/admin.py:2050
 msgid "Update file could not be saved in temp dir"
 msgstr ""
 
-#: cps/admin.py:2058
+#: cps/admin.py:2051
 msgid "Files could not be replaced during update"
 msgstr ""
 
-#: cps/admin.py:2082
+#: cps/admin.py:2075
 msgid "Failed to extract at least One LDAP User"
 msgstr ""
 
-#: cps/admin.py:2127
+#: cps/admin.py:2120
 msgid "Failed to Create at Least One LDAP User"
 msgstr ""
 
-#: cps/admin.py:2140
+#: cps/admin.py:2133
 #, python-format
 msgid "Error: %(ldaperror)s"
 msgstr ""
 
-#: cps/admin.py:2144
+#: cps/admin.py:2137
 msgid "Error: No user returned in response of LDAP server"
 msgstr ""
 
-#: cps/admin.py:2180
+#: cps/admin.py:2173
 msgid "At Least One LDAP User Not Found in Database"
 msgstr ""
 
-#: cps/admin.py:2182
+#: cps/admin.py:2175
 #, python-brace-format
 msgid "{} User Successfully Imported"
 msgstr ""
 
-#: cps/admin.py:2246
+#: cps/admin.py:2239
 msgid "Books path not valid"
 msgstr ""
 
-#: cps/admin.py:2253
+#: cps/admin.py:2246
 msgid "DB Location is not Valid, Please Enter Correct Path"
 msgstr ""
 
-#: cps/admin.py:2281
+#: cps/admin.py:2274
 msgid "DB is not Writeable"
 msgstr ""
 
-#: cps/admin.py:2294
+#: cps/admin.py:2287
 msgid "Keyfile Location is not Valid, Please Enter Correct Path"
 msgstr ""
 
-#: cps/admin.py:2298
+#: cps/admin.py:2291
 msgid "Certfile Location is not Valid, Please Enter Correct Path"
 msgstr ""
 
-#: cps/admin.py:2370
+#: cps/admin.py:2363
 msgid ""
 "Auto-create users cannot be enabled without enabling reverse proxy "
 "authentication"
 msgstr ""
 
-#: cps/admin.py:2373
+#: cps/admin.py:2366
 msgid "Auto-create users requires a valid reverse proxy header name"
 msgstr ""
 
-#: cps/admin.py:2392 cps/admin.py:2399
+#: cps/admin.py:2385 cps/admin.py:2392
 msgid ""
 "Invalid OAuth Redirect Host format. Please include the full URL with "
 "protocol (e.g., https://your-domain.com)"
 msgstr ""
 
-#: cps/admin.py:2396
+#: cps/admin.py:2389
 msgid ""
 "OAuth Redirect Host should not include a path. Use only the base URL "
 "(e.g., https://your-domain.com)"
 msgstr ""
 
-#: cps/admin.py:2431
+#: cps/admin.py:2424
 msgid "Password length has to be between 1 and 40"
 msgstr ""
 
-#: cps/admin.py:2491
+#: cps/admin.py:2484
 msgid "Database Settings updated"
 msgstr ""
 
-#: cps/admin.py:2499
+#: cps/admin.py:2492
 msgid "Database Configuration"
 msgstr ""
 
-#: cps/admin.py:2519 cps/web.py:2085
+#: cps/admin.py:2512 cps/web.py:2084
 msgid "Oops! Please complete all fields."
 msgstr ""
 
-#: cps/admin.py:2528
+#: cps/admin.py:2521
 msgid "E-mail is not from valid domain"
 msgstr ""
 
-#: cps/admin.py:2536
+#: cps/admin.py:2529
 msgid "Add new user"
 msgstr ""
 
-#: cps/admin.py:2553
+#: cps/admin.py:2546
 #, python-format
 msgid "User '%(user)s' created"
 msgstr ""
 
-#: cps/admin.py:2559
+#: cps/admin.py:2552
 msgid "Oops! An account already exists for this Email. or name."
 msgstr ""
 
-#: cps/admin.py:2589
+#: cps/admin.py:2582
 #, python-format
 msgid "User '%(nick)s' deleted"
 msgstr ""
 
-#: cps/admin.py:2592
+#: cps/admin.py:2585
 msgid "Can't delete Guest User"
 msgstr ""
 
-#: cps/admin.py:2595
+#: cps/admin.py:2588
 msgid "No admin user remaining, can't delete user"
 msgstr ""
 
-#: cps/admin.py:2785 cps/web.py:2420
+#: cps/admin.py:2778 cps/web.py:2419
 msgid "Email can't be empty and has to be a valid Email"
 msgstr ""
 
-#: cps/admin.py:2826
+#: cps/admin.py:2819
 #, python-format
 msgid "User '%(nick)s' updated"
 msgstr ""
 
-#: cps/admin.py:2891
+#: cps/admin.py:2884
 #, python-format
 msgid "Connection successful! OIDC discovery endpoint is accessible.%(endpoints)s"
 msgstr ""
 
-#: cps/admin.py:2896
+#: cps/admin.py:2889
 msgid ""
 "Connection failed: OIDC discovery endpoint not found (404). Check if the "
 "base URL is correct."
 msgstr ""
 
-#: cps/admin.py:2898 cps/admin.py:2955
+#: cps/admin.py:2891 cps/admin.py:2948
 #, python-format
 msgid "Connection failed: Server returned status code %(code)s"
 msgstr ""
 
-#: cps/admin.py:2900
+#: cps/admin.py:2893
 msgid ""
 "Connection failed: Could not connect to server. Check the URL and network"
 " connectivity."
 msgstr ""
 
-#: cps/admin.py:2902
+#: cps/admin.py:2895
 msgid ""
 "Connection failed: Request timed out. The server may be slow or "
 "unreachable."
 msgstr ""
 
-#: cps/admin.py:2904
+#: cps/admin.py:2897
 msgid ""
 "Connection failed: Server returned invalid JSON. This may not be an OIDC "
 "endpoint."
 msgstr ""
 
-#: cps/admin.py:2907
+#: cps/admin.py:2900
 #, python-format
 msgid "Connection failed: %(error)s"
 msgstr ""
 
-#: cps/admin.py:2933
+#: cps/admin.py:2926
 #, python-format
 msgid ""
 "Metadata is missing required OIDC fields: %(fields)s. This may not be a "
 "valid OIDC metadata endpoint."
 msgstr ""
 
-#: cps/admin.py:2944
+#: cps/admin.py:2937
 #, python-format
 msgid "Metadata URL is valid! Found %(count)s OAuth endpoints."
 msgstr ""
 
-#: cps/admin.py:2946
+#: cps/admin.py:2939
 msgid " User info endpoint is available."
 msgstr ""
 
-#: cps/admin.py:2948
+#: cps/admin.py:2941
 msgid ""
 " Note: User info endpoint not found - this may cause authentication "
 "issues."
 msgstr ""
 
-#: cps/admin.py:2953
+#: cps/admin.py:2946
 msgid "Metadata URL not found (404). Please check the URL is correct."
 msgstr ""
 
-#: cps/admin.py:2957
+#: cps/admin.py:2950
 msgid ""
 "Connection failed: Could not connect to metadata URL. Check the URL and "
 "network connectivity."
 msgstr ""
 
-#: cps/admin.py:2959
+#: cps/admin.py:2952
 msgid "Connection failed: Request timed out."
 msgstr ""
 
-#: cps/admin.py:2961
+#: cps/admin.py:2954
 msgid "Connection failed: Invalid JSON in response."
 msgstr ""
 
-#: cps/admin.py:2964
+#: cps/admin.py:2957
 msgid "An unknown error occurred."
 msgstr ""
 
-#: cps/admin.py:2976
+#: cps/admin.py:2969
 msgid "Restore already in progress."
 msgstr ""
 
-#: cps/admin.py:2980
+#: cps/admin.py:2973
 msgid "Restore failed: Calibre library path is not configured."
 msgstr ""
 
-#: cps/admin.py:2985
+#: cps/admin.py:2978
 #, python-format
 msgid "Restore failed: metadata.db not found at %(path)s"
 msgstr ""
 
-#: cps/admin.py:2990
+#: cps/admin.py:2983
 #, python-format
 msgid "Restore failed: app.db not found at %(path)s"
 msgstr ""
 
-#: cps/admin.py:3062 cps/admin.py:3102
+#: cps/admin.py:3055 cps/admin.py:3095
 #, python-format
 msgid "Restore failed: %(err)s"
 msgstr ""
 
-#: cps/admin.py:3079
+#: cps/admin.py:3072
 msgid "Restore completed but app.db cleanup failed. See logs for details."
 msgstr ""
 
-#: cps/admin.py:3098
+#: cps/admin.py:3091
 #, python-format
 msgid ""
 "Restore complete. Backups and restore log saved to %(dir)s. All book-"
@@ -1058,9 +1058,9 @@ msgstr ""
 #: cps/db.py:1300 cps/templates/config_edit.html:295
 #: cps/templates/config_view_edit.html:79
 #: cps/templates/config_view_edit.html:90 cps/templates/email_edit.html:41
-#: cps/web.py:645 cps/web.py:679 cps/web.py:724 cps/web.py:764 cps/web.py:793
-#: cps/web.py:1606 cps/web.py:1643 cps/web.py:1694 cps/web.py:1726
-#: cps/web.py:1765
+#: cps/web.py:644 cps/web.py:678 cps/web.py:723 cps/web.py:763 cps/web.py:792
+#: cps/web.py:1605 cps/web.py:1642 cps/web.py:1693 cps/web.py:1725
+#: cps/web.py:1764
 msgid "None"
 msgstr ""
 
@@ -1154,8 +1154,8 @@ msgstr ""
 msgid "File to be uploaded must have an extension"
 msgstr ""
 
-#: cps/editbooks.py:861 cps/editbooks.py:1483 cps/web.py:612 cps/web.py:2797
-#: cps/web.py:2889 cps/web.py:2974
+#: cps/editbooks.py:861 cps/editbooks.py:1483 cps/web.py:611 cps/web.py:2796
+#: cps/web.py:2888 cps/web.py:2973
 msgid ""
 "Oops! Selected book is unavailable. File does not exist or is not "
 "accessible"
@@ -1631,13 +1631,13 @@ msgstr ""
 msgid "OAuth error: {}"
 msgstr ""
 
-#: cps/opds.py:483
+#: cps/opds.py:482
 #, python-brace-format
 msgid "{} Stars"
 msgstr ""
 
 #: cps/remotelogin.py:76 cps/templates/layout.html:136
-#: cps/templates/layout.html:178 cps/templates/login.html:50 cps/web.py:2194
+#: cps/templates/layout.html:178 cps/templates/login.html:50 cps/web.py:2193
 msgid "Login"
 msgstr ""
 
@@ -1684,7 +1684,7 @@ msgstr ""
 msgid "Show Downloaded Books"
 msgstr ""
 
-#: cps/render_template.py:91 cps/web.py:502
+#: cps/render_template.py:91 cps/web.py:501
 msgid "Top Rated Books"
 msgstr ""
 
@@ -1692,7 +1692,7 @@ msgstr ""
 msgid "Show Top Rated Books"
 msgstr ""
 
-#: cps/render_template.py:94 cps/web.py:851
+#: cps/render_template.py:94 cps/web.py:850
 msgid "Read Books"
 msgstr ""
 
@@ -1700,7 +1700,7 @@ msgstr ""
 msgid "Show Read and Unread"
 msgstr ""
 
-#: cps/render_template.py:98 cps/web.py:854
+#: cps/render_template.py:98 cps/web.py:853
 msgid "Unread Books"
 msgstr ""
 
@@ -1717,7 +1717,7 @@ msgstr ""
 msgid "Show Random Books"
 msgstr ""
 
-#: cps/render_template.py:104 cps/templates/book_table.html:106 cps/web.py:1769
+#: cps/render_template.py:104 cps/templates/book_table.html:106 cps/web.py:1768
 msgid "Categories"
 msgstr ""
 
@@ -1729,7 +1729,7 @@ msgstr ""
 #: cps/templates/book_table.html:107 cps/templates/cwa_settings.html:362
 #: cps/templates/cwa_settings.html:364 cps/templates/cwa_settings.html:1125
 #: cps/templates/hardcover_review_matches.html:140
-#: cps/templates/search_form.html:70 cps/web.py:1649 cps/web.py:1661
+#: cps/templates/search_form.html:70 cps/web.py:1648 cps/web.py:1660
 msgid "Series"
 msgstr ""
 
@@ -1747,7 +1747,7 @@ msgstr ""
 msgid "Show Author Section"
 msgstr ""
 
-#: cps/render_template.py:114 cps/templates/book_table.html:111 cps/web.py:1617
+#: cps/render_template.py:114 cps/templates/book_table.html:111 cps/web.py:1616
 msgid "Publishers"
 msgstr ""
 
@@ -1757,7 +1757,7 @@ msgstr ""
 
 #: cps/render_template.py:117 cps/templates/book_table.html:109
 #: cps/templates/detail.html:706 cps/templates/search_form.html:108
-#: cps/web.py:1741
+#: cps/web.py:1740
 msgid "Languages"
 msgstr ""
 
@@ -1765,7 +1765,7 @@ msgstr ""
 msgid "Show Language Section"
 msgstr ""
 
-#: cps/render_template.py:121 cps/web.py:1701
+#: cps/render_template.py:121 cps/web.py:1700
 msgid "Ratings"
 msgstr ""
 
@@ -1781,7 +1781,7 @@ msgstr ""
 msgid "Show File Formats Section"
 msgstr ""
 
-#: cps/render_template.py:128 cps/web.py:877
+#: cps/render_template.py:128 cps/web.py:876
 msgid "Archived Books"
 msgstr ""
 
@@ -1789,7 +1789,7 @@ msgstr ""
 msgid "Show Archived Books"
 msgstr ""
 
-#: cps/render_template.py:133 cps/web.py:1437
+#: cps/render_template.py:133 cps/web.py:1436
 msgid "Books List"
 msgstr ""
 
@@ -2028,326 +2028,326 @@ msgstr ""
 msgid "No release information available"
 msgstr ""
 
-#: cps/templates/index.html:48 cps/web.py:514
+#: cps/templates/index.html:48 cps/web.py:513
 msgid "Discover (Random Books)"
 msgstr ""
 
-#: cps/web.py:564
+#: cps/web.py:563
 msgid "Hot Books (Most Downloaded)"
 msgstr ""
 
-#: cps/web.py:595
+#: cps/web.py:594
 #, python-format
 msgid "Downloaded books by %(user)s"
 msgstr ""
 
-#: cps/web.py:628
+#: cps/web.py:627
 #, python-format
 msgid "Author: %(name)s"
 msgstr ""
 
-#: cps/web.py:664
+#: cps/web.py:663
 #, python-format
 msgid "Publisher: %(name)s"
 msgstr ""
 
-#: cps/web.py:692
+#: cps/web.py:691
 #, python-format
 msgid "Series: %(serie)s"
 msgstr ""
 
-#: cps/web.py:706
+#: cps/web.py:705
 msgid "Rating: None"
 msgstr ""
 
-#: cps/web.py:715
+#: cps/web.py:714
 #, python-format
 msgid "Rating: %(rating)s stars"
 msgstr ""
 
-#: cps/web.py:746
+#: cps/web.py:745
 #, python-format
 msgid "File format: %(format)s"
 msgstr ""
 
-#: cps/web.py:783
+#: cps/web.py:782
 #, python-format
 msgid "Category: %(name)s"
 msgstr ""
 
-#: cps/web.py:812
+#: cps/web.py:811
 #, python-format
 msgid "Language: %(name)s"
 msgstr ""
 
-#: cps/web.py:940
+#: cps/web.py:939
 msgid "Error loading magic shelf"
 msgstr ""
 
-#: cps/web.py:965
+#: cps/web.py:964
 #, python-format
 msgid "Magic Shelf&nbsp&nbsp&nbsp—&nbsp&nbsp&nbsp%(icon)s %(name)s"
 msgstr ""
 
-#: cps/web.py:1045
+#: cps/web.py:1044
 msgid "No rules provided"
 msgstr ""
 
-#: cps/web.py:1051
+#: cps/web.py:1050
 msgid "Invalid rules format"
 msgstr ""
 
-#: cps/web.py:1073
+#: cps/web.py:1072
 msgid "Error processing rules"
 msgstr ""
 
-#: cps/web.py:1077
+#: cps/web.py:1076
 msgid "Invalid request"
 msgstr ""
 
-#: cps/web.py:1121
+#: cps/web.py:1120
 msgid "Name and rules are required"
 msgstr ""
 
-#: cps/web.py:1124 cps/web.py:1221
+#: cps/web.py:1123 cps/web.py:1220
 msgid "Shelf name too long (max 100 characters)"
 msgstr ""
 
-#: cps/web.py:1146
+#: cps/web.py:1145
 msgid "Error creating shelf"
 msgstr ""
 
-#: cps/templates/layout.html:327 cps/web.py:1160
+#: cps/templates/layout.html:327 cps/web.py:1159
 msgid "Create Magic Shelf"
 msgstr ""
 
-#: cps/web.py:1214
+#: cps/web.py:1213
 msgid "Permission denied to change public status"
 msgstr ""
 
-#: cps/web.py:1218
+#: cps/web.py:1217
 msgid "Shelf name is required"
 msgstr ""
 
-#: cps/web.py:1252
+#: cps/web.py:1251
 msgid "Error updating shelf"
 msgstr ""
 
-#: cps/web.py:1267
+#: cps/web.py:1266
 msgid "Edit Magic Shelf"
 msgstr ""
 
-#: cps/web.py:1280
+#: cps/web.py:1279
 msgid "Shelf not found"
 msgstr ""
 
-#: cps/web.py:1285
+#: cps/web.py:1284
 msgid "Permission denied"
 msgstr ""
 
-#: cps/web.py:1316
+#: cps/web.py:1315
 msgid "Shelf duplicated successfully"
 msgstr ""
 
-#: cps/web.py:1322
+#: cps/web.py:1321
 msgid "Error duplicating shelf"
 msgstr ""
 
-#: cps/templates/magic_shelf_edit.html:450 cps/web.py:1349
+#: cps/templates/magic_shelf_edit.html:450 cps/web.py:1348
 msgid ""
 "System shelves cannot be deleted. You can hide them in your user profile "
 "settings."
 msgstr ""
 
-#: cps/web.py:1366
+#: cps/web.py:1365
 msgid "Error deleting shelf"
 msgstr ""
 
-#: cps/web.py:1382
+#: cps/web.py:1381
 msgid ""
 "You cannot hide your own shelves. Delete them instead if you don't want "
 "them."
 msgstr ""
 
-#: cps/web.py:1392
+#: cps/web.py:1391
 msgid "Shelf already hidden"
 msgstr ""
 
-#: cps/web.py:1406
+#: cps/web.py:1405
 msgid "Error hiding shelf"
 msgstr ""
 
-#: cps/web.py:1420
+#: cps/web.py:1419
 msgid "Shelf was not hidden"
 msgstr ""
 
-#: cps/web.py:1429
+#: cps/web.py:1428
 msgid "Error unhiding shelf"
 msgstr ""
 
-#: cps/templates/admin.html:18 cps/web.py:1576
+#: cps/templates/admin.html:18 cps/web.py:1575
 msgid "Downloads"
 msgstr ""
 
-#: cps/web.py:1728
+#: cps/web.py:1727
 msgid "File formats list"
 msgstr ""
 
-#: cps/web.py:1968 cps/web.py:2006
+#: cps/web.py:1967 cps/web.py:2005
 msgid "Please configure the SMTP mail settings first..."
 msgstr ""
 
-#: cps/web.py:1972
+#: cps/web.py:1971
 msgid "Oops! Please update your profile with a valid eReader Email."
 msgstr ""
 
-#: cps/web.py:1994
+#: cps/web.py:1993
 #, python-format
 msgid "Success! Book queued for sending to %(eReadermail)s"
 msgstr ""
 
-#: cps/web.py:1997 cps/web.py:2055
+#: cps/web.py:1996 cps/web.py:2054
 #, python-format
 msgid "Oops! There was an error sending book: %(res)s"
 msgstr ""
 
-#: cps/web.py:2014 cps/web.py:2024
+#: cps/web.py:2013 cps/web.py:2023
 msgid "No email addresses selected"
 msgstr ""
 
-#: cps/web.py:2031
+#: cps/web.py:2030
 msgid "Additional email addresses are disabled for your account."
 msgstr ""
 
-#: cps/web.py:2053
+#: cps/web.py:2052
 msgid "Success! Book queued for sending to the selected address(es)!"
 msgstr ""
 
-#: cps/web.py:2072
+#: cps/web.py:2071
 msgid "Please wait one minute to register next user"
 msgstr ""
 
 #: cps/templates/layout.html:137 cps/templates/layout.html:179
-#: cps/templates/login.html:106 cps/templates/register.html:17 cps/web.py:2073
-#: cps/web.py:2077 cps/web.py:2082 cps/web.py:2086 cps/web.py:2092
-#: cps/web.py:2117 cps/web.py:2121 cps/web.py:2134 cps/web.py:2137
+#: cps/templates/login.html:106 cps/templates/register.html:17 cps/web.py:2072
+#: cps/web.py:2076 cps/web.py:2081 cps/web.py:2085 cps/web.py:2091
+#: cps/web.py:2116 cps/web.py:2120 cps/web.py:2133 cps/web.py:2136
 msgid "Register"
 msgstr ""
 
-#: cps/web.py:2076 cps/web.py:2241
+#: cps/web.py:2075 cps/web.py:2240
 msgid "Connection error to limiter backend, please contact your administrator"
 msgstr ""
 
-#: cps/web.py:2081 cps/web.py:2133
+#: cps/web.py:2080 cps/web.py:2132
 msgid "Oops! Email server is not configured, please contact your administrator."
 msgstr ""
 
-#: cps/web.py:2119
+#: cps/web.py:2118
 msgid "Oops! Your Email is not allowed."
 msgstr ""
 
-#: cps/web.py:2122
+#: cps/web.py:2121
 msgid "Success! Confirmation Email has been sent."
 msgstr ""
 
-#: cps/web.py:2170
+#: cps/web.py:2169
 msgid ""
 "Authentication loop detected. If you're experiencing login issues, please"
 " contact your administrator."
 msgstr ""
 
-#: cps/web.py:2215
+#: cps/web.py:2214
 msgid ""
 "OAuth authentication is not properly configured. Please contact "
 "administrator."
 msgstr ""
 
-#: cps/web.py:2220 cps/web.py:2247
+#: cps/web.py:2219 cps/web.py:2246
 msgid "Cannot activate LDAP authentication"
 msgstr ""
 
-#: cps/web.py:2229
+#: cps/web.py:2228
 msgid "Standard login is disabled."
 msgstr ""
 
-#: cps/web.py:2237
+#: cps/web.py:2236
 msgid "Please wait one minute before next login"
 msgstr ""
 
-#: cps/web.py:2255
+#: cps/web.py:2254
 msgid "Username cannot be empty"
 msgstr ""
 
-#: cps/web.py:2267
+#: cps/web.py:2266
 #, python-format
 msgid "you are now logged in as: '%(nickname)s'"
 msgstr ""
 
-#: cps/web.py:2286
+#: cps/web.py:2285
 #, python-format
 msgid ""
 "Welcome! Your account has been automatically created. You are now logged "
 "in as: '%(nickname)s'"
 msgstr ""
 
-#: cps/web.py:2291 cps/web.py:2294
+#: cps/web.py:2290 cps/web.py:2293
 msgid ""
 "Authentication successful, but account creation failed. Please contact "
 "your administrator."
 msgstr ""
 
-#: cps/web.py:2298
+#: cps/web.py:2297
 msgid ""
 "Authentication successful, but no local account found. Please contact "
 "your administrator to create your account."
 msgstr ""
 
-#: cps/web.py:2306
+#: cps/web.py:2305
 #, python-format
 msgid ""
 "Fallback Login as: '%(nickname)s', LDAP Server not reachable, or user not"
 " known"
 msgstr ""
 
-#: cps/web.py:2312
+#: cps/web.py:2311
 #, python-format
 msgid "Could not login: %(message)s"
 msgstr ""
 
-#: cps/web.py:2335 cps/web.py:2336 cps/web.py:2379
+#: cps/web.py:2334 cps/web.py:2335 cps/web.py:2378
 msgid "Wrong Username or Password"
 msgstr ""
 
-#: cps/web.py:2344
+#: cps/web.py:2343
 msgid "New Password was sent to your email address"
 msgstr ""
 
-#: cps/web.py:2348
+#: cps/web.py:2347
 msgid "An unknown error occurred. Please try again later."
 msgstr ""
 
-#: cps/web.py:2350
+#: cps/web.py:2349
 msgid "Please enter valid username to reset password"
 msgstr ""
 
-#: cps/web.py:2358
+#: cps/web.py:2357
 #, python-format
 msgid "You are now logged in as: '%(nickname)s'"
 msgstr ""
 
-#: cps/web.py:2674
+#: cps/web.py:2673
 msgid "Success! Profile Updated"
 msgstr ""
 
-#: cps/web.py:2680
+#: cps/web.py:2679
 msgid "Oops! An account already exists for this Email."
 msgstr ""
 
-#: cps/web.py:2902
+#: cps/web.py:2901
 msgid "Invalid book ID."
 msgstr ""
 
-#: cps/progress_syncing/protocols/kosync.py:485
+#: cps/progress_syncing/protocols/kosync.py:399
 msgid "KOReader Sync Plugin"
 msgstr ""
 

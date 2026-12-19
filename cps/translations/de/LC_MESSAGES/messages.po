@@ -264,8 +264,8 @@ msgid ""
 "Are you sure you want to change the selected visibility restrictions for the "
 "selected user(s)?"
 msgstr ""
-"Möchten Sie die Sichtbarkeiten für die ausgewählten Benutzer wirklich "
-"verändern?"
+"Möchten Sie die Sicht Beschränkungen für die ausgewählten Benutzer "
+"wirklich verändern?"
 
 #: cps/admin.py:947
 msgid ""
@@ -276,7 +276,7 @@ msgstr ""
 
 #: cps/admin.py:949
 msgid "Are you sure you want to change Calibre library location?"
-msgstr "Ort der Calibre Datenbank editieren?"
+msgstr "Soll der Speicherort der Calibre Datenbank verändert werden?"
 
 #: cps/admin.py:951
 msgid ""
@@ -470,7 +470,7 @@ msgstr "Fordere Aktualisierungspaket an"
 
 #: cps/admin.py:2047
 msgid "Downloading update package"
-msgstr "Update-Paket wird heruntergeladen"
+msgstr "Lade Update herunter"
 
 #: cps/admin.py:2048
 msgid "Unzipping update package"
@@ -542,7 +542,7 @@ msgstr "Fehler: Keine Benutzerinformationen von LDAP Server empfangen"
 
 #: cps/admin.py:2180
 msgid "At Least One LDAP User Not Found in Database"
-msgstr "Mindestens ein LDAP Benutzer wurde nicht in der Datenbank gefudnen"
+msgstr "Mindestens ein LDAP Benutzer wurde nicht in der Datenbank gefunden"
 
 #: cps/admin.py:2182
 #, python-brace-format
@@ -587,16 +587,16 @@ msgid ""
 "Invalid OAuth Redirect Host format. Please include the full URL with "
 "protocol (e.g., https://your-domain.com)"
 msgstr ""
-"Ungültiges Format für OAuth-Redirect-Host. Bitte geben Sie die "
-"vollständige URL mit Protokoll an (z. B. https://ihre-domain.com)"
+"Ungültiges Format für OAuth-Redirect-Host. Bitte die vollständige URL mit"
+" Protokoll angeben (z. B. https://deine-domain.de)"
 
 #: cps/admin.py:2396
 msgid ""
 "OAuth Redirect Host should not include a path. Use only the base URL (e.g., "
 "https://your-domain.com)"
 msgstr ""
-"OAuth-Redirect-Host sollte keinen Pfad enthalten. Verwenden Sie nur die "
-"Basis-URL (z. B. https://ihre-domain.com)"
+"OAuth-Redirect-Host sollte keinen Pfad enthalten. Nur die Basis-URL "
+"verwenden (z. B. https://deine-domain.de)"
 
 #: cps/admin.py:2431
 msgid "Password length has to be between 1 and 40"
@@ -917,13 +917,13 @@ msgid ""
 "Library Refresh 🔄 Checking for any books that may have been missed, please "
 "wait..."
 msgstr ""
-"Bibliothek aktualisieren 🔄 Es wird geprüft, ob Bücher übersehen wurden, "
-"bitte warten..."
+"Bibliothek aktualisieren 🔄 Prüfe auf Bücher, die vielleicht vergessen "
+"wurden, bitte warten..."
 
 #: cps/cwa_functions.py:906
 msgid "Invalid cron expression for duplicate scans. Changes were not saved."
 msgstr ""
-"Ungültiger Cron-Ausdruck für Dubletten-Scans. Änderungen wurden nicht "
+"Ungültiger Cron-Ausdruck für Duplikatsuche. Änderungen wurden nicht "
 "gespeichert."
 
 #: cps/cwa_functions.py:1002
@@ -1002,8 +1002,7 @@ msgstr "Calibre-Web Automated - Vollständige Durchsetzungsgeschichte"
 
 #: cps/cwa_functions.py:1667
 msgid "Calibre-Web Automated - Full Enforcement History (w/ Paths)"
-msgstr ""
-"Calibre-Web Automated - Vollständige Durchsetzungsgeschichte (mit Pfaden)"
+msgstr "Calibre-Web Automated - Vollständige Historie (mit Pfaden)"
 
 #: cps/cwa_functions.py:1676
 msgid "Calibre-Web Automated - Full Import History"
@@ -1092,7 +1091,7 @@ msgstr "EPUB-Fixer für ausgewähltes Buch konnte nicht gestartet werden."
 
 #: cps/cwa_functions.py:2257
 msgid "You must be an admin to access this page."
-msgstr "Sie müssen Administrator sein, um auf diese Seite zugreifen zu können."
+msgstr "Du musst Administrator sein, um auf diese Seite zugreifen zu können."
 
 #: cps/cwa_functions.py:2272
 msgid "Both username and image data are required."
@@ -1145,7 +1144,7 @@ msgstr "Bücherduplikate"
 
 #: cps/duplicates.py:1202
 msgid "Duplicate group already dismissed"
-msgstr "Dublettengruppe bereits verworfen"
+msgstr "Duplikatgruppe bereits verworfen"
 
 #: cps/duplicates.py:1222
 msgid "Duplicate group dismissed"
@@ -1157,7 +1156,7 @@ msgstr "Duplikatgruppe wiederhergestellt"
 
 #: cps/duplicates.py:1261
 msgid "Duplicate group was not dismissed"
-msgstr "Dublettengruppe wurde nicht verworfen"
+msgstr "Duplikatgruppe wurde nicht verworfen"
 
 #: cps/duplicates.py:1316
 msgid "Import is in progress. Run a full duplicate scan after ingest finishes."
@@ -1167,11 +1166,11 @@ msgstr ""
 
 #: cps/duplicates.py:1337
 msgid "Duplicate scan queued"
-msgstr "Duplikat-Scan in Warteschlange eingereiht"
+msgstr "Duplikatsuche in Warteschlange eingereiht"
 
 #: cps/duplicates.py:1406
 msgid "Duplicate scan completed (fallback)"
-msgstr "Dubletten-Scan abgeschlossen (Fallback)"
+msgstr "Duplikatsuche abgeschlossen (Fallback)"
 
 #: cps/duplicates.py:1481
 msgid "Invalid resolution strategy"
@@ -1188,8 +1187,8 @@ msgid ""
 "Ingest folder is not writable. Check your /cwa-book-ingest volume "
 "permissions."
 msgstr ""
-"Der Ingest-Ordner hat keine Schreibrechte. Überprüfen Sie die "
-"Berechtigungen Ihres /cwa-book-ingest-Volumes."
+"Der Ingest-Ordner hat keine Schreibrechte. Überprüfe die Berechtigungen "
+"deines /cwa-book-ingest-Volumes."
 
 #: cps/editbooks.py:121
 msgid "Missing or invalid book id for format upload"
@@ -1204,7 +1203,7 @@ msgstr ""
 #: cps/editbooks.py:152 cps/editbooks.py:179 cps/templates/book_edit.html:52
 #: cps/templates/layout.html:153
 msgid "Upload done, processing, please wait..."
-msgstr "Hochladen beendet, Daten werden verarbeitet, bitte warten..."
+msgstr "Hochladen beendet, verarbeite Daten, bitte warten..."
 
 #: cps/editbooks.py:157 cps/editbooks.py:183
 msgid "Failed to queue upload for processing"
@@ -1308,7 +1307,7 @@ msgstr "Keine Erlaubnis zum Löschen von Büchern"
 
 #: cps/editbooks.py:1522
 msgid "edit metadata"
-msgstr "Metadaten editieren"
+msgstr "Metadaten bearbeiten"
 
 #: cps/editbooks.py:1576
 #, python-format
@@ -1446,8 +1445,8 @@ msgid ""
 "Deleting book %(id)s from database only, book path in database not valid: "
 "%(path)s"
 msgstr ""
-"Buch %(id)s wird nur aus der Datenbank gelöscht, der Pfad zum Buch in der"
-" Datenbank ist nicht gültig: %(path)s"
+"Lösche Buch %(id)s nur aus Datenbank, Pfad zum Buch in Datenbank ist "
+"nicht gültig: %(path)s"
 
 #: cps/helper.py:537
 #, python-format
@@ -1568,7 +1567,7 @@ msgstr "Bitte keine Datei sondern einen Ordner angeben"
 
 #: cps/helper.py:1387
 msgid "Calibre binaries not viable"
-msgstr "Die Calibre Programmdaten sind nicht verwendbar."
+msgstr "Die Calibre Programmdaten sind nicht ausführbar."
 
 #: cps/helper.py:1396
 #, python-format
@@ -1665,7 +1664,7 @@ msgstr ""
 #: cps/oauth_bb.py:544 cps/remotelogin.py:149
 #, python-format
 msgid "Success! You are now logged in as: %(nickname)s"
-msgstr "Erfolg! Sie sind nun angemeldet als '%(nickname)s'"
+msgstr "Erfolg! Du bist nun eingeloggt als '%(nickname)s'"
 
 #: cps/oauth_bb.py:554
 #, python-format
@@ -2127,7 +2126,7 @@ msgstr "Aufgaben"
 
 #: cps/tasks_status.py:54
 msgid "Waiting"
-msgstr "Warten..."
+msgstr "Warte..."
 
 #: cps/tasks_status.py:56
 msgid "Failed"
@@ -2159,14 +2158,14 @@ msgstr "Aktualisierungsinformationen enthalten unerwartete Daten"
 
 #: cps/updater.py:443 cps/updater.py:555
 msgid "No update available. You already have the latest version installed"
-msgstr "Keine Aktualisierung verfügbar. Sie nutzen bereits die aktuellste Version"
+msgstr "Keine Aktualisierung verfügbar. Du nutzt bereits die aktuellste Version"
 
 #: cps/updater.py:462
 msgid ""
 "A new update is available. Click on the button below to update to the latest "
 "version."
 msgstr ""
-"Es sind Updates verfügbar. Klicken Sie auf den Button unten, um auf die "
+"Es sind Updates verfügbar. Klicke auf den Button unten, um auf die "
 "aktuellste Version zu aktualisieren."
 
 #: cps/updater.py:479
@@ -2176,7 +2175,7 @@ msgstr "Updateinformationen konnten nicht geladen werden"
 #: cps/updater.py:490
 msgid "Click on the button below to update to the latest stable version."
 msgstr ""
-"Klicken Sie auf den Button unten, um auf die letzte stabile Version zu "
+"Klicke auf den Button unten, um auf die letzte stabile Version zu "
 "aktualisieren."
 
 #: cps/updater.py:498 cps/updater.py:512 cps/updater.py:523
@@ -2185,7 +2184,7 @@ msgid ""
 "A new update is available. Click on the button below to update to version: "
 "%(version)s"
 msgstr ""
-"Ein neues Update ist verfügbar. Klicken Sie auf den Button unten, um auf "
+"Ein neues Update ist verfügbar. Klicke auf den Button unten, um auf "
 "Version: %(version)s zu aktualisieren"
 
 #: cps/updater.py:541
@@ -2387,7 +2386,7 @@ msgstr "Keine E-Mail-Adresse ausgewählt"
 
 #: cps/web.py:2031
 msgid "Additional email addresses are disabled for your account."
-msgstr "Zusätzliche E-Mail-Adressen sind für Ihr Konto deaktiviert."
+msgstr "Zusätzliche E-Mail-Adressen sind für dein Konto deaktiviert."
 
 #: cps/web.py:2053
 msgid "Success! Book queued for sending to the selected address(es)!"
@@ -2406,7 +2405,7 @@ msgstr "Registrieren"
 
 #: cps/web.py:2076 cps/web.py:2241
 msgid "Connection error to limiter backend, please contact your administrator"
-msgstr "Verbindugnsfehler zu Limiter Backend, bitte Administrator kontaktieren"
+msgstr "Verbindungsfehler zum Limiter Backend, bitte Administrator kontaktieren"
 
 #: cps/web.py:2081 cps/web.py:2133
 msgid ""
@@ -2458,7 +2457,7 @@ msgstr "Benutzername darf nicht leer sein"
 #: cps/web.py:2267
 #, python-format
 msgid "you are now logged in as: '%(nickname)s'"
-msgstr "Sie sind nun angemeldet als: '%(nickname)s'"
+msgstr "du bist nun eingeloggt als: '%(nickname)s'"
 
 #: cps/web.py:2286
 #, python-format
@@ -2497,7 +2496,7 @@ msgstr ""
 #: cps/web.py:2312
 #, python-format
 msgid "Could not login: %(message)s"
-msgstr "Login nicht erfolgreich: %(message)s"
+msgstr "Anmeldung nicht erfolgreich: %(message)s"
 
 #: cps/web.py:2335 cps/web.py:2336 cps/web.py:2379
 msgid "Wrong Username or Password"
@@ -2520,7 +2519,7 @@ msgstr ""
 #: cps/web.py:2358
 #, python-format
 msgid "You are now logged in as: '%(nickname)s'"
-msgstr "Sie sind nun angemeldet als: '%(nickname)s'"
+msgstr "Du bist nun eingeloggt als: '%(nickname)s'"
 
 #: cps/web.py:2674
 msgid "Success! Profile Updated"
@@ -2625,11 +2624,11 @@ msgstr "Archivierte Buchreferenzen bereinigen"
 
 #: cps/tasks/duplicate_scan.py:36 cps/tasks/duplicate_scan.py:52
 msgid "Duplicate scan"
-msgstr "Duplikat-Scan"
+msgstr "Duplikatsuche"
 
 #: cps/tasks/duplicate_scan.py:82
 msgid "Duplicate scan skipped: import in progress"
-msgstr "Duplikatscan übersprungen: Import läuft"
+msgstr "Duplikatsuche übersprungen: Import läuft"
 
 #: cps/tasks/duplicate_scan.py:90
 msgid "Building duplicate index"
@@ -2642,7 +2641,7 @@ msgstr "Erstelle Index-Duplikat: %(processed)s/%(total)s Bücher"
 
 #: cps/tasks/duplicate_scan.py:104
 msgid "Building duplicate index: no books"
-msgstr "Erstelle Index-Duplikat: Keine Bücher"
+msgstr "Erstelle Duplikats-Index: Keine Bücher"
 
 #: cps/tasks/duplicate_scan.py:108
 msgid "Finding duplicate groups"
@@ -2655,22 +2654,22 @@ msgstr "Duplikat-Cache wird aktualisiert"
 #: cps/tasks/duplicate_scan.py:153 cps/tasks/duplicate_scan.py:163
 #: cps/tasks/duplicate_scan.py:203 cps/tasks/duplicate_scan.py:212
 msgid "Duplicate scan pending: manual scan required"
-msgstr "Duplikatscan ausstehend: manueller Scan erforderlich"
+msgstr "Duplikatsuche ausstehend: manuelle Suche erforderlich"
 
 #: cps/tasks/duplicate_scan.py:231
 #, python-format
 msgid "Duplicate scan completed: %(count)s groups"
-msgstr "Dubletten-Scan abgeschlossen: %(count)s Gruppen"
+msgstr "Duplikatsuche abgeschlossen: %(count)s Gruppen"
 
 #: cps/tasks/duplicate_scan.py:233
 #, python-format
 msgid "Duplicate scan completed: %(count)s new groups"
-msgstr "Dubletten-Scan abgeschlossen: %(count)s neue Gruppen"
+msgstr "Duplikatsuche abgeschlossen: %(count)s neue Gruppen"
 
 #: cps/tasks/duplicate_scan.py:293
 #, python-format
 msgid "Duplicate scan completed: %(count)s groups auto-resolved"
-msgstr "Dubletten-Scan abgeschlossen: %(count)s Gruppen automatisch bereinigt"
+msgstr "Duplikatsuche abgeschlossen: %(count)s Gruppen automatisch bereinigt"
 
 #: cps/tasks/mail.py:295
 msgid "E-mail"
@@ -2756,7 +2755,7 @@ msgstr "Passwort"
 #: cps/templates/admin.html:24 cps/templates/detail.html:494
 #: cps/templates/shelf.html:8 cps/templates/user_table.html:147
 msgid "Download"
-msgstr "Download"
+msgstr "Herunterladen"
 
 #: cps/templates/admin.html:25
 msgid "View Books"
@@ -2767,7 +2766,7 @@ msgstr "Bücher ansehen"
 #: cps/templates/index.html:146 cps/templates/user_table.html:131
 #: cps/templates/user_table.html:149
 msgid "Edit"
-msgstr "Editieren"
+msgstr "Bearbeiten"
 
 #: cps/templates/admin.html:27 cps/templates/book_edit.html:17
 #: cps/templates/book_table.html:62 cps/templates/book_table.html:141
@@ -2876,7 +2875,7 @@ msgstr "CWA Einstellungen"
 
 #: cps/templates/admin.html:165
 msgid "Edit Basic Configuration"
-msgstr "Basiskonfiguration"
+msgstr "Basiskonfiguration bearbeiten"
 
 #: cps/templates/admin.html:166
 msgid "Edit UI Configuration"
@@ -2884,7 +2883,7 @@ msgstr "Ansichtseinstellungen"
 
 #: cps/templates/admin.html:167
 msgid "Edit Calibre Database Configuration"
-msgstr "Konfiguration der Calibre Datenbank editieren"
+msgstr "Konfiguration der Calibre Datenbank bearbeiten"
 
 #: cps/templates/admin.html:173
 msgid "Scheduled Tasks&nbsp;&nbsp;⌛"
@@ -3006,7 +3005,7 @@ msgstr "Aktualisierung durchführen"
 
 #: cps/templates/admin.html:289
 msgid "Are you sure you want to restart?"
-msgstr "Calibre-Web wirklich neustarten?"
+msgstr "Calibre-Web wirklich neu starten?"
 
 #: cps/templates/admin.html:294 cps/templates/admin.html:308
 #: cps/templates/admin.html:328 cps/templates/config_db.html:139
@@ -3052,32 +3051,32 @@ msgstr "In Bibliothek"
 #: cps/templates/author.html:27 cps/templates/index.html:173
 #: cps/templates/search.html:31 cps/templates/shelf.html:20
 msgid "Sort according to book date, newest first"
-msgstr "Nach Buchdatum sortieren, neueste zuerst"
+msgstr "Sortiere nach Buchdatum, neueste zuerst"
 
 #: cps/templates/author.html:28 cps/templates/index.html:174
 #: cps/templates/search.html:32 cps/templates/shelf.html:21
 msgid "Sort according to book date, oldest first"
-msgstr "Nach Buchdatum sortieren, älteste zuerst"
+msgstr "Sortiere nach Buchdatum, älteste zuerst"
 
 #: cps/templates/author.html:29 cps/templates/index.html:175
 #: cps/templates/search.html:33 cps/templates/shelf.html:22
 msgid "Sort title in alphabetical order"
-msgstr "Titel in alphabetischer Reihenfolge sortieren"
+msgstr "Sortiere Titel in alphabetischer Reihenfolge"
 
 #: cps/templates/author.html:30 cps/templates/index.html:176
 #: cps/templates/search.html:34 cps/templates/shelf.html:23
 msgid "Sort title in reverse alphabetical order"
-msgstr "Titel in umgekehrter alphabetischer Reihenfolge sortieren"
+msgstr "Sortiere Titel in umgekehrt alphabetischer Reihenfolge"
 
 #: cps/templates/author.html:31 cps/templates/index.html:179
 #: cps/templates/search.html:37 cps/templates/shelf.html:26
 msgid "Sort according to publishing date, newest first"
-msgstr "Nach Herausgabedatum sortieren, neueste zuerst"
+msgstr "Sortiere nach Herausgabedatum, neueste zuerst"
 
 #: cps/templates/author.html:32 cps/templates/index.html:180
 #: cps/templates/search.html:38 cps/templates/shelf.html:27
 msgid "Sort according to publishing date, oldest first"
-msgstr "Nach Herausgabedatum sortieren, älteste zuerst"
+msgstr "Sortiere nach Herausgabedatum, älteste zuerst"
 
 #: cps/templates/author.html:61 cps/templates/author.html:118
 #: cps/templates/index.html:76 cps/templates/index.html:217
@@ -3096,7 +3095,7 @@ msgstr "Buch löschen"
 
 #: cps/templates/book_edit.html:14
 msgid "Delete formats:"
-msgstr "Formate löschen:"
+msgstr "Lösche Formate:"
 
 #: cps/templates/book_edit.html:25
 msgid "Convert book format:"
@@ -3108,7 +3107,7 @@ msgstr "Konvertiere von:"
 
 #: cps/templates/book_edit.html:32 cps/templates/book_edit.html:39
 msgid "select an option"
-msgstr "wählen Sie eine Option"
+msgstr "wähle eine Option"
 
 #: cps/templates/book_edit.html:37
 msgid "Convert to:"
@@ -3274,7 +3273,7 @@ msgstr ""
 
 #: cps/templates/book_edit.html:288 cps/templates/book_edit.html:368
 msgid "Loading..."
-msgstr "Wird geladen..."
+msgstr "Lade..."
 
 #: cps/templates/book_edit.html:312
 msgid "Apply"
@@ -3330,11 +3329,11 @@ msgstr " Autor und Titel tauschen"
 
 #: cps/templates/book_table.html:72
 msgid "Select all"
-msgstr "Alle auswählen"
+msgstr "Wähle alle"
 
 #: cps/templates/book_table.html:75
 msgid "Clear all"
-msgstr "Alle löschen"
+msgstr "Lösche alle"
 
 #: cps/templates/book_table.html:84
 msgid "Update Title Sort automatically  "
@@ -3474,17 +3473,15 @@ msgstr ""
 
 #: cps/templates/book_table.html:343
 msgid "Select a Shelf"
-msgstr "Regal auswählen"
+msgstr "Wähle ein Regal"
 
 #: cps/templates/book_table.html:346
 msgid "Please select a shelf to add the selected books to:"
-msgstr ""
-"Bitte wählen Sie ein Regal aus, dem die ausgewählten Bücher hinzugefügt "
-"werden:"
+msgstr "Bitte wähle ein Regal aus, dem die ausgewählten Bücher hinzugefügt werden:"
 
 #: cps/templates/book_table.html:348
 msgid "-- Select a Shelf --"
-msgstr "-- Regal auswählen --"
+msgstr "-- Wähle ein Regal --"
 
 #: cps/templates/book_table.html:366 cps/templates/email_edit.html:81
 #: cps/templates/email_edit.html:108 cps/templates/user_table.html:27
@@ -3509,26 +3506,27 @@ msgid ""
 "        <a href=\"https://github.com/crocodilestick/Calibre-Web-Automated/"
 "wiki/Configuration#database-configuration\">see here</a>!"
 msgstr ""
-"CWA ist so konfiguriert, dass es Ihre Calibre-Datenbank "
+"CWA ist so konfiguriert, dass es deine Calibre-Datenbank "
 "(<code>metadata.db</code>-Datei) irgendwo in dem Pfad <code>/calibre-"
 "library</code> sucht.\n"
-"        CWA durchsucht automatisch das Verzeichnis, das Sie auf <code"
-">/calibre-library</code> in der docker-compose-Datei verbunden haben, um "
-"beim Start eine vorhandene Calibre-Datenbank (metadata.db) zu finden. "
-"Wenn nur eine Bibliothek gefunden wird, wird sie automatisch genutzt; "
-"werden mehrere gefunden, wird standardmäßig die größte automatisch "
-"gewählt, und wenn gar keine gefunden wird, wird automatisch eine neue "
-"erstellt und genutzt. Für weitere Details\n"
+"        CWA durchsucht automatisch das Verzeichnis, das du auf <code"
+">/calibre-library</code> in der docker-compose-Datei verbunden hast, um "
+"eine existierende Calibre-\n"
+"        Datenbank metadata.db-Datei beim Start zu finden. Wenn es nur "
+"eine Datenbank findet, wird sie automtisch genutzt; werden mehrere "
+"gefunden, wird standardmäßig\n"
+"        die größte Datei automatisch gewählt und wenn gar keine gefunden "
+"wird, wird automatisch eine neue erstellt und genutzt. Für mehr Details\n"
 "        <a href=\"https://github.com/crocodilestick/Calibre-Web-"
-"Automated/wiki/Configuration#database-configuration\">sehen Sie hier</a>!"
+"Automated/wiki/Configuration#database-configuration\">schaue hier</a>!"
 
 #: cps/templates/config_db.html:54
 msgid ""
 "Therefore, when configuring your docker-compose file for CWA, <b>DO NOT "
 "CHANGE THE PATHS IN THE VOLUMES SECTION ON THE RIGHT SIDE OF THE COLONS!</b>"
 msgstr ""
-"Deshalb gilt: Wenn Sie die docker-compose-Datei für CWA konfigurieren, "
-"<b>ändern Sie nicht die Dateipfade im Abschnitt für Volumes auf der "
+"Deshalb, wenn du die docker-compose-Datei für CWA konfigurierst, "
+"<b>ändere nicht die Dateipfade in dem Abschnitt für Volumes auf der "
 "rechten Seite des Doppelpunkts!</b>"
 
 #: cps/templates/config_db.html:55
@@ -3541,13 +3539,13 @@ msgid ""
 "        library, use the <b>Separate Book Files from Library Option below "
 "and there, enter the path to the rest of the library</b>"
 msgstr ""
-"Diese Dateipfade sind intern nur für CWA, Sie können sie auf der linken "
-"Seite nach Belieben ändern, aber es gibt keinen Grund,\n"
-"        die Pfade auf der rechten Seite zu ändern.<br><br>Wenn Sie Ihre "
-"<code>metadata.db</code>-Datei an einem anderen Ort als den Rest Ihrer\n"
-"        Bibliothek speichern möchten, verwenden Sie die Option "
-"<b>Bücherdateien von der Bibliothek trennen</b> weiter unten und geben "
-"Sie dort den Pfad zum Rest Ihrer Bibliothek ein"
+"Diese Dateifpade sind intern nur für CWA, du kannst sie ändern wie du "
+"möchtest, aber es gibt keinen Grund, die\n"
+"        die Pfade auf der rechten Seite zu ändern.<br><br>Wenn du deine "
+"<code>metadata.db</code>-Datei an einem anderen Ort als deine\n"
+"        Bibliothek speichern möchtest, nutze die <b>Separiere "
+"Bücherdateien von der Bibliothek Option unten und dort trägst du den Pfad"
+" zu dem Rest deiner Bibliothek ein</b>"
 
 #: cps/templates/config_db.html:59
 msgid ""
@@ -3559,13 +3557,14 @@ msgid ""
 "        once you've checked the <b>Separate Book Files from Library</b> "
 "option."
 msgstr ""
-"Z. B. solange Ihre Bibliotheksdatei <code>metadata.db</code> irgendwo in "
-"dem Ordner <code>/calibre-library</code> liegt, können Sie das "
-"Verzeichnis mit den\n"
-"        Bücherdateien usw. zu einem Ordner <code>/books</code> verbinden "
-"und <code>/books</code> in dem Feld eingeben, das unten erscheint,\n"
-"        sobald Sie die Option <b>Bücherdateien von der Bibliothek "
-"trennen</b> ausgewählt haben."
+"Z.B. solange deine Bibliotheksdatei <code>metadata.db</code> irgendwo in "
+"dem Ordner <code>/calibre-library</code> ist, kannst du das Verzeichnis "
+"mit\n"
+"        den Bücherdateien usw. zu einem Ordner <code>/books</code> "
+"verbinden und <code>/books</code> in dem Feld, das unten genannt wird, "
+"eingeben\n"
+"        sobald du die Option <b>Separiere Bücherdateien von der "
+"Bibliothek</b> angewählt hast."
 
 #: cps/templates/config_db.html:63
 msgid "Split Library Functionality"
@@ -3637,15 +3636,15 @@ msgstr "Neuer Datenbankpfad ist ungültig, bitte einen gültigen Pfad eingeben"
 
 #: cps/templates/config_edit.html:6 cps/templates/config_edit.html:273
 msgid "Use Standard Authentication"
-msgstr "Standardauthentifizierung verwenden"
+msgstr "Benutze Standardauthentifizierung"
 
 #: cps/templates/config_edit.html:8 cps/templates/config_edit.html:275
 msgid "Use LDAP Authentication"
-msgstr "LDAP-Authentifizierung verwenden"
+msgstr "Benutze LDAP-Authentifizierung"
 
 #: cps/templates/config_edit.html:11
 msgid "Use OAuth"
-msgstr "OAuth verwenden"
+msgstr "Benutze OAuth"
 
 #: cps/templates/config_edit.html:105
 msgid "Server Configuration"
@@ -3736,7 +3735,7 @@ msgstr "Öffentliche Registrierung aktivieren"
 
 #: cps/templates/config_edit.html:193
 msgid "Use Email as Username"
-msgstr "E-Mail als Benutzername verwenden"
+msgstr "Benutze E-Mail als Benutzername"
 
 #: cps/templates/config_edit.html:198
 msgid "Enable Magic Link Remote Login"
@@ -3776,7 +3775,7 @@ msgstr ""
 
 #: cps/templates/config_edit.html:228
 msgid "Use Goodreads"
-msgstr "Goodreads verwenden"
+msgstr "Benutze Goodreads"
 
 #: cps/templates/config_edit.html:232
 msgid "Goodreads API Key"
@@ -3989,7 +3988,7 @@ msgstr "Freilassen, um die manuelle Konfiguration von unten zu nutzen"
 
 #: cps/templates/config_edit.html:412
 msgid "Use Manual Endpoint URLs (override auto-discovery)"
-msgstr "Manuelle Endpunkt-URLs verwenden (überschreibt die Autoerkennung)"
+msgstr "Nutze manuelle Endpunkt-URLs (überschreibt Autoerkennung)"
 
 #: cps/templates/config_edit.html:413
 msgid ""
@@ -4182,7 +4181,7 @@ msgstr "Optionen für das Limiter Backend"
 
 #: cps/templates/config_edit.html:578
 msgid "Check if file extensions matches file content on upload"
-msgstr "Überprüfen Sie beim Upload, ob die Dateiendung zum Dateiinhalt passt"
+msgstr "Überprüfe bei Upload ob Dateiinhalt zur Endung passt"
 
 #: cps/templates/config_edit.html:581
 msgid "Session protection"
@@ -4471,11 +4470,11 @@ msgstr "Fehler beim Starten des EPUB-Fixers"
 
 #: cps/templates/cwa_settings.html:136
 msgid "Enable/Disable Calibre-Web Automated Services"
-msgstr "Calibre-Web Automated Services aktivieren/deaktivieren"
+msgstr "Aktiviere/Deaktiviere Calibre-Web Automated Services"
 
 #: cps/templates/cwa_settings.html:143
 msgid "Enable CWA Auto-Convert"
-msgstr "CWA-Auto-Konvertierung aktivieren"
+msgstr "Aktiviere CWA Auto-Konvertierung"
 
 #: cps/templates/cwa_settings.html:145
 msgid ""
@@ -4483,15 +4482,14 @@ msgid ""
 "converted to the target format specified below (epub by default) \n"
 "        <em>EXCEPT</em> those you have specifically told CWA to ignore below."
 msgstr ""
-"Standardmäßig aktiviert: Wenn aktiv, werden alle ingestierten Bücher "
-"automatisch in das unten angegebene Zielformat konvertiert (Standard ist "
-"EPUB)\n"
-"        <em>außer</em> denen, die Sie CWA unten ausdrücklich zum "
-"Ignorieren angegeben haben."
+"Standardmäßig aktiviert, wenn alle ingestierten Bücher automatisch in das"
+" unten spezifizierte Zielformat konvertiert werden (Standard ist epub)\n"
+"        <em>außer</em> denen, die du CWA unten angegeben hast, dass sie "
+"ignoriert werden sollen."
 
 #: cps/templates/cwa_settings.html:154
 msgid "Enable CWA Automatic Cover & Metadata Enforcement Service"
-msgstr "CWA automatischen Cover- & Metadatenerzwingungsdienst aktivieren"
+msgstr "Aktiviere CWA automatischen Cover & Metadaten Service"
 
 #: cps/templates/cwa_settings.html:156
 msgid ""
@@ -4503,19 +4501,20 @@ msgid ""
 "themselves. This feature currently only supports files in EPUB \n"
 "        or AZW3 format."
 msgstr ""
-"Standardmäßig aktiviert: Wenn der CWA-Metadatenerzwingungsdienst aktiv "
-"ist, werden Änderungen an den Metadaten und/oder dem Cover in der Web UI"
-"\n"
-"        immer direkt in die eBook-Datei selbst geschrieben. Normalerweise"
-" wird im Standard-CW oder wenn diese Einstellung deaktiviert ist, nur das"
-" geändert,\n"
-"        was Sie in der Web UI sehen, aber nicht die eBook-Datei selbst. "
-"Diese Funktion unterstützt derzeit nur Dateien im Format EPUB\n"
-"        oder AZW3."
+"Standardmäßig aktiviert, wenn der CWA Metadatenerzwingungsdienst aktiv "
+"ist, werden immer bei Änderungen der Metadaten und/oder Cover über der "
+"Web UI\n"
+"        diese Änderungen in die eBook-Datei selbst geschrieben. "
+"Normalerweise, im Standard-CW oder wenn diese Einstellung deaktiviert "
+"ist, werden gemachte Änderungen \n"
+"        nur angewandt auf das, was du in der Web UI siehst, aber nicht in"
+" der eBook-Datei selbst. Dieses Feature wird im Moment nur für Dateien "
+"vom Format EPUB \n"
+"        oder AZW3 unterstützt."
 
 #: cps/templates/cwa_settings.html:167
 msgid "Enable CWA Kindle EPUB Fixer"
-msgstr "CWA-Kindle-EPUB-Fixer aktivieren"
+msgstr "Aktiviere CWA Kindle EPUB Fixer"
 
 #: cps/templates/cwa_settings.html:169
 msgid ""
@@ -4556,7 +4555,7 @@ msgid ""
 msgstr ""
 "Wenn aktiviert, stellt CWA die /kosync-Endpunkte bereit und speichert "
 "KOReader-kompatible Prüfsummen in der metadata.db für die "
-"Fortschrittssynchronisierung. Erfordert das KOReader-Plugin auf Ihrem "
+"Fortschrittssynchronisierung. Erfordert das KOReader-Plugin auf deinem "
 "Gerät."
 
 #: cps/templates/cwa_settings.html:185
@@ -5031,7 +5030,7 @@ msgstr "Web UI-Einstellungen"
 
 #: cps/templates/cwa_settings.html:745
 msgid "Enable CWA Update Notifications"
-msgstr "CWA-Aktualisierungsbenachrichtigungen aktivieren"
+msgstr "Aktiviere CWA Aktualisierungsbenachrichtigungen"
 
 #: cps/templates/cwa_settings.html:747
 msgid ""
@@ -5043,7 +5042,7 @@ msgstr ""
 
 #: cps/templates/cwa_settings.html:755
 msgid "Enable Contribute Translations Notifications"
-msgstr "Benachrichtigungen zur Übersetzungsbeitragung aktivieren"
+msgstr "Aktiviere Benachrichtigungen zur Übersetzungsbeitragung"
 
 #: cps/templates/cwa_settings.html:757
 msgid ""
@@ -5051,9 +5050,9 @@ msgid ""
 "using a language other than English if the translations for your chosen "
 "language are not complete."
 msgstr ""
-"Wenn deaktiviert, erhalten Sie keine Benachrichtigungen in der Web UI "
-"mehr, wenn Sie eine andere Sprache als Englisch verwenden und für die "
-"gewählte Sprache unvollständige Übersetzungen vorliegen."
+"Wenn es deaktiviert ist, wirst du keine Benachrichtigungen in der Web UI "
+"mehr erhalten, wenn du eine andere Sprache als Englisch nutzt und es "
+"fehlende Übersetzungen gibt."
 
 #: cps/templates/cwa_settings.html:765
 msgid "Sync Magic Shelves to Kobo"
@@ -5070,16 +5069,16 @@ msgstr ""
 
 #: cps/templates/cwa_settings.html:775
 msgid "Enable Blurred Backgrounds on Mobile (&lt;768px)"
-msgstr "Unscharfe Hintergründe auf dem Handy aktivieren (&lt;768px)"
+msgstr "Aktiviere unscharfe Hintergründe auf dem Handy (&lt;768px)"
 
 #: cps/templates/cwa_settings.html:777
 msgid ""
 "When active, the blurred cover background effect is also rendered on small "
 "screens. Disable if you notice scrolling or animation lag."
 msgstr ""
-"Wenn aktiviert, wird der Effekt für unscharfe Cover-Hintergründe auch auf"
-" kleinen Bildschirmen dargestellt. Deaktivieren Sie ihn, wenn Sie beim "
-"Scrollen oder bei Animationen Ruckler bemerken."
+"Wenn es aktiviert ist, wird der Effekt für unscharfe Hintergründe bei "
+"Covern auf kleinen Bildschirm dargestellt. Deaktiviere es, wenn du beim "
+"Scrollen oder bei Animationen Stocken siehst."
 
 #: cps/templates/cwa_settings.html:782
 msgid "Automatic Backup Settings"
@@ -5087,7 +5086,7 @@ msgstr "Einstellungen für automatische Backups"
 
 #: cps/templates/cwa_settings.html:789
 msgid "Enable CWA Import Auto-Backup"
-msgstr "CWA-Import-Auto-Backup aktivieren"
+msgstr "Aktiviere CWA Import Auto-Backup"
 
 #: cps/templates/cwa_settings.html:791
 msgid ""
@@ -5099,32 +5098,32 @@ msgstr ""
 
 #: cps/templates/cwa_settings.html:799
 msgid "Enable CWA Conversion Auto-Backup"
-msgstr "CWA-Konvertierer-Auto-Backup aktivieren"
+msgstr "Aktiviere CWA Konvertierer Auto-Backup"
 
 #: cps/templates/cwa_settings.html:801
 msgid ""
 "When active, the originals of ingested files that undergo conversion will be "
 "stored in /config/processed_books/converted"
 msgstr ""
-"Wenn es aktiviert ist, werden die Originale der ingestierten Dateien, die"
-" konvertiert wurden, gespeichert unter /config/processed_books/converted"
+"Wenn es aktiviert ist, werden die Orignale der ingestierten Dateien, die "
+"konvertiert wurden, gespeichert unter /config/processed_books/converted"
 
 #: cps/templates/cwa_settings.html:809
 msgid "Enable CWA EPUB Fixer Auto-Backup"
-msgstr "CWA-EPUB-Fixer-Auto-Backup aktivieren"
+msgstr "Aktiviere CWA EPUB Fixer Auto-Backup"
 
 #: cps/templates/cwa_settings.html:811
 msgid ""
 "When active, the originals of EPUBs processed by the CWA Kindle EPUB Fixer "
 "service will be stored in /config/processed_books/fixed_originals"
 msgstr ""
-"Wenn es aktiviert ist, werden die Originale der vom CWA-Kindle-EPUB-"
-"Fixer-Dienst verarbeiteten EPUBs gespeichert unter "
+"Wenn es aktiviert ist, werden die Orignale der vom Kinde EPUB Fixer-"
+"Dienst verarbeiteten EPUBs gespeichert unter "
 "/config/processed_books/fixed_originals"
 
 #: cps/templates/cwa_settings.html:821
 msgid "Enable CWA Auto-Zip Backups"
-msgstr "CWA-Auto-Zip-Backups aktivieren"
+msgstr "Aktiviere CWA Auto-Zip Backups"
 
 #: cps/templates/cwa_settings.html:823
 msgid ""
@@ -5155,7 +5154,7 @@ msgstr ""
 
 #: cps/templates/cwa_settings.html:833
 msgid "Choose a target format:"
-msgstr "Zielformat auswählen:"
+msgstr "Wähle ein Zielformat:"
 
 #: cps/templates/cwa_settings.html:845
 msgid ""
@@ -5254,9 +5253,9 @@ msgid ""
 "Enable or disable the duplicate detection system. When disabled, duplicate "
 "scanning will not run and no notifications will be shown."
 msgstr ""
-"Aktivieren oder deaktivieren des Systems zur Dublettenerkennung. Wenn "
-"deaktiviert, wird kein Scan nach Dubletten ausgeführt und es werden keine "
-"Benachrichtigungen angezeigt."
+"Aktivieren oder deaktivieren des Systems zur Duplikatenerkennung. Wenn "
+"deaktiviert, wird kein Scan nach Duplikaten ausgeführt und es werden "
+"keine Benachrichtigungen angezeigt."
 
 #: cps/templates/cwa_settings.html:978
 msgid "Enable Duplicate Detection"
@@ -5264,11 +5263,11 @@ msgstr "Duplikaterkennung aktivieren"
 
 #: cps/templates/cwa_settings.html:982
 msgid "When enabled, CWA will scan for duplicate books after each import"
-msgstr "Wenn aktiviert, scannt CWA nach jedem Import nach Dubletten."
+msgstr "Wenn aktiviert, durchsucht CWA nach jedem Import nach Duplikaten."
 
 #: cps/templates/cwa_settings.html:990
 msgid "Duplicate Detection Method"
-msgstr "Methode zur Dublettenerkennung"
+msgstr "Methode zur Duplikaterkennung"
 
 #: cps/templates/cwa_settings.html:993
 msgid "Hybrid (SQL prefilter + Python validation)"
@@ -5300,12 +5299,12 @@ msgid ""
 "Configure background duplicate scans. These run automatically without "
 "blocking the UI."
 msgstr ""
-"Konfigurieren Sie Dubletten-Scans im Hintergrund. Diese werden automatisch "
-"ausgeführt, ohne die Benutzeroberfläche zu blockieren."
+"Konfigurieren Sie Duplikats-Scans im Hintergrund. Diese werden "
+"automatisch ausgeführt, ohne die Benutzeroberfläche zu blockieren."
 
 #: cps/templates/cwa_settings.html:1022
 msgid "Enable automatic duplicate scans"
-msgstr "Automatische Dubletten-Scans aktivieren"
+msgstr "Automatische Duplikatsuche aktivieren"
 
 #: cps/templates/cwa_settings.html:1026
 msgid "After import scans"
@@ -5362,29 +5361,29 @@ msgid ""
 "duplicates. Books must match ALL selected criteria to be considered "
 "duplicates."
 msgstr ""
-"Konfigurieren Sie, welche Metadatenfelder verwendet werden, um zu bestimmen, "
-"ob Bücher Dubletten sind. Bücher müssen ALLE ausgewählten Kriterien "
-"erfüllen, um als Dubletten eingestuft zu werden."
+"Konfigurieren Sie, welche Metadatenfelder verwendet werden, um zu "
+"bestimmen, ob Bücher Duplikate sind. Bücher müssen ALLE ausgewählten "
+"Kriterien erfüllen, um als Duplikate eingestuft zu werden."
 
 #: cps/templates/cwa_settings.html:1086
 msgid "Consider book titles when detecting duplicates"
-msgstr "Buchtitel bei der Dublettenerkennung berücksichtigen"
+msgstr "Buchtitel bei der Duplikatserkennung berücksichtigen"
 
 #: cps/templates/cwa_settings.html:1092
 msgid "Consider book authors when detecting duplicates"
-msgstr "Buchautoren bei der Dublettenerkennung berücksichtigen"
+msgstr "Buchautoren bei der Duplikatserkennung berücksichtigen"
 
 #: cps/templates/cwa_settings.html:1098
 msgid "Consider book language when detecting duplicates"
-msgstr "Buchsprache bei der Dublettenerkennung berücksichtigen"
+msgstr "Buchsprache bei der Duplikatserkennung berücksichtigen"
 
 #: cps/templates/cwa_settings.html:1104
 msgid "Consider book series when detecting duplicates"
-msgstr "Buchreihen bei der Dublettenerkennung berücksichtigen"
+msgstr "Buchreihen bei der Duplikatserkennung berücksichtigen"
 
 #: cps/templates/cwa_settings.html:1110
 msgid "Consider book publisher when detecting duplicates"
-msgstr "Buchverlag bei der Dublettenerkennung berücksichtigen"
+msgstr "Buchverlag bei der Duplikatserkennung berücksichtigen"
 
 #: cps/templates/cwa_settings.html:1115
 msgid "Format"
@@ -5392,7 +5391,7 @@ msgstr "Zielformat"
 
 #: cps/templates/cwa_settings.html:1116
 msgid "Consider file format when detecting duplicates"
-msgstr "Dateiformat bei der Dublettenerkennung berücksichtigen"
+msgstr "Dateiformat bei der Duplikatserkennung berücksichtigen"
 
 #: cps/templates/cwa_settings.html:1122 cps/templates/cwa_settings.html:1208
 msgid "Note:"
@@ -5408,7 +5407,7 @@ msgstr ""
 
 #: cps/templates/cwa_settings.html:1128
 msgid "Duplicate Format Priority Ranking"
-msgstr "Prioritätsrangfolge für Dubletten-Formate"
+msgstr "Prioritätsrangfolge für Duplikats-Formate"
 
 #: cps/templates/cwa_settings.html:1131
 msgid ""
@@ -5431,20 +5430,20 @@ msgid ""
 "with higher-ranked formats will be kept. Lower priority formats will be "
 "deleted."
 msgstr ""
-"Beim Auflösen von Dubletten mit der Strategie „Format mit höchster Qualität“ "
-"werden Bücher mit höher eingestuften Formaten beibehalten. Formate mit "
-"niedrigerer Priorität werden gelöscht."
+"Beim Auflösen von Duplikaten mit der Strategie „Format mit höchster "
+"Qualität“ werden Bücher mit höher eingestuften Formaten beibehalten. "
+"Formate mit niedrigerer Priorität werden gelöscht."
 
 #: cps/templates/cwa_settings.html:1152
 msgid "Duplicate Notifications & Auto-Resolution"
-msgstr "Dubletten-Benachrichtigungen & automatische Lösung"
+msgstr "Duplikat-Benachrichtigungen & automatische Lösung"
 
 #: cps/templates/cwa_settings.html:1155
 msgid ""
 "Configure how you are notified about duplicate books and optionally enable "
 "automatic resolution."
 msgstr ""
-"Konfigurieren Sie, wie Sie über Buchdubletten benachrichtigt werden, und "
+"Konfigurieren Sie, wie Sie über Buchduplikate benachrichtigt werden, und "
 "aktivieren Sie optional die automatische Auflösung."
 
 #: cps/templates/cwa_settings.html:1160
@@ -5457,10 +5456,10 @@ msgid ""
 "users with edit rights will see a badge on the Duplicates sidebar button and "
 "a notification popup when they login."
 msgstr ""
-"Popup-Benachrichtigungen anzeigen, wenn ungelöste Dubletten erkannt werden. "
-"Administratoren und Benutzer mit Bearbeitungsrechten sehen ein Badge an der "
-"Schaltfläche „Dubletten“ in der Seitenleiste sowie ein Benachrichtigungs-"
-"Popup beim Login."
+"Popup-Benachrichtigungen anzeigen, wenn ungelöste Duplikate erkannt "
+"werden. Administratoren und Benutzer mit Bearbeitungsrechten sehen ein "
+"Badge an der Schaltfläche „Duplikate“ in der Seitenleiste sowie ein "
+"Benachrichtigungs-Popup beim Login."
 
 #: cps/templates/cwa_settings.html:1166
 msgid "Enable Automatic Duplicate Resolution"
@@ -5513,7 +5512,7 @@ msgstr "Format mit höchster Qualität behalten"
 #: cps/templates/cwa_settings.html:1185
 msgid "Prefer formats based on your Duplicate Format Priority Ranking"
 msgstr ""
-"Bevorzugt Formate basierend auf Ihrer Prioritätsrangfolge für Dubletten-"
+"Bevorzugt Formate basierend auf Ihrer Prioritätsrangfolge für Duplikat-"
 "Formate"
 
 #: cps/templates/cwa_settings.html:1188
@@ -5535,7 +5534,7 @@ msgstr "Das Buch mit der größten Gesamtdateigröße behalten"
 #: cps/templates/cwa_settings.html:1194
 msgid "Choose which book to keep when duplicates are automatically resolved."
 msgstr ""
-"Auswählen, welches Buch behalten werden soll, wenn Dubletten automatisch "
+"Auswählen, welches Buch behalten werden soll, wenn Duplikate automatisch "
 "aufgelöst werden."
 
 #: cps/templates/cwa_settings.html:1198
@@ -5559,8 +5558,8 @@ msgid ""
 "Auto-resolution runs after duplicate scans detect new duplicates. Dismissed "
 "duplicate groups are never auto-resolved."
 msgstr ""
-"Die automatische Auflösung erfolgt, nachdem der Dubletten-Scan neue "
-"Dubletten erkannt hat. Ignorierte Dubletten-Gruppen werden niemals "
+"Die automatische Auflösung erfolgt, nachdem die Duplikatssuche neue "
+"Duplikate erkannt hat. Ignorierte Duplikats-Gruppen werden niemals "
 "automatisch aufgelöst."
 
 #: cps/templates/cwa_stats.html:66 cps/templates/cwa_stats_system.html:58
@@ -5624,7 +5623,7 @@ msgstr "Aus dem Archiv wiederhergestellt"
 #: cps/templates/detail.html:774 cps/templates/detail.html:1288
 #: cps/templates/listenmp3.html:190 cps/templates/search.html:16
 msgid "Add to shelf"
-msgstr "Zu Regal hinzufügen"
+msgstr "Zum Regal hinzufügen"
 
 #: cps/templates/detail.html:590 cps/templates/detail.html:612
 #: cps/templates/detail.html:765 cps/templates/detail.html:1251
@@ -5707,15 +5706,15 @@ msgstr "Beschreibung:"
 
 #: cps/templates/detail.html:880
 msgid "Select eReader Email Addresses"
-msgstr "E-Reader-E-Mail-Adressen auswählen"
+msgstr "Wähle E-Reader-E-Mail-Adressen"
 
 #: cps/templates/detail.html:893
 msgid "Choose email addresses:"
-msgstr "E-Mail-Adressen auswählen:"
+msgstr "Wähle die E-Mail-Adressen:"
 
 #: cps/templates/detail.html:898
 msgid "Select All"
-msgstr "Alle auswählen"
+msgstr "Wähle alle"
 
 #: cps/templates/detail.html:917
 msgid "Additional email addresses:"
@@ -5735,7 +5734,7 @@ msgstr "Geben Sie eine oder mehrere E-Mail-Adressen durch Kommas getrennt ein"
 
 #: cps/templates/detail.html:925
 msgid "Select format:"
-msgstr "Format auswählen:"
+msgstr "Wähle Formate:"
 
 #: cps/templates/detail.html:937
 msgid "Send"
@@ -5800,17 +5799,17 @@ msgid ""
 "Click \"Run Full Duplicate Scan\" to build it. This may take several minutes "
 "on large libraries, and you can keep using CWA while it runs."
 msgstr ""
-"Klicken Sie auf \"Vollständigen Duplikatscan ausführen\", um ihn zu "
-"erstellen. Das kann bei großen Bibliotheken einige Minuten dauern, Sie "
-"können CWA währenddessen aber weiter benutzen."
+"Klicke auf \"Vollständigen Duplikatscan ausführen\", um ihn zu erstellen."
+" Das kann bei großen Bibliotheken einige Minuten dauern, du kannst CWA "
+"währenddessen aber weiter benutzen."
 
 #: cps/templates/duplicates.html:541
 msgid "Duplicate scan is running."
-msgstr "Duplikatscan läuft."
+msgstr "Duplikatsuche läuft."
 
 #: cps/templates/duplicates.html:542
 msgid "You can keep using CWA while it runs."
-msgstr "Sie können CWA währenddessen weiter benutzen."
+msgstr "Du kannst CWA währenddessen weiter benutzen."
 
 #: cps/templates/duplicates.html:545 cps/templates/tasks.html:17
 msgid "Progress"
@@ -5829,7 +5828,7 @@ msgid ""
 "Automatically resolve all duplicate groups by keeping one book and deleting "
 "others based on a strategy."
 msgstr ""
-"Alle Dubletten-Gruppen automatisch auflösen, indem ein Buch behalten und "
+"Alle Duplikats-Gruppen automatisch auflösen, indem ein Buch behalten und "
 "andere basierend auf einer Strategie gelöscht werden."
 
 #: cps/templates/duplicates.html:573
@@ -5890,7 +5889,7 @@ msgstr "Ausgewählte zusammenführen"
 
 #: cps/templates/duplicates.html:616
 msgid "Dismiss this duplicate group"
-msgstr "Diese Dubletten-Gruppe ignorieren"
+msgstr "Diese Duplikats-Gruppe ignorieren"
 
 #: cps/templates/duplicates.html:618
 msgid "Dismiss"
@@ -5915,7 +5914,7 @@ msgstr "Keine Bücherduplikate gefunden"
 #: cps/templates/duplicates.html:674
 msgid "Your library has no books with duplicate title and author combinations."
 msgstr ""
-"Ihre Bibliothek hat keine Bücher mit doppelten Titel- und "
+"Deine Bibliothek hat keine Bücher mit doppelten Titel- und "
 "Autorkombinationen."
 
 #: cps/templates/duplicates.html:675
@@ -5982,11 +5981,11 @@ msgstr "Gewählte Bücherduplikate wurden erfolgreich gelöscht!"
 
 #: cps/templates/duplicates.html:806
 msgid "An error occurred while processing your request."
-msgstr "Bei der Verarbeitung Ihrer Anfrage ist ein Fehler aufgetreten."
+msgstr "Ein Fehler trat während des Ausführens deiner Anfrage auf."
 
 #: cps/templates/email_edit.html:13
 msgid "Email Account Type"
-msgstr "E-Mail-Kontotyp"
+msgstr "Wähle Servertyp"
 
 #: cps/templates/email_edit.html:15
 msgid "Standard Email Account"
@@ -6018,7 +6017,7 @@ msgstr "SMTP-Passwort"
 
 #: cps/templates/email_edit.html:58
 msgid "Attachment Size Limit"
-msgstr "Anhangsgröße"
+msgstr "Max Größe des Anhangs"
 
 #: cps/templates/email_edit.html:66
 msgid "Save and Send Test Email"
@@ -6058,8 +6057,8 @@ msgid ""
 "Open the .kobo/Kobo/Kobo eReader.conf file in a text editor and add (or "
 "edit):"
 msgstr ""
-"Öffnen Sie die .kobo/Kobo/Kobo eReader.conf-Datei in einem Texteditor und"
-" fügen Sie hinzu (oder bearbeiten Sie):"
+"Öffne die .kobo/Kobo/Kobo eReader.conf-Datei in einem Texteditor und füge"
+" hinzu (oder bearbeite):"
 
 #: cps/templates/generate_kobo_auth_url.html:11
 msgid "Kobo Token:"
@@ -6279,29 +6278,29 @@ msgstr "Regal ausblenden"
 
 #: cps/templates/index.html:170
 msgid "Sort ascending according to download count"
-msgstr "Nach Downloadzahlen aufsteigend sortieren"
+msgstr "Sortiere nach Downloadzahlen aufsteigend"
 
 #: cps/templates/index.html:171
 msgid "Sort descending according to download count"
-msgstr "Nach Downloadzahlen absteigend sortieren"
+msgstr "Sortiere nach Downloadzahlen absteigend"
 
 #: cps/templates/index.html:177 cps/templates/search.html:35
 #: cps/templates/shelf.html:24
 msgid "Sort authors in alphabetical order"
-msgstr "Nach Autoren in alphabetischer Reihenfolge sortieren"
+msgstr "Sortiere nach Autoren in alphabetischer Reihenfolge"
 
 #: cps/templates/index.html:178 cps/templates/search.html:36
 #: cps/templates/shelf.html:25
 msgid "Sort authors in reverse alphabetical order"
-msgstr "Nach Autoren in umgekehrter alphabetischer Reihenfolge sortieren"
+msgstr "Sortiere nach Autoren in umgekehrt alphabetischer Reihenfolge"
 
 #: cps/templates/index.html:182
 msgid "Sort ascending according to series index"
-msgstr "Nach Serienindex aufsteigend sortieren"
+msgstr "Sortiere nach Serienindex aufsteigend"
 
 #: cps/templates/index.html:183
 msgid "Sort descending according to series index"
-msgstr "Nach Serienindex absteigend sortieren"
+msgstr "Sortiere nach Serienindex absteigend"
 
 #: cps/templates/kosync_plugin.html:112
 msgid "KOReader Sync is disabled."
@@ -6312,12 +6311,12 @@ msgid ""
 "Enable it in CWA Settings to activate the /kosync endpoints and checksum "
 "generation."
 msgstr ""
-"Aktivieren Sie es in den CWA-Einstellungen, um die /kosync-Endpunkte und "
-"die Prüfsummengenerierung zu aktivieren."
+"Aktiviere es in den CWA-Einstellungen, um die /kosync-Endpunkte und die "
+"Prüfsummengenerierung zu aktivieren."
 
 #: cps/templates/kosync_plugin.html:115
 msgid "Open CWA Settings"
-msgstr "CWA-Einstellungen öffnen"
+msgstr "Öffne CWA Einstellungen"
 
 #: cps/templates/kosync_plugin.html:139
 msgid "Download is available after enabling KOReader Sync in CWA Settings."
@@ -6340,7 +6339,7 @@ msgstr "Bibliothek durchsuchen"
 #: cps/templates/layout.html:134 cps/templates/layout.html:171
 #: cps/templates/user_edit.html:305 cps/templates/user_edit.html:307
 msgid "Account"
-msgstr "Account"
+msgstr "Konto"
 
 #: cps/templates/layout.html:140 cps/templates/layout.html:173
 msgid "Logout"
@@ -6365,7 +6364,7 @@ msgstr "Siehe Änderungsprotokoll"
 
 #: cps/templates/layout.html:220
 msgid "Open Duplicates"
-msgstr "Duplikate öffnen"
+msgstr "Öffne Duplikate"
 
 #: cps/templates/layout.html:242
 msgid "Contribute here!"
@@ -6397,7 +6396,7 @@ msgstr "Über"
 
 #: cps/templates/layout.html:343
 msgid "Previous"
-msgstr "Vorherige"
+msgstr "Vorheriger Eintrag"
 
 #: cps/templates/layout.html:354
 msgid "Go to page"
@@ -6413,7 +6412,7 @@ msgstr "Bücherduplikate erkannt"
 
 #: cps/templates/layout.html:448
 msgid "You have unresolved duplicate books in your library"
-msgstr "Nicht aufgelöste Buch-Dubletten in der Bibliothek"
+msgstr "Nicht aufgelöste Buch-Duplikate in der Bibliothek"
 
 #: cps/templates/layout.html:453
 msgid "Duplicate Groups Found"
@@ -6488,7 +6487,7 @@ msgstr "Als Gast fortfahren"
 
 #: cps/templates/logviewer.html:6
 msgid "Show Calibre-Web Log: "
-msgstr "Show Calibre-Web Log: "
+msgstr "Zeige Calibre-Web Log:  "
 
 #: cps/templates/logviewer.html:8
 msgid "Calibre-Web Log: "
@@ -6832,11 +6831,11 @@ msgstr "Neues Benutzerkonto registrieren"
 
 #: cps/templates/register.html:10
 msgid "Choose a username"
-msgstr "Benutzernamen auswählen"
+msgstr "Wähle einen Benutzernamen"
 
 #: cps/templates/register.html:15
 msgid "Your Email"
-msgstr "Ihre E-Mail-Adresse"
+msgstr "Deine E-Mail-Adresse"
 
 #: cps/templates/remote_login.html:5
 msgid "Magic Link - Authorise New Device"
@@ -6844,11 +6843,11 @@ msgstr "Magischer Link - Neues Gerät autorisieren"
 
 #: cps/templates/remote_login.html:7
 msgid "On another device, login and visit:"
-msgstr "Verwenden Sie ein anderes Gerät, melden Sie sich dort an und besuchen Sie:"
+msgstr "Benutze eein anderes Gerät, logge dich ein und besuche:"
 
 #: cps/templates/remote_login.html:17
 msgid "Once verified, you will automatically be logged in on this device."
-msgstr "Nach der Bestätigung werden Sie auf diesem Gerät automatisch angemeldet."
+msgstr "Einmal verifiziert, wirst du automatisch auf diesem Gerät eingeloggt sein."
 
 #: cps/templates/remote_login.html:20
 msgid "This verification link will expire in 10 minutes."
@@ -6909,7 +6908,7 @@ msgstr "Serien ausschließen"
 
 #: cps/templates/search_form.html:96
 msgid "Exclude Shelves"
-msgstr "Regale ausschließen"
+msgstr "Regale ausschliessen"
 
 #: cps/templates/search_form.html:116
 msgid "Exclude Languages"
@@ -6921,7 +6920,7 @@ msgstr "Dateierweiterungen"
 
 #: cps/templates/search_form.html:135
 msgid "Exclude Extensions"
-msgstr "Dateierweiterungen ausschließen"
+msgstr "Dateierweiterungen ausschliessen"
 
 #: cps/templates/search_form.html:145
 msgid "Rating Above"
@@ -6943,7 +6942,7 @@ msgstr "Bis:"
 
 #: cps/templates/shelf.html:13
 msgid "Delete this Shelf"
-msgstr "Dieses Regal löschen"
+msgstr "Lösche dieses Regal"
 
 #: cps/templates/shelf.html:14
 msgid "Edit Shelf Properties"
@@ -6963,15 +6962,11 @@ msgstr "Manuelles Sortieren aktivieren"
 
 #: cps/templates/shelf.html:28
 msgid "Sort according to book added to shelf, newest first"
-msgstr ""
-"Nach dem Zeitpunkt sortieren, zu dem das Buch zum Regal hinzugefügt "
-"wurde, neueste zuerst"
+msgstr "Sortiere nach Buch zu Regal hinzugefügt, neueste zuerst"
 
 #: cps/templates/shelf.html:29
 msgid "Sort according to book added to shelf, oldest first"
-msgstr ""
-"Nach dem Zeitpunkt sortieren, zu dem das Buch zum Regal hinzugefügt "
-"wurde, älteste zuerst"
+msgstr "Sortiere nach Buch zu Regal hinzugefügt, älteste zuerst"
 
 #: cps/templates/shelf_edit.html:14
 msgid "Share with Everyone"
@@ -7112,7 +7107,7 @@ msgstr "Fehler beim Abbrechen des geplanten Elements"
 
 #: cps/templates/user_edit.html:173
 msgid "Your Profile"
-msgstr "Ihr Profil"
+msgstr "Dein Profil"
 
 #: cps/templates/user_edit.html:173
 msgid "User Settings"
@@ -7259,7 +7254,7 @@ msgstr ""
 
 #: cps/templates/user_edit.html:372
 msgid "Add allowed/Denied Custom Column Values"
-msgstr "Erlaubte/Verbotene Calibre Spalten hinzufügen"
+msgstr "Erlaubte/Verbotene Spalten Begriffe hinzufügen"
 
 #: cps/templates/user_edit.html:380
 msgid "OPDS Catalog Order"
@@ -7296,7 +7291,7 @@ msgstr "Sortierung der magischen Regale"
 
 #: cps/templates/user_edit.html:455
 msgid "Choose how your magic shelves are ordered in the sidebar."
-msgstr "Wählen Sie, wie Ihre magischen Regale in der Seitenleiste sortiert werden."
+msgstr "Wähle, wie deine magischen Regale in der Seitenleiste sortiert werden."
 
 #: cps/templates/user_edit.html:459
 msgid "Order Mode"

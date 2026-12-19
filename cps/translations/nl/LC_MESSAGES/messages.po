@@ -29,15 +29,15 @@ msgstr "Statistieken"
 
 #: cps/admin.py:128
 msgid "Calibre database unavailable. Please reconfigure the library path."
-msgstr "Calibre-database niet beschikbaar. Configureer het bibliotheekpad opnieuw."
+msgstr "Calibre database niet beschikbaar. Configureer het Library pad opnieuw."
 
 #: cps/admin.py:180
 msgid "Server restarted, please reload page."
-msgstr "De server is opnieuw gestart, vernieuw de pagina."
+msgstr "De server is opnieuw gestart, vernieuw de pagina"
 
 #: cps/admin.py:182
 msgid "Performing Server shutdown, please close window."
-msgstr "De server wordt afgesloten, sluit het venster."
+msgstr "Bezig met het afsluiten van de server, sluit het venster"
 
 #: cps/admin.py:190
 msgid "Success! Database Reconnected"
@@ -77,12 +77,12 @@ msgstr ""
 
 #: cps/admin.py:296 cps/templates/admin.html:223
 msgid "Review Hardcover Matches"
-msgstr "Hardcover-overeenkomsten beoordelen"
+msgstr "Beoordeel Hardcover matches"
 
 #: cps/admin.py:303
 #, python-format
 msgid "Error loading review queue: %(error)s"
-msgstr "Fout bij laden van de beoordelingswachtrij: %(error)s"
+msgstr "Foutmelding(en) bij het laden van de reviewwachtrij: %(error)s"
 
 #: cps/admin.py:384
 msgid "Hardcover ID applied successfully"
@@ -91,7 +91,7 @@ msgstr "Hardcover ID succesvol toegepast"
 #: cps/admin.py:401
 #, python-format
 msgid "Match %(action)s"
-msgstr "Overeenkomst %(action)s"
+msgstr "Match %(action)s"
 
 #: cps/admin.py:439
 msgid "No pending matches to reject"
@@ -240,7 +240,6 @@ msgid "Are you sure you want to delete this shelf?"
 msgstr "Weet je zeker dat je deze boekenplank wilt verwijderen?"
 
 #: cps/admin.py:936
-#, fuzzy
 msgid "Are you sure you want to change locales of selected user(s)?"
 msgstr ""
 "Weet je zeker dat je de locales van de geselecteerde gebruiker(s) wil "
@@ -266,7 +265,7 @@ msgid ""
 "user(s)?"
 msgstr ""
 "Weet je zeker dat je de geselecteerde beperkingen voor de geselecteerde "
-"gebruiker(s) wil veranderen?"
+"gebruikers(s) wil verwijderen?"
 
 #: cps/admin.py:944
 msgid ""
@@ -280,30 +279,28 @@ msgstr ""
 msgid ""
 "Are you sure you want to change shelf sync behavior for the selected user(s)?"
 msgstr ""
-"Weet je zeker dat je het synchronisatiegedrag van boekenplanken voor de "
+"Weet je zeker dat je de synchronisatiegedrag van boekenplanken voor de "
 "geselecteerde gebruiker(s) wil veranderen?"
 
 #: cps/admin.py:949
-#, fuzzy
 msgid "Are you sure you want to change Calibre library location?"
-msgstr ""
-"Weet je zeker dat je de locatie van de Calibre-bibliotheek wil veranderen?"
+msgstr "Weet je zeker dat je de locatie van de Calibre-bibliotheek wil veranderen?"
 
 #: cps/admin.py:951
 msgid ""
 "Calibre-Web Automated will search for updated Covers and update Cover "
 "Thumbnails, this may take a while?"
 msgstr ""
-"Calibre-Web Automated zoekt naar bijgewerkte omslagen en werkt "
-"omslagminiaturen bij. Dit kan even duren?"
+"Calibre-web gaat zoeken naar bijgewerkte omslagen en miniaturen "
+"bijwerken, dit kan even duren?"
 
 #: cps/admin.py:954
 msgid ""
 "Are you sure you want delete Calibre-Web Automated's sync database to force "
 "a full sync with your Kobo Reader?"
 msgstr ""
-"Weet je zeker dat je de synchronisatiedatabase van Calibre-Web Automated "
-"wil verwijderen om een volledige synchronisatie met je Kobo-reader te "
+"Weet u zeker dat u de volledige Calibre-Web synchronisatiedatabase wilt "
+"verwijderen om een volledige synchronisatie met uw Kobo Reader te "
 "forceren?"
 
 #: cps/admin.py:1193 cps/admin.py:1199 cps/admin.py:1209 cps/admin.py:1219
@@ -455,7 +452,7 @@ msgstr "Onbekende fout opgetreden. Probeer het later nog eens."
 
 #: cps/admin.py:1826
 msgid "Settings DB is not Writeable"
-msgstr "Instellingen database is niet schrijfbaar."
+msgstr "Instellingen database is niet schrijfbaar"
 
 #: cps/admin.py:1951 cps/admin.py:2822
 #, python-format
@@ -465,11 +462,11 @@ msgstr "Gebruiker '%(nick)s' bewerken"
 #: cps/admin.py:1963
 #, python-format
 msgid "Success! Password for user %(user)s reset"
-msgstr "Gelukt! Het wachtwoord van gebruiker %(user)s is gereset"
+msgstr "Wachtwoord voor gebruiker %(user)s is hersteld"
 
 #: cps/admin.py:1969
 msgid "Oops! Please configure the SMTP mail settings."
-msgstr "Oeps! Configureer eerst de SMTP-mailinstellingen."
+msgstr "Stel eerst SMTP-mail in..."
 
 #: cps/admin.py:1980
 msgid "Logfile viewer"
@@ -534,7 +531,7 @@ msgstr "Bestanden kunnen niet vervangen worden tijdens een update"
 
 #: cps/admin.py:2082
 msgid "Failed to extract at least One LDAP User"
-msgstr "Het is niet gelukt om minstens één LDAP-gebruiker uit te lezen"
+msgstr "Mislukt om minstens een LDAP gebruiker aan te maken"
 
 #: cps/admin.py:2127
 msgid "Failed to Create at Least One LDAP User"
@@ -583,14 +580,14 @@ msgid ""
 "Auto-create users cannot be enabled without enabling reverse proxy "
 "authentication"
 msgstr ""
-"Gebruikers automatisch aanmaken kan niet worden ingeschakeld zonder "
-"authenticatie via een reverse proxy in te schakelen."
+"Automatisch gebruikers aanmaken kan niet worden geactiveerd zonder "
+"reverse proxy authenticatie te activeren"
 
 #: cps/admin.py:2373
 msgid "Auto-create users requires a valid reverse proxy header name"
 msgstr ""
-"Gebruikers automatisch aanmaken vereist een geldige headernaam van de "
-"reverse proxy."
+"Automatisch gebruikers aanmaken vereist een gevalideerde reverse proxy "
+"header name"
 
 #: cps/admin.py:2392 cps/admin.py:2399
 msgid ""
@@ -617,7 +614,6 @@ msgid "Database Settings updated"
 msgstr "Database-instellingen bijgewerkt"
 
 #: cps/admin.py:2499
-#, fuzzy
 msgid "Database Configuration"
 msgstr "Databaseconfiguratie"
 
@@ -640,7 +636,7 @@ msgstr "Gebruiker '%(user)s' aangemaakt"
 
 #: cps/admin.py:2559
 msgid "Oops! An account already exists for this Email. or name."
-msgstr "Oeps! Er bestaat al een account voor dit e-mailadres of deze naam."
+msgstr "Bestaand account met dit e-mailadres of deze gebruikersnaam aangetroffen."
 
 #: cps/admin.py:2589
 #, python-format
@@ -690,8 +686,8 @@ msgid ""
 "Connection failed: Could not connect to server. Check the URL and network "
 "connectivity."
 msgstr ""
-"Verbinding mislukt: Kon geen verbinding maken met de server. Controleer de "
-"URL en de netwerkverbinding"
+"Verbinding mislukt: Kon geen verbinding maken met de server. Controleer "
+"de URL en de netwerkverbinding."
 
 #: cps/admin.py:2902
 msgid ""
@@ -725,11 +721,11 @@ msgstr ""
 #: cps/admin.py:2944
 #, python-format
 msgid "Metadata URL is valid! Found %(count)s OAuth endpoints."
-msgstr "Metadata-URL is geldig! %(count)s OAuth-endpoints gevonden."
+msgstr "Metadata URL is geldig! %(count)s endpoints gevonden."
 
 #: cps/admin.py:2946
 msgid " User info endpoint is available."
-msgstr "Gebruiker-informatie endpoint is beschikbaar"
+msgstr "Gebruiker-informatie endoint is beschikbaar."
 
 #: cps/admin.py:2948
 msgid ""
@@ -746,9 +742,7 @@ msgstr "Metadata-URL niet gevonden (404). Controleer of de URL juist is."
 msgid ""
 "Connection failed: Could not connect to metadata URL. Check the URL and "
 "network connectivity."
-msgstr ""
-"Verbinding mislukt: Kon geen verbinding maken met de metadata-URL. "
-"Controleer de URL en de netwerkverbinding."
+msgstr "Verbinding mislukt: Kon geen verbinding maken met de server."
 
 #: cps/admin.py:2959
 msgid "Connection failed: Request timed out."
@@ -760,7 +754,7 @@ msgstr "Verbinding mislukt: Ongeldige JSON in de respons."
 
 #: cps/admin.py:2964
 msgid "An unknown error occurred."
-msgstr "Er is een onbekende fout opgetreden."
+msgstr "Onbekende fout opgetreden."
 
 #: cps/admin.py:2976
 msgid "Restore already in progress."
@@ -773,12 +767,12 @@ msgstr "Herstel mislukt: pad naar Calibre bibliotheek is niet geconfigureerd."
 #: cps/admin.py:2985
 #, python-format
 msgid "Restore failed: metadata.db not found at %(path)s"
-msgstr "Hertel mislukt: metadata.db niet gevonden in %(path)s"
+msgstr "Herstel mislukt: metadata.db niet gevonden in %(path)s"
 
 #: cps/admin.py:2990
 #, python-format
 msgid "Restore failed: app.db not found at %(path)s"
-msgstr "Hertel mislukt: app.db niet gevonden in %(path)s"
+msgstr "Herstel mislukt: app.db niet gevonden in %(path)s"
 
 #: cps/admin.py:3062 cps/admin.py:3102
 #, python-format
@@ -788,8 +782,8 @@ msgstr "Hertel mislukt: %(err)s"
 #: cps/admin.py:3079
 msgid "Restore completed but app.db cleanup failed. See logs for details."
 msgstr ""
-"Herstel voltooid, maar het opschonen van app.db is mislukt. Zie de "
-"logboeken voor details."
+"Herstel succesvol maar app.db cleanup mislukt. Bekijk de log voor de "
+"details."
 
 #: cps/admin.py:3098
 #, python-format
@@ -797,8 +791,8 @@ msgid ""
 "Restore complete. Backups and restore log saved to %(dir)s. All book-linked "
 "data was reset."
 msgstr ""
-"Herstel voltooid. Back-ups en herstellog opgeslagen in %(dir)s. Alle aan "
-"boeken gekoppelde gegevens zijn gereset."
+"Herstel succesvol. Backups en restore log opgeslagen in %(dir)s. Alle "
+"boek gerelateerde data is gereset."
 
 #: cps/constants.py:207
 msgid "Czech"
@@ -918,7 +912,7 @@ msgstr "Kan programma niet uitvoeren"
 
 #: cps/cwa_functions.py:166
 msgid "Theme switching is temporarily disabled until v5.0.0"
-msgstr "Wisselen van thema is tijdelijk uitgeschakeld tot v5.0.0"
+msgstr "Thema wissel is tijdelijk uitgeschakeld tot v5.0.0"
 
 #: cps/cwa_functions.py:281
 msgid ""
@@ -930,8 +924,8 @@ msgstr ""
 #: cps/cwa_functions.py:906
 msgid "Invalid cron expression for duplicate scans. Changes were not saved."
 msgstr ""
-"Ongeldige cron-expressie voor duplicaatscans. Wijzigingen zijn niet "
-"opgeslagen."
+"Ongeldige cron uitdrukking voor duplicate scan. Wijzigingen zijn niet "
+"opgelsagen."
 
 #: cps/cwa_functions.py:1002
 msgid "Calibre-Web Automated User Settings"
@@ -954,7 +948,6 @@ msgid "Book Title"
 msgstr "Boektitel"
 
 #: cps/cwa_functions.py:1048
-#, fuzzy
 msgid "Book Author"
 msgstr "Auteur"
 
@@ -1064,25 +1057,23 @@ msgstr "Calibre-Web Automated - EPUB Reparatie Service"
 
 #: cps/cwa_functions.py:2171
 msgid "Single-book EPUB Fixer is not supported with Google Drive libraries."
-msgstr ""
-"EPUB-reparatie voor één boek wordt niet ondersteund bij Google Drive-"
-"bibliotheken."
+msgstr "Single-book EPUB Fixer ondersteund geen Google Drive bibliotheken."
 
 #: cps/cwa_functions.py:2178
 msgid "Invalid book selection."
-msgstr "Ongeldige boek selectie"
+msgstr "Ongeldige boek selectie."
 
 #: cps/cwa_functions.py:2184
 msgid "Book not found."
-msgstr "Boek niet gevonden"
+msgstr "Boek niet gevonden."
 
 #: cps/cwa_functions.py:2190
 msgid "Selected book has no EPUB format."
-msgstr "Geselecteerde boek heeft geen EPUB formaat"
+msgstr "Geselecteerde boek heeft geen EPUB formaat."
 
 #: cps/cwa_functions.py:2194
 msgid "EPUB file not found on disk."
-msgstr "EPUB bestand is niet gevonden op de schijf"
+msgstr "EPUB bestand is niet gevonden op de schijf."
 
 #: cps/cwa_functions.py:2209
 msgid "EPUB Fixer started for selected book."
@@ -1106,11 +1097,13 @@ msgstr "Ongeldig afbeeldingsformaat. Het moet een geldige afbeelding zijn."
 
 #: cps/cwa_functions.py:2288
 msgid "Unsupported image type. Only PNG and JPEG are allowed."
-msgstr "Niet-ondersteund afbeeldingstype. Alleen PNG en JPEG zijn toegestaan."
+msgstr "Ongeldig afbeeldingstype. Alleen PNG en JPEG zijn toegestaan."
 
 #: cps/cwa_functions.py:2300
 msgid "Image is too large. Please use an image smaller than 500KB."
-msgstr "De afbeelding is te groot. Gebruik een afbeelding kleiner dan 500 KB."
+msgstr ""
+"Afbeelding te groot. Probeer opnieuw met een afbeelding van maximaal "
+"500KB."
 
 #: cps/cwa_functions.py:2304
 msgid "Invalid Base64 image data."
@@ -1118,11 +1111,11 @@ msgstr "Ongeldige Base64-afbeeldingsgegevens."
 
 #: cps/cwa_functions.py:2308
 msgid "Invalid image data format."
-msgstr "Ongeldig afbeeldingsformaat"
+msgstr "Ongeldig afbeeldingsformaat."
 
 #: cps/cwa_functions.py:2313
 msgid "Error validating image data."
-msgstr "Fout bij validatie van afbeeldinggegevens"
+msgstr "Fout bij validatie van afbeeldinggegevens."
 
 #: cps/cwa_functions.py:2331
 msgid "Profile picture updated successfully."
@@ -1164,8 +1157,8 @@ msgstr "Groep duplicaten niet afgewezen"
 #: cps/duplicates.py:1316
 msgid "Import is in progress. Run a full duplicate scan after ingest finishes."
 msgstr ""
-"Import is bezig. Voer een volledige duplicaatscan uit nadat de opname is "
-"voltooid."
+"Import in behandeling. Draai een volledige duplicaten scan wanneer ingest"
+" is afgerond."
 
 #: cps/duplicates.py:1337
 msgid "Duplicate scan queued"
@@ -1383,16 +1376,15 @@ msgstr "Conversie mislukt voor boek met id: %(book)d"
 
 #: cps/helper.py:139
 msgid "Calibre-Web Automated Test Email"
-msgstr "Calibre-Web Automated - test-e-mail"
+msgstr "Calibre-Web - test-e-mail"
 
 #: cps/helper.py:140
-#, fuzzy
 msgid "Test Email"
 msgstr "Test-e-mail"
 
 #: cps/helper.py:157
 msgid "Get Started with Calibre-Web Automated"
-msgstr "Aan de slag met Calibre-Web Automated"
+msgstr "Aan de slag met Calibre-Web"
 
 #: cps/helper.py:162
 #, python-format
@@ -1442,15 +1434,13 @@ msgstr "Verwijderen van boek %(id)s mislukt: %(message)s"
 msgid ""
 "Deleting book %(id)s from database only, book path in database not valid: "
 "%(path)s"
-msgstr ""
-"Boek %(id)s wordt alleen uit de database verwijderd; het boekpad in de "
-"database is ongeldig: %(path)s"
+msgstr "Verwijder boek %(id)s alleen uit database, boek pad is ongeldig: %(path)s"
 
 #: cps/helper.py:537
 #, python-format
 msgid ""
 "Rename author from: '%(src)s' to '%(dest)s' failed with error: %(error)s"
-msgstr "Hernoemen van auteur '%(src)s' naar '%(dest)s' mislukt met fout: %(error)s"
+msgstr "Kan de titel '%(src)s' niet wijzigen in '%(dest)s': %(error)s"
 
 #: cps/helper.py:606 cps/helper.py:615
 #, python-format
@@ -1492,7 +1482,7 @@ msgstr ""
 #: cps/helper.py:1076 cps/helper.py:1084
 #, python-format
 msgid "Cover image exceeds maximum size of %(size)s MB"
-msgstr "Omslagafbeelding overschrijdt de maximale grootte van %(size)s MB"
+msgstr "Omslag afbeelding is groter dan het maximum van %(size)s MB"
 
 #: cps/helper.py:1095
 msgid "Error Downloading Cover"
@@ -1539,7 +1529,6 @@ msgid "UnRar binary file not found"
 msgstr "UnRar executable niet gevonden"
 
 #: cps/helper.py:1355
-#, fuzzy
 msgid "Error executing UnRar"
 msgstr "Fout bij het uitvoeren van UnRar"
 
@@ -1659,7 +1648,7 @@ msgstr ""
 #: cps/oauth_bb.py:544 cps/remotelogin.py:149
 #, python-format
 msgid "Success! You are now logged in as: %(nickname)s"
-msgstr "je bent ingelogd als: '%(nickname)s'"
+msgstr "Je bent ingelogd als: '%(nickname)s'"
 
 #: cps/oauth_bb.py:554
 #, python-format
@@ -1685,7 +1674,7 @@ msgstr ""
 
 #: cps/oauth_bb.py:574
 msgid "OAuth system error. Please contact administrator."
-msgstr "Oauth systeem-fout, neem contact op met de beheerder!"
+msgstr "Oauth systeem-fout, neem contact op met de beheerder."
 
 #: cps/oauth_bb.py:607
 #, python-format
@@ -1864,7 +1853,7 @@ msgstr "Categorieën"
 
 #: cps/render_template.py:106 cps/templates/user_table.html:159
 msgid "Show Category Section"
-msgstr "Categoriesectie tonen"
+msgstr "Categorieën tonen"
 
 #: cps/render_template.py:107 cps/templates/book_edit.html:98
 #: cps/templates/book_table.html:107 cps/templates/cwa_settings.html:362
@@ -1876,7 +1865,7 @@ msgstr "Boekenreeksen"
 
 #: cps/render_template.py:109 cps/templates/user_table.html:158
 msgid "Show Series Section"
-msgstr "Boekenreekssectie tonen"
+msgstr "Boekenseries tonen"
 
 #: cps/render_template.py:110 cps/templates/book_table.html:105
 #: cps/templates/cwa_settings.html:334 cps/templates/cwa_settings.html:336
@@ -1886,7 +1875,7 @@ msgstr "Auteurs"
 
 #: cps/render_template.py:112 cps/templates/user_table.html:161
 msgid "Show Author Section"
-msgstr "Auteursectie tonen"
+msgstr "Auteurs tonen"
 
 #: cps/render_template.py:114 cps/templates/book_table.html:111 cps/web.py:1617
 msgid "Publishers"
@@ -1894,7 +1883,7 @@ msgstr "Uitgevers"
 
 #: cps/render_template.py:116 cps/templates/user_table.html:164
 msgid "Show Publisher Section"
-msgstr "Uitgeversectie tonen"
+msgstr "Uitgevers tonen"
 
 #: cps/render_template.py:117 cps/templates/book_table.html:109
 #: cps/templates/detail.html:706 cps/templates/search_form.html:108
@@ -1904,7 +1893,7 @@ msgstr "Talen"
 
 #: cps/render_template.py:120 cps/templates/user_table.html:156
 msgid "Show Language Section"
-msgstr "Taalsectie tonen"
+msgstr "Taalkeuze tonen"
 
 #: cps/render_template.py:121 cps/web.py:1701
 msgid "Ratings"
@@ -1912,7 +1901,7 @@ msgstr "Beoordelingen"
 
 #: cps/render_template.py:123 cps/templates/user_table.html:165
 msgid "Show Ratings Section"
-msgstr "Beoordelingssectie tonen"
+msgstr "Beoordelingen tonen"
 
 #: cps/render_template.py:124
 msgid "File formats"
@@ -1920,14 +1909,13 @@ msgstr "Bestandsformaten"
 
 #: cps/render_template.py:126 cps/templates/user_table.html:166
 msgid "Show File Formats Section"
-msgstr "Bestandsformaatsectie tonen"
+msgstr "Bestandsformaten tonen"
 
 #: cps/render_template.py:128 cps/web.py:877
 msgid "Archived Books"
 msgstr "Gearchiveerde boeken"
 
 #: cps/render_template.py:130 cps/templates/user_table.html:167
-#, fuzzy
 msgid "Show Archived Books"
 msgstr "Gearchiveerde boeken tonen"
 
@@ -1984,7 +1972,7 @@ msgstr "Beoordeling >= %(rating)s"
 #: cps/search.py:237
 #, python-format
 msgid "Read Status = '%(status)s'"
-msgstr "Leesstatus = '%(status)s'"
+msgstr "Lees Status = %(status)s"
 
 #: cps/search.py:354
 msgid "Error on search for custom columns, please restart Calibre-Web"
@@ -2078,7 +2066,7 @@ msgstr "Volgorde van boekenplank veranderen: '%(name)s'"
 
 #: cps/shelf.py:359
 msgid "Sorry you are not allowed to create a public shelf"
-msgstr "Je mist rechten om een openbare boekenplank te maken "
+msgstr "Je mist rechten om een openbare boekenplank te maken"
 
 #: cps/shelf.py:376
 #, python-format
@@ -2256,7 +2244,7 @@ msgstr "Ongeldig regel-formaat"
 
 #: cps/web.py:1073
 msgid "Error processing rules"
-msgstr "Fout bij verwerken van regels"
+msgstr "Fout bij het uitvoeren van regels"
 
 #: cps/web.py:1077
 msgid "Invalid request"
@@ -2268,7 +2256,7 @@ msgstr "Naam en regels zijn verplicht"
 
 #: cps/web.py:1124 cps/web.py:1221
 msgid "Shelf name too long (max 100 characters)"
-msgstr "Naam van de boekenplank is te lang (max. 100 tekens)"
+msgstr "Boekenplank naam te lang (max 100 tekens)"
 
 #: cps/web.py:1146
 msgid "Error creating shelf"
@@ -2292,7 +2280,7 @@ msgstr "Fout bij bijwerken boekenplank"
 
 #: cps/web.py:1267
 msgid "Edit Magic Shelf"
-msgstr "Magische boekenplank bewerken"
+msgstr "Pas een magische boekenplank aan"
 
 #: cps/web.py:1280
 msgid "Shelf not found"
@@ -2300,7 +2288,7 @@ msgstr "Boekenplank niet gevonden"
 
 #: cps/web.py:1285
 msgid "Permission denied"
-msgstr "Geen toestemming"
+msgstr "Toegang geweigerd"
 
 #: cps/web.py:1316
 msgid "Shelf duplicated successfully"
@@ -2331,7 +2319,7 @@ msgstr ""
 
 #: cps/web.py:1392
 msgid "Shelf already hidden"
-msgstr "Boekenplank is al verborgen"
+msgstr "Boekenplank reeds verborgen"
 
 #: cps/web.py:1406
 msgid "Error hiding shelf"
@@ -2355,7 +2343,7 @@ msgstr "Alle bestandsformaten"
 
 #: cps/web.py:1968 cps/web.py:2006
 msgid "Please configure the SMTP mail settings first..."
-msgstr "Configureer eerst de SMTP-mailinstellingen..."
+msgstr "Stel eerst SMTP-mail in..."
 
 #: cps/web.py:1972
 msgid "Oops! Please update your profile with a valid eReader Email."
@@ -2379,13 +2367,13 @@ msgstr "Geen e-mailadressen geselecteerd"
 
 #: cps/web.py:2031
 msgid "Additional email addresses are disabled for your account."
-msgstr "Extra e-mailadressen zijn uitgeschakeld voor je account."
+msgstr "Additionele e-mailadressen zijn geblokkeerd voor uw account."
 
 #: cps/web.py:2053
 msgid "Success! Book queued for sending to the selected address(es)!"
 msgstr ""
-"Gelukt! Het boek staat in de wachtrij om naar het geselecteerde adres of "
-"de geselecteerde adressen te worden verstuurd!"
+"Het boek is in de wachtrij geplaatst om te worden verstuurd aan de "
+"geselecteerde e-mailadressen"
 
 #: cps/web.py:2072
 msgid "Please wait one minute to register next user"
@@ -2440,7 +2428,7 @@ msgstr "Kan de LDAP-authenticatie niet activeren"
 
 #: cps/web.py:2229
 msgid "Standard login is disabled."
-msgstr "Standaard inloggen is uitgeschakeld."
+msgstr "Standaard login is geblokkeerd."
 
 #: cps/web.py:2237
 msgid "Please wait one minute before next login"
@@ -2448,12 +2436,12 @@ msgstr "Wacht alstublieft één minuut voor de volgende inlogpoging"
 
 #: cps/web.py:2255
 msgid "Username cannot be empty"
-msgstr "Gebruikersnaam mag niet leeg zijn"
+msgstr "Username mag niet leeg zijn"
 
 #: cps/web.py:2267
 #, python-format
 msgid "you are now logged in as: '%(nickname)s'"
-msgstr "je bent nu ingelogd als: '%(nickname)s'"
+msgstr "je bent ingelogd als: '%(nickname)s'"
 
 #: cps/web.py:2286
 #, python-format
@@ -2548,11 +2536,11 @@ msgstr "%(book)s verzonden naar eReader"
 
 #: cps/tasks/auto_send.py:56
 msgid "Checking available formats..."
-msgstr "Beschikbare formaten controleren..."
+msgstr "Controleer beschikbare formaten..."
 
 #: cps/tasks/auto_send.py:69
 msgid "Sending to eReader..."
-msgstr "Versturen naar eReader"
+msgstr "Versturen naar eReader..."
 
 #: cps/tasks/auto_send.py:86
 msgid "Auto-send completed successfully"
@@ -2673,7 +2661,7 @@ msgstr "E-mail"
 
 #: cps/tasks/metadata_backup.py:23
 msgid "Backing up Metadata"
-msgstr "metagegevens opslaan"
+msgstr "Metadata opslaan"
 
 #: cps/tasks/ops.py:28
 msgid "Convert Library – full run"
@@ -2689,7 +2677,7 @@ msgstr "EPUB-reparatie – volledige uitvoering"
 
 #: cps/tasks/ops.py:136
 msgid "EPUB Fixer"
-msgstr "EPUB-reparatie"
+msgstr "EPUB fixer"
 
 #: cps/tasks/thumbnail.py:96
 #, python-format
@@ -2732,7 +2720,7 @@ msgstr "E-mailadres"
 
 #: cps/templates/admin.html:16
 msgid "Send to eReader Email"
-msgstr "Versturen naar eReader-e-mail"
+msgstr "Verstuur naar eReader E-mail"
 
 #: cps/templates/admin.html:17 cps/templates/user_edit.html:221
 msgid "Send to eReader Subject"
@@ -2881,7 +2869,7 @@ msgstr "Bewerk gebruikersinterface configuratie"
 
 #: cps/templates/admin.html:167
 msgid "Edit Calibre Database Configuration"
-msgstr "Calibre-databaseconfiguratie bewerken"
+msgstr "Bewerk Calibre databaseconfiguratie"
 
 #: cps/templates/admin.html:173
 msgid "Scheduled Tasks&nbsp;&nbsp;⌛"
@@ -2931,7 +2919,7 @@ msgstr "Controleer CWA status"
 
 #: cps/templates/admin.html:211
 msgid "Setup KOReader Sync"
-msgstr "KOReader-synchronisatie instellen"
+msgstr "Configueer KOReader synchronisatie"
 
 #: cps/templates/admin.html:214
 msgid "CWA Library Conversion Service"
@@ -2975,7 +2963,7 @@ msgstr "Calibre-Web stoppen"
 
 #: cps/templates/admin.html:245
 msgid "Version Information&nbsp;&nbsp;📜"
-msgstr "Versie-informatie&nbsp;&nbsp;📜"
+msgstr "Versie informatie"
 
 #: cps/templates/admin.html:250
 msgid "Version"
@@ -4358,7 +4346,7 @@ msgstr "Standaard taal"
 
 #: cps/templates/config_view_edit.html:163
 msgid "Default interface language for new users."
-msgstr "Standaardinstelling taal voor nieuwe gebruikers"
+msgstr "Standaardinstelling taal voor nieuwe gebruikers."
 
 #: cps/templates/config_view_edit.html:167
 msgid "Default Visible Language of Books"
@@ -4366,7 +4354,7 @@ msgstr "Standaard taal van boeken"
 
 #: cps/templates/config_view_edit.html:174
 msgid "Default book language filter for new users."
-msgstr "Standaard taalfilter voor nieuwe gebruikers"
+msgstr "Standaard taalfilter voor nieuwe gebruikers."
 
 #: cps/templates/config_view_edit.html:180
 msgid "Default Visibilities for New Users"
@@ -6391,7 +6379,7 @@ msgstr "Er staan onopgeloste dubbele boeken in je bibliotheek"
 
 #: cps/templates/layout.html:453
 msgid "Duplicate Groups Found"
-msgstr "Groepen duplicaten gevonden"
+msgstr "Duplicaat groepen gevonden"
 
 #: cps/templates/layout.html:461
 msgid "Remind Me Later"
@@ -7211,7 +7199,7 @@ msgstr "Aanmaken/Bekijken"
 
 #: cps/templates/user_edit.html:329
 msgid "Force full kobo sync"
-msgstr "Forceer volledige Kobo synchronisatie."
+msgstr "Forceer volledige Kobo synchronisatie"
 
 #: cps/templates/user_edit.html:336
 msgid "Sync only books in selected shelves with Kobo"

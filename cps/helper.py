@@ -934,12 +934,14 @@ def get_book_cover_internal(book, resolution=None):
             # Determine which thumbnail format to serve based on request context
             try:
                 from flask import has_request_context, request
-                is_kobo_request = (has_request_context() and
-                                 request.path and
-                                 '/kobo/' in request.path)
+                # Kobo devices and OPDS clients (feed.xml advertises covers
+                # as image/jpeg, and many e-ink readers can't decode WebP)
+                # get jpg; web requests get webp
+                prefer_jpg = (has_request_context() and
+                              request.path and
+                              ('/kobo/' in request.path or '/opds/' in request.path))
 
-                # Prefer jpg for Kobo requests, webp for web requests
-                if is_kobo_request:
+                if prefer_jpg:
                     thumbnail_to_serve = jpg_thumb if jpg_exists else (webp_thumb if webp_exists else None)
                 else:
                     thumbnail_to_serve = webp_thumb if webp_exists else (jpg_thumb if jpg_exists else None)

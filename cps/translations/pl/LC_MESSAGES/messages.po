@@ -76,12 +76,12 @@ msgstr ""
 
 #: cps/admin.py:296 cps/templates/admin.html:223
 msgid "Review Hardcover Matches"
-msgstr "Sprawdz "
+msgstr "Sprawdź dopasowania Hardcover "
 
 #: cps/admin.py:303
 #, python-format
 msgid "Error loading review queue: %(error)s"
-msgstr ""
+msgstr "Bląd wczytywania listy z recenzjami : %(error)s"
 
 #: cps/admin.py:384
 #, fuzzy

@@ -52,6 +52,10 @@ Please don't open pull requests that edit `messages.po` files directly; they con
 - Issues and PRs with no activity are marked `stale` and closed two weeks later unless someone replies. The stale message asks a question (usually "does this still happen on the latest release?"); answering it keeps the item open.
 - Fixes are labelled `status: fixed-in-dev` when merged and closed when they ship in a release.
 
+## Community rules
+
+Issues, PRs and Discussions are for Calibre-Web-Automated. Please don't advertise other projects, forks or services in them. Comments that do will be hidden or removed.
+
 ## Labels
 
 Labels are grouped by prefix: type (`bug`, `feature`, ...), `area:`, `status:` and `priority:`. The full list with descriptions is in [`.github/labels.yml`](.github/labels.yml).

@@ -1197,8 +1197,8 @@ msgstr "No se ha descartado el grupo de duplicados"
 #: cps/duplicates.py:1316
 msgid "Import is in progress. Run a full duplicate scan after ingest finishes."
 msgstr ""
-"La importación está en curso. Ejecuta un escaneo completo de duplicados "
-"cuando termine la ingesta."
+"Hay una importación en curso. Ejecuta un escaneo completo de duplicados "
+"cuando termine la importación."
 
 #: cps/duplicates.py:1337
 msgid "Duplicate scan queued"
@@ -1216,8 +1216,8 @@ msgstr "Estrategia de resolución no válida"
 msgid ""
 "Import is in progress. Execute duplicate resolution after ingest finishes."
 msgstr ""
-"La importación está en curso. Ejecuta la resolución de duplicados cuando "
-"termine la ingesta."
+"Hay una importación en curso. Ejecuta la resolución de duplicados cuando "
+"termine la importación."
 
 #: cps/editbooks.py:112 cps/editbooks.py:169
 msgid ""
@@ -1838,9 +1838,9 @@ msgid ""
 "Duplicate scanning needs a one-time full scan before fast duplicate checks "
 "can run after imports and metadata changes. "
 msgstr ""
-"El escaneo de duplicados necesita un escaneo completo una sola vez antes "
-"de que puedan ejecutarse las comprobaciones rápidas de duplicados tras "
-"las importaciones y los cambios de metadatos. "
+"La detección de duplicados necesita un escaneo completo inicial antes de "
+"poder realizar comprobaciones rápidas de duplicados tras las "
+"importaciones y los cambios de metadatos. "
 
 #: cps/render_template.py:74
 msgid "Books"
@@ -2672,16 +2672,16 @@ msgstr "Escaneo de duplicados completado: %(count)s grupos nuevos"
 
 #: cps/tasks/duplicate_scan.py:90
 msgid "Building duplicate index"
-msgstr "Construyendo índice de duplicados"
+msgstr "Construyendo el índice de duplicados"
 
 #: cps/tasks/duplicate_scan.py:98
 #, python-format
 msgid "Building duplicate index: %(processed)s/%(total)s books"
-msgstr "Construyendo índice de duplicados: %(processed)s/%(total)s libros"
+msgstr "Construyendo el índice de duplicados: %(processed)s/%(total)s libros"
 
 #: cps/tasks/duplicate_scan.py:104
 msgid "Building duplicate index: no books"
-msgstr "Construyendo índice de duplicados: no hay libros"
+msgstr "Construyendo el índice de duplicados: no hay libros"
 
 #: cps/tasks/duplicate_scan.py:108
 #, fuzzy
@@ -2883,7 +2883,7 @@ msgstr "Puerto Externo"
 
 #: cps/templates/admin.html:123
 msgid "Not set — reverse proxy detected"
-msgstr "No establecido — proxy inverso detectado"
+msgstr "Sin definir — se ha detectado un proxy inverso"
 
 #: cps/templates/admin.html:134 cps/templates/config_view_edit.html:45
 msgid "Books per Page"
@@ -3812,7 +3812,7 @@ msgid ""
 "A reverse proxy was detected. Leave blank unless you need to override the "
 "port for direct access."
 msgstr ""
-"Se ha detectado un proxy inverso. Déjelo en blanco a menos que necesite "
+"Se ha detectado un proxy inverso. Déjalo en blanco salvo que necesites "
 "sobrescribir el puerto para el acceso directo."
 
 #: cps/templates/config_edit.html:217
@@ -5867,7 +5867,7 @@ msgstr "Eliminar Seleccionados"
 
 #: cps/templates/duplicates.html:529
 msgid "Duplicate scanning needs a one-time full scan."
-msgstr "El escaneo de duplicados necesita un escaneo completo una sola vez."
+msgstr "La detección de duplicados necesita un escaneo completo inicial."
 
 #: cps/templates/duplicates.html:531
 msgid ""
@@ -5875,10 +5875,10 @@ msgid ""
 "and metadata changes. Before incremental scans can run, the index needs an "
 "initial baseline."
 msgstr ""
-"CWA ahora utiliza un índice de duplicados para que las comprobaciones de "
+"CWA utiliza ahora un índice de duplicados para que las comprobaciones de "
 "duplicados sean rápidas durante las importaciones y los cambios de "
-"metadatos. Antes de que puedan ejecutarse los escaneos incrementales, el "
-"índice necesita una línea base inicial."
+"metadatos. Antes de poder ejecutar escaneos incrementales, el índice "
+"necesita una base inicial."
 
 #: cps/templates/duplicates.html:534
 msgid ""
@@ -5886,7 +5886,7 @@ msgid ""
 "on large libraries, and you can keep using CWA while it runs."
 msgstr ""
 "Haz clic en \"Ejecutar escaneo completo de duplicados\" para construirlo."
-" Esto puede tardar varios minutos en bibliotecas grandes y puedes seguir "
+" Puede tardar varios minutos en bibliotecas grandes, y puedes seguir "
 "usando CWA mientras se ejecuta."
 
 #: cps/templates/duplicates.html:541
@@ -6026,7 +6026,7 @@ msgid ""
 "permanently delete duplicate books."
 msgstr ""
 "CWA resolverá los grupos de duplicados usando la estrategia seleccionada "
-"y eliminará de forma permanente los libros duplicados."
+"y eliminará permanentemente los libros duplicados."
 
 #: cps/templates/duplicates.html:690
 #, fuzzy

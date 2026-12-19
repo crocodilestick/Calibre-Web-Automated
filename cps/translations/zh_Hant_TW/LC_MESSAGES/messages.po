@@ -6,13 +6,14 @@
 # SECOND AUTHOR SkyLull <https://github.com/SkyLull>, 2026.
 msgid ""
 msgstr ""
-"Project-Id-Version:  Calibre-Web Automated\n"
+"Project-Id-Version: Calibre-Web Automated\n"
 "Report-Msgid-Bugs-To: https://github.com/crocodilestick/Calibre-Web-"
 "Automated\n"
-"POT-Creation-Date: 2026-12-14 09:44+0000\n"
+"POT-Creation-Date: 2026-12-19 16:34+0000\n"
 "PO-Revision-Date: 2026-05-17 20:18+0800\n"
 "Last-Translator: SkyLull <https://github.com/SkyLull>\n"
-"Language-Team: zh_Hans_TW <LL@li.org>\n"
+"Language-Team: Chinese (Traditional Han script) <https://hosted.weblate.org/"
+"projects/calibre-web-automated/calibre-web-automated/zh_Hant/>\n"
 "Language: zh_TW\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -1754,7 +1755,7 @@ msgstr "顯示分類段落"
 
 #: cps/render_template.py:107 cps/templates/book_edit.html:98
 #: cps/templates/book_table.html:107 cps/templates/cwa_settings.html:362
-#: cps/templates/cwa_settings.html:364 cps/templates/cwa_settings.html:1103
+#: cps/templates/cwa_settings.html:364 cps/templates/cwa_settings.html:1125
 #: cps/templates/hardcover_review_matches.html:140
 #: cps/templates/search_form.html:70 cps/web.py:1649 cps/web.py:1661
 msgid "Series"
@@ -2992,7 +2993,7 @@ msgid "Upload Format"
 msgstr "上傳格式"
 
 #: cps/templates/book_edit.html:90 cps/templates/book_edit.html:371
-#: cps/templates/cwa_settings.html:1091 cps/templates/search_form.html:12
+#: cps/templates/cwa_settings.html:1113 cps/templates/search_form.html:12
 msgid "Author"
 msgstr "作者"
 
@@ -3010,13 +3011,13 @@ msgstr "出版日期"
 
 #: cps/templates/book_edit.html:114 cps/templates/book_edit.html:372
 #: cps/templates/cwa_settings.html:348 cps/templates/cwa_settings.html:350
-#: cps/templates/cwa_settings.html:1109 cps/templates/detail.html:781
+#: cps/templates/cwa_settings.html:1131 cps/templates/detail.html:781
 #: cps/templates/hardcover_review_matches.html:148
 #: cps/templates/listenmp3.html:102 cps/templates/search_form.html:16
 msgid "Publisher"
 msgstr "出版社"
 
-#: cps/templates/book_edit.html:118 cps/templates/cwa_settings.html:1097
+#: cps/templates/book_edit.html:118 cps/templates/cwa_settings.html:1119
 #: cps/templates/listenmp3.html:69
 msgid "Language"
 msgstr "語言"
@@ -3190,7 +3191,7 @@ msgstr "輸入書名"
 
 #: cps/templates/book_table.html:102 cps/templates/config_view_edit.html:39
 #: cps/templates/cwa_settings.html:327 cps/templates/cwa_settings.html:329
-#: cps/templates/cwa_settings.html:1085 cps/templates/shelf_edit.html:8
+#: cps/templates/cwa_settings.html:1107 cps/templates/shelf_edit.html:8
 #: cps/templates/tasks.html:41 cps/templates/tasks.html:64
 msgid "Title"
 msgstr "標題"
@@ -4363,51 +4364,51 @@ msgstr ""
 msgid "Cleanup Schedule:"
 msgstr "清理排程:"
 
-#: cps/templates/cwa_settings.html:213 cps/templates/cwa_settings.html:582
+#: cps/templates/cwa_settings.html:213 cps/templates/cwa_settings.html:604
 msgid "Frequent Intervals"
 msgstr "間隔頻率"
 
-#: cps/templates/cwa_settings.html:214 cps/templates/cwa_settings.html:583
+#: cps/templates/cwa_settings.html:214 cps/templates/cwa_settings.html:605
 msgid "Every 15 Minutes"
 msgstr "每 15 分鐘"
 
-#: cps/templates/cwa_settings.html:215 cps/templates/cwa_settings.html:584
+#: cps/templates/cwa_settings.html:215 cps/templates/cwa_settings.html:606
 msgid "Every 30 Minutes"
 msgstr "每 30 分鐘"
 
-#: cps/templates/cwa_settings.html:216 cps/templates/cwa_settings.html:585
+#: cps/templates/cwa_settings.html:216 cps/templates/cwa_settings.html:607
 msgid "Every Hour"
 msgstr "每小時"
 
-#: cps/templates/cwa_settings.html:217 cps/templates/cwa_settings.html:586
+#: cps/templates/cwa_settings.html:217 cps/templates/cwa_settings.html:608
 msgid "Every 2 Hours"
 msgstr "每 2 小時"
 
-#: cps/templates/cwa_settings.html:218 cps/templates/cwa_settings.html:587
+#: cps/templates/cwa_settings.html:218 cps/templates/cwa_settings.html:609
 msgid "Every 4 Hours"
 msgstr "每 4 小時"
 
-#: cps/templates/cwa_settings.html:219 cps/templates/cwa_settings.html:588
+#: cps/templates/cwa_settings.html:219 cps/templates/cwa_settings.html:610
 msgid "Every 6 Hours"
 msgstr "每 6 小時"
 
-#: cps/templates/cwa_settings.html:220 cps/templates/cwa_settings.html:589
+#: cps/templates/cwa_settings.html:220 cps/templates/cwa_settings.html:611
 msgid "Every 12 Hours"
 msgstr "每 12 小時"
 
-#: cps/templates/cwa_settings.html:222 cps/templates/cwa_settings.html:591
+#: cps/templates/cwa_settings.html:222 cps/templates/cwa_settings.html:613
 msgid "Daily/Weekly/Monthly"
 msgstr "每日/每週/每月"
 
-#: cps/templates/cwa_settings.html:223 cps/templates/cwa_settings.html:592
+#: cps/templates/cwa_settings.html:223 cps/templates/cwa_settings.html:614
 msgid "Daily at Specific Time"
 msgstr "每日的特定時間"
 
-#: cps/templates/cwa_settings.html:224 cps/templates/cwa_settings.html:593
+#: cps/templates/cwa_settings.html:224 cps/templates/cwa_settings.html:615
 msgid "Weekly on Specific Day"
 msgstr "每週的特定日子"
 
-#: cps/templates/cwa_settings.html:225 cps/templates/cwa_settings.html:594
+#: cps/templates/cwa_settings.html:225 cps/templates/cwa_settings.html:616
 msgid "Monthly on Specific Day"
 msgstr "每月的特定日期"
 
@@ -4415,51 +4416,51 @@ msgstr "每月的特定日期"
 msgid "Default: daily at 03:00"
 msgstr "預設：每天凌晨三點整"
 
-#: cps/templates/cwa_settings.html:231 cps/templates/cwa_settings.html:601
+#: cps/templates/cwa_settings.html:231 cps/templates/cwa_settings.html:623
 msgid "Day of Week:"
 msgstr "星期："
 
-#: cps/templates/cwa_settings.html:235 cps/templates/cwa_settings.html:606
+#: cps/templates/cwa_settings.html:235 cps/templates/cwa_settings.html:628
 msgid "Monday"
 msgstr "星期一"
 
-#: cps/templates/cwa_settings.html:236 cps/templates/cwa_settings.html:607
+#: cps/templates/cwa_settings.html:236 cps/templates/cwa_settings.html:629
 msgid "Tuesday"
 msgstr "星期二"
 
-#: cps/templates/cwa_settings.html:237 cps/templates/cwa_settings.html:608
+#: cps/templates/cwa_settings.html:237 cps/templates/cwa_settings.html:630
 msgid "Wednesday"
 msgstr "星期三"
 
-#: cps/templates/cwa_settings.html:238 cps/templates/cwa_settings.html:609
+#: cps/templates/cwa_settings.html:238 cps/templates/cwa_settings.html:631
 msgid "Thursday"
 msgstr "星期四"
 
-#: cps/templates/cwa_settings.html:239 cps/templates/cwa_settings.html:610
+#: cps/templates/cwa_settings.html:239 cps/templates/cwa_settings.html:632
 msgid "Friday"
 msgstr "星期五"
 
-#: cps/templates/cwa_settings.html:240 cps/templates/cwa_settings.html:611
+#: cps/templates/cwa_settings.html:240 cps/templates/cwa_settings.html:633
 msgid "Saturday"
 msgstr "星期六"
 
-#: cps/templates/cwa_settings.html:241 cps/templates/cwa_settings.html:612
+#: cps/templates/cwa_settings.html:241 cps/templates/cwa_settings.html:634
 msgid "Sunday"
 msgstr "星期日"
 
-#: cps/templates/cwa_settings.html:246 cps/templates/cwa_settings.html:618
+#: cps/templates/cwa_settings.html:246 cps/templates/cwa_settings.html:640
 msgid "Day of Month:"
 msgstr "日期："
 
-#: cps/templates/cwa_settings.html:254 cps/templates/cwa_settings.html:627
+#: cps/templates/cwa_settings.html:254 cps/templates/cwa_settings.html:649
 msgid "(1-28)"
 msgstr "（1-28）"
 
-#: cps/templates/cwa_settings.html:258 cps/templates/cwa_settings.html:632
+#: cps/templates/cwa_settings.html:258 cps/templates/cwa_settings.html:654
 msgid "Time of Day:"
 msgstr "時段："
 
-#: cps/templates/cwa_settings.html:266 cps/templates/cwa_settings.html:641
+#: cps/templates/cwa_settings.html:266 cps/templates/cwa_settings.html:663
 #, python-format
 msgid "(Server timezone: %(tz)s)"
 msgstr "（伺服器時區：%(tz)s）"
@@ -4524,8 +4525,9 @@ msgid "Cover Image"
 msgstr "封面圖片"
 
 #: cps/templates/cwa_settings.html:398 cps/templates/cwa_settings.html:419
-#: cps/templates/cwa_settings.html:526 cps/templates/cwa_settings.html:731
-#: cps/templates/user_edit.html:389 cps/templates/user_edit.html:480
+#: cps/templates/cwa_settings.html:526 cps/templates/cwa_settings.html:565
+#: cps/templates/cwa_settings.html:753 cps/templates/user_edit.html:389
+#: cps/templates/user_edit.html:480
 msgid "Tip"
 msgstr "提示"
 
@@ -4650,11 +4652,30 @@ msgstr "已啟用的中繼資料提供者"
 msgid "Unchecked providers are disabled globally."
 msgstr "未勾選的提供者將全域停用。"
 
-#: cps/templates/cwa_settings.html:550
+#: cps/templates/cwa_settings.html:549
+msgid "Amazon Store"
+msgstr ""
+
+#: cps/templates/cwa_settings.html:551
+msgid ""
+"Amazon store used by the Amazon metadata provider. Pick your country to get "
+"titles and descriptions of local editions, like the region setting of "
+"Calibre desktop."
+msgstr ""
+
+#: cps/templates/cwa_settings.html:558
+msgid "Store:"
+msgstr ""
+
+#: cps/templates/cwa_settings.html:565
+msgid "Amazon Japan has its own provider (AmazonJp)."
+msgstr ""
+
+#: cps/templates/cwa_settings.html:572
 msgid "Hardcover Auto-Fetch Settings"
 msgstr "Hardcover 自動擷取設定"
 
-#: cps/templates/cwa_settings.html:552
+#: cps/templates/cwa_settings.html:574
 msgid ""
 "Automatically fetch and assign Hardcover IDs to books in your library. "
 "Hardcover IDs enable reading progress sync and annotation sync with "
@@ -4663,11 +4684,11 @@ msgstr ""
 "自動擷取並指派 Hardcover ID 給書庫中的書籍。Hardcover ID 可在使用相容閱讀器"
 "時，啟用與 Hardcover.app 的閱讀進度同步和標註同步。"
 
-#: cps/templates/cwa_settings.html:557
+#: cps/templates/cwa_settings.html:579
 msgid "Hardcover Token Required"
 msgstr "需要 Hardcover 權杖"
 
-#: cps/templates/cwa_settings.html:558
+#: cps/templates/cwa_settings.html:580
 msgid ""
 "To enable Hardcover auto-fetch, you must set a valid HARDCOVER_TOKEN in your "
 "docker-compose environment variables or configure a global token in Basic "
@@ -4677,11 +4698,11 @@ msgstr ""
 "HARDCOVER_TOKEN，或在基本設定中設定全域權杖。沒有有效的權杖，此功能將保持停"
 "用。"
 
-#: cps/templates/cwa_settings.html:569
+#: cps/templates/cwa_settings.html:591
 msgid "Enable Hardcover Auto-Fetch"
 msgstr "啟用 Hardcover 自動擷取"
 
-#: cps/templates/cwa_settings.html:571
+#: cps/templates/cwa_settings.html:593
 msgid ""
 "Automatically search Hardcover for books without Hardcover IDs. High-"
 "confidence matches are applied automatically; low-confidence matches are "
@@ -4690,23 +4711,23 @@ msgstr ""
 "自動在 Hardcover 中搜尋沒有 Hardcover ID 的書籍。高信心度的配對會自動套用；低"
 "信心度的配對會排入佇列等待手動審查。"
 
-#: cps/templates/cwa_settings.html:576
+#: cps/templates/cwa_settings.html:598
 msgid "Run Schedule:"
 msgstr "執行排程:"
 
-#: cps/templates/cwa_settings.html:597
+#: cps/templates/cwa_settings.html:619
 msgid "How often to automatically run the Hardcover ID fetch task"
 msgstr "自動執行 Hardcover ID 擷取任務的頻率"
 
-#: cps/templates/cwa_settings.html:677
+#: cps/templates/cwa_settings.html:699
 msgid "Minimum Confidence Threshold:"
 msgstr "最低信心度門檻："
 
-#: cps/templates/cwa_settings.html:687
+#: cps/templates/cwa_settings.html:709
 msgid "Range: 0.50-1.00 (default: 0.85)"
 msgstr "範圍：0.50-1.00（預設：0.85）"
 
-#: cps/templates/cwa_settings.html:689
+#: cps/templates/cwa_settings.html:711
 msgid ""
 "Matches with confidence scores above this threshold are automatically "
 "applied. Lower scores are queued for manual review. Higher values = fewer "
@@ -4715,15 +4736,15 @@ msgstr ""
 "信心度分數高於此門檻的配對會自動套用。較低的分數會排入佇列等待手動審查。較高"
 "的值 = 較少的自動配對但更高的準確度。"
 
-#: cps/templates/cwa_settings.html:695
+#: cps/templates/cwa_settings.html:717
 msgid "Batch Size:"
 msgstr "批次大小:"
 
-#: cps/templates/cwa_settings.html:705
+#: cps/templates/cwa_settings.html:727
 msgid "Range: 10-200 books per run (default: 50)"
 msgstr "範圍：每次執行 10-200 本書（預設：50）"
 
-#: cps/templates/cwa_settings.html:707
+#: cps/templates/cwa_settings.html:729
 msgid ""
 "Number of books to process in each scheduled run. Smaller batches reduce API "
 "load; larger batches process your library faster."
@@ -4731,15 +4752,15 @@ msgstr ""
 "每次排程執行時處理的書籍數量。較小的批次可減少 API 負載；較大的批次可更快處理"
 "您的書庫。"
 
-#: cps/templates/cwa_settings.html:713
+#: cps/templates/cwa_settings.html:735
 msgid "Rate Limit Delay (seconds):"
 msgstr "速率限制延遲（秒）："
 
-#: cps/templates/cwa_settings.html:723
+#: cps/templates/cwa_settings.html:745
 msgid "Range: 0-60 seconds (default: 5.0)"
 msgstr "範圍：0-60 秒（預設：5.0）"
 
-#: cps/templates/cwa_settings.html:725
+#: cps/templates/cwa_settings.html:747
 msgid ""
 "Delay between API requests to Hardcover. Prevents rate limiting and protects "
 "your API key. Uses exponential backoff on errors."
@@ -4747,7 +4768,7 @@ msgstr ""
 "向 Hardcover 發送 API 請求之間的延遲。防止速率限制並保護您的 API 金鑰。錯誤時"
 "使用指數退避。"
 
-#: cps/templates/cwa_settings.html:731
+#: cps/templates/cwa_settings.html:753
 msgid ""
 "You can manually trigger the Hardcover auto-fetch task from the Admin panel "
 "at any time. Check the CWA Stats page to see progress and review queued "
@@ -4756,25 +4777,25 @@ msgstr ""
 "您可以隨時從管理面板手動觸發 Hardcover 自動擷取任務。查看 CWA 統計頁面以了解"
 "進度並審查需要手動批准的佇列配對。"
 
-#: cps/templates/cwa_settings.html:738
+#: cps/templates/cwa_settings.html:760
 msgid "Web UI Settings"
 msgstr "Web UI 設定"
 
-#: cps/templates/cwa_settings.html:745
+#: cps/templates/cwa_settings.html:767
 msgid "Enable CWA Update Notifications"
 msgstr "啟用 CWA 更新通知"
 
-#: cps/templates/cwa_settings.html:747
+#: cps/templates/cwa_settings.html:769
 msgid ""
 "When active, you will receive notifications in the Web UI when a new version "
 "of CWA is released"
 msgstr "啟用後，當 CWA 發布新版本時，您將在網頁介面中收到通知"
 
-#: cps/templates/cwa_settings.html:755
+#: cps/templates/cwa_settings.html:777
 msgid "Enable Contribute Translations Notifications"
 msgstr "啟用翻譯貢獻通知"
 
-#: cps/templates/cwa_settings.html:757
+#: cps/templates/cwa_settings.html:779
 msgid ""
 "When disabled, you will no longer receive notifications in the Web UI when "
 "using a language other than English if the translations for your chosen "
@@ -4783,11 +4804,11 @@ msgstr ""
 "停用後，當使用非英文語言且該語言的翻譯尚未完成時，您將不再在網頁介面中收到通"
 "知。"
 
-#: cps/templates/cwa_settings.html:765
+#: cps/templates/cwa_settings.html:787
 msgid "Sync Magic Shelves to Kobo"
 msgstr "同步智慧書架至 Kobo"
 
-#: cps/templates/cwa_settings.html:767
+#: cps/templates/cwa_settings.html:789
 msgid ""
 "When active, your Magic Shelves will be synced to your Kobo device as "
 "collections. Note: You must also enable Kobo Sync in Basic Configuration."
@@ -4795,11 +4816,11 @@ msgstr ""
 "啟用後，您的智慧書架將以收藏集的形式同步至 Kobo 裝置。注意：您還必須在基本設"
 "定中啟用 Kobo 同步。"
 
-#: cps/templates/cwa_settings.html:775
+#: cps/templates/cwa_settings.html:797
 msgid "Enable Blurred Backgrounds on Mobile (&lt;768px)"
 msgstr "在行動裝置上啟用模糊背景（&lt;768px）"
 
-#: cps/templates/cwa_settings.html:777
+#: cps/templates/cwa_settings.html:799
 msgid ""
 "When active, the blurred cover background effect is also rendered on small "
 "screens. Disable if you notice scrolling or animation lag."
@@ -4807,37 +4828,37 @@ msgstr ""
 "啟用後，模糊封面背景效果也會在小螢幕上呈現。如果您注意到捲動或動畫延遲，請停"
 "用。"
 
-#: cps/templates/cwa_settings.html:782
+#: cps/templates/cwa_settings.html:804
 msgid "Automatic Backup Settings"
 msgstr "自動備份設定"
 
-#: cps/templates/cwa_settings.html:789
+#: cps/templates/cwa_settings.html:811
 msgid "Enable CWA Import Auto-Backup"
 msgstr "啟用 CWA 匯入自動備份"
 
-#: cps/templates/cwa_settings.html:791
+#: cps/templates/cwa_settings.html:813
 msgid ""
 "When active, a copy of all imported files will be stored in <i>/config/"
 "processed_books/imported</i>"
 msgstr ""
 "啟用後，所有匯入檔案的副本將儲存在 <i>/config/processed_books/imported</i>"
 
-#: cps/templates/cwa_settings.html:799
+#: cps/templates/cwa_settings.html:821
 msgid "Enable CWA Conversion Auto-Backup"
 msgstr "啟用 CWA 轉換自動備份"
 
-#: cps/templates/cwa_settings.html:801
+#: cps/templates/cwa_settings.html:823
 msgid ""
 "When active, the originals of ingested files that undergo conversion will be "
 "stored in /config/processed_books/converted"
 msgstr ""
 "啟用後，經過轉換的擷取檔案的原始檔將儲存在 /config/processed_books/converted"
 
-#: cps/templates/cwa_settings.html:809
+#: cps/templates/cwa_settings.html:831
 msgid "Enable CWA EPUB Fixer Auto-Backup"
 msgstr "啟用 CWA EPUB 修復自動備份"
 
-#: cps/templates/cwa_settings.html:811
+#: cps/templates/cwa_settings.html:833
 msgid ""
 "When active, the originals of EPUBs processed by the CWA Kindle EPUB Fixer "
 "service will be stored in /config/processed_books/fixed_originals"
@@ -4845,11 +4866,11 @@ msgstr ""
 "啟用後，經 CWA Kindle EPUB 修復服務處理的 EPUB 原始檔將儲存在 /config/"
 "processed_books/fixed_originals"
 
-#: cps/templates/cwa_settings.html:821
+#: cps/templates/cwa_settings.html:843
 msgid "Enable CWA Auto-Zip Backups"
 msgstr "啟用 CWA 自動壓縮備份"
 
-#: cps/templates/cwa_settings.html:823
+#: cps/templates/cwa_settings.html:845
 msgid ""
 "When active, just before midnight each day, the cwa-auto-zipper service will "
 "make zip archives of all the backed up converted, imported and failed files "
@@ -4860,11 +4881,11 @@ msgstr ""
 "案製作成 zip 壓縮檔。這有助於保持 /config/processed_books 子目錄的整潔並最小"
 "化磁碟空間使用。"
 
-#: cps/templates/cwa_settings.html:828
+#: cps/templates/cwa_settings.html:850
 msgid "CWA Auto-Conversion Target Format - EPUB by Default"
 msgstr "CWA 自動轉換目標格式 - 預設為 EPUB"
 
-#: cps/templates/cwa_settings.html:831
+#: cps/templates/cwa_settings.html:853
 msgid ""
 "When the Auto-Convert feature is active, all ingested books will be "
 "automatically converted to the format chosen here (except those formats "
@@ -4873,11 +4894,11 @@ msgstr ""
 "當自動轉換功能啟用時，所有擷取的書籍將自動轉換為此處選擇的格式（下方忽略清單"
 "中選擇的格式除外）"
 
-#: cps/templates/cwa_settings.html:833
+#: cps/templates/cwa_settings.html:855
 msgid "Choose a target format:"
 msgstr "選擇一個轉換目標格式:"
 
-#: cps/templates/cwa_settings.html:845
+#: cps/templates/cwa_settings.html:867
 msgid ""
 "Note: CWA's Metadata Enforcement service can currently only support file in "
 "either EPUB and AZW3 format. Files in other formats will simply be ignored "
@@ -4886,21 +4907,21 @@ msgstr ""
 "注意：CWA 的中繼資料強制服務目前僅支援 EPUB 和 AZW3 格式的檔案。其他格式的檔"
 "案將被該服務忽略"
 
-#: cps/templates/cwa_settings.html:851
+#: cps/templates/cwa_settings.html:873
 msgid "CWA Auto-Convert - Ignored Formats"
 msgstr "CWA 自動轉換 - 忽略的格式"
 
-#: cps/templates/cwa_settings.html:853
+#: cps/templates/cwa_settings.html:875
 msgid ""
 "The formats selected here will be ignored by CWA's Auto-Conversion feature "
 "when it's active, meaning they will be imported as is."
 msgstr "啟用自動轉換功能時，此處選擇的格式將被忽略，表示它們將按原樣匯入。"
 
-#: cps/templates/cwa_settings.html:878
+#: cps/templates/cwa_settings.html:900
 msgid "CWA Auto-Convert - Retained Formats"
 msgstr "CWA 自動轉換 - 保留的格式"
 
-#: cps/templates/cwa_settings.html:880
+#: cps/templates/cwa_settings.html:902
 msgid ""
 "The formats selected here will always be added to the library, even after "
 "they have been converted to the target format. However, if the format is in "
@@ -4910,41 +4931,41 @@ msgstr ""
 "此處選擇的格式即使在轉換為目標格式後也會始終加入書庫。但如果該格式在「CWA 自"
 "動擷取 - 忽略的格式」清單中，則不會被匯入。請注意，目標格式始終會保留。"
 
-#: cps/templates/cwa_settings.html:907
+#: cps/templates/cwa_settings.html:929
 msgid "CWA Auto-Ingest Automerge"
 msgstr "CWA 自動擷取自動合併"
 
-#: cps/templates/cwa_settings.html:910
+#: cps/templates/cwa_settings.html:932
 msgid "Calibre can detect Duplicate Book Titles on Import and depending on the"
 msgstr "Calibre 可以在匯入時偵測重複的書名，並根據"
 
-#: cps/templates/cwa_settings.html:910
+#: cps/templates/cwa_settings.html:932
 msgid "automerge"
 msgstr "自動合併"
 
-#: cps/templates/cwa_settings.html:911
+#: cps/templates/cwa_settings.html:933
 msgid ""
 "setting. It can be set to delete either instance of a duplicated book or "
 "keep both (default)."
 msgstr "設定，可以設為刪除重複書籍的任一副本或保留兩者（預設）。"
 
-#: cps/templates/cwa_settings.html:929
+#: cps/templates/cwa_settings.html:951
 msgid "Discards duplicate import, keeps library copy"
 msgstr "捨棄重複匯入，保留書庫副本"
 
-#: cps/templates/cwa_settings.html:933
+#: cps/templates/cwa_settings.html:955
 msgid "Overwrites library copy with newly imported file"
 msgstr "以新匯入的檔案覆寫書庫副本"
 
-#: cps/templates/cwa_settings.html:937
+#: cps/templates/cwa_settings.html:959
 msgid "Creates a duplicate record, keeping both copies"
 msgstr "建立重複記錄，保留兩份副本"
 
-#: cps/templates/cwa_settings.html:943
+#: cps/templates/cwa_settings.html:965
 msgid "CWA Auto-Ingest - Ignored Formats"
 msgstr "CWA 自動擷取 - 忽略的格式"
 
-#: cps/templates/cwa_settings.html:945
+#: cps/templates/cwa_settings.html:967
 msgid ""
 "The formats selected here will be ignored by CWA's Auto-Ingest feature, "
 "meaning files in these formats won't be added to the library by CWA during "
@@ -4953,41 +4974,41 @@ msgstr ""
 "此處選擇的格式將被 CWA 自動擷取功能忽略，表示在擷取過程中 CWA 不會將這些格式"
 "的檔案加入書庫"
 
-#: cps/templates/cwa_settings.html:970
+#: cps/templates/cwa_settings.html:992
 msgid "CWA Duplicate Detection System"
 msgstr "CWA 重複偵測系統"
 
-#: cps/templates/cwa_settings.html:973
+#: cps/templates/cwa_settings.html:995
 msgid ""
 "Enable or disable the duplicate detection system. When disabled, duplicate "
 "scanning will not run and no notifications will be shown."
 msgstr "啟用或停用重複偵測系統。停用後，重複掃描將不會執行且不會顯示通知。"
 
-#: cps/templates/cwa_settings.html:978
+#: cps/templates/cwa_settings.html:1000
 msgid "Enable Duplicate Detection"
 msgstr "啟用重複偵測"
 
-#: cps/templates/cwa_settings.html:982
+#: cps/templates/cwa_settings.html:1004
 msgid "When enabled, CWA will scan for duplicate books after each import"
 msgstr "啟用後，CWA 將在每次匯入後掃描重複書籍"
 
-#: cps/templates/cwa_settings.html:990
+#: cps/templates/cwa_settings.html:1012
 msgid "Duplicate Detection Method"
 msgstr "重複偵測方法"
 
-#: cps/templates/cwa_settings.html:993
+#: cps/templates/cwa_settings.html:1015
 msgid "Hybrid (SQL prefilter + Python validation)"
 msgstr "混合模式（SQL 預篩選 + Python 驗證）"
 
-#: cps/templates/cwa_settings.html:996
+#: cps/templates/cwa_settings.html:1018
 msgid "Python only (slowest, most robust)"
 msgstr "僅 Python（最慢，最穩健）"
 
-#: cps/templates/cwa_settings.html:999
+#: cps/templates/cwa_settings.html:1021
 msgid "Legacy SQL only (experimental)"
 msgstr "僅舊版 SQL（實驗性）"
 
-#: cps/templates/cwa_settings.html:1005
+#: cps/templates/cwa_settings.html:1027
 msgid ""
 "Hybrid mode uses a fast SQL pre-filter to narrow candidates, then applies "
 "the robust Python logic for final results."
@@ -4995,51 +5016,51 @@ msgstr ""
 "混合模式使用快速 SQL 預篩選來縮小候選範圍，然後套用穩健的 Python 邏輯以取得最"
 "終結果。"
 
-#: cps/templates/cwa_settings.html:1014
+#: cps/templates/cwa_settings.html:1036
 msgid "Automatic Duplicate Scanning"
 msgstr "自動重複掃描"
 
-#: cps/templates/cwa_settings.html:1017
+#: cps/templates/cwa_settings.html:1039
 msgid ""
 "Configure background duplicate scans. These run automatically without "
 "blocking the UI."
 msgstr "設定背景重複掃描。這些掃描會自動執行且不會阻塞介面。"
 
-#: cps/templates/cwa_settings.html:1022
+#: cps/templates/cwa_settings.html:1044
 msgid "Enable automatic duplicate scans"
 msgstr "啟用自動重複掃描"
 
-#: cps/templates/cwa_settings.html:1026
+#: cps/templates/cwa_settings.html:1048
 msgid "After import scans"
 msgstr "匯入後掃描"
 
-#: cps/templates/cwa_settings.html:1029
+#: cps/templates/cwa_settings.html:1051
 msgid "Run after each import (debounced)"
 msgstr "每次匯入後執行（防彈跳）"
 
-#: cps/templates/cwa_settings.html:1032
+#: cps/templates/cwa_settings.html:1054
 msgid "Manual only"
 msgstr "僅手動"
 
-#: cps/templates/cwa_settings.html:1038
+#: cps/templates/cwa_settings.html:1060
 msgid "After import debounce (seconds)"
 msgstr "匯入後防彈跳時間（秒）"
 
-#: cps/templates/cwa_settings.html:1046
+#: cps/templates/cwa_settings.html:1068
 msgid ""
 "Wait this many seconds after the last import before starting a background "
 "scan."
 msgstr "在最後一次匯入後等待此秒數再開始背景掃描。"
 
-#: cps/templates/cwa_settings.html:1051
+#: cps/templates/cwa_settings.html:1073
 msgid "Scheduled scans (cron expression)"
 msgstr "排程掃描（cron 運算式）"
 
-#: cps/templates/cwa_settings.html:1057
+#: cps/templates/cwa_settings.html:1079
 msgid "Leave blank to disable scheduled scans. Example:"
 msgstr "留空以停用排程掃描。範例："
 
-#: cps/templates/cwa_settings.html:1062
+#: cps/templates/cwa_settings.html:1084
 msgid ""
 "If enabled, after-import scans and cron scans can both run. Use “Manual "
 "only” to disable after-import scans while keeping cron schedules."
@@ -5047,15 +5068,15 @@ msgstr ""
 "啟用後，匯入後掃描和 cron 掃描都可執行。使用「僅手動」以停用匯入後掃描，同時"
 "保留 cron 排程。"
 
-#: cps/templates/cwa_settings.html:1069 cps/templates/duplicates.html:522
+#: cps/templates/cwa_settings.html:1091 cps/templates/duplicates.html:522
 msgid "Next scheduled scan:"
 msgstr "下次排程掃描："
 
-#: cps/templates/cwa_settings.html:1076
+#: cps/templates/cwa_settings.html:1098
 msgid "CWA Duplicate Detection Criteria"
 msgstr "CWA 重複偵測條件"
 
-#: cps/templates/cwa_settings.html:1079
+#: cps/templates/cwa_settings.html:1101
 msgid ""
 "Configure which metadata fields are used to determine if books are "
 "duplicates. Books must match ALL selected criteria to be considered "
@@ -5064,49 +5085,49 @@ msgstr ""
 "設定使用哪些中繼資料欄位來判斷書籍是否重複。書籍必須符合所有選定的條件才會被"
 "視為重複。"
 
-#: cps/templates/cwa_settings.html:1086
+#: cps/templates/cwa_settings.html:1108
 msgid "Consider book titles when detecting duplicates"
 msgstr "偵測重複時考慮書名"
 
-#: cps/templates/cwa_settings.html:1092
+#: cps/templates/cwa_settings.html:1114
 msgid "Consider book authors when detecting duplicates"
 msgstr "偵測重複時考慮作者"
 
-#: cps/templates/cwa_settings.html:1098
+#: cps/templates/cwa_settings.html:1120
 msgid "Consider book language when detecting duplicates"
 msgstr "偵測重複時考慮語言"
 
-#: cps/templates/cwa_settings.html:1104
+#: cps/templates/cwa_settings.html:1126
 msgid "Consider book series when detecting duplicates"
 msgstr "偵測重複時考慮系列叢書"
 
-#: cps/templates/cwa_settings.html:1110
+#: cps/templates/cwa_settings.html:1132
 msgid "Consider book publisher when detecting duplicates"
 msgstr "偵測重複時考慮出版社"
 
-#: cps/templates/cwa_settings.html:1115
+#: cps/templates/cwa_settings.html:1137
 msgid "Format"
 msgstr "格式"
 
-#: cps/templates/cwa_settings.html:1116
+#: cps/templates/cwa_settings.html:1138
 msgid "Consider file format when detecting duplicates"
 msgstr "偵測重複時考慮檔案格式"
 
-#: cps/templates/cwa_settings.html:1122 cps/templates/cwa_settings.html:1208
+#: cps/templates/cwa_settings.html:1144 cps/templates/cwa_settings.html:1230
 msgid "Note:"
 msgstr "注意:"
 
-#: cps/templates/cwa_settings.html:1122
+#: cps/templates/cwa_settings.html:1144
 msgid ""
 "At least one criterion must be selected. Title and Author are recommended as "
 "core criteria."
 msgstr "至少必須選擇一個條件。建議以書名和作者作為核心條件。"
 
-#: cps/templates/cwa_settings.html:1128
+#: cps/templates/cwa_settings.html:1150
 msgid "Duplicate Format Priority Ranking"
 msgstr "重複格式優先順序排名"
 
-#: cps/templates/cwa_settings.html:1131
+#: cps/templates/cwa_settings.html:1153
 msgid ""
 "Configure which file formats are preferred when using the \"Highest Quality "
 "Format\" auto-resolution strategy. Drag and drop to reorder formats by "
@@ -5115,11 +5136,11 @@ msgstr ""
 "設定使用「最高品質格式」自動解決策略時偏好哪些檔案格式。拖放以依優先順序重新"
 "排序格式（越高 = 越好）。"
 
-#: cps/templates/cwa_settings.html:1144
+#: cps/templates/cwa_settings.html:1166
 msgid "Tip:"
 msgstr "提示:"
 
-#: cps/templates/cwa_settings.html:1144
+#: cps/templates/cwa_settings.html:1166
 msgid ""
 "When resolving duplicates with \"Highest Quality Format\" strategy, books "
 "with higher-ranked formats will be kept. Lower priority formats will be "
@@ -5128,21 +5149,21 @@ msgstr ""
 "使用「最高品質格式」策略解決重複時，具有較高排名格式的書籍將被保留。較低優先"
 "順序的格式將被刪除。"
 
-#: cps/templates/cwa_settings.html:1152
+#: cps/templates/cwa_settings.html:1174
 msgid "Duplicate Notifications & Auto-Resolution"
 msgstr "重複通知與自動解決"
 
-#: cps/templates/cwa_settings.html:1155
+#: cps/templates/cwa_settings.html:1177
 msgid ""
 "Configure how you are notified about duplicate books and optionally enable "
 "automatic resolution."
 msgstr "設定如何通知您有關重複書籍的資訊，並可選擇啟用自動解決。"
 
-#: cps/templates/cwa_settings.html:1160
+#: cps/templates/cwa_settings.html:1182
 msgid "Enable Duplicate Notifications"
 msgstr "啟用重複通知"
 
-#: cps/templates/cwa_settings.html:1162
+#: cps/templates/cwa_settings.html:1184
 msgid ""
 "Show popup notifications when unresolved duplicates are detected. Admins and "
 "users with edit rights will see a badge on the Duplicates sidebar button and "
@@ -5151,91 +5172,91 @@ msgstr ""
 "偵測到未解決的重複時顯示彈出通知。管理員和具有編輯權限的使用者將在登入時在重"
 "複側邊欄按鈕上看到徽章和通知彈出視窗。"
 
-#: cps/templates/cwa_settings.html:1166
+#: cps/templates/cwa_settings.html:1188
 msgid "Enable Automatic Duplicate Resolution"
 msgstr "啟用自動重複解決"
 
-#: cps/templates/cwa_settings.html:1169 cps/templates/duplicates.html:593
+#: cps/templates/cwa_settings.html:1191 cps/templates/duplicates.html:593
 msgid "Warning:"
 msgstr "警告:"
 
-#: cps/templates/cwa_settings.html:1169
+#: cps/templates/cwa_settings.html:1191
 msgid ""
 "This will automatically delete books based on the strategy below. Original "
 "files will be backed up to"
 msgstr "這將根據下方策略自動刪除書籍。原始檔案將備份至"
 
-#: cps/templates/cwa_settings.html:1173
+#: cps/templates/cwa_settings.html:1195
 msgid "Auto-Resolution Strategy"
 msgstr "自動解決策略"
 
-#: cps/templates/cwa_settings.html:1176
+#: cps/templates/cwa_settings.html:1198
 msgid "Keep Newest"
 msgstr "保留最新"
 
-#: cps/templates/cwa_settings.html:1176
+#: cps/templates/cwa_settings.html:1198
 msgid "Delete older copies, keep the most recently added book"
 msgstr "刪除較舊的副本，保留最近新增的書籍"
 
-#: cps/templates/cwa_settings.html:1179
+#: cps/templates/cwa_settings.html:1201
 msgid "Keep Oldest"
 msgstr "保留最舊"
 
-#: cps/templates/cwa_settings.html:1179
+#: cps/templates/cwa_settings.html:1201
 msgid "Delete newer copies, keep the earliest added"
 msgstr "刪除較新的副本，保留最早新增的"
 
-#: cps/templates/cwa_settings.html:1182
+#: cps/templates/cwa_settings.html:1204
 msgid "Merge Formats"
 msgstr "合併格式"
 
-#: cps/templates/cwa_settings.html:1182
+#: cps/templates/cwa_settings.html:1204
 msgid "Merge formats into the newest book, delete the rest"
 msgstr "將格式合併至最新的書籍，刪除其餘"
 
-#: cps/templates/cwa_settings.html:1185
+#: cps/templates/cwa_settings.html:1207
 msgid "Keep Highest Quality Format"
 msgstr "保留最高品質格式"
 
-#: cps/templates/cwa_settings.html:1185
+#: cps/templates/cwa_settings.html:1207
 msgid "Prefer formats based on your Duplicate Format Priority Ranking"
 msgstr "根據您的重複格式優先順序排名偏好格式"
 
-#: cps/templates/cwa_settings.html:1188
+#: cps/templates/cwa_settings.html:1210
 msgid "Keep Most Metadata"
 msgstr "保留最多中繼資料"
 
-#: cps/templates/cwa_settings.html:1188
+#: cps/templates/cwa_settings.html:1210
 msgid "Keep book with most complete information"
 msgstr "保留資訊最完整的書籍"
 
-#: cps/templates/cwa_settings.html:1191
+#: cps/templates/cwa_settings.html:1213
 msgid "Keep Largest File Size"
 msgstr "保留最大檔案大小"
 
-#: cps/templates/cwa_settings.html:1191
+#: cps/templates/cwa_settings.html:1213
 msgid "Keep book with largest total file size"
 msgstr "保留總檔案大小最大的書籍"
 
-#: cps/templates/cwa_settings.html:1194
+#: cps/templates/cwa_settings.html:1216
 msgid "Choose which book to keep when duplicates are automatically resolved."
 msgstr "選擇自動解決重複時要保留的書籍。"
 
-#: cps/templates/cwa_settings.html:1198
+#: cps/templates/cwa_settings.html:1220
 msgid "Rate Limiting"
 msgstr "速率限制"
 
-#: cps/templates/cwa_settings.html:1199
+#: cps/templates/cwa_settings.html:1221
 msgid "Cooldown Period (minutes)"
 msgstr "冷卻時間（分鐘）"
 
-#: cps/templates/cwa_settings.html:1203
+#: cps/templates/cwa_settings.html:1225
 msgid ""
 "Minimum time between automatic resolutions (0 to disable). Prevents rapid-"
 "fire deletions during batch imports."
 msgstr "自動解決之間的最短時間（0 為停用）。防止批次匯入期間快速連續刪除。"
 
-#: cps/templates/cwa_settings.html:1208
+#: cps/templates/cwa_settings.html:1230
 msgid ""
 "Auto-resolution runs after duplicate scans detect new duplicates. Dismissed "
 "duplicate groups are never auto-resolved."

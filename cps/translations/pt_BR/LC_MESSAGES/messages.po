@@ -38,7 +38,7 @@ msgstr "Executando o desligamento do servidor, por favor feche a janela"
 
 #: cps/admin.py:190
 msgid "Success! Database Reconnected"
-msgstr "Sucesso! Banco de Dados Reconectado"
+msgstr "Sucesso ! Banco de Dados Reconectado"
 
 #: cps/admin.py:193
 msgid "Unknown command"

@@ -264,8 +264,8 @@ msgid ""
 "Are you sure you want to change the selected visibility restrictions for the "
 "selected user(s)?"
 msgstr ""
-"Möchten Sie die Sicht Beschränkungen für die ausgewählten Benutzer "
-"wirklich verändern?"
+"Möchten Sie die Sichtbarkeiten für die ausgewählten Benutzer wirklich "
+"verändern?"
 
 #: cps/admin.py:947
 msgid ""
@@ -276,7 +276,7 @@ msgstr ""
 
 #: cps/admin.py:949
 msgid "Are you sure you want to change Calibre library location?"
-msgstr "Soll der Speicherort der Calibre Datenbank verändert werden?"
+msgstr "Ort der Calibre Datenbank editieren?"
 
 #: cps/admin.py:951
 msgid ""
@@ -542,7 +542,7 @@ msgstr "Fehler: Keine Benutzerinformationen von LDAP Server empfangen"
 
 #: cps/admin.py:2180
 msgid "At Least One LDAP User Not Found in Database"
-msgstr "Mindestens ein LDAP Benutzer wurde nicht in der Datenbank gefunden"
+msgstr "Mindestens ein LDAP Benutzer wurde nicht in der Datenbank gefudnen"
 
 #: cps/admin.py:2182
 #, python-brace-format
@@ -687,8 +687,8 @@ msgstr ""
 msgid ""
 "Connection failed: Request timed out. The server may be slow or unreachable."
 msgstr ""
-"Verbindung Fehlgeschlagen: Zeitüberschreitung der Anfrage. Der Server könnte "
-"langsam oder unerreichbar sein."
+"Verbindung fehlgeschlagen: Zeitüberschreitung der Anfrage. Der Server "
+"könnte langsam oder unerreichbar sein."
 
 #: cps/admin.py:2904
 msgid ""
@@ -696,7 +696,7 @@ msgid ""
 "endpoint."
 msgstr ""
 "Verbindung fehlgeschlagen: Ungültiges JSON in der Antwort. Dies ist "
-"möglicherweise kein OIDC"
+"möglicherweise kein OIDC-Endpunkt."
 
 #: cps/admin.py:2907
 #, python-format
@@ -742,7 +742,7 @@ msgstr ""
 
 #: cps/admin.py:2959
 msgid "Connection failed: Request timed out."
-msgstr "Verbindung Fehlgeschlagen: Zeitüberschreitung der Anfrage."
+msgstr "Verbindung fehlgeschlagen: Zeitüberschreitung der Anfrage."
 
 #: cps/admin.py:2961
 msgid "Connection failed: Invalid JSON in response."
@@ -923,7 +923,7 @@ msgstr ""
 #: cps/cwa_functions.py:906
 msgid "Invalid cron expression for duplicate scans. Changes were not saved."
 msgstr ""
-"Ungültiger Cron-Ausdruck für Duplikatsuche. Änderungen wurden nicht "
+"Ungültiger Cron-Ausdruck für Dubletten-Scans. Änderungen wurden nicht "
 "gespeichert."
 
 #: cps/cwa_functions.py:1002
@@ -1002,7 +1002,7 @@ msgstr "Calibre-Web Automated - Vollständige Durchsetzungsgeschichte"
 
 #: cps/cwa_functions.py:1667
 msgid "Calibre-Web Automated - Full Enforcement History (w/ Paths)"
-msgstr "Calibre-Web Automated - Vollständige Historie (mit Pfaden)"
+msgstr "Calibre-Web Automated - Vollständige Durchsetzungsgeschichte (mit Pfaden)"
 
 #: cps/cwa_functions.py:1676
 msgid "Calibre-Web Automated - Full Import History"
@@ -1144,7 +1144,7 @@ msgstr "Bücherduplikate"
 
 #: cps/duplicates.py:1202
 msgid "Duplicate group already dismissed"
-msgstr "Duplikatgruppe bereits verworfen"
+msgstr "Dublettengruppe bereits verworfen"
 
 #: cps/duplicates.py:1222
 msgid "Duplicate group dismissed"
@@ -1156,7 +1156,7 @@ msgstr "Duplikatgruppe wiederhergestellt"
 
 #: cps/duplicates.py:1261
 msgid "Duplicate group was not dismissed"
-msgstr "Duplikatgruppe wurde nicht verworfen"
+msgstr "Dublettengruppe wurde nicht verworfen"
 
 #: cps/duplicates.py:1316
 msgid "Import is in progress. Run a full duplicate scan after ingest finishes."
@@ -1166,11 +1166,11 @@ msgstr ""
 
 #: cps/duplicates.py:1337
 msgid "Duplicate scan queued"
-msgstr "Duplikatsuche in Warteschlange eingereiht"
+msgstr "Duplikat-Scan in Warteschlange eingereiht"
 
 #: cps/duplicates.py:1406
 msgid "Duplicate scan completed (fallback)"
-msgstr "Duplikatsuche abgeschlossen (Fallback)"
+msgstr "Dubletten-Scan abgeschlossen (Fallback)"
 
 #: cps/duplicates.py:1481
 msgid "Invalid resolution strategy"
@@ -1307,7 +1307,7 @@ msgstr "Keine Erlaubnis zum Löschen von Büchern"
 
 #: cps/editbooks.py:1522
 msgid "edit metadata"
-msgstr "Metadaten bearbeiten"
+msgstr "Metadaten editieren"
 
 #: cps/editbooks.py:1576
 #, python-format
@@ -1376,7 +1376,7 @@ msgstr "Diese E-Mail wurde von Calibre-Web Automated gesendet."
 #: cps/helper.py:129
 #, python-format
 msgid "Conversion timed out for book id: %(book)d"
-msgstr "Zeitüberschreitung bei der Konvertierung für Buch-ID: %(book)d"
+msgstr "Zeitüberschreitung bei der Konvertierung für Buch-ID %(book)d"
 
 #: cps/helper.py:131
 #, python-format
@@ -1567,7 +1567,7 @@ msgstr "Bitte keine Datei sondern einen Ordner angeben"
 
 #: cps/helper.py:1387
 msgid "Calibre binaries not viable"
-msgstr "Die Calibre Programmdaten sind nicht ausführbar."
+msgstr "Die Calibre Programmdaten sind nicht verwendbar."
 
 #: cps/helper.py:1396
 #, python-format
@@ -1602,7 +1602,7 @@ msgstr "Kobo Setup"
 #: cps/oauth_bb.py:199
 #, python-format
 msgid "Register with %(provider)s"
-msgstr "Anmelden mit %(provider)s"
+msgstr "Registrieren mit %(provider)s"
 
 #: cps/oauth_bb.py:254
 msgid ""
@@ -2207,7 +2207,7 @@ msgstr "Von %(user)s heruntergeladene Bücher"
 #: cps/web.py:628
 #, python-format
 msgid "Author: %(name)s"
-msgstr "Author: %(name)s"
+msgstr "Autor: %(name)s"
 
 #: cps/web.py:664
 #, python-format
@@ -2405,7 +2405,7 @@ msgstr "Registrieren"
 
 #: cps/web.py:2076 cps/web.py:2241
 msgid "Connection error to limiter backend, please contact your administrator"
-msgstr "Verbindungsfehler zum Limiter Backend, bitte Administrator kontaktieren"
+msgstr "Verbindugnsfehler zu Limiter Backend, bitte Administrator kontaktieren"
 
 #: cps/web.py:2081 cps/web.py:2133
 msgid ""
@@ -2496,7 +2496,7 @@ msgstr ""
 #: cps/web.py:2312
 #, python-format
 msgid "Could not login: %(message)s"
-msgstr "Anmeldung nicht erfolgreich: %(message)s"
+msgstr "Login nicht erfolgreich: %(message)s"
 
 #: cps/web.py:2335 cps/web.py:2336 cps/web.py:2379
 msgid "Wrong Username or Password"
@@ -2624,11 +2624,11 @@ msgstr "Archivierte Buchreferenzen bereinigen"
 
 #: cps/tasks/duplicate_scan.py:36 cps/tasks/duplicate_scan.py:52
 msgid "Duplicate scan"
-msgstr "Duplikatsuche"
+msgstr "Duplikat-Scan"
 
 #: cps/tasks/duplicate_scan.py:82
 msgid "Duplicate scan skipped: import in progress"
-msgstr "Duplikatsuche übersprungen: Import läuft"
+msgstr "Duplikatscan übersprungen: Import läuft"
 
 #: cps/tasks/duplicate_scan.py:90
 msgid "Building duplicate index"
@@ -2641,7 +2641,7 @@ msgstr "Erstelle Index-Duplikat: %(processed)s/%(total)s Bücher"
 
 #: cps/tasks/duplicate_scan.py:104
 msgid "Building duplicate index: no books"
-msgstr "Erstelle Duplikats-Index: Keine Bücher"
+msgstr "Erstelle Index-Duplikat: Keine Bücher"
 
 #: cps/tasks/duplicate_scan.py:108
 msgid "Finding duplicate groups"
@@ -2654,22 +2654,22 @@ msgstr "Duplikat-Cache wird aktualisiert"
 #: cps/tasks/duplicate_scan.py:153 cps/tasks/duplicate_scan.py:163
 #: cps/tasks/duplicate_scan.py:203 cps/tasks/duplicate_scan.py:212
 msgid "Duplicate scan pending: manual scan required"
-msgstr "Duplikatsuche ausstehend: manuelle Suche erforderlich"
+msgstr "Duplikatscan ausstehend: manueller Scan erforderlich"
 
 #: cps/tasks/duplicate_scan.py:231
 #, python-format
 msgid "Duplicate scan completed: %(count)s groups"
-msgstr "Duplikatsuche abgeschlossen: %(count)s Gruppen"
+msgstr "Dubletten-Scan abgeschlossen: %(count)s Gruppen"
 
 #: cps/tasks/duplicate_scan.py:233
 #, python-format
 msgid "Duplicate scan completed: %(count)s new groups"
-msgstr "Duplikatsuche abgeschlossen: %(count)s neue Gruppen"
+msgstr "Dubletten-Scan abgeschlossen: %(count)s neue Gruppen"
 
 #: cps/tasks/duplicate_scan.py:293
 #, python-format
 msgid "Duplicate scan completed: %(count)s groups auto-resolved"
-msgstr "Duplikatsuche abgeschlossen: %(count)s Gruppen automatisch bereinigt"
+msgstr "Dubletten-Scan abgeschlossen: %(count)s Gruppen automatisch bereinigt"
 
 #: cps/tasks/mail.py:295
 msgid "E-mail"
@@ -2755,7 +2755,7 @@ msgstr "Passwort"
 #: cps/templates/admin.html:24 cps/templates/detail.html:494
 #: cps/templates/shelf.html:8 cps/templates/user_table.html:147
 msgid "Download"
-msgstr "Herunterladen"
+msgstr "Download"
 
 #: cps/templates/admin.html:25
 msgid "View Books"
@@ -2766,7 +2766,7 @@ msgstr "Bücher ansehen"
 #: cps/templates/index.html:146 cps/templates/user_table.html:131
 #: cps/templates/user_table.html:149
 msgid "Edit"
-msgstr "Bearbeiten"
+msgstr "Editieren"
 
 #: cps/templates/admin.html:27 cps/templates/book_edit.html:17
 #: cps/templates/book_table.html:62 cps/templates/book_table.html:141
@@ -2839,7 +2839,7 @@ msgstr "Externer Port"
 
 #: cps/templates/admin.html:123
 msgid "Not set — reverse proxy detected"
-msgstr "Nicht gesetzt — Reverse-Proxy erkannt"
+msgstr "Nicht gesetzt – Reverse-Proxy erkannt"
 
 #: cps/templates/admin.html:134 cps/templates/config_view_edit.html:45
 msgid "Books per Page"
@@ -2875,7 +2875,7 @@ msgstr "CWA Einstellungen"
 
 #: cps/templates/admin.html:165
 msgid "Edit Basic Configuration"
-msgstr "Basiskonfiguration bearbeiten"
+msgstr "Basiskonfiguration"
 
 #: cps/templates/admin.html:166
 msgid "Edit UI Configuration"
@@ -2883,7 +2883,7 @@ msgstr "Ansichtseinstellungen"
 
 #: cps/templates/admin.html:167
 msgid "Edit Calibre Database Configuration"
-msgstr "Konfiguration der Calibre Datenbank bearbeiten"
+msgstr "Konfiguration der Calibre Datenbank editieren"
 
 #: cps/templates/admin.html:173
 msgid "Scheduled Tasks&nbsp;&nbsp;⌛"
@@ -3005,7 +3005,7 @@ msgstr "Aktualisierung durchführen"
 
 #: cps/templates/admin.html:289
 msgid "Are you sure you want to restart?"
-msgstr "Calibre-Web wirklich neu starten?"
+msgstr "Calibre-Web wirklich neustarten?"
 
 #: cps/templates/admin.html:294 cps/templates/admin.html:308
 #: cps/templates/admin.html:328 cps/templates/config_db.html:139
@@ -3758,8 +3758,8 @@ msgid ""
 "A reverse proxy was detected. Leave blank unless you need to override the "
 "port for direct access."
 msgstr ""
-"Es wurde ein Reverse-Proxy erkannt. Lassen Sie das Feld leer, sofern Sie "
-"den Port nicht für den direkten Zugriff überschreiben müssen."
+"Ein Reverse-Proxy wurde erkannt. Leer lassen, außer der Port muss für den"
+" direkten Zugriff überschrieben werden."
 
 #: cps/templates/config_edit.html:217
 msgid "Sync Kobo read progress to Hardcover (Requires API key per user)"
@@ -5253,9 +5253,9 @@ msgid ""
 "Enable or disable the duplicate detection system. When disabled, duplicate "
 "scanning will not run and no notifications will be shown."
 msgstr ""
-"Aktivieren oder deaktivieren des Systems zur Duplikatenerkennung. Wenn "
-"deaktiviert, wird kein Scan nach Duplikaten ausgeführt und es werden "
-"keine Benachrichtigungen angezeigt."
+"Aktivieren oder deaktivieren des Systems zur Dublettenerkennung. Wenn "
+"deaktiviert, wird kein Scan nach Dubletten ausgeführt und es werden keine"
+" Benachrichtigungen angezeigt."
 
 #: cps/templates/cwa_settings.html:978
 msgid "Enable Duplicate Detection"
@@ -5263,11 +5263,11 @@ msgstr "Duplikaterkennung aktivieren"
 
 #: cps/templates/cwa_settings.html:982
 msgid "When enabled, CWA will scan for duplicate books after each import"
-msgstr "Wenn aktiviert, durchsucht CWA nach jedem Import nach Duplikaten."
+msgstr "Wenn aktiviert, scannt CWA nach jedem Import nach Dubletten."
 
 #: cps/templates/cwa_settings.html:990
 msgid "Duplicate Detection Method"
-msgstr "Methode zur Duplikaterkennung"
+msgstr "Methode zur Dublettenerkennung"
 
 #: cps/templates/cwa_settings.html:993
 msgid "Hybrid (SQL prefilter + Python validation)"
@@ -5299,12 +5299,12 @@ msgid ""
 "Configure background duplicate scans. These run automatically without "
 "blocking the UI."
 msgstr ""
-"Konfigurieren Sie Duplikats-Scans im Hintergrund. Diese werden "
+"Konfigurieren Sie Dubletten-Scans im Hintergrund. Diese werden "
 "automatisch ausgeführt, ohne die Benutzeroberfläche zu blockieren."
 
 #: cps/templates/cwa_settings.html:1022
 msgid "Enable automatic duplicate scans"
-msgstr "Automatische Duplikatsuche aktivieren"
+msgstr "Automatische Dubletten-Scans aktivieren"
 
 #: cps/templates/cwa_settings.html:1026
 msgid "After import scans"
@@ -5362,28 +5362,28 @@ msgid ""
 "duplicates."
 msgstr ""
 "Konfigurieren Sie, welche Metadatenfelder verwendet werden, um zu "
-"bestimmen, ob Bücher Duplikate sind. Bücher müssen ALLE ausgewählten "
-"Kriterien erfüllen, um als Duplikate eingestuft zu werden."
+"bestimmen, ob Bücher Dubletten sind. Bücher müssen ALLE ausgewählten "
+"Kriterien erfüllen, um als Dubletten eingestuft zu werden."
 
 #: cps/templates/cwa_settings.html:1086
 msgid "Consider book titles when detecting duplicates"
-msgstr "Buchtitel bei der Duplikatserkennung berücksichtigen"
+msgstr "Buchtitel bei der Dublettenerkennung berücksichtigen"
 
 #: cps/templates/cwa_settings.html:1092
 msgid "Consider book authors when detecting duplicates"
-msgstr "Buchautoren bei der Duplikatserkennung berücksichtigen"
+msgstr "Buchautoren bei der Dublettenerkennung berücksichtigen"
 
 #: cps/templates/cwa_settings.html:1098
 msgid "Consider book language when detecting duplicates"
-msgstr "Buchsprache bei der Duplikatserkennung berücksichtigen"
+msgstr "Buchsprache bei der Dublettenerkennung berücksichtigen"
 
 #: cps/templates/cwa_settings.html:1104
 msgid "Consider book series when detecting duplicates"
-msgstr "Buchreihen bei der Duplikatserkennung berücksichtigen"
+msgstr "Buchreihen bei der Dublettenerkennung berücksichtigen"
 
 #: cps/templates/cwa_settings.html:1110
 msgid "Consider book publisher when detecting duplicates"
-msgstr "Buchverlag bei der Duplikatserkennung berücksichtigen"
+msgstr "Buchverlag bei der Dublettenerkennung berücksichtigen"
 
 #: cps/templates/cwa_settings.html:1115
 msgid "Format"
@@ -5391,7 +5391,7 @@ msgstr "Zielformat"
 
 #: cps/templates/cwa_settings.html:1116
 msgid "Consider file format when detecting duplicates"
-msgstr "Dateiformat bei der Duplikatserkennung berücksichtigen"
+msgstr "Dateiformat bei der Dublettenerkennung berücksichtigen"
 
 #: cps/templates/cwa_settings.html:1122 cps/templates/cwa_settings.html:1208
 msgid "Note:"
@@ -5407,7 +5407,7 @@ msgstr ""
 
 #: cps/templates/cwa_settings.html:1128
 msgid "Duplicate Format Priority Ranking"
-msgstr "Prioritätsrangfolge für Duplikats-Formate"
+msgstr "Prioritätsrangfolge für Dubletten-Formate"
 
 #: cps/templates/cwa_settings.html:1131
 msgid ""
@@ -5430,20 +5430,20 @@ msgid ""
 "with higher-ranked formats will be kept. Lower priority formats will be "
 "deleted."
 msgstr ""
-"Beim Auflösen von Duplikaten mit der Strategie „Format mit höchster "
+"Beim Auflösen von Dubletten mit der Strategie „Format mit höchster "
 "Qualität“ werden Bücher mit höher eingestuften Formaten beibehalten. "
 "Formate mit niedrigerer Priorität werden gelöscht."
 
 #: cps/templates/cwa_settings.html:1152
 msgid "Duplicate Notifications & Auto-Resolution"
-msgstr "Duplikat-Benachrichtigungen & automatische Lösung"
+msgstr "Dubletten-Benachrichtigungen & automatische Lösung"
 
 #: cps/templates/cwa_settings.html:1155
 msgid ""
 "Configure how you are notified about duplicate books and optionally enable "
 "automatic resolution."
 msgstr ""
-"Konfigurieren Sie, wie Sie über Buchduplikate benachrichtigt werden, und "
+"Konfigurieren Sie, wie Sie über Buchdubletten benachrichtigt werden, und "
 "aktivieren Sie optional die automatische Auflösung."
 
 #: cps/templates/cwa_settings.html:1160
@@ -5456,9 +5456,9 @@ msgid ""
 "users with edit rights will see a badge on the Duplicates sidebar button and "
 "a notification popup when they login."
 msgstr ""
-"Popup-Benachrichtigungen anzeigen, wenn ungelöste Duplikate erkannt "
+"Popup-Benachrichtigungen anzeigen, wenn ungelöste Dubletten erkannt "
 "werden. Administratoren und Benutzer mit Bearbeitungsrechten sehen ein "
-"Badge an der Schaltfläche „Duplikate“ in der Seitenleiste sowie ein "
+"Badge an der Schaltfläche „Dubletten“ in der Seitenleiste sowie ein "
 "Benachrichtigungs-Popup beim Login."
 
 #: cps/templates/cwa_settings.html:1166
@@ -5512,7 +5512,7 @@ msgstr "Format mit höchster Qualität behalten"
 #: cps/templates/cwa_settings.html:1185
 msgid "Prefer formats based on your Duplicate Format Priority Ranking"
 msgstr ""
-"Bevorzugt Formate basierend auf Ihrer Prioritätsrangfolge für Duplikat-"
+"Bevorzugt Formate basierend auf Ihrer Prioritätsrangfolge für Dubletten-"
 "Formate"
 
 #: cps/templates/cwa_settings.html:1188
@@ -5534,7 +5534,7 @@ msgstr "Das Buch mit der größten Gesamtdateigröße behalten"
 #: cps/templates/cwa_settings.html:1194
 msgid "Choose which book to keep when duplicates are automatically resolved."
 msgstr ""
-"Auswählen, welches Buch behalten werden soll, wenn Duplikate automatisch "
+"Auswählen, welches Buch behalten werden soll, wenn Dubletten automatisch "
 "aufgelöst werden."
 
 #: cps/templates/cwa_settings.html:1198
@@ -5558,8 +5558,8 @@ msgid ""
 "Auto-resolution runs after duplicate scans detect new duplicates. Dismissed "
 "duplicate groups are never auto-resolved."
 msgstr ""
-"Die automatische Auflösung erfolgt, nachdem die Duplikatssuche neue "
-"Duplikate erkannt hat. Ignorierte Duplikats-Gruppen werden niemals "
+"Die automatische Auflösung erfolgt, nachdem der Dubletten-Scan neue "
+"Dubletten erkannt hat. Ignorierte Dubletten-Gruppen werden niemals "
 "automatisch aufgelöst."
 
 #: cps/templates/cwa_stats.html:66 cps/templates/cwa_stats_system.html:58
@@ -5623,7 +5623,7 @@ msgstr "Aus dem Archiv wiederhergestellt"
 #: cps/templates/detail.html:774 cps/templates/detail.html:1288
 #: cps/templates/listenmp3.html:190 cps/templates/search.html:16
 msgid "Add to shelf"
-msgstr "Zum Regal hinzufügen"
+msgstr "Zu Regal hinzufügen"
 
 #: cps/templates/detail.html:590 cps/templates/detail.html:612
 #: cps/templates/detail.html:765 cps/templates/detail.html:1251
@@ -5805,7 +5805,7 @@ msgstr ""
 
 #: cps/templates/duplicates.html:541
 msgid "Duplicate scan is running."
-msgstr "Duplikatsuche läuft."
+msgstr "Duplikatscan läuft."
 
 #: cps/templates/duplicates.html:542
 msgid "You can keep using CWA while it runs."
@@ -5828,7 +5828,7 @@ msgid ""
 "Automatically resolve all duplicate groups by keeping one book and deleting "
 "others based on a strategy."
 msgstr ""
-"Alle Duplikats-Gruppen automatisch auflösen, indem ein Buch behalten und "
+"Alle Dubletten-Gruppen automatisch auflösen, indem ein Buch behalten und "
 "andere basierend auf einer Strategie gelöscht werden."
 
 #: cps/templates/duplicates.html:573
@@ -5889,7 +5889,7 @@ msgstr "Ausgewählte zusammenführen"
 
 #: cps/templates/duplicates.html:616
 msgid "Dismiss this duplicate group"
-msgstr "Diese Duplikats-Gruppe ignorieren"
+msgstr "Diese Dubletten-Gruppe ignorieren"
 
 #: cps/templates/duplicates.html:618
 msgid "Dismiss"
@@ -6017,7 +6017,7 @@ msgstr "SMTP-Passwort"
 
 #: cps/templates/email_edit.html:58
 msgid "Attachment Size Limit"
-msgstr "Max Größe des Anhangs"
+msgstr "Anhangsgröße"
 
 #: cps/templates/email_edit.html:66
 msgid "Save and Send Test Email"
@@ -6339,7 +6339,7 @@ msgstr "Bibliothek durchsuchen"
 #: cps/templates/layout.html:134 cps/templates/layout.html:171
 #: cps/templates/user_edit.html:305 cps/templates/user_edit.html:307
 msgid "Account"
-msgstr "Konto"
+msgstr "Account"
 
 #: cps/templates/layout.html:140 cps/templates/layout.html:173
 msgid "Logout"
@@ -6396,7 +6396,7 @@ msgstr "Über"
 
 #: cps/templates/layout.html:343
 msgid "Previous"
-msgstr "Vorheriger Eintrag"
+msgstr "Vorherige"
 
 #: cps/templates/layout.html:354
 msgid "Go to page"
@@ -6412,7 +6412,7 @@ msgstr "Bücherduplikate erkannt"
 
 #: cps/templates/layout.html:448
 msgid "You have unresolved duplicate books in your library"
-msgstr "Nicht aufgelöste Buch-Duplikate in der Bibliothek"
+msgstr "Nicht aufgelöste Buch-Dubletten in der Bibliothek"
 
 #: cps/templates/layout.html:453
 msgid "Duplicate Groups Found"
@@ -6843,7 +6843,7 @@ msgstr "Magischer Link - Neues Gerät autorisieren"
 
 #: cps/templates/remote_login.html:7
 msgid "On another device, login and visit:"
-msgstr "Benutze eein anderes Gerät, logge dich ein und besuche:"
+msgstr "Benutze ein anderes Gerät, logge dich ein und besuche:"
 
 #: cps/templates/remote_login.html:17
 msgid "Once verified, you will automatically be logged in on this device."
@@ -7254,7 +7254,7 @@ msgstr ""
 
 #: cps/templates/user_edit.html:372
 msgid "Add allowed/Denied Custom Column Values"
-msgstr "Erlaubte/Verbotene Spalten Begriffe hinzufügen"
+msgstr "Erlaubte/Verbotene Calibre Spalten hinzufügen"
 
 #: cps/templates/user_edit.html:380
 msgid "OPDS Catalog Order"

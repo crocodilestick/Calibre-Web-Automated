@@ -241,6 +241,15 @@ class EPUBFixer:
         if html_meta:
             return html_meta, 0.95, 'html_meta'
 
+        # No BOM or declaration: XML defaults to UTF-8, and bytes that decode
+        # as strict UTF-8 are UTF-8. Guessing here can mislabel UTF-8 text
+        # with few non-ASCII characters as a single-byte code page.
+        try:
+            data.decode('utf-8', errors='strict')
+            return 'utf-8', 1.0, 'utf8_valid'
+        except UnicodeDecodeError:
+            pass
+
         if _charset_from_bytes is not None:
             try:
                 best = _charset_from_bytes(data).best()

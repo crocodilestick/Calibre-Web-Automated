@@ -48,7 +48,7 @@ msgstr "Statistiques"
 msgid "Calibre database unavailable. Please reconfigure the library path."
 msgstr ""
 "Base de données Calibre indisponible. Veuillez reconfigurer le chemin de "
-"la bibliothèque."
+"la bibliothèque"
 
 #: cps/admin.py:180
 msgid "Server restarted, please reload page."
@@ -122,7 +122,7 @@ msgstr "Aucune correspondance en attente à rejeter"
 #: cps/admin.py:445
 #, python-format
 msgid "Rejected %(count)s match(es)"
-msgstr "%(count)s Correspondance(s) rejetée(s)"
+msgstr "%(count)s Correspondance(s) rejetée(s) "
 
 #: cps/admin.py:482
 #, python-brace-format

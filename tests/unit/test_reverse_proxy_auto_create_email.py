@@ -46,6 +46,10 @@ def um():
     )}
     for name in ("lm", "ub", "config", "logger", "limiter", "constants", "services"):
         mod = MagicMock()
+        if name == "config":
+            # Cloudflare Access check (#1570) off, so the header is trusted as before
+            mod.config_reverse_proxy_access_team_domain = None
+            mod.config_reverse_proxy_access_aud = None
         setattr(cps_pkg, name, mod)
         stubs[f"cps.{name}"] = mod
     stubs.update({"cps": cps_pkg, "cps.helper": helper})

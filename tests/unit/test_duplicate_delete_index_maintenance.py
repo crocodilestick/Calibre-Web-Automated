@@ -211,6 +211,8 @@ def _load_editbooks_module(delete_key_calls):
     _install_stub("cps.redirect", {"get_redirect_location": lambda location, endpoint: location or f"/{endpoint}"})
     _install_stub("cps.file_helper", {"validate_mime_type": lambda *args, **kwargs: True})
     _install_stub("cps.cwa_functions", {"get_ingest_dir": lambda: "/ingest"})
+    _install_stub("cps.utils")
+    _install_stub("cps.utils.filename_sanitizer", {"get_ingest_filename": lambda value: value})
     _install_stub(
         "cps.usermanagement",
         {"user_login_required": _decorator, "login_required_if_no_ano": _decorator},
@@ -286,6 +288,7 @@ def _load_duplicates_module(delete_key_calls):
     _install_stub("cps.csrf", {"exempt": _decorator})
     _install_stub("cps.admin", {"admin_required": _decorator})
     _install_stub("cps.usermanagement", {"login_required_if_no_ano": _decorator})
+    _install_stub("cps.internal_api", {"internal_only": _decorator})
     _install_stub("cps.render_template", {"render_title_template": lambda *args, **kwargs: ""})
     _install_stub("cps.cw_login", {"current_user": current_user})
     _install_stub(

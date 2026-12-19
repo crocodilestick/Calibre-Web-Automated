@@ -51,7 +51,7 @@ def test_long_new_book_name_reserves_longest_sidecar_and_processor_budget():
 @pytest.mark.unit
 def test_long_format_name_preserves_utf8_and_associates_manifest():
     filename = "é" * 200 + ".pdf"
-    with patch.object(editbooks, "secure_filename", return_value=filename):
+    with patch.object(editbooks, "get_ingest_filename", return_value=filename):
         final_path = _get_path(filename, ["format", 42])
     final_name = os.path.basename(final_path)
 
@@ -106,7 +106,7 @@ def test_name_max_smaller_than_fixed_components_raises_clear_error():
 
 @pytest.mark.unit
 def test_multibyte_prefix_extension_and_empty_stem_fit_budgets():
-    with patch.object(editbooks, "secure_filename", return_value=".é"):
+    with patch.object(editbooks, "get_ingest_filename", return_value=".é"):
         final_name = os.path.basename(_get_path("ignored", ["前"], pathconf=80))
 
     assert final_name.endswith(".é")

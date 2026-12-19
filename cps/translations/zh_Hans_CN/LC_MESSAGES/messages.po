@@ -8,7 +8,7 @@ msgstr ""
 "Project-Id-Version: Calibre-Web Automated\n"
 "Report-Msgid-Bugs-To: https://github.com/crocodilestick/Calibre-Web-"
 "Automated\n"
-"POT-Creation-Date: 2026-10-01 13:53+0000\n"
+"POT-Creation-Date: 2026-12-14 09:44+0000\n"
 "PO-Revision-Date: 2026-02-10 18:28+0800\n"
 "Last-Translator: xlivevil <xlivevil@aliyun.com>\n"
 "Language-Team: zh_Hans_CN <LL@li.org>\n"
@@ -121,7 +121,7 @@ msgstr "基本配置"
 msgid "UI Configuration"
 msgstr "界面配置"
 
-#: cps/admin.py:622 cps/admin.py:1304 cps/db.py:988 cps/search.py:153
+#: cps/admin.py:622 cps/admin.py:1304 cps/db.py:1015 cps/search.py:153
 #: cps/web.py:832
 #, python-format
 msgid "Custom Column No.%(column)d does not exist in calibre database"
@@ -376,7 +376,7 @@ msgstr "Gmail 账户验证成功。"
 #: cps/admin.py:2563 cps/admin.py:2834 cps/editbooks.py:1062
 #: cps/editbooks.py:1860 cps/shelf.py:93 cps/shelf.py:167 cps/shelf.py:228
 #: cps/shelf.py:278 cps/shelf.py:315 cps/shelf.py:389 cps/shelf.py:511
-#: cps/tasks/convert.py:145 cps/web.py:2678
+#: cps/tasks/convert.py:145 cps/web.py:2685
 #, python-format
 msgid "Oops! Database Error: %(error)s."
 msgstr "数据库错误：%(error)s 。"
@@ -416,17 +416,13 @@ msgstr "指定任务的持续时间无效"
 msgid "Scheduled tasks settings updated"
 msgstr "已更新计划任务设置"
 
-#: cps/admin.py:1822 cps/admin.py:1966 cps/admin.py:2830 cps/web.py:2109
+#: cps/admin.py:1822 cps/admin.py:1966 cps/admin.py:2830 cps/web.py:2116
 msgid "Oops! An unknown error occurred. Please try again later."
 msgstr "发生一个未知错误，请稍后再试。"
 
 #: cps/admin.py:1826
 msgid "Settings DB is not Writeable"
 msgstr "设置数据库不可写"
-
-#: cps/admin.py:1845 cps/opds.py:199 cps/web.py:2604 cps/web.py:2729
-msgid "title"
-msgstr "标题"
 
 #: cps/admin.py:1951 cps/admin.py:2822
 #, python-format
@@ -587,7 +583,7 @@ msgstr "数据库设置已更新"
 msgid "Database Configuration"
 msgstr "数据库配置"
 
-#: cps/admin.py:2519 cps/web.py:2078
+#: cps/admin.py:2519 cps/web.py:2085
 msgid "Oops! Please complete all fields."
 msgstr "哎呀！请填写所有项目。"
 
@@ -621,7 +617,7 @@ msgstr "无法删除游客用户"
 msgid "No admin user remaining, can't delete user"
 msgstr "管理员账户不存在，无法删除用户"
 
-#: cps/admin.py:2785 cps/web.py:2413
+#: cps/admin.py:2785 cps/web.py:2420
 msgid "Email can't be empty and has to be a valid Email"
 msgstr "电子邮件地址不能为空，并且必须是有效的电子邮件"
 
@@ -1072,12 +1068,12 @@ msgstr "头像更新成功。"
 msgid "CWA Profile Picture Management (WIP)"
 msgstr "CWA 头像管理（开发中）"
 
-#: cps/db.py:1273 cps/templates/config_edit.html:295
+#: cps/db.py:1300 cps/templates/config_edit.html:295
 #: cps/templates/config_view_edit.html:79
 #: cps/templates/config_view_edit.html:90 cps/templates/email_edit.html:41
 #: cps/web.py:645 cps/web.py:679 cps/web.py:724 cps/web.py:764 cps/web.py:793
-#: cps/web.py:1599 cps/web.py:1636 cps/web.py:1687 cps/web.py:1719
-#: cps/web.py:1758
+#: cps/web.py:1606 cps/web.py:1643 cps/web.py:1694 cps/web.py:1726
+#: cps/web.py:1765
 msgid "None"
 msgstr "无"
 
@@ -1172,8 +1168,8 @@ msgstr "不能上传文件扩展名为“%(ext)s”的文件到此服务器"
 msgid "File to be uploaded must have an extension"
 msgstr "要上传的文件必须具有扩展名"
 
-#: cps/editbooks.py:861 cps/editbooks.py:1483 cps/web.py:612 cps/web.py:2790
-#: cps/web.py:2882 cps/web.py:2967
+#: cps/editbooks.py:861 cps/editbooks.py:1483 cps/web.py:612 cps/web.py:2797
+#: cps/web.py:2889 cps/web.py:2974
 msgid ""
 "Oops! Selected book is unavailable. File does not exist or is not accessible"
 msgstr "糟糕！选择书名无法打开。文件不存在或者文件不可访问"
@@ -1664,17 +1660,13 @@ msgstr "Google Oauth 错误: {}"
 msgid "OAuth error: {}"
 msgstr "OAuth 错误: {}"
 
-#: cps/opds.py:200
-msgid "description"
-msgstr "描述"
-
 #: cps/opds.py:483
 #, python-brace-format
 msgid "{} Stars"
 msgstr "{} 星"
 
 #: cps/remotelogin.py:76 cps/templates/layout.html:136
-#: cps/templates/layout.html:178 cps/templates/login.html:50 cps/web.py:2187
+#: cps/templates/layout.html:178 cps/templates/login.html:50 cps/web.py:2194
 msgid "Login"
 msgstr "登录"
 
@@ -1755,7 +1747,7 @@ msgstr "发现"
 msgid "Show Random Books"
 msgstr "显示随机书籍"
 
-#: cps/render_template.py:104 cps/templates/book_table.html:106 cps/web.py:1762
+#: cps/render_template.py:104 cps/templates/book_table.html:106 cps/web.py:1769
 msgid "Categories"
 msgstr "分类"
 
@@ -1767,7 +1759,7 @@ msgstr "显示分类栏目"
 #: cps/templates/book_table.html:107 cps/templates/cwa_settings.html:362
 #: cps/templates/cwa_settings.html:364 cps/templates/cwa_settings.html:1103
 #: cps/templates/hardcover_review_matches.html:140
-#: cps/templates/search_form.html:70 cps/web.py:1642 cps/web.py:1654
+#: cps/templates/search_form.html:70 cps/web.py:1649 cps/web.py:1661
 msgid "Series"
 msgstr "丛书"
 
@@ -1785,7 +1777,7 @@ msgstr "作者"
 msgid "Show Author Section"
 msgstr "显示作者栏目"
 
-#: cps/render_template.py:114 cps/templates/book_table.html:111 cps/web.py:1610
+#: cps/render_template.py:114 cps/templates/book_table.html:111 cps/web.py:1617
 msgid "Publishers"
 msgstr "出版社"
 
@@ -1795,7 +1787,7 @@ msgstr "显示出版社栏目"
 
 #: cps/render_template.py:117 cps/templates/book_table.html:109
 #: cps/templates/detail.html:706 cps/templates/search_form.html:108
-#: cps/web.py:1734
+#: cps/web.py:1741
 msgid "Languages"
 msgstr "语言"
 
@@ -1803,7 +1795,7 @@ msgstr "语言"
 msgid "Show Language Section"
 msgstr "显示语言栏目"
 
-#: cps/render_template.py:121 cps/web.py:1694
+#: cps/render_template.py:121 cps/web.py:1701
 msgid "Ratings"
 msgstr "评分"
 
@@ -1827,7 +1819,7 @@ msgstr "归档书籍"
 msgid "Show Archived Books"
 msgstr "显示归档书籍"
 
-#: cps/render_template.py:133 cps/web.py:1430
+#: cps/render_template.py:133 cps/web.py:1437
 msgid "Books List"
 msgstr "书籍列表"
 
@@ -2129,261 +2121,261 @@ msgstr "加载魔法书架时出错"
 msgid "Magic Shelf&nbsp&nbsp&nbsp—&nbsp&nbsp&nbsp%(icon)s %(name)s"
 msgstr "魔法书架&nbsp&nbsp&nbsp—&nbsp&nbsp&nbsp%(icon)s %(name)s"
 
-#: cps/web.py:1038
+#: cps/web.py:1045
 msgid "No rules provided"
 msgstr "未提供任何规则"
 
-#: cps/web.py:1044
+#: cps/web.py:1051
 msgid "Invalid rules format"
 msgstr "无效的规则格式"
 
-#: cps/web.py:1066
+#: cps/web.py:1073
 msgid "Error processing rules"
 msgstr "错误处理规则"
 
-#: cps/web.py:1070
+#: cps/web.py:1077
 msgid "Invalid request"
 msgstr "无效请求"
 
-#: cps/web.py:1114
+#: cps/web.py:1121
 msgid "Name and rules are required"
 msgstr "名称和规则是必需的"
 
-#: cps/web.py:1117 cps/web.py:1214
+#: cps/web.py:1124 cps/web.py:1221
 msgid "Shelf name too long (max 100 characters)"
 msgstr "书架名称过长（最长 100 个字符）"
 
-#: cps/web.py:1139
+#: cps/web.py:1146
 msgid "Error creating shelf"
 msgstr "创建书架时出错"
 
-#: cps/templates/layout.html:327 cps/web.py:1153
+#: cps/templates/layout.html:327 cps/web.py:1160
 msgid "Create Magic Shelf"
 msgstr "创建魔法书架"
 
-#: cps/web.py:1207
+#: cps/web.py:1214
 msgid "Permission denied to change public status"
 msgstr "无权更改公开状态"
 
-#: cps/web.py:1211
+#: cps/web.py:1218
 msgid "Shelf name is required"
 msgstr "书架名称是必填项"
 
-#: cps/web.py:1245
+#: cps/web.py:1252
 msgid "Error updating shelf"
 msgstr "更新书架时出错"
 
-#: cps/web.py:1260
+#: cps/web.py:1267
 msgid "Edit Magic Shelf"
 msgstr "编辑魔法书架"
 
-#: cps/web.py:1273
+#: cps/web.py:1280
 msgid "Shelf not found"
 msgstr "未找到书架"
 
-#: cps/web.py:1278
+#: cps/web.py:1285
 msgid "Permission denied"
 msgstr "权限被拒绝"
 
-#: cps/web.py:1309
+#: cps/web.py:1316
 msgid "Shelf duplicated successfully"
 msgstr "书架复制成功"
 
-#: cps/web.py:1315
+#: cps/web.py:1322
 msgid "Error duplicating shelf"
 msgstr "复制书架时出错"
 
-#: cps/templates/magic_shelf_edit.html:450 cps/web.py:1342
+#: cps/templates/magic_shelf_edit.html:450 cps/web.py:1349
 msgid ""
 "System shelves cannot be deleted. You can hide them in your user profile "
 "settings."
 msgstr "系统文件夹无法删除。您可以在您的用户设置中将它们隐藏。"
 
-#: cps/web.py:1359
+#: cps/web.py:1366
 msgid "Error deleting shelf"
 msgstr "删除书架时出错"
 
-#: cps/web.py:1375
+#: cps/web.py:1382
 msgid ""
 "You cannot hide your own shelves. Delete them instead if you don't want them."
 msgstr "你无法隐藏自己的书架。如果你不想看到它们，那就把它们删除掉吧。"
 
-#: cps/web.py:1385
+#: cps/web.py:1392
 msgid "Shelf already hidden"
 msgstr "书架已经隐藏"
 
-#: cps/web.py:1399
+#: cps/web.py:1406
 msgid "Error hiding shelf"
 msgstr "隐藏书架时出错"
 
-#: cps/web.py:1413
+#: cps/web.py:1420
 msgid "Shelf was not hidden"
 msgstr "书架未被隐藏"
 
-#: cps/web.py:1422
+#: cps/web.py:1429
 msgid "Error unhiding shelf"
 msgstr "取消隐藏书架时出错"
 
-#: cps/templates/admin.html:18 cps/web.py:1569
+#: cps/templates/admin.html:18 cps/web.py:1576
 msgid "Downloads"
 msgstr "下载次数"
 
-#: cps/web.py:1721
+#: cps/web.py:1728
 msgid "File formats list"
 msgstr "文件格式列表"
 
-#: cps/web.py:1961 cps/web.py:1999
+#: cps/web.py:1968 cps/web.py:2006
 msgid "Please configure the SMTP mail settings first..."
 msgstr "请先配置 SMTP 邮箱设置..."
 
-#: cps/web.py:1965
+#: cps/web.py:1972
 msgid "Oops! Please update your profile with a valid eReader Email."
 msgstr "哎呀！请使用有效的电子阅读器电子邮箱更新您的个人资料。"
 
-#: cps/web.py:1987
+#: cps/web.py:1994
 #, python-format
 msgid "Success! Book queued for sending to %(eReadermail)s"
 msgstr "书籍已经成功加入 %(eReadermail)s 的发送队列"
 
-#: cps/web.py:1990 cps/web.py:2048
+#: cps/web.py:1997 cps/web.py:2055
 #, python-format
 msgid "Oops! There was an error sending book: %(res)s"
 msgstr "糟糕！发送这本书籍的时候出现错误：%(res)s"
 
-#: cps/web.py:2007 cps/web.py:2017
+#: cps/web.py:2014 cps/web.py:2024
 msgid "No email addresses selected"
 msgstr "没有选择电子邮箱地址"
 
-#: cps/web.py:2024
+#: cps/web.py:2031
 msgid "Additional email addresses are disabled for your account."
 msgstr "您的账户已禁用其他电子邮件地址。"
 
-#: cps/web.py:2046
+#: cps/web.py:2053
 msgid "Success! Book queued for sending to the selected address(es)!"
 msgstr "成功！书籍已排队准备发送至所选的收件人地址！"
 
-#: cps/web.py:2065
+#: cps/web.py:2072
 msgid "Please wait one minute to register next user"
 msgstr "请等待一分钟注册下一个用户"
 
 #: cps/templates/layout.html:137 cps/templates/layout.html:179
-#: cps/templates/login.html:106 cps/templates/register.html:17 cps/web.py:2066
-#: cps/web.py:2070 cps/web.py:2075 cps/web.py:2079 cps/web.py:2085
-#: cps/web.py:2110 cps/web.py:2114 cps/web.py:2127 cps/web.py:2130
+#: cps/templates/login.html:106 cps/templates/register.html:17 cps/web.py:2073
+#: cps/web.py:2077 cps/web.py:2082 cps/web.py:2086 cps/web.py:2092
+#: cps/web.py:2117 cps/web.py:2121 cps/web.py:2134 cps/web.py:2137
 msgid "Register"
 msgstr "注册"
 
-#: cps/web.py:2069 cps/web.py:2234
+#: cps/web.py:2076 cps/web.py:2241
 msgid "Connection error to limiter backend, please contact your administrator"
 msgstr "与限流器后端的连接出现错误，请联系您的管理员"
 
-#: cps/web.py:2074 cps/web.py:2126
+#: cps/web.py:2081 cps/web.py:2133
 msgid ""
 "Oops! Email server is not configured, please contact your administrator."
 msgstr "哎呀！电子邮件服务器未进行配置，请联系您的管理员。"
 
-#: cps/web.py:2112
+#: cps/web.py:2119
 msgid "Oops! Your Email is not allowed."
 msgstr "哎呀！您的电子邮件不符合规定。"
 
-#: cps/web.py:2115
+#: cps/web.py:2122
 msgid "Success! Confirmation Email has been sent."
 msgstr "成功！确认邮件已发送。"
 
-#: cps/web.py:2163
+#: cps/web.py:2170
 msgid ""
 "Authentication loop detected. If you're experiencing login issues, please "
 "contact your administrator."
 msgstr "检测到认证循环。如果您遇到登录问题，请联系您的管理员。"
 
-#: cps/web.py:2208
+#: cps/web.py:2215
 msgid ""
 "OAuth authentication is not properly configured. Please contact "
 "administrator."
 msgstr "OAuth 认证设置有误。请与管理员联系。"
 
-#: cps/web.py:2213 cps/web.py:2240
+#: cps/web.py:2220 cps/web.py:2247
 msgid "Cannot activate LDAP authentication"
 msgstr "无法激活 LDAP 认证"
 
-#: cps/web.py:2222
+#: cps/web.py:2229
 msgid "Standard login is disabled."
 msgstr "标准登录已禁用。"
 
-#: cps/web.py:2230
+#: cps/web.py:2237
 msgid "Please wait one minute before next login"
 msgstr "下次登录前请等待一分钟"
 
-#: cps/web.py:2248
+#: cps/web.py:2255
 msgid "Username cannot be empty"
 msgstr "用户名不能为空"
 
-#: cps/web.py:2260
+#: cps/web.py:2267
 #, python-format
 msgid "you are now logged in as: '%(nickname)s'"
 msgstr "您现在已以“%(nickname)s”身份登录"
 
-#: cps/web.py:2279
+#: cps/web.py:2286
 #, python-format
 msgid ""
 "Welcome! Your account has been automatically created. You are now logged in "
 "as: '%(nickname)s'"
 msgstr "欢迎！您的账户已自动创建。您现在已以：“%(nickname)s”的身份登录。"
 
-#: cps/web.py:2284 cps/web.py:2287
+#: cps/web.py:2291 cps/web.py:2294
 msgid ""
 "Authentication successful, but account creation failed. Please contact your "
 "administrator."
 msgstr "身份验证成功，但账户创建失败。请与您的管理员联系。"
 
-#: cps/web.py:2291
+#: cps/web.py:2298
 msgid ""
 "Authentication successful, but no local account found. Please contact your "
 "administrator to create your account."
 msgstr "认证成功，但未找到本地账户。请联系您的管理员来创建您的账户。"
 
-#: cps/web.py:2299
+#: cps/web.py:2306
 #, python-format
 msgid ""
 "Fallback Login as: '%(nickname)s', LDAP Server not reachable, or user not "
 "known"
 msgstr "后备登录“%(nickname)s”：无法访问 LDAP 服务器，或用户未知"
 
-#: cps/web.py:2305
+#: cps/web.py:2312
 #, python-format
 msgid "Could not login: %(message)s"
 msgstr "无法登录：%(message)s"
 
-#: cps/web.py:2328 cps/web.py:2329 cps/web.py:2372
+#: cps/web.py:2335 cps/web.py:2336 cps/web.py:2379
 msgid "Wrong Username or Password"
 msgstr "用户名或密码错误"
 
-#: cps/web.py:2337
+#: cps/web.py:2344
 msgid "New Password was sent to your email address"
 msgstr "新密码已发送到您的邮箱"
 
-#: cps/web.py:2341
+#: cps/web.py:2348
 msgid "An unknown error occurred. Please try again later."
 msgstr "出现了一个未知的错误。请稍后再试。"
 
-#: cps/web.py:2343
+#: cps/web.py:2350
 msgid "Please enter valid username to reset password"
 msgstr "请输入有效的用户名进行密码重置"
 
-#: cps/web.py:2351
+#: cps/web.py:2358
 #, python-format
 msgid "You are now logged in as: '%(nickname)s'"
 msgstr "您现在已以“%(nickname)s”身份登录"
 
-#: cps/web.py:2667
+#: cps/web.py:2674
 msgid "Success! Profile Updated"
 msgstr "资料已更新"
 
-#: cps/web.py:2673
+#: cps/web.py:2680
 msgid "Oops! An account already exists for this Email."
 msgstr "哎呀！该电子邮箱已存在相关账户。"
 
-#: cps/web.py:2895
+#: cps/web.py:2902
 msgid "Invalid book ID."
 msgstr "无效的书籍编号。"
 
@@ -2470,7 +2462,7 @@ msgstr "转换"
 msgid "Reconnecting Calibre database"
 msgstr "正在重新连接到 Calibre 数据库"
 
-#: cps/tasks/database.py:35
+#: cps/tasks/database.py:39
 msgid "Clean archived book references"
 msgstr "清理已归档的书籍引用信息"
 
@@ -7113,6 +7105,12 @@ msgstr "同步所选书架到 Kobo"
 #: cps/templates/user_table.html:157
 msgid "Show Read/Unread Section"
 msgstr "显示已读、未读栏目"
+
+#~ msgid "title"
+#~ msgstr "标题"
+
+#~ msgid "description"
+#~ msgstr "描述"
 
 #~ msgid "Convert Library scheduled successfully"
 #~ msgstr "转换库操作已成功完成"

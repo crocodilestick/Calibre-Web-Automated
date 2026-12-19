@@ -8,7 +8,7 @@ msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: https://github.com/crocodilestick/Calibre-Web-"
 "Automated\n"
-"POT-Creation-Date: 2026-10-01 13:53+0000\n"
+"POT-Creation-Date: 2026-12-14 09:44+0000\n"
 "PO-Revision-Date: 2026-02-16 03:01+0100\n"
 "Last-Translator: Kónya Márton <konyamarci52@proton.me>\n"
 "Language-Team: \n"
@@ -127,7 +127,7 @@ msgstr "Alapvető beállítások"
 msgid "UI Configuration"
 msgstr "Felhasználói felület beállításai"
 
-#: cps/admin.py:622 cps/admin.py:1304 cps/db.py:988 cps/search.py:153
+#: cps/admin.py:622 cps/admin.py:1304 cps/db.py:1015 cps/search.py:153
 #: cps/web.py:832
 #, python-format
 msgid "Custom Column No.%(column)d does not exist in calibre database"
@@ -406,7 +406,7 @@ msgstr "Siker! A Gmail-fiók hitelesítve."
 #: cps/admin.py:2563 cps/admin.py:2834 cps/editbooks.py:1062
 #: cps/editbooks.py:1860 cps/shelf.py:93 cps/shelf.py:167 cps/shelf.py:228
 #: cps/shelf.py:278 cps/shelf.py:315 cps/shelf.py:389 cps/shelf.py:511
-#: cps/tasks/convert.py:145 cps/web.py:2678
+#: cps/tasks/convert.py:145 cps/web.py:2685
 #, python-format
 msgid "Oops! Database Error: %(error)s."
 msgstr "Hoppá! Adatbázis hiba: %(error)s."
@@ -448,17 +448,13 @@ msgstr "A feladat időtartama érvénytelen"
 msgid "Scheduled tasks settings updated"
 msgstr "Az ütemezett feladatok beállításai frissültek"
 
-#: cps/admin.py:1822 cps/admin.py:1966 cps/admin.py:2830 cps/web.py:2109
+#: cps/admin.py:1822 cps/admin.py:1966 cps/admin.py:2830 cps/web.py:2116
 msgid "Oops! An unknown error occurred. Please try again later."
 msgstr "Ismeretlen hiba történt. Később próbálja újra!"
 
 #: cps/admin.py:1826
 msgid "Settings DB is not Writeable"
 msgstr "A beállítások adatbázisa nem írható"
-
-#: cps/admin.py:1845 cps/opds.py:199 cps/web.py:2604 cps/web.py:2729
-msgid "title"
-msgstr "cím"
 
 #: cps/admin.py:1951 cps/admin.py:2822
 #, python-format
@@ -625,7 +621,7 @@ msgstr "Adatbázis beállítások frissítve"
 msgid "Database Configuration"
 msgstr "Adatbázis beállítások"
 
-#: cps/admin.py:2519 cps/web.py:2078
+#: cps/admin.py:2519 cps/web.py:2085
 msgid "Oops! Please complete all fields."
 msgstr "Az összes mezőt ki kell tölteni!"
 
@@ -660,7 +656,7 @@ msgstr "A vendég felhasználó nem törölhető"
 msgid "No admin user remaining, can't delete user"
 msgstr "Nem marad admin felhasználó, nem lehet felhasználót törölni"
 
-#: cps/admin.py:2785 cps/web.py:2413
+#: cps/admin.py:2785 cps/web.py:2420
 msgid "Email can't be empty and has to be a valid Email"
 msgstr "Az e-mail nem lehet üres, és érvényes e-mail címnek kell lennie"
 
@@ -1140,12 +1136,12 @@ msgstr "Profilkép sikeresen frissítve."
 msgid "CWA Profile Picture Management (WIP)"
 msgstr "CWA Profilkép Menedzsment (WIP)"
 
-#: cps/db.py:1273 cps/templates/config_edit.html:295
+#: cps/db.py:1300 cps/templates/config_edit.html:295
 #: cps/templates/config_view_edit.html:79
 #: cps/templates/config_view_edit.html:90 cps/templates/email_edit.html:41
 #: cps/web.py:645 cps/web.py:679 cps/web.py:724 cps/web.py:764 cps/web.py:793
-#: cps/web.py:1599 cps/web.py:1636 cps/web.py:1687 cps/web.py:1719
-#: cps/web.py:1758
+#: cps/web.py:1606 cps/web.py:1643 cps/web.py:1694 cps/web.py:1726
+#: cps/web.py:1765
 msgid "None"
 msgstr "Nincs"
 
@@ -1246,8 +1242,8 @@ msgstr ""
 msgid "File to be uploaded must have an extension"
 msgstr "A feltöltendő fájlnak kiterjesztéssel kell rendelkeznie!"
 
-#: cps/editbooks.py:861 cps/editbooks.py:1483 cps/web.py:612 cps/web.py:2790
-#: cps/web.py:2882 cps/web.py:2967
+#: cps/editbooks.py:861 cps/editbooks.py:1483 cps/web.py:612 cps/web.py:2797
+#: cps/web.py:2889 cps/web.py:2974
 msgid ""
 "Oops! Selected book is unavailable. File does not exist or is not accessible"
 msgstr ""
@@ -1770,17 +1766,13 @@ msgstr "Google Oauth hiba: {}"
 msgid "OAuth error: {}"
 msgstr "OAuth hiba: {}"
 
-#: cps/opds.py:200
-msgid "description"
-msgstr "leírás"
-
 #: cps/opds.py:483
 #, python-brace-format
 msgid "{} Stars"
 msgstr "{} csillag"
 
 #: cps/remotelogin.py:76 cps/templates/layout.html:136
-#: cps/templates/layout.html:178 cps/templates/login.html:50 cps/web.py:2187
+#: cps/templates/layout.html:178 cps/templates/login.html:50 cps/web.py:2194
 msgid "Login"
 msgstr "Belépés"
 
@@ -1860,7 +1852,7 @@ msgstr "Felfedezés"
 msgid "Show Random Books"
 msgstr "Véletlenszerű könyvajánló"
 
-#: cps/render_template.py:104 cps/templates/book_table.html:106 cps/web.py:1762
+#: cps/render_template.py:104 cps/templates/book_table.html:106 cps/web.py:1769
 msgid "Categories"
 msgstr "Címkék"
 
@@ -1872,7 +1864,7 @@ msgstr "Címkék mutatása"
 #: cps/templates/book_table.html:107 cps/templates/cwa_settings.html:362
 #: cps/templates/cwa_settings.html:364 cps/templates/cwa_settings.html:1103
 #: cps/templates/hardcover_review_matches.html:140
-#: cps/templates/search_form.html:70 cps/web.py:1642 cps/web.py:1654
+#: cps/templates/search_form.html:70 cps/web.py:1649 cps/web.py:1661
 msgid "Series"
 msgstr "Sorozatok"
 
@@ -1890,7 +1882,7 @@ msgstr "Szerzők"
 msgid "Show Author Section"
 msgstr "Szerzők mutatása"
 
-#: cps/render_template.py:114 cps/templates/book_table.html:111 cps/web.py:1610
+#: cps/render_template.py:114 cps/templates/book_table.html:111 cps/web.py:1617
 msgid "Publishers"
 msgstr "Kiadók"
 
@@ -1900,7 +1892,7 @@ msgstr "Kiadók mutatása"
 
 #: cps/render_template.py:117 cps/templates/book_table.html:109
 #: cps/templates/detail.html:706 cps/templates/search_form.html:108
-#: cps/web.py:1734
+#: cps/web.py:1741
 msgid "Languages"
 msgstr "Nyelvek"
 
@@ -1908,7 +1900,7 @@ msgstr "Nyelvek"
 msgid "Show Language Section"
 msgstr "Nyelvek mutatása"
 
-#: cps/render_template.py:121 cps/web.py:1694
+#: cps/render_template.py:121 cps/web.py:1701
 msgid "Ratings"
 msgstr "Értékelések"
 
@@ -1932,7 +1924,7 @@ msgstr "Archivált könyvek"
 msgid "Show Archived Books"
 msgstr "Archivált könyvek mutatása"
 
-#: cps/render_template.py:133 cps/web.py:1430
+#: cps/render_template.py:133 cps/web.py:1437
 msgid "Books List"
 msgstr "Könyvek listája"
 
@@ -2242,175 +2234,175 @@ msgstr "Hiba varázspolc betöltése közben"
 msgid "Magic Shelf&nbsp&nbsp&nbsp—&nbsp&nbsp&nbsp%(icon)s %(name)s"
 msgstr "Varázspolc&nbsp&nbsp&nbsp—&nbsp&nbsp&nbsp%(icon)s %(name)s"
 
-#: cps/web.py:1038
+#: cps/web.py:1045
 msgid "No rules provided"
 msgstr "Nincs szabály megadva"
 
-#: cps/web.py:1044
+#: cps/web.py:1051
 msgid "Invalid rules format"
 msgstr "Érvénytelen szabály formátum"
 
-#: cps/web.py:1066
+#: cps/web.py:1073
 msgid "Error processing rules"
 msgstr "Hiba a szabályok feldolgozása közben"
 
-#: cps/web.py:1070
+#: cps/web.py:1077
 msgid "Invalid request"
 msgstr "Érvénytelen kérés"
 
-#: cps/web.py:1114
+#: cps/web.py:1121
 msgid "Name and rules are required"
 msgstr "Név és szabályok kötelezőek"
 
-#: cps/web.py:1117 cps/web.py:1214
+#: cps/web.py:1124 cps/web.py:1221
 msgid "Shelf name too long (max 100 characters)"
 msgstr "Polc név túl hosszú (max. 100 karakter)"
 
-#: cps/web.py:1139
+#: cps/web.py:1146
 msgid "Error creating shelf"
 msgstr "Hiba polc létrehozásakor"
 
-#: cps/templates/layout.html:327 cps/web.py:1153
+#: cps/templates/layout.html:327 cps/web.py:1160
 msgid "Create Magic Shelf"
 msgstr "Varázspolc létrehozása"
 
-#: cps/web.py:1207
+#: cps/web.py:1214
 msgid "Permission denied to change public status"
 msgstr "Nincs jogosultsága megváltoztatni a publikus státuszt"
 
-#: cps/web.py:1211
+#: cps/web.py:1218
 msgid "Shelf name is required"
 msgstr "Polc név kötelező"
 
-#: cps/web.py:1245
+#: cps/web.py:1252
 msgid "Error updating shelf"
 msgstr "Hiba polc frissítésekor"
 
-#: cps/web.py:1260
+#: cps/web.py:1267
 msgid "Edit Magic Shelf"
 msgstr "Varázspolc szerkesztése"
 
-#: cps/web.py:1273
+#: cps/web.py:1280
 msgid "Shelf not found"
 msgstr "Polc nem található"
 
-#: cps/web.py:1278
+#: cps/web.py:1285
 msgid "Permission denied"
 msgstr "Nincs jogosultsága"
 
-#: cps/web.py:1309
+#: cps/web.py:1316
 msgid "Shelf duplicated successfully"
 msgstr "Polc sikeresen lemásolva"
 
-#: cps/web.py:1315
+#: cps/web.py:1322
 msgid "Error duplicating shelf"
 msgstr "Hiba polc másolásakor"
 
-#: cps/templates/magic_shelf_edit.html:450 cps/web.py:1342
+#: cps/templates/magic_shelf_edit.html:450 cps/web.py:1349
 msgid ""
 "System shelves cannot be deleted. You can hide them in your user profile "
 "settings."
 msgstr ""
 "Rendszer polcok nem törölhetőek. Elrejtheti őket a profil beállításokban."
 
-#: cps/web.py:1359
+#: cps/web.py:1366
 msgid "Error deleting shelf"
 msgstr "Hiba polc törlésekor"
 
-#: cps/web.py:1375
+#: cps/web.py:1382
 msgid ""
 "You cannot hide your own shelves. Delete them instead if you don't want them."
 msgstr ""
 "Nem rejtheti el a saját polcait. Törölje őket amennyiben nincs rájuk szükség."
 
-#: cps/web.py:1385
+#: cps/web.py:1392
 msgid "Shelf already hidden"
 msgstr "A polc már el van rejtve"
 
-#: cps/web.py:1399
+#: cps/web.py:1406
 msgid "Error hiding shelf"
 msgstr "Hiba polc elrejtésekor"
 
-#: cps/web.py:1413
+#: cps/web.py:1420
 msgid "Shelf was not hidden"
 msgstr "A polc nem lett elrejtve"
 
-#: cps/web.py:1422
+#: cps/web.py:1429
 msgid "Error unhiding shelf"
 msgstr "Hiba polc újra megjelenítésekor"
 
-#: cps/templates/admin.html:18 cps/web.py:1569
+#: cps/templates/admin.html:18 cps/web.py:1576
 msgid "Downloads"
 msgstr "Letöltések"
 
-#: cps/web.py:1721
+#: cps/web.py:1728
 msgid "File formats list"
 msgstr "Fájlformátum lista"
 
-#: cps/web.py:1961 cps/web.py:1999
+#: cps/web.py:1968 cps/web.py:2006
 msgid "Please configure the SMTP mail settings first..."
 msgstr "Kérjük, először állítsa be az SMTP levelező beállításokat..."
 
-#: cps/web.py:1965
+#: cps/web.py:1972
 msgid "Oops! Please update your profile with a valid eReader Email."
 msgstr "Hoppá! Kérjük frissítse profilját valós e-olvasó e-mail címmel."
 
-#: cps/web.py:1987
+#: cps/web.py:1994
 #, python-format
 msgid "Success! Book queued for sending to %(eReadermail)s"
 msgstr ""
 "A könyv sikeresen küldésre lett jelölve a következő címre: %(eReadermail)s"
 
-#: cps/web.py:1990 cps/web.py:2048
+#: cps/web.py:1997 cps/web.py:2055
 #, python-format
 msgid "Oops! There was an error sending book: %(res)s"
 msgstr "Hiba történt a könyv küldésekor: %(res)s"
 
-#: cps/web.py:2007 cps/web.py:2017
+#: cps/web.py:2014 cps/web.py:2024
 msgid "No email addresses selected"
 msgstr "Nincs e-mail cím kiválasztva"
 
-#: cps/web.py:2024
+#: cps/web.py:2031
 msgid "Additional email addresses are disabled for your account."
 msgstr "További e-mail címek hozzáadása nincs engedélyezve a fiókjában."
 
-#: cps/web.py:2046
+#: cps/web.py:2053
 msgid "Success! Book queued for sending to the selected address(es)!"
 msgstr "Siker! A könyv a megadott e-mail cím(ek)re hamarosan elküldve!"
 
-#: cps/web.py:2065
+#: cps/web.py:2072
 msgid "Please wait one minute to register next user"
 msgstr "Kérjük várjon egy percet a következő felhasználó létrehozásával"
 
 #: cps/templates/layout.html:137 cps/templates/layout.html:179
-#: cps/templates/login.html:106 cps/templates/register.html:17 cps/web.py:2066
-#: cps/web.py:2070 cps/web.py:2075 cps/web.py:2079 cps/web.py:2085
-#: cps/web.py:2110 cps/web.py:2114 cps/web.py:2127 cps/web.py:2130
+#: cps/templates/login.html:106 cps/templates/register.html:17 cps/web.py:2073
+#: cps/web.py:2077 cps/web.py:2082 cps/web.py:2086 cps/web.py:2092
+#: cps/web.py:2117 cps/web.py:2121 cps/web.py:2134 cps/web.py:2137
 msgid "Register"
 msgstr "Regisztrálás"
 
-#: cps/web.py:2069 cps/web.py:2234
+#: cps/web.py:2076 cps/web.py:2241
 msgid "Connection error to limiter backend, please contact your administrator"
 msgstr ""
 "Nem sikerült csatlakozni a korlátozó háttérrendszerhez. Kérjük, forduljon a "
 "rendszergazdához"
 
-#: cps/web.py:2074 cps/web.py:2126
+#: cps/web.py:2081 cps/web.py:2133
 msgid ""
 "Oops! Email server is not configured, please contact your administrator."
 msgstr ""
 "Hoppá! Az e-mail szerver nincs beállítva. Kérjük, forduljon a "
 "rendszergazdához!"
 
-#: cps/web.py:2112
+#: cps/web.py:2119
 msgid "Oops! Your Email is not allowed."
 msgstr "Nem engedélyezett a megadott e-mail cím bejegyzése."
 
-#: cps/web.py:2115
+#: cps/web.py:2122
 msgid "Success! Confirmation Email has been sent."
 msgstr "Jóváhagyó levél elküldve az email címedre."
 
-#: cps/web.py:2163
+#: cps/web.py:2170
 msgid ""
 "Authentication loop detected. If you're experiencing login issues, please "
 "contact your administrator."
@@ -2418,35 +2410,35 @@ msgstr ""
 "Hitelesítési hurok észlelve. Bejelentkezési problémák esetén vegye fel a "
 "kapcsolatot a rendszergazdával."
 
-#: cps/web.py:2208
+#: cps/web.py:2215
 msgid ""
 "OAuth authentication is not properly configured. Please contact "
 "administrator."
 msgstr ""
 "OAuth bejelentkezés nincs megfelelően beállítva. Értesítse a rendszergazdát."
 
-#: cps/web.py:2213 cps/web.py:2240
+#: cps/web.py:2220 cps/web.py:2247
 msgid "Cannot activate LDAP authentication"
 msgstr "Az LDAP-hitelesítés nem aktiválható"
 
-#: cps/web.py:2222
+#: cps/web.py:2229
 msgid "Standard login is disabled."
 msgstr "Alap bejelentkezés letiltva."
 
-#: cps/web.py:2230
+#: cps/web.py:2237
 msgid "Please wait one minute before next login"
 msgstr "Kérjük várjon egy percet a következő belépéssel"
 
-#: cps/web.py:2248
+#: cps/web.py:2255
 msgid "Username cannot be empty"
 msgstr "Felhasználónév nem lehet üres"
 
-#: cps/web.py:2260
+#: cps/web.py:2267
 #, python-format
 msgid "you are now logged in as: '%(nickname)s'"
 msgstr "\"%(nickname)s\" néven van bejelentkezve"
 
-#: cps/web.py:2279
+#: cps/web.py:2286
 #, python-format
 msgid ""
 "Welcome! Your account has been automatically created. You are now logged in "
@@ -2455,7 +2447,7 @@ msgstr ""
 "Üdvözöljük! Fiókja automatikusan létrejött. Be van jelentkezve mint: "
 "\"%(nickname)s\""
 
-#: cps/web.py:2284 cps/web.py:2287
+#: cps/web.py:2291 cps/web.py:2294
 msgid ""
 "Authentication successful, but account creation failed. Please contact your "
 "administrator."
@@ -2463,7 +2455,7 @@ msgstr ""
 "Autentikáció sikeres, de a fiók létrehozás nem sikerült. Keresse a "
 "rendszergazdát."
 
-#: cps/web.py:2291
+#: cps/web.py:2298
 msgid ""
 "Authentication successful, but no local account found. Please contact your "
 "administrator to create your account."
@@ -2471,7 +2463,7 @@ msgstr ""
 "Hitelesítés sikeres, de nem található lokális fiók. Keresse a "
 "rendszergazdát, hogy létrehozzon egy fiókot."
 
-#: cps/web.py:2299
+#: cps/web.py:2306
 #, python-format
 msgid ""
 "Fallback Login as: '%(nickname)s', LDAP Server not reachable, or user not "
@@ -2480,41 +2472,41 @@ msgstr ""
 "Tartalék bejelentkezés \"%(nickname)s\" néven. Az LDAP szerver nem elérhető, "
 "vagy a felhasználó nem található"
 
-#: cps/web.py:2305
+#: cps/web.py:2312
 #, python-format
 msgid "Could not login: %(message)s"
 msgstr "Nem sikerült bejelentkezni: %(message)s"
 
-#: cps/web.py:2328 cps/web.py:2329 cps/web.py:2372
+#: cps/web.py:2335 cps/web.py:2336 cps/web.py:2379
 msgid "Wrong Username or Password"
 msgstr "Rossz felhasználónév vagy jelszó"
 
-#: cps/web.py:2337
+#: cps/web.py:2344
 msgid "New Password was sent to your email address"
 msgstr "Az új jelszót elküldtük az emailcímére"
 
-#: cps/web.py:2341
+#: cps/web.py:2348
 msgid "An unknown error occurred. Please try again later."
 msgstr "Ismeretlen hiba történt. Próbálja újra később!"
 
-#: cps/web.py:2343
+#: cps/web.py:2350
 msgid "Please enter valid username to reset password"
 msgstr "Érvényes felhasználónevet adjon meg a jelszó visszaállításához"
 
-#: cps/web.py:2351
+#: cps/web.py:2358
 #, python-format
 msgid "You are now logged in as: '%(nickname)s'"
 msgstr "Be van jelentkezve mint: \"%(nickname)s\""
 
-#: cps/web.py:2667
+#: cps/web.py:2674
 msgid "Success! Profile Updated"
 msgstr "Siker! Profil frissítve"
 
-#: cps/web.py:2673
+#: cps/web.py:2680
 msgid "Oops! An account already exists for this Email."
 msgstr "Már létezik felhasználó ehhez az e-mail címhez."
 
-#: cps/web.py:2895
+#: cps/web.py:2902
 msgid "Invalid book ID."
 msgstr "Érvénytelen könyv azonosító."
 
@@ -2605,7 +2597,7 @@ msgstr "Konvertálás"
 msgid "Reconnecting Calibre database"
 msgstr "Calibre adatbázis újracsatlakoztatása"
 
-#: cps/tasks/database.py:35
+#: cps/tasks/database.py:39
 msgid "Clean archived book references"
 msgstr "Archivált könyv referenciák törlése"
 
@@ -7185,6 +7177,12 @@ msgstr "Kiválasztott polcok szinkronizációja Kobo eszközzel"
 #: cps/templates/user_table.html:157
 msgid "Show Read/Unread Section"
 msgstr "Olvasott/olvasatlan mutatása"
+
+#~ msgid "title"
+#~ msgstr "cím"
+
+#~ msgid "description"
+#~ msgstr "leírás"
 
 #~ msgid "Convert Library scheduled successfully"
 #~ msgstr "Könyvtár konverzió sikeresen ütemezve"

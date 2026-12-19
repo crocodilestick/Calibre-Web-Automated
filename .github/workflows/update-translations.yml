@@ -47,14 +47,15 @@ jobs:
           for i in 1 2 3 4 5; do
             git fetch origin main
             git reset --hard origin/main
-            bash scripts/update_translations.sh
-            git add -f messages.pot cps/translations/*/LC_MESSAGES/messages.po
+            # Weblate owns the .po files (msgmerge add-on); this job only refreshes messages.pot
+            SKIP_PO_MERGE=1 bash scripts/update_translations.sh
+            git add -f messages.pot
             if git diff --cached --quiet; then
               echo "No translation changes to commit"
               echo "TRANSLATION_COMMITTED=0" >> $GITHUB_ENV
               exit 0
             fi
-            git commit -m "Update translations [skip ci]"
+            git commit -m "Update messages.pot [skip ci]"
             if git push; then
               echo "TRANSLATION_COMMITTED=1" >> $GITHUB_ENV
               echo "TRANSLATION_COMMIT_SHA=$(git rev-parse HEAD)" >> $GITHUB_ENV

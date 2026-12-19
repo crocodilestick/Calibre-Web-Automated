@@ -9,7 +9,7 @@ msgstr ""
 "Project-Id-Version: Calibre-Web Automated\n"
 "Report-Msgid-Bugs-To: https://github.com/crocodilestick/Calibre-Web-"
 "Automated\n"
-"POT-Creation-Date: 2026-10-01 13:53+0000\n"
+"POT-Creation-Date: 2026-12-14 09:44+0000\n"
 "PO-Revision-Date: 2026-03-05 20:11+0200\n"
 "Last-Translator: ZIZA\n"
 "Language-Team: \n"
@@ -66,6 +66,8 @@ msgstr ""
 msgid ""
 "Success! Hardcover auto-fetch task started. Check Tasks panel for progress."
 msgstr ""
+"Задача автоматического получения данных Hardcover успешно запущена. "
+"Проверьте ход выполнения на панели «Задачи»."
 
 #: cps/admin.py:257
 #, python-format
@@ -128,7 +130,7 @@ msgstr "Основные настройки"
 msgid "UI Configuration"
 msgstr "Настройка интерфейса"
 
-#: cps/admin.py:622 cps/admin.py:1304 cps/db.py:988 cps/search.py:153
+#: cps/admin.py:622 cps/admin.py:1304 cps/db.py:1015 cps/search.py:153
 #: cps/web.py:832
 #, python-format
 msgid "Custom Column No.%(column)d does not exist in calibre database"
@@ -405,7 +407,7 @@ msgstr "Успех! Учетная запись Gmail подтверждена."
 #: cps/admin.py:2563 cps/admin.py:2834 cps/editbooks.py:1062
 #: cps/editbooks.py:1860 cps/shelf.py:93 cps/shelf.py:167 cps/shelf.py:228
 #: cps/shelf.py:278 cps/shelf.py:315 cps/shelf.py:389 cps/shelf.py:511
-#: cps/tasks/convert.py:145 cps/web.py:2678
+#: cps/tasks/convert.py:145 cps/web.py:2685
 #, python-format
 msgid "Oops! Database Error: %(error)s."
 msgstr "Ошибка базы данных: %(error)s."
@@ -447,17 +449,13 @@ msgstr "Указана неверная продолжительность за�
 msgid "Scheduled tasks settings updated"
 msgstr "Настройки запланированных заданий обновлены"
 
-#: cps/admin.py:1822 cps/admin.py:1966 cps/admin.py:2830 cps/web.py:2109
+#: cps/admin.py:1822 cps/admin.py:1966 cps/admin.py:2830 cps/web.py:2116
 msgid "Oops! An unknown error occurred. Please try again later."
 msgstr "Неизвестная ошибка. Пожалуйста, попробуйте позже."
 
 #: cps/admin.py:1826
 msgid "Settings DB is not Writeable"
 msgstr "База данных настроек недоступна для записи"
-
-#: cps/admin.py:1845 cps/opds.py:199 cps/web.py:2604 cps/web.py:2729
-msgid "title"
-msgstr "название"
 
 #: cps/admin.py:1951 cps/admin.py:2822
 #, python-format
@@ -607,6 +605,8 @@ msgid ""
 "OAuth Redirect Host should not include a path. Use only the base URL (e.g., "
 "https://your-domain.com)"
 msgstr ""
+"Поле «OAuth Redirect Host» не должно содержать путь. Используйте только "
+"базовый URL (например, https://your-domain.com)."
 
 #: cps/admin.py:2431
 msgid "Password length has to be between 1 and 40"
@@ -620,7 +620,7 @@ msgstr "Настройки базы данных обновлены"
 msgid "Database Configuration"
 msgstr "Конфигурация базы данных"
 
-#: cps/admin.py:2519 cps/web.py:2078
+#: cps/admin.py:2519 cps/web.py:2085
 msgid "Oops! Please complete all fields."
 msgstr "Пожалуйста, заполните все поля."
 
@@ -655,7 +655,7 @@ msgstr "Нельзя удалить гостевого пользователя"
 msgid "No admin user remaining, can't delete user"
 msgstr "Нет оставшихся администраторов, нельзя удалить пользователя"
 
-#: cps/admin.py:2785 cps/web.py:2413
+#: cps/admin.py:2785 cps/web.py:2420
 msgid "Email can't be empty and has to be a valid Email"
 msgstr "Email не может быть пустым и должен быть действительным адресом"
 
@@ -669,6 +669,8 @@ msgstr "Пользователь '%(nick)s' обновлен"
 msgid ""
 "Connection successful! OIDC discovery endpoint is accessible.%(endpoints)s"
 msgstr ""
+"Подключение успешно! Конечная точка обнаружения OIDC "
+"доступна.%(endpoints)s"
 
 #: cps/admin.py:2896
 msgid ""
@@ -712,11 +714,13 @@ msgid "Connection failed: %(error)s"
 msgstr "Ошибка соединения %(error)s"
 
 #: cps/admin.py:2933
-#, fuzzy, python-format
+#, python-format
 msgid ""
 "Metadata is missing required OIDC fields: %(fields)s. This may not be a "
 "valid OIDC metadata endpoint."
-msgstr "В метаданных отсутствуют обязательные поля: %(fields)s"
+msgstr ""
+"В метаданных отсутствуют обязательные поля OIDC: %(fields)s. Возможно, "
+"это не конечная точка метаданных OIDC."
 
 #: cps/admin.py:2944
 #, python-format
@@ -731,6 +735,8 @@ msgstr " Доступен конечный пункт информации о п
 msgid ""
 " Note: User info endpoint not found - this may cause authentication issues."
 msgstr ""
+" Примечание: конечная точка информации о пользователе не найдена — это "
+"может привести к проблемам с аутентификацией."
 
 #: cps/admin.py:2953
 msgid "Metadata URL not found (404). Please check the URL is correct."
@@ -986,7 +992,6 @@ msgid "Original Format"
 msgstr "Исходный формат"
 
 #: cps/cwa_functions.py:1061
-#, fuzzy
 msgid "End Format"
 msgstr "Конечный формат"
 
@@ -1131,12 +1136,12 @@ msgstr "Изображение профиля успешно обновлено.
 msgid "CWA Profile Picture Management (WIP)"
 msgstr "Управление изображениями профиля CWA (в разработке)"
 
-#: cps/db.py:1273 cps/templates/config_edit.html:295
+#: cps/db.py:1300 cps/templates/config_edit.html:295
 #: cps/templates/config_view_edit.html:79
 #: cps/templates/config_view_edit.html:90 cps/templates/email_edit.html:41
 #: cps/web.py:645 cps/web.py:679 cps/web.py:724 cps/web.py:764 cps/web.py:793
-#: cps/web.py:1599 cps/web.py:1636 cps/web.py:1687 cps/web.py:1719
-#: cps/web.py:1758
+#: cps/web.py:1606 cps/web.py:1643 cps/web.py:1694 cps/web.py:1726
+#: cps/web.py:1765
 msgid "None"
 msgstr "Нет"
 
@@ -1163,6 +1168,8 @@ msgstr "Дубликат группы не был удален"
 #: cps/duplicates.py:1316
 msgid "Import is in progress. Run a full duplicate scan after ingest finishes."
 msgstr ""
+"Импорт выполняется. Запустите полное сканирование дубликатов после "
+"завершения импорта."
 
 #: cps/duplicates.py:1337
 msgid "Duplicate scan queued"
@@ -1180,6 +1187,8 @@ msgstr "Неверная стратегия разрешения"
 msgid ""
 "Import is in progress. Execute duplicate resolution after ingest finishes."
 msgstr ""
+"Импорт выполняется. Выполните разрешение дубликатов после завершения "
+"импорта."
 
 #: cps/editbooks.py:112 cps/editbooks.py:169
 msgid ""
@@ -1233,8 +1242,8 @@ msgstr "Расширение файла '%(ext)s' не разрешено для
 msgid "File to be uploaded must have an extension"
 msgstr "Загружаемый файл должен иметь расширение"
 
-#: cps/editbooks.py:861 cps/editbooks.py:1483 cps/web.py:612 cps/web.py:2790
-#: cps/web.py:2882 cps/web.py:2967
+#: cps/editbooks.py:861 cps/editbooks.py:1483 cps/web.py:612 cps/web.py:2797
+#: cps/web.py:2889 cps/web.py:2974
 msgid ""
 "Oops! Selected book is unavailable. File does not exist or is not accessible"
 msgstr "Выбранная книга недоступна. Файл не существует или недоступен"
@@ -1367,14 +1376,14 @@ msgid "This Email has been sent via Calibre-Web Automated."
 msgstr "Это письмо было отправлено через Calibre-Web Automated."
 
 #: cps/helper.py:129
-#, fuzzy, python-format
+#, python-format
 msgid "Conversion timed out for book id: %(book)d"
-msgstr "Формат %(format)s не найден для книги с id: %(book)d"
+msgstr "Превышено время конвертации книги с id %(book)d"
 
 #: cps/helper.py:131
-#, fuzzy, python-format
+#, python-format
 msgid "Conversion failed for book id: %(book)d"
-msgstr "Формат %(format)s не найден для книги с id: %(book)d"
+msgstr "Не удалось конвертировать книгу с id %(book)d"
 
 #: cps/helper.py:139
 msgid "Calibre-Web Automated Test Email"
@@ -1598,6 +1607,9 @@ msgid ""
 "configuration mismatch. Please check your OAuth scopes configuration or "
 "contact your administrator."
 msgstr ""
+"Не удалось войти: ошибка проверки OAuth-токена. Возможно, параметры scope"
+" настроены неправильно. Проверьте конфигурацию OAuth или обратитесь к "
+"администратору."
 
 #: cps/oauth_bb.py:259
 msgid "Login failed: OAuth token expired. Please try logging in again."
@@ -1614,12 +1626,12 @@ msgstr ""
 "администратору."
 
 #: cps/oauth_bb.py:268
-#, fuzzy
 msgid ""
 "Login failed: The OAuth provider returned invalid user profile data. Please "
 "contact your administrator."
 msgstr ""
-"Вход не выполнен: провайдер OAuth вернул неверный профиль пользователя."
+"Не удалось войти: поставщик OAuth вернул некорректные данные профиля "
+"пользователя. Обратитесь к администратору."
 
 #: cps/oauth_bb.py:290
 #, python-format
@@ -1628,6 +1640,9 @@ msgid ""
 "%(fields)s. Please check your OAuth configuration or contact your "
 "administrator."
 msgstr ""
+"Не удалось войти: в ответе OAuth-провайдера отсутствуют обязательные "
+"поля: %(fields)s. Проверьте конфигурацию OAuth или обратитесь к "
+"администратору."
 
 #: cps/oauth_bb.py:316 cps/oauth_bb.py:560
 msgid "Failed to link OAuth account. Please try again."
@@ -1637,6 +1652,8 @@ msgstr "Не удалось подключить учетную запись OAu
 msgid ""
 "OAuth error: Provider returned invalid user information. Please try again."
 msgstr ""
+"Ошибка OAuth: провайдер вернул недопустимые данные пользователя. "
+"Попробуйте ещё раз."
 
 #: cps/oauth_bb.py:544 cps/remotelogin.py:149
 #, python-format
@@ -1655,6 +1672,9 @@ msgid ""
 "contact your administrator to create an account or link your existing "
 "account."
 msgstr ""
+"Не удалось войти: с вашей учётной записью %(provider)s не связана учётная"
+" запись пользователя. Обратитесь к администратору, чтобы создать учётную "
+"запись или связать существующую."
 
 #: cps/oauth_bb.py:570
 msgid "OAuth authentication failed. Please try again or contact administrator."
@@ -1720,6 +1740,9 @@ msgid ""
 "repeatedly, please configure the 'OAuth Redirect Host' setting in Admin > "
 "Basic Configuration > OAuth."
 msgstr ""
+"Ошибка OAuth: недопустимый URI перенаправления. Если ошибка повторяется, "
+"настройте параметр «OAuth Redirect Host» в разделе «Администрирование» > "
+"«Основная конфигурация» > «OAuth»."
 
 #: cps/oauth_bb.py:981
 msgid "GitHub Oauth error, please retry later."
@@ -1744,17 +1767,13 @@ msgstr "Ошибка Google Oauth: {}"
 msgid "OAuth error: {}"
 msgstr "Ошибка OAuth: {}"
 
-#: cps/opds.py:200
-msgid "description"
-msgstr "описание"
-
 #: cps/opds.py:483
 #, python-brace-format
 msgid "{} Stars"
 msgstr "{} звезд"
 
 #: cps/remotelogin.py:76 cps/templates/layout.html:136
-#: cps/templates/layout.html:178 cps/templates/login.html:50 cps/web.py:2187
+#: cps/templates/layout.html:178 cps/templates/login.html:50 cps/web.py:2194
 msgid "Login"
 msgstr "Вход"
 
@@ -1775,6 +1794,9 @@ msgid ""
 "Duplicate scanning needs a one-time full scan before fast duplicate checks "
 "can run after imports and metadata changes. "
 msgstr ""
+"Для проверки дубликатов требуется однократное полное сканирование. После "
+"импорта и изменения метаданных быстрые проверки будут выполняться "
+"автоматически."
 
 #: cps/render_template.py:74
 msgid "Books"
@@ -1834,7 +1856,7 @@ msgstr "Обзор"
 msgid "Show Random Books"
 msgstr "Показать случайные книги"
 
-#: cps/render_template.py:104 cps/templates/book_table.html:106 cps/web.py:1762
+#: cps/render_template.py:104 cps/templates/book_table.html:106 cps/web.py:1769
 msgid "Categories"
 msgstr "Категории"
 
@@ -1846,7 +1868,7 @@ msgstr "Показать раздел категорий"
 #: cps/templates/book_table.html:107 cps/templates/cwa_settings.html:362
 #: cps/templates/cwa_settings.html:364 cps/templates/cwa_settings.html:1103
 #: cps/templates/hardcover_review_matches.html:140
-#: cps/templates/search_form.html:70 cps/web.py:1642 cps/web.py:1654
+#: cps/templates/search_form.html:70 cps/web.py:1649 cps/web.py:1661
 msgid "Series"
 msgstr "Серии"
 
@@ -1864,7 +1886,7 @@ msgstr "Авторы"
 msgid "Show Author Section"
 msgstr "Показать раздел авторов"
 
-#: cps/render_template.py:114 cps/templates/book_table.html:111 cps/web.py:1610
+#: cps/render_template.py:114 cps/templates/book_table.html:111 cps/web.py:1617
 msgid "Publishers"
 msgstr "Издатели"
 
@@ -1874,7 +1896,7 @@ msgstr "Показать раздел издателей"
 
 #: cps/render_template.py:117 cps/templates/book_table.html:109
 #: cps/templates/detail.html:706 cps/templates/search_form.html:108
-#: cps/web.py:1734
+#: cps/web.py:1741
 msgid "Languages"
 msgstr "Языки"
 
@@ -1882,7 +1904,7 @@ msgstr "Языки"
 msgid "Show Language Section"
 msgstr "Показать раздел языков"
 
-#: cps/render_template.py:121 cps/web.py:1694
+#: cps/render_template.py:121 cps/web.py:1701
 msgid "Ratings"
 msgstr "Рейтинги"
 
@@ -1906,7 +1928,7 @@ msgstr "Архивированные книги"
 msgid "Show Archived Books"
 msgstr "Показать архивированные книги"
 
-#: cps/render_template.py:133 cps/web.py:1430
+#: cps/render_template.py:133 cps/web.py:1437
 msgid "Books List"
 msgstr "Список книг"
 
@@ -2212,71 +2234,71 @@ msgstr "Ошибка при загрузке Волшебной полки"
 msgid "Magic Shelf&nbsp&nbsp&nbsp—&nbsp&nbsp&nbsp%(icon)s %(name)s"
 msgstr "Волшебная полка&nbsp&nbsp&nbsp—&nbsp&nbsp&nbsp%(icon)s %(name)s"
 
-#: cps/web.py:1038
+#: cps/web.py:1045
 msgid "No rules provided"
 msgstr "Правила не указаны"
 
-#: cps/web.py:1044
+#: cps/web.py:1051
 msgid "Invalid rules format"
 msgstr "Недопустимый формат правил"
 
-#: cps/web.py:1066
+#: cps/web.py:1073
 msgid "Error processing rules"
-msgstr ""
+msgstr "Ошибка обработки правил"
 
-#: cps/web.py:1070
+#: cps/web.py:1077
 msgid "Invalid request"
 msgstr "Недопустимый запрос"
 
-#: cps/web.py:1114
+#: cps/web.py:1121
 msgid "Name and rules are required"
 msgstr "Требуется указать название и правила"
 
-#: cps/web.py:1117 cps/web.py:1214
+#: cps/web.py:1124 cps/web.py:1221
 msgid "Shelf name too long (max 100 characters)"
 msgstr "Название полки слишком длинное (максимум 100 символов)"
 
-#: cps/web.py:1139
+#: cps/web.py:1146
 msgid "Error creating shelf"
 msgstr "Ошибка при создании полки"
 
-#: cps/templates/layout.html:327 cps/web.py:1153
+#: cps/templates/layout.html:327 cps/web.py:1160
 msgid "Create Magic Shelf"
 msgstr "Создать Волшебную полку"
 
-#: cps/web.py:1207
+#: cps/web.py:1214
 msgid "Permission denied to change public status"
 msgstr "У Вас нет разрешения на изменение публичного статуса"
 
-#: cps/web.py:1211
+#: cps/web.py:1218
 msgid "Shelf name is required"
 msgstr "Необходимо указать название полки"
 
-#: cps/web.py:1245
+#: cps/web.py:1252
 msgid "Error updating shelf"
 msgstr "Ошибка при обновлении полки"
 
-#: cps/web.py:1260
+#: cps/web.py:1267
 msgid "Edit Magic Shelf"
 msgstr "Редактировать Волшебную полку"
 
-#: cps/web.py:1273
+#: cps/web.py:1280
 msgid "Shelf not found"
 msgstr "Полка не найдена"
 
-#: cps/web.py:1278
+#: cps/web.py:1285
 msgid "Permission denied"
-msgstr ""
+msgstr "Доступ запрещён"
 
-#: cps/web.py:1309
+#: cps/web.py:1316
 msgid "Shelf duplicated successfully"
 msgstr "Полка успешно скопирована"
 
-#: cps/web.py:1315
+#: cps/web.py:1322
 msgid "Error duplicating shelf"
 msgstr "Ошибка при дублировании полки"
 
-#: cps/templates/magic_shelf_edit.html:450 cps/web.py:1342
+#: cps/templates/magic_shelf_edit.html:450 cps/web.py:1349
 msgid ""
 "System shelves cannot be deleted. You can hide them in your user profile "
 "settings."
@@ -2284,104 +2306,104 @@ msgstr ""
 "Системные полки нельзя удалить. Вы можете скрыть их в настройках своего "
 "профиля пользователя."
 
-#: cps/web.py:1359
+#: cps/web.py:1366
 msgid "Error deleting shelf"
 msgstr "Ошибка при удалении полки"
 
-#: cps/web.py:1375
+#: cps/web.py:1382
 msgid ""
 "You cannot hide your own shelves. Delete them instead if you don't want them."
 msgstr ""
 "Вы не можете скрыть свои собственные полки. Если они вам не нужны, просто "
 "удалите их."
 
-#: cps/web.py:1385
+#: cps/web.py:1392
 msgid "Shelf already hidden"
 msgstr "Полка уже скрыта"
 
-#: cps/web.py:1399
+#: cps/web.py:1406
 msgid "Error hiding shelf"
 msgstr "Ошибка при скрытии полки"
 
-#: cps/web.py:1413
+#: cps/web.py:1420
 msgid "Shelf was not hidden"
 msgstr "Полка не была скрыта"
 
-#: cps/web.py:1422
-#, fuzzy
+#: cps/web.py:1429
 msgid "Error unhiding shelf"
-msgstr "Ошибка удаления полки"
+msgstr "Ошибка при показе полки"
 
-#: cps/templates/admin.html:18 cps/web.py:1569
+#: cps/templates/admin.html:18 cps/web.py:1576
 msgid "Downloads"
 msgstr "Загрузки"
 
-#: cps/web.py:1721
+#: cps/web.py:1728
 msgid "File formats list"
 msgstr "Список форматов файлов"
 
-#: cps/web.py:1961 cps/web.py:1999
+#: cps/web.py:1968 cps/web.py:2006
 msgid "Please configure the SMTP mail settings first..."
 msgstr "Пожалуйста, сначала настройте параметры SMTP..."
 
-#: cps/web.py:1965
+#: cps/web.py:1972
 msgid "Oops! Please update your profile with a valid eReader Email."
 msgstr "Пожалуйста, обновите свой профиль действительным email для eReader."
 
-#: cps/web.py:1987
+#: cps/web.py:1994
 #, python-format
 msgid "Success! Book queued for sending to %(eReadermail)s"
 msgstr "Успех! Книга поставлена в очередь отправки на %(eReadermail)s"
 
-#: cps/web.py:1990 cps/web.py:2048
+#: cps/web.py:1997 cps/web.py:2055
 #, python-format
 msgid "Oops! There was an error sending book: %(res)s"
 msgstr "Ошибка отправки книги: %(res)s"
 
-#: cps/web.py:2007 cps/web.py:2017
+#: cps/web.py:2014 cps/web.py:2024
 msgid "No email addresses selected"
 msgstr "Адреса электронной почты не выбраны"
 
-#: cps/web.py:2024
+#: cps/web.py:2031
 msgid "Additional email addresses are disabled for your account."
 msgstr ""
 "Дополнительные адреса электронной почты для вашей учетной записи отключены."
 
-#: cps/web.py:2046
+#: cps/web.py:2053
 msgid "Success! Book queued for sending to the selected address(es)!"
 msgstr "Успех! Книга отправлена на указанный адрес (адреса)!"
 
-#: cps/web.py:2065
+#: cps/web.py:2072
 msgid "Please wait one minute to register next user"
 msgstr ""
 "Пожалуйста, подождите минуту перед регистрацией следующего пользователя"
 
 #: cps/templates/layout.html:137 cps/templates/layout.html:179
-#: cps/templates/login.html:106 cps/templates/register.html:17 cps/web.py:2066
-#: cps/web.py:2070 cps/web.py:2075 cps/web.py:2079 cps/web.py:2085
-#: cps/web.py:2110 cps/web.py:2114 cps/web.py:2127 cps/web.py:2130
+#: cps/templates/login.html:106 cps/templates/register.html:17 cps/web.py:2073
+#: cps/web.py:2077 cps/web.py:2082 cps/web.py:2086 cps/web.py:2092
+#: cps/web.py:2117 cps/web.py:2121 cps/web.py:2134 cps/web.py:2137
 msgid "Register"
 msgstr "Регистрация"
 
-#: cps/web.py:2069 cps/web.py:2234
-#, fuzzy
+#: cps/web.py:2076 cps/web.py:2241
 msgid "Connection error to limiter backend, please contact your administrator"
-msgstr "Ошибка подключения к серверу ограничений, свяжитесь с администратором"
+msgstr ""
+"Ошибка подключения к серверу ограничения запросов. Обратитесь к "
+"администратору."
 
-#: cps/web.py:2074 cps/web.py:2126
+#: cps/web.py:2081 cps/web.py:2133
 msgid ""
 "Oops! Email server is not configured, please contact your administrator."
 msgstr "Почтовый сервер не настроен, свяжитесь с администратором."
 
-#: cps/web.py:2112
+#: cps/web.py:2119
 msgid "Oops! Your Email is not allowed."
 msgstr "Ваш email не разрешен."
 
-#: cps/web.py:2115
+#: cps/web.py:2122
 msgid "Success! Confirmation Email has been sent."
 msgstr "Успех! Письмо с подтверждением отправлено."
 
-#: cps/web.py:2163
+#: cps/web.py:2170
 msgid ""
 "Authentication loop detected. If you're experiencing login issues, please "
 "contact your administrator."
@@ -2389,34 +2411,34 @@ msgstr ""
 "Обнаружен цикл аутентификации. Если у вас возникли проблемы с входом в "
 "систему, обратитесь к администратору."
 
-#: cps/web.py:2208
+#: cps/web.py:2215
 msgid ""
 "OAuth authentication is not properly configured. Please contact "
 "administrator."
 msgstr "Аутентификация OAuth настроена неверно. Обратитесь к администратору."
 
-#: cps/web.py:2213 cps/web.py:2240
+#: cps/web.py:2220 cps/web.py:2247
 msgid "Cannot activate LDAP authentication"
 msgstr "Не удалось активировать LDAP-аутентификацию"
 
-#: cps/web.py:2222
+#: cps/web.py:2229
 msgid "Standard login is disabled."
 msgstr "Стандартный вход в систему отключен."
 
-#: cps/web.py:2230
+#: cps/web.py:2237
 msgid "Please wait one minute before next login"
 msgstr "Пожалуйста, подождите минуту перед следующей попыткой входа"
 
-#: cps/web.py:2248
+#: cps/web.py:2255
 msgid "Username cannot be empty"
 msgstr "Имя пользователя не может быть пустым"
 
-#: cps/web.py:2260
+#: cps/web.py:2267
 #, python-format
 msgid "you are now logged in as: '%(nickname)s'"
 msgstr "вы вошли как: '%(nickname)s'"
 
-#: cps/web.py:2279
+#: cps/web.py:2286
 #, python-format
 msgid ""
 "Welcome! Your account has been automatically created. You are now logged in "
@@ -2425,7 +2447,7 @@ msgstr ""
 "Добро пожаловать! Ваша учетная запись была создана автоматически. Вы вошли в "
 "систему под именем: «%(nickname)s»"
 
-#: cps/web.py:2284 cps/web.py:2287
+#: cps/web.py:2291 cps/web.py:2294
 msgid ""
 "Authentication successful, but account creation failed. Please contact your "
 "administrator."
@@ -2433,7 +2455,7 @@ msgstr ""
 "Аутентификация прошла успешно, но создание учетной записи не удалось. "
 "Обратитесь к администратору."
 
-#: cps/web.py:2291
+#: cps/web.py:2298
 msgid ""
 "Authentication successful, but no local account found. Please contact your "
 "administrator to create your account."
@@ -2441,7 +2463,7 @@ msgstr ""
 "Аутентификация прошла успешно, но локальная учетная запись не найдена. "
 "Обратитесь к администратору для создания учетной записи."
 
-#: cps/web.py:2299
+#: cps/web.py:2306
 #, python-format
 msgid ""
 "Fallback Login as: '%(nickname)s', LDAP Server not reachable, or user not "
@@ -2450,41 +2472,41 @@ msgstr ""
 "Резервный вход как: '%(nickname)s', LDAP-сервер недоступен или пользователь "
 "неизвестен"
 
-#: cps/web.py:2305
+#: cps/web.py:2312
 #, python-format
 msgid "Could not login: %(message)s"
 msgstr "Не удалось войти: %(message)s"
 
-#: cps/web.py:2328 cps/web.py:2329 cps/web.py:2372
+#: cps/web.py:2335 cps/web.py:2336 cps/web.py:2379
 msgid "Wrong Username or Password"
 msgstr "Неверное имя пользователя или пароль"
 
-#: cps/web.py:2337
+#: cps/web.py:2344
 msgid "New Password was sent to your email address"
 msgstr "Новый пароль был отправлен на ваш email"
 
-#: cps/web.py:2341
+#: cps/web.py:2348
 msgid "An unknown error occurred. Please try again later."
 msgstr "Произошла неизвестная ошибка. Пожалуйста, попробуйте позже."
 
-#: cps/web.py:2343
+#: cps/web.py:2350
 msgid "Please enter valid username to reset password"
 msgstr "Пожалуйста, введите действительное имя пользователя для сброса пароля"
 
-#: cps/web.py:2351
+#: cps/web.py:2358
 #, python-format
 msgid "You are now logged in as: '%(nickname)s'"
 msgstr "Вы вошли как: '%(nickname)s'"
 
-#: cps/web.py:2667
+#: cps/web.py:2674
 msgid "Success! Profile Updated"
 msgstr "Успех! Профиль обновлен"
 
-#: cps/web.py:2673
+#: cps/web.py:2680
 msgid "Oops! An account already exists for this Email."
 msgstr "Учетная запись с этим email уже существует."
 
-#: cps/web.py:2895
+#: cps/web.py:2902
 msgid "Invalid book ID."
 msgstr "Неверный ID книги."
 
@@ -2498,12 +2520,11 @@ msgstr "Не найден действительный файл gmail.json с и
 
 #: cps/tasks/auto_hardcover_id.py:45
 msgid "Auto-fetching Hardcover IDs"
-msgstr ""
+msgstr "Автоматическое получение ID Hardcover"
 
 #: cps/tasks/auto_send.py:34
-#, fuzzy
 msgid "Preparing to send to eReader..."
-msgstr "%(book)s отправлена на eReader"
+msgstr "Подготовка к отправке на eReader..."
 
 #: cps/tasks/auto_send.py:56
 msgid "Checking available formats..."
@@ -2541,7 +2562,6 @@ msgid "%(format)s format not found on disk"
 msgstr "Формат %(format)s не найден на диске"
 
 #: cps/tasks/convert.py:200
-#, fuzzy
 msgid "Ebook converter failed with unknown error"
 msgstr "Конвертер электронных книг завершился с неизвестной ошибкой"
 
@@ -2574,62 +2594,60 @@ msgstr "Конвертировать"
 msgid "Reconnecting Calibre database"
 msgstr "Переподключение к базе данных Calibre"
 
-#: cps/tasks/database.py:35
+#: cps/tasks/database.py:39
 msgid "Clean archived book references"
-msgstr ""
+msgstr "Очистка ссылок на архивные книги"
 
 #: cps/tasks/duplicate_scan.py:36 cps/tasks/duplicate_scan.py:52
-#, fuzzy
 msgid "Duplicate scan"
-msgstr "Дубликаты"
+msgstr "Проверка на дубликаты"
 
 #: cps/tasks/duplicate_scan.py:82
 msgid "Duplicate scan skipped: import in progress"
-msgstr ""
+msgstr "Сканирование дубликатов пропущено: выполняется импорт"
 
 #: cps/tasks/duplicate_scan.py:90
 msgid "Building duplicate index"
-msgstr ""
+msgstr "Построение индекса дубликатов"
 
 #: cps/tasks/duplicate_scan.py:98
 #, python-format
 msgid "Building duplicate index: %(processed)s/%(total)s books"
-msgstr ""
+msgstr "Построение индекса дубликатов: %(processed)s/%(total)s книг"
 
 #: cps/tasks/duplicate_scan.py:104
 msgid "Building duplicate index: no books"
-msgstr ""
+msgstr "Построение индекса дубликатов: книг нет"
 
 #: cps/tasks/duplicate_scan.py:108
-#, fuzzy
 msgid "Finding duplicate groups"
-msgstr "Выбрать дубликаты"
+msgstr "Поиск групп дубликатов"
 
 #: cps/tasks/duplicate_scan.py:124
-#, fuzzy
 msgid "Updating duplicate cache"
-msgstr "Распаковка пакета обновления"
+msgstr "Обновление кэша дубликатов"
 
 #: cps/tasks/duplicate_scan.py:153 cps/tasks/duplicate_scan.py:163
 #: cps/tasks/duplicate_scan.py:203 cps/tasks/duplicate_scan.py:212
-#, fuzzy
 msgid "Duplicate scan pending: manual scan required"
-msgstr "Дубликаты"
+msgstr "Проверка на дубликаты ожидает запуска: требуется ручная проверка"
 
 #: cps/tasks/duplicate_scan.py:231
 #, python-format
 msgid "Duplicate scan completed: %(count)s groups"
-msgstr ""
+msgstr "Сканирование дубликатов завершено: найдено групп — %(count)s"
 
 #: cps/tasks/duplicate_scan.py:233
 #, python-format
 msgid "Duplicate scan completed: %(count)s new groups"
-msgstr ""
+msgstr "Сканирование дубликатов завершено: новых групп — %(count)s"
 
 #: cps/tasks/duplicate_scan.py:293
 #, python-format
 msgid "Duplicate scan completed: %(count)s groups auto-resolved"
 msgstr ""
+"Сканирование дубликатов завершено: автоматически разрешено групп — "
+"%(count)s"
 
 #: cps/tasks/mail.py:295
 msgid "E-mail"
@@ -2641,7 +2659,7 @@ msgstr "Резервное копирование метаданных"
 
 #: cps/tasks/ops.py:28
 msgid "Convert Library – full run"
-msgstr ""
+msgstr "Конвертация библиотеки — полный запуск"
 
 #: cps/tasks/ops.py:81
 msgid "Convert Library"
@@ -2649,11 +2667,11 @@ msgstr "Конвертировать библиотеку"
 
 #: cps/tasks/ops.py:92
 msgid "EPUB Fixer – full run"
-msgstr ""
+msgstr "EPUB Fixer — полный запуск"
 
 #: cps/tasks/ops.py:136
 msgid "EPUB Fixer"
-msgstr ""
+msgstr "EPUB Fixer"
 
 #: cps/tasks/thumbnail.py:96
 #, python-format
@@ -2695,14 +2713,12 @@ msgid "Email"
 msgstr "Email"
 
 #: cps/templates/admin.html:16
-#, fuzzy
 msgid "Send to eReader Email"
-msgstr "Email для отправки на eReader"
+msgstr "Адрес электронной почты для отправки на устройство чтения"
 
 #: cps/templates/admin.html:17 cps/templates/user_edit.html:221
-#, fuzzy
 msgid "Send to eReader Subject"
-msgstr "Отправить на eReader"
+msgstr "Тема письма для отправки на устройство чтения"
 
 #: cps/templates/admin.html:19 cps/templates/layout.html:167
 #: cps/templates/user_table.html:144
@@ -2801,7 +2817,7 @@ msgstr "Внешний порт"
 
 #: cps/templates/admin.html:123
 msgid "Not set — reverse proxy detected"
-msgstr ""
+msgstr "Не задано — обнаружен обратный прокси"
 
 #: cps/templates/admin.html:134 cps/templates/config_view_edit.html:45
 msgid "Books per Page"
@@ -2866,7 +2882,7 @@ msgstr "Максимальная продолжительность"
 
 #: cps/templates/admin.html:184 cps/templates/schedule_edit.html:29
 msgid "Scheduled Thumbnail Refresh"
-msgstr ""
+msgstr "Запланированное обновление миниатюр"
 
 #: cps/templates/admin.html:188
 msgid "Generate series cover thumbnails"
@@ -2906,9 +2922,8 @@ msgid "CWA Library Conversion Service"
 msgstr "Сервис конвертации библиотеки CWA"
 
 #: cps/templates/admin.html:215
-#, fuzzy
 msgid "CWA EPUB Fixer Service"
-msgstr "Сервис исправления EPUB для Send-to-Kindle CWA"
+msgstr "Сервис исправления EPUB CWA"
 
 #: cps/templates/admin.html:218
 msgid "CWA GitHub"
@@ -2919,12 +2934,10 @@ msgid "CWA Discord Server"
 msgstr "Discord-сервер CWA"
 
 #: cps/templates/admin.html:222
-#, fuzzy
 msgid "Run Hardcover Auto-Fetch"
-msgstr "Токен API Hardcover"
+msgstr "Запустить автоматическое получение данных из Hardcover"
 
 #: cps/templates/admin.html:227
-#, fuzzy
 msgid "Administration&nbsp;&nbsp;🚀"
 msgstr "Администрирование&nbsp;&nbsp;🚀"
 
@@ -3200,17 +3213,16 @@ msgid "No"
 msgstr "Нет"
 
 #: cps/templates/book_edit.html:228
-#, fuzzy
 msgid "Hardcover Sync Blacklist"
-msgstr "Включить синхронизацию с Hardcover"
+msgstr "Чёрный список синхронизации с Hardcover"
 
 #: cps/templates/book_edit.html:232
 msgid "Blacklist annotations from syncing to Hardcover"
-msgstr ""
+msgstr "Запретить синхронизацию аннотаций с Hardcover"
 
 #: cps/templates/book_edit.html:239
 msgid "Blacklist reading progress from syncing to Hardcover"
-msgstr ""
+msgstr "Запретить синхронизацию прогресса чтения с Hardcover"
 
 #: cps/templates/book_edit.html:248
 msgid "View Book on Save"
@@ -3246,7 +3258,7 @@ msgstr "Загрузка..."
 
 #: cps/templates/book_edit.html:312
 msgid "Apply"
-msgstr ""
+msgstr "Применить"
 
 #: cps/templates/book_edit.html:369
 msgid "Search error!"
@@ -3399,7 +3411,6 @@ msgid "Books with Title will be merged from:"
 msgstr "Книги с названием будут объединены из:"
 
 #: cps/templates/book_table.html:166
-#, fuzzy
 msgid "Into Book with Title:"
 msgstr "В книгу с названием:"
 
@@ -3649,9 +3660,8 @@ msgid "Logfile Configuration"
 msgstr "Конфигурация журналов"
 
 #: cps/templates/config_edit.html:149
-#, fuzzy
 msgid "Location and name of logfile (/dev/stdout for no entry)"
-msgstr "Расположение и имя файла журнала доступа (access.log по умолчанию)"
+msgstr "Расположение и имя файла журнала (/dev/stdout — не записывать в файл)"
 
 #: cps/templates/config_edit.html:154
 msgid "Enable Access Log"
@@ -3662,9 +3672,8 @@ msgid "Location and name of access logfile (access.log for no entry)"
 msgstr "Расположение и имя файла журнала доступа (access.log по умолчанию)"
 
 #: cps/templates/config_edit.html:163
-#, fuzzy
 msgid "Feature Configuration"
-msgstr "Конфигурация функций"
+msgstr "Настройка функций"
 
 #: cps/templates/config_edit.html:166
 msgid "Convert non-English characters in title and author while saving to disk"
@@ -3689,9 +3698,8 @@ msgid "(Please ensure that users also have upload permissions)"
 msgstr "(Убедитесь, что пользователи также имеют права на загрузку)"
 
 #: cps/templates/config_edit.html:178
-#, fuzzy
 msgid "Allowed Upload Fileformats"
-msgstr "Разрешенные форматы загрузки"
+msgstr "Разрешённые форматы файлов для загрузки"
 
 #: cps/templates/config_edit.html:184
 msgid "Enable Anonymous Browsing"
@@ -3726,6 +3734,8 @@ msgid ""
 "A reverse proxy was detected. Leave blank unless you need to override the "
 "port for direct access."
 msgstr ""
+"Обнаружен обратный прокси. Оставьте поле пустым, если нет необходимости "
+"переопределять порт для прямого доступа."
 
 #: cps/templates/config_edit.html:217
 msgid "Sync Kobo read progress to Hardcover (Requires API key per user)"
@@ -3734,11 +3744,10 @@ msgstr ""
 "каждого пользователя)"
 
 #: cps/templates/config_edit.html:221
-#, fuzzy
 msgid "Sync Kobo annotations to Hardcover (Requires API key per user)"
 msgstr ""
-"Синхронизировать прогресс чтения Kobo с Hardcover (требуется API-ключ для "
-"каждого пользователя)"
+"Синхронизировать заметки Kobo с Hardcover (требуется API-ключ для каждого"
+" пользователя)"
 
 #: cps/templates/config_edit.html:228
 msgid "Use Goodreads"
@@ -3766,20 +3775,25 @@ msgid ""
 "This is an authentication method, distinct from the HTTPS security setting "
 "below."
 msgstr ""
+"Доверять заголовку «Remote-User» от обратного прокси для аутентификации. "
+"Это отдельный от настройки безопасности HTTPS способ аутентификации."
 
 #: cps/templates/config_edit.html:254
 msgid "Use via HTTPS"
-msgstr ""
+msgstr "Использовать через HTTPS"
 
 #: cps/templates/config_edit.html:255
 msgid ""
 "Enables secure cookie settings (Secure, SameSite=Lax). Enable this ONLY if "
 "you are accessing the server via HTTPS, otherwise you will be locked out."
 msgstr ""
+"Включает безопасные настройки cookie (Secure, SameSite=Lax). ВКЛЮЧАЙТЕ "
+"ТОЛЬКО при доступе к серверу через HTTPS, иначе вы можете потерять "
+"возможность входа."
 
 #: cps/templates/config_edit.html:264
 msgid "Auto-create users from reverse proxy"
-msgstr ""
+msgstr "Автоматически создавать пользователей из обратного прокси"
 
 #: cps/templates/config_edit.html:265
 msgid ""
@@ -3787,6 +3801,9 @@ msgid ""
 "received. Only enable if your reverse proxy authentication is properly "
 "secured."
 msgstr ""
+"Автоматически создавать учётные записи пользователей при получении "
+"корректных заголовков от обратного прокси. Включайте только при надёжно "
+"защищённой аутентификации обратного прокси."
 
 #: cps/templates/config_edit.html:271
 msgid "Login type"
@@ -3794,7 +3811,7 @@ msgstr "Тип входа"
 
 #: cps/templates/config_edit.html:278
 msgid "Use OAuth (requires HTTPS)"
-msgstr ""
+msgstr "Использовать OAuth (требуется HTTPS)"
 
 #: cps/templates/config_edit.html:285
 msgid "LDAP Server Host Name or IP Address"
@@ -3870,13 +3887,16 @@ msgstr "LDAP-сервер - это OpenLDAP?"
 
 #: cps/templates/config_edit.html:357
 msgid "Auto-create users from LDAP"
-msgstr ""
+msgstr "Автоматически создавать пользователей из LDAP"
 
 #: cps/templates/config_edit.html:358
 msgid ""
 "Automatically create user accounts when LDAP authentication succeeds for new "
 "users. Recommended for enterprise environments."
 msgstr ""
+"Автоматически создавать учётные записи пользователей, когда "
+"LDAP-аутентификация успешно проходит для новых пользователей. "
+"Рекомендуется для корпоративных сред."
 
 #: cps/templates/config_edit.html:360
 msgid "Following Settings are Needed For User Import"
@@ -3907,19 +3927,20 @@ msgid "Custom Filter"
 msgstr "Пользовательский фильтр"
 
 #: cps/templates/config_edit.html:382
-#, fuzzy
 msgid "LDAP Member User Filter"
-msgstr "Фильтр пользователей-участников LDAP"
+msgstr "Фильтр пользователей LDAP"
 
 #: cps/templates/config_edit.html:392
 msgid "Important:"
-msgstr ""
+msgstr "Важно:"
 
 #: cps/templates/config_edit.html:392
 msgid ""
 "OAuth authentication requires this server to be accessed via HTTPS. If you "
 "are using HTTP, login will fail."
 msgstr ""
+"Для OAuth-аутентификации сервер должен быть доступен по HTTPS. При "
+"использовании HTTP вход будет невозможен."
 
 #: cps/templates/config_edit.html:395
 msgid "Generic OAuth Provider"
@@ -3930,9 +3951,8 @@ msgid "OAuth Metadata URL (for auto-discovery)"
 msgstr "URL метаданных OAuth (для автоматического обнаружения)"
 
 #: cps/templates/config_edit.html:403
-#, fuzzy
 msgid "Test Metadata"
-msgstr "Получить метаданные"
+msgstr "Проверить метаданные"
 
 #: cps/templates/config_edit.html:406
 msgid "Leave empty to use manual configuration below"
@@ -3952,9 +3972,8 @@ msgstr ""
 "автоматического обнаружения"
 
 #: cps/templates/config_edit.html:418
-#, fuzzy
 msgid "Manual Endpoint Configuration"
-msgstr "Редактировать настройки интерфейса"
+msgstr "Ручная настройка конечных точек"
 
 #: cps/templates/config_edit.html:421
 msgid "OAuth Base URL"
@@ -3965,23 +3984,20 @@ msgid "Authorization Endpoint"
 msgstr "Эндпоинт авторизации"
 
 #: cps/templates/config_edit.html:431
-#, fuzzy
 msgid "Token Endpoint"
-msgstr "Токен не найден"
+msgstr "Конечная точка токена"
 
 #: cps/templates/config_edit.html:436
 msgid "UserInfo Endpoint"
 msgstr "Эндпоинт информации о пользователе"
 
 #: cps/templates/config_edit.html:444
-#, fuzzy
 msgid "Test Connection"
-msgstr "Ошибка соединения"
+msgstr "Проверить соединение"
 
 #: cps/templates/config_edit.html:453
-#, fuzzy
 msgid "OAuth Scopes"
-msgstr "Настройки OAuth"
+msgstr "Области доступа OAuth"
 
 #: cps/templates/config_edit.html:455
 msgid "Space-separated list of OAuth scopes"
@@ -3989,7 +4005,7 @@ msgstr "Список областей OAuth, разделённых пробел
 
 #: cps/templates/config_edit.html:460
 msgid "OAuth Redirect Host"
-msgstr ""
+msgstr "Хост перенаправления OAuth"
 
 #: cps/templates/config_edit.html:463
 msgid ""
@@ -3997,41 +4013,41 @@ msgid ""
 "URI\" errors. Include protocol (https://). Leave empty to use automatic "
 "detection."
 msgstr ""
+"Задайте постоянное имя хоста для OAuth-перенаправлений, чтобы избежать "
+"ошибок «invalid redirect URI». Укажите протокол (https://). Оставьте "
+"пустым для автоматического определения."
 
 #: cps/templates/config_edit.html:465
 msgid ""
 "Required if: accessing via multiple hostnames, behind reverse proxy, or "
 "getting \"invalid redirect URI\" errors."
 msgstr ""
+"Требуется, если сервер доступен по нескольким именам хоста, работает за "
+"обратным прокси или возникают ошибки «invalid redirect URI»."
 
 #: cps/templates/config_edit.html:470
-#, fuzzy
 msgid "OAuth Client Id"
-msgstr "ID клиента OAuth %(provider)s"
+msgstr "Идентификатор клиента OAuth"
 
 #: cps/templates/config_edit.html:474
-#, fuzzy
 msgid "OAuth Client Secret"
-msgstr "Секрет клиента OAuth %(provider)s"
+msgstr "Секрет клиента OAuth"
 
 #: cps/templates/config_edit.html:479
-#, fuzzy
 msgid "Field Mapping Configuration"
-msgstr "Конфигурация просмотра"
+msgstr "Настройка сопоставления полей"
 
 #: cps/templates/config_edit.html:481
-#, fuzzy
 msgid "Username Field"
-msgstr "Имя пользователя"
+msgstr "Поле имени пользователя"
 
 #: cps/templates/config_edit.html:483
 msgid "JWT field to extract username from"
 msgstr "Поле JWT для извлечения имени пользователя"
 
 #: cps/templates/config_edit.html:486
-#, fuzzy
 msgid "Email Field"
-msgstr "Почтовый сервис"
+msgstr "Поле электронной почты"
 
 #: cps/templates/config_edit.html:488
 msgid "JWT field to extract email from"
@@ -4047,6 +4063,10 @@ msgid ""
 "group-based admin management, or use the global setting in Security Settings "
 "for more control."
 msgstr ""
+"Имя группы OAuth, предоставляющей права администратора. Оставьте пустым, "
+"чтобы отключить управление правами администратора через группы, либо "
+"используйте глобальную настройку в параметрах безопасности для более "
+"гибкого управления."
 
 #: cps/templates/config_edit.html:496
 msgid "Login Button Text"
@@ -4084,28 +4104,29 @@ msgid "Path to Kepubify E-Book Converter"
 msgstr "Путь к конвертеру электронных книг Kepubify"
 
 #: cps/templates/config_edit.html:540
-#, fuzzy
 msgid "Location of Unrar binary"
 msgstr "Расположение исполняемого файла Unrar"
 
 #: cps/templates/config_edit.html:551
-#, fuzzy
 msgid "Security Settings"
 msgstr "Настройки безопасности"
 
 #: cps/templates/config_edit.html:554
 msgid "Disable Standard Login (Username/Password)"
-msgstr ""
+msgstr "Отключить стандартный вход (имя пользователя/пароль)"
 
 #: cps/templates/config_edit.html:555
 msgid ""
 "Hides the standard login form. Users must log in via OAuth or LDAP. Ensure "
 "you have a working alternative login method before enabling."
 msgstr ""
+"Скрывает стандартную форму входа. Пользователи должны входить через OAuth"
+" или LDAP. Перед включением убедитесь, что альтернативный способ входа "
+"работает."
 
 #: cps/templates/config_edit.html:559
 msgid "Enable OAuth Group-Based Admin Role Management"
-msgstr ""
+msgstr "Включить управление ролью администратора на основе групп OAuth"
 
 #: cps/templates/config_edit.html:560
 msgid ""
@@ -4114,6 +4135,10 @@ msgid ""
 "user management panel, preventing OAuth logins from overriding local role "
 "assignments."
 msgstr ""
+"При включении права администратора автоматически предоставляются или "
+"отзываются в зависимости от членства в группах OAuth. Отключите эту "
+"настройку, чтобы управлять ролями вручную в панели управления "
+"пользователями и не позволять входу через OAuth изменять локальные роли."
 
 #: cps/templates/config_edit.html:564
 msgid "Limit failed login attempts"
@@ -4132,9 +4157,8 @@ msgid "Check if file extensions matches file content on upload"
 msgstr "Проверять соответствие расширений файлов их содержимому при загрузке"
 
 #: cps/templates/config_edit.html:581
-#, fuzzy
 msgid "Session protection"
-msgstr "Защита сессии"
+msgstr "Защита сеанса"
 
 #: cps/templates/config_edit.html:583
 msgid "Basic"
@@ -4145,7 +4169,6 @@ msgid "Strong"
 msgstr "Строгая"
 
 #: cps/templates/config_edit.html:589
-#, fuzzy
 msgid "User Password policy"
 msgstr "Политика паролей пользователей"
 
@@ -4180,11 +4203,11 @@ msgstr "Конфигурация просмотра"
 
 #: cps/templates/config_view_edit.html:41
 msgid "The title displayed in the browser tab and navbar."
-msgstr ""
+msgstr "Заголовок, отображаемый во вкладке браузера и панели навигации."
 
 #: cps/templates/config_view_edit.html:47
 msgid "Number of books to display per page in list views (1-200)."
-msgstr ""
+msgstr "Количество книг, отображаемых на одной странице в списках (1–200)."
 
 #: cps/templates/config_view_edit.html:51
 msgid "No. of Random Books to Display"
@@ -4192,7 +4215,7 @@ msgstr "Количество случайных книг для отображе
 
 #: cps/templates/config_view_edit.html:53
 msgid "Number of random books shown on the home page (1-30)."
-msgstr ""
+msgstr "Количество случайных книг, отображаемых на главной странице (1–30)."
 
 #: cps/templates/config_view_edit.html:57
 msgid "No. of Authors to Display Before Hiding (0=Disable Hiding)"
@@ -4204,11 +4227,12 @@ msgid ""
 "Maximum number of authors to show in book details before truncating. Set to "
 "0 to disable."
 msgstr ""
+"Максимальное количество авторов, отображаемых в сведениях о книге до "
+"сокращения списка. Укажите 0, чтобы отключить ограничение."
 
 #: cps/templates/config_view_edit.html:63
-#, fuzzy
 msgid "Default Theme"
-msgstr "По умолчанию"
+msgstr "Тема по умолчанию"
 
 #: cps/templates/config_view_edit.html:65
 msgid "caliBlur! Dark Theme"
@@ -4219,6 +4243,8 @@ msgid ""
 "Default theme for new users and anonymous browsing. Users can select their "
 "own preferred theme in their profile."
 msgstr ""
+"Тема по умолчанию для новых пользователей и анонимного просмотра. "
+"Пользователи могут выбрать собственную тему в профиле."
 
 #: cps/templates/config_view_edit.html:71
 msgid "Regular Expression for Ignoring Columns"
@@ -4227,15 +4253,18 @@ msgstr "Регулярное выражение для игнорировани�
 #: cps/templates/config_view_edit.html:73
 msgid "Regex pattern to hide custom columns from being displayed in the UI."
 msgstr ""
+"Шаблон регулярного выражения для скрытия пользовательских столбцов в "
+"интерфейсе."
 
 #: cps/templates/config_view_edit.html:77
 msgid "Link Read/Unread Status to Calibre Column"
 msgstr "Привязать статус прочитано/не прочитано к столбцу Calibre"
 
 #: cps/templates/config_view_edit.html:84
-#, fuzzy
 msgid "Sync read/unread status with a Calibre boolean custom column."
-msgstr "Привязать статус прочитано/не прочитано к столбцу Calibre"
+msgstr ""
+"Синхронизировать статус прочитано/не прочитано с логическим "
+"пользовательским столбцом Calibre."
 
 #: cps/templates/config_view_edit.html:88
 msgid "View Restrictions based on Calibre column"
@@ -4245,6 +4274,8 @@ msgstr "Ограничения просмотра на основе столбц
 msgid ""
 "Restrict book visibility based on values in a Calibre text custom column."
 msgstr ""
+"Ограничивать видимость книг на основе значений текстового "
+"пользовательского столбца Calibre."
 
 #: cps/templates/config_view_edit.html:99
 msgid "Regular Expression for Title Sorting"
@@ -4255,6 +4286,8 @@ msgid ""
 "Regex to strip prefixes from titles for proper sorting (e.g., \"The\", "
 "\"A\", \"An\")."
 msgstr ""
+"Регулярное выражение для удаления префиксов из названий при сортировке "
+"(например, «The», «A», «An»)."
 
 #: cps/templates/config_view_edit.html:107
 msgid "Default Settings for New Users"
@@ -4263,11 +4296,12 @@ msgstr "Настройки по умолчанию для новых польз�
 #: cps/templates/config_view_edit.html:108
 msgid "These settings will be applied to all newly created user accounts."
 msgstr ""
+"Эти настройки будут применяться ко всем вновь созданным учётным записям "
+"пользователей."
 
 #: cps/templates/config_view_edit.html:110
-#, fuzzy
 msgid "Permissions"
-msgstr "Версия"
+msgstr "Права доступа"
 
 #: cps/templates/config_view_edit.html:114 cps/templates/user_edit.html:405
 msgid "Admin User"
@@ -4302,29 +4336,24 @@ msgid "Allow Editing Public Shelves"
 msgstr "Разрешить редактирование публичных полок"
 
 #: cps/templates/config_view_edit.html:155
-#, fuzzy
 msgid "Language & Display"
-msgstr "Одностраничный режим"
+msgstr "Язык и отображение"
 
 #: cps/templates/config_view_edit.html:157
-#, fuzzy
 msgid "Default Language"
 msgstr "Язык по умолчанию"
 
 #: cps/templates/config_view_edit.html:163
-#, fuzzy
 msgid "Default interface language for new users."
-msgstr "Настройки по умолчанию для новых пользователей"
+msgstr "Язык интерфейса по умолчанию для новых пользователей."
 
 #: cps/templates/config_view_edit.html:167
-#, fuzzy
 msgid "Default Visible Language of Books"
-msgstr "Видимый язык книг по умолчанию"
+msgstr "Язык книг, отображаемый по умолчанию"
 
 #: cps/templates/config_view_edit.html:174
-#, fuzzy
 msgid "Default book language filter for new users."
-msgstr "Видимости по умолчанию для новых пользователей"
+msgstr "Фильтр языка книг по умолчанию для новых пользователей."
 
 #: cps/templates/config_view_edit.html:180
 msgid "Default Visibilities for New Users"
@@ -4333,6 +4362,8 @@ msgstr "Видимости по умолчанию для новых польз�
 #: cps/templates/config_view_edit.html:181
 msgid "Choose which sidebar sections are visible by default for new users."
 msgstr ""
+"Выберите разделы боковой панели, которые будут отображаться по умолчанию "
+"для новых пользователей."
 
 #: cps/templates/config_view_edit.html:194 cps/templates/user_edit.html:365
 #: cps/templates/user_table.html:155
@@ -4349,13 +4380,11 @@ msgstr "Добавить разрешенные/запрещенные знач�
 
 #: cps/templates/cwa_convert_library.html:10
 #: cps/templates/cwa_epub_fixer.html:34
-#, fuzzy
 msgid "Run Archive"
-msgstr "Запустить архив"
+msgstr "Запустить архивирование"
 
 #: cps/templates/cwa_convert_library.html:11
 #: cps/templates/cwa_epub_fixer.html:35 cps/templates/cwa_read_log.html:9
-#, fuzzy
 msgid "Download Log"
 msgstr "Скачать журнал"
 
@@ -4403,9 +4432,8 @@ msgid "Select a book first"
 msgstr "Сначала выберите книгу"
 
 #: cps/templates/cwa_epub_fixer.html:174
-#, fuzzy
 msgid "EPUB Fixer started for selected book"
-msgstr "Редактировать выбранные книги"
+msgstr "EPUB Fixer запущен для выбранной книги"
 
 #: cps/templates/cwa_epub_fixer.html:179
 msgid "Error starting EPUB Fixer"
@@ -4452,12 +4480,10 @@ msgstr ""
 "время поддерживает только файлы форматов EPUB или AZW3."
 
 #: cps/templates/cwa_settings.html:167
-#, fuzzy
 msgid "Enable CWA Kindle EPUB Fixer"
-msgstr "Сервис исправления EPUB для Send-to-Kindle CWA"
+msgstr "Включить исправление EPUB для Kindle"
 
 #: cps/templates/cwa_settings.html:169
-#, fuzzy
 msgid ""
 "When active, the encoding among other attributes of all EPUB files processed "
 "by CWA will be checked and fixed to ensure maximum \n"
@@ -4467,8 +4493,11 @@ msgid ""
 "        file rejections or formatting problems."
 msgstr ""
 "Когда функция активна, кодировка и другие атрибуты всех EPUB-файлов, "
-"обработанных CWA, будут проверяться и исправляться для обеспечения "
-"максимальной совместимости с сервисом Send-to-Kindle от Amazon."
+"обрабатываемых CWA, будут проверяться и исправляться для максимальной\n"
+"        совместимости с сервисом Amazon Send-to-Kindle. Это особенно "
+"полезно тем, кто часто отправляет EPUB-файлы на устройства Kindle и "
+"сталкивался с\n"
+"        отклонением файлов или проблемами форматирования."
 
 #: cps/templates/cwa_settings.html:174
 msgid ""
@@ -4476,6 +4505,9 @@ msgid ""
 "\">kindle-epub-fix.netlify.app</a> tool made by <a href=\"https://github.com/"
 "innocenat\">innocenat</a>."
 msgstr ""
+"Этот инструмент адаптирован из инструмента <a href=\"https://kindle-epub-"
+"fix.netlify.app/\">kindle-epub-fix.netlify.app</a>, созданного <a "
+"href=\"https://github.com/innocenat\">innocenat</a>."
 
 #: cps/templates/cwa_settings.html:181
 msgid "Enable KOReader Sync (CWA Plugin)"
@@ -4487,6 +4519,9 @@ msgid ""
 "compatible checksums in metadata.db for progress syncing. Requires the "
 "KOReader plugin on your device."
 msgstr ""
+"При включении CWA предоставляет конечные точки /kosync и сохраняет "
+"совместимые с KOReader контрольные суммы в metadata.db для синхронизации "
+"прогресса. Требуется плагин KOReader на вашем устройстве."
 
 #: cps/templates/cwa_settings.html:185
 msgid ""
@@ -4494,6 +4529,10 @@ msgid ""
 "temporarily lock metadata.db. To stop a running backfill, restart the "
 "container after disabling."
 msgstr ""
+"Примечание: при включении запускается служба заполнения контрольных сумм "
+"при старте, которая может временно блокировать metadata.db. Чтобы "
+"остановить выполняющееся заполнение, после отключения перезапустите "
+"контейнер."
 
 #: cps/templates/cwa_settings.html:192
 msgid "Enable Aggressive EPUB Fixer Mode (riskier)"
@@ -4504,17 +4543,22 @@ msgid ""
 "Aggressive mode applies more invasive fixes and will attempt lower-"
 "confidence encoding conversions. Safe mode is recommended for most libraries."
 msgstr ""
+"Агрессивный режим применяет более глубокое исправление и пытается "
+"выполнять преобразование кодировок с меньшей уверенностью. Для "
+"большинства библиотек рекомендуется безопасный режим."
 
 #: cps/templates/cwa_settings.html:202
-#, fuzzy
 msgid "Enable Archived Book Cleanup"
-msgstr "Архивированные книги"
+msgstr "Включить очистку архивных книг"
 
 #: cps/templates/cwa_settings.html:204
 msgid ""
 "Removes stale archived book references in app.db when the book no longer "
 "exists in the Calibre library. Helps keep archived counts accurate."
 msgstr ""
+"Удаляет устаревшие ссылки на архивные книги из app.db, если книги больше "
+"нет в библиотеке Calibre. Помогает поддерживать корректное количество "
+"архивных книг."
 
 #: cps/templates/cwa_settings.html:208
 msgid "Cleanup Schedule:"
@@ -4522,7 +4566,7 @@ msgstr "Расписание очистки:"
 
 #: cps/templates/cwa_settings.html:213 cps/templates/cwa_settings.html:582
 msgid "Frequent Intervals"
-msgstr ""
+msgstr "Частые интервалы"
 
 #: cps/templates/cwa_settings.html:214 cps/templates/cwa_settings.html:583
 msgid "Every 15 Minutes"
@@ -4632,10 +4676,15 @@ msgid ""
 "configured metadata provider hierarchy. This helps improve the quality of "
 "book information, especially for books with poor or missing metadata."
 msgstr ""
+"При включении CWA автоматически пытается получать и применять метаданные "
+"(название, автор, описание, обложку и т. д.) для новых импортированных "
+"книг, используя настроенную иерархию поставщиков метаданных. Это помогает"
+" улучшить качество информации о книгах, особенно если метаданные "
+"отсутствуют или неполны."
 
 #: cps/templates/cwa_settings.html:312
 msgid "Enable Smart Metadata Application"
-msgstr ""
+msgstr "Включить интеллектуальное применение метаданных"
 
 #: cps/templates/cwa_settings.html:314
 msgid ""
@@ -4644,11 +4693,15 @@ msgid ""
 "When disabled, fetched metadata will replace existing data as-is from the "
 "preferred provider."
 msgstr ""
+"При включении полученные метаданные будут заменять существующие только "
+"при наличии признаков более высокого качества (например, более подробного"
+" описания или обложки с более высоким разрешением). При отключении "
+"полученные метаданные безусловно заменяют существующие данными выбранного"
+" поставщика."
 
 #: cps/templates/cwa_settings.html:319
-#, fuzzy
 msgid "Metadata Fields to Update"
-msgstr "Метаданные успешно обновлены"
+msgstr "Поля метаданных для обновления"
 
 #: cps/templates/cwa_settings.html:321
 msgid ""
@@ -4673,7 +4726,6 @@ msgid "Identifiers (ISBN, etc.)"
 msgstr "Идентификаторы (ISBN, и т.д.)"
 
 #: cps/templates/cwa_settings.html:390 cps/templates/cwa_settings.html:392
-#, fuzzy
 msgid "Cover Image"
 msgstr "Обложка"
 
@@ -4689,6 +4741,10 @@ msgid ""
 "Smart mode will additionally apply quality criteria to selected fields, "
 "while Direct mode will replace all selected fields with provider data."
 msgstr ""
+"Эти параметры полей применяются как в интеллектуальном, так и в прямом "
+"режиме замены. В интеллектуальном режиме дополнительно применяются "
+"критерии качества к выбранным полям, а в прямом режиме все выбранные поля"
+" заменяются данными поставщика."
 
 #: cps/templates/cwa_settings.html:403
 msgid "Cover File Max Size (MB):"
@@ -4703,6 +4759,9 @@ msgid ""
 "Limits the maximum size of cover images downloaded from metadata providers "
 "or URLs to prevent slow or stalled saves."
 msgstr ""
+"Ограничивает максимальный размер изображений обложек, загружаемых от "
+"поставщиков метаданных или по URL, чтобы предотвратить медленное или "
+"зависающее сохранение."
 
 #: cps/templates/cwa_settings.html:428
 msgid "Ingest Processing Timeout"
@@ -4728,7 +4787,7 @@ msgstr "Диапазон: 5-120 минут (по умолчанию: 15)"
 
 #: cps/templates/cwa_settings.html:448
 msgid "Stale temp cleanup"
-msgstr ""
+msgstr "Очистка устаревших временных файлов"
 
 #: cps/templates/cwa_settings.html:449
 msgid ""
@@ -4736,29 +4795,29 @@ msgid ""
 "after a set age. Setting either value to 0 disables cleanup. Changes apply "
 "on the next cleanup cycle."
 msgstr ""
+"Неиспользуемые временные файлы загрузки (.uploading, .part и т. п.) можно"
+" удалять после указанного срока. Значение 0 отключает очистку. Изменения "
+"вступают в силу при следующем цикле очистки."
 
 #: cps/templates/cwa_settings.html:454
-#, fuzzy
 msgid "Stale temp age (minutes):"
-msgstr "Тайм-аут (минуты):"
+msgstr "Возраст временных файлов (минуты):"
 
 #: cps/templates/cwa_settings.html:467
-#, fuzzy
 msgid "Range: 0-10080 minutes (default: 120)"
-msgstr "Диапазон: 5-120 минут (по умолчанию: 15)"
+msgstr "Диапазон: 0–10080 минут (по умолчанию: 120)"
 
 #: cps/templates/cwa_settings.html:471
 msgid "Stale temp cleanup interval (seconds):"
-msgstr ""
+msgstr "Интервал очистки устаревших временных файлов (секунды):"
 
 #: cps/templates/cwa_settings.html:484
-#, fuzzy
 msgid "Range: 0-86400 seconds (default: 600)"
-msgstr "Диапазон: 5-120 минут (по умолчанию: 15)"
+msgstr "Диапазон: 0–86400 секунд (по умолчанию: 600)"
 
 #: cps/templates/cwa_settings.html:490
 msgid "Auto-Send Delay for New Books"
-msgstr ""
+msgstr "Задержка автоматической отправки новых книг"
 
 #: cps/templates/cwa_settings.html:492
 msgid ""
@@ -4767,20 +4826,22 @@ msgid ""
 "complete before sending. Only applies to users who have enabled auto-send in "
 "their profile."
 msgstr ""
+"Задержка (в минутах) перед автоматической отправкой новых импортированных"
+" книг на устройства для чтения. Даёт время на получение метаданных и "
+"завершение другой обработки перед отправкой. Применяется только к "
+"пользователям, включившим автоматическую отправку в профиле."
 
 #: cps/templates/cwa_settings.html:494
-#, fuzzy
 msgid "Delay (minutes):"
-msgstr "Тайм-аут (минуты):"
+msgstr "Задержка (минуты):"
 
 #: cps/templates/cwa_settings.html:506
-#, fuzzy
 msgid "Range: 1-60 minutes (default: 5)"
-msgstr "Диапазон: 5-120 минут (по умолчанию: 15)"
+msgstr "Диапазон: 1–60 минут (по умолчанию: 5)"
 
 #: cps/templates/cwa_settings.html:511
 msgid "Auto Metadata Fetch Provider Hierarchy"
-msgstr ""
+msgstr "Иерархия поставщиков автоматического получения метаданных"
 
 #: cps/templates/cwa_settings.html:513
 msgid ""
@@ -4788,23 +4849,26 @@ msgid ""
 "automatically fetching metadata for new books. Drag and drop to reorder "
 "providers. Only enabled providers will be used."
 msgstr ""
+"Настройте порядок, в котором поставщики метаданных используются при "
+"автоматическом получении данных для новых книг. Перетаскивайте "
+"поставщиков для изменения порядка. Используются только включённые "
+"поставщики."
 
 #: cps/templates/cwa_settings.html:526
 msgid "Providers are tried in order from top to bottom. Drag to reorder."
-msgstr ""
+msgstr "Поставщики проверяются сверху вниз. Перетащите их для изменения порядка."
 
 #: cps/templates/cwa_settings.html:535
 msgid "Enabled Metadata Providers"
-msgstr ""
+msgstr "Включённые поставщики метаданных"
 
 #: cps/templates/cwa_settings.html:537
 msgid "Unchecked providers are disabled globally."
-msgstr ""
+msgstr "Неотмеченные поставщики отключены глобально."
 
 #: cps/templates/cwa_settings.html:550
-#, fuzzy
 msgid "Hardcover Auto-Fetch Settings"
-msgstr "Токен API Hardcover"
+msgstr "Настройки автозагрузки Hardcover"
 
 #: cps/templates/cwa_settings.html:552
 msgid ""
@@ -4812,11 +4876,13 @@ msgid ""
 "Hardcover IDs enable reading progress sync and annotation sync with "
 "Hardcover.app when using compatible eReaders."
 msgstr ""
+"Автоматически получать и назначать книгам в библиотеке ID Hardcover. ID "
+"Hardcover позволяют синхронизировать прогресс чтения и аннотации с "
+"Hardcover.app при использовании совместимых устройств для чтения."
 
 #: cps/templates/cwa_settings.html:557
-#, fuzzy
 msgid "Hardcover Token Required"
-msgstr "Токен API Hardcover"
+msgstr "Требуется токен Hardcover"
 
 #: cps/templates/cwa_settings.html:558
 msgid ""
@@ -4824,11 +4890,14 @@ msgid ""
 "docker-compose environment variables or configure a global token in Basic "
 "Configuration. Without a valid token, this feature will remain disabled."
 msgstr ""
+"Для включения автоматического получения ID Hardcover необходимо указать "
+"действительный HARDCOVER_TOKEN в переменных окружения docker-compose или "
+"настроить глобальный токен в основной конфигурации. Без действительного "
+"токена функция останется отключённой."
 
 #: cps/templates/cwa_settings.html:569
-#, fuzzy
 msgid "Enable Hardcover Auto-Fetch"
-msgstr "Включить синхронизацию с Hardcover"
+msgstr "Включить автозагрузку Hardcover"
 
 #: cps/templates/cwa_settings.html:571
 msgid ""
@@ -4836,23 +4905,25 @@ msgid ""
 "confidence matches are applied automatically; low-confidence matches are "
 "queued for manual review."
 msgstr ""
+"Автоматически искать в Hardcover книги без ID Hardcover. Совпадения с "
+"высокой уверенностью применяются автоматически, а менее уверенные "
+"помещаются в очередь для ручной проверки."
 
 #: cps/templates/cwa_settings.html:576
 msgid "Run Schedule:"
-msgstr ""
+msgstr "Расписание запуска:"
 
 #: cps/templates/cwa_settings.html:597
 msgid "How often to automatically run the Hardcover ID fetch task"
-msgstr ""
+msgstr "Как часто автоматически запускать задачу получения ID Hardcover"
 
 #: cps/templates/cwa_settings.html:677
 msgid "Minimum Confidence Threshold:"
-msgstr ""
+msgstr "Минимальный порог уверенности:"
 
 #: cps/templates/cwa_settings.html:687
-#, fuzzy
 msgid "Range: 0.50-1.00 (default: 0.85)"
-msgstr "Диапазон: 5-120 минут (по умолчанию: 15)"
+msgstr "Диапазон: 0,50–1,00 (по умолчанию: 0,85)"
 
 #: cps/templates/cwa_settings.html:689
 msgid ""
@@ -4860,36 +4931,43 @@ msgid ""
 "applied. Lower scores are queued for manual review. Higher values = fewer "
 "auto-matches but higher accuracy."
 msgstr ""
+"Совпадения с оценкой уверенности выше этого порога применяются "
+"автоматически. Менее уверенные совпадения помещаются на ручную проверку. "
+"Более высокое значение = меньше автоматических совпадений, но выше "
+"точность."
 
 #: cps/templates/cwa_settings.html:695
 msgid "Batch Size:"
-msgstr ""
+msgstr "Размер пакета:"
 
 #: cps/templates/cwa_settings.html:705
-#, fuzzy
 msgid "Range: 10-200 books per run (default: 50)"
-msgstr "Диапазон: 5-120 минут (по умолчанию: 15)"
+msgstr "Диапазон: 10–200 книг за запуск (по умолчанию: 50)"
 
 #: cps/templates/cwa_settings.html:707
 msgid ""
 "Number of books to process in each scheduled run. Smaller batches reduce API "
 "load; larger batches process your library faster."
 msgstr ""
+"Количество книг, обрабатываемых за один запланированный запуск. Небольшие"
+" пакеты снижают нагрузку на API, большие ускоряют обработку библиотеки."
 
 #: cps/templates/cwa_settings.html:713
 msgid "Rate Limit Delay (seconds):"
-msgstr ""
+msgstr "Задержка ограничения частоты (секунды):"
 
 #: cps/templates/cwa_settings.html:723
-#, fuzzy
 msgid "Range: 0-60 seconds (default: 5.0)"
-msgstr "Диапазон: 5-120 минут (по умолчанию: 15)"
+msgstr "Диапазон: 0–60 секунд (по умолчанию: 5,0)"
 
 #: cps/templates/cwa_settings.html:725
 msgid ""
 "Delay between API requests to Hardcover. Prevents rate limiting and protects "
 "your API key. Uses exponential backoff on errors."
 msgstr ""
+"Задержка между запросами к API Hardcover. Предотвращает ограничение "
+"частоты запросов и защищает ваш API-ключ. При ошибках используется "
+"экспоненциальная задержка."
 
 #: cps/templates/cwa_settings.html:731
 msgid ""
@@ -4897,11 +4975,14 @@ msgid ""
 "at any time. Check the CWA Stats page to see progress and review queued "
 "matches that need manual approval."
 msgstr ""
+"Вы можете вручную запустить задачу автоматического получения ID Hardcover"
+" в панели администратора в любое время. Откройте страницу статистики CWA,"
+" чтобы увидеть прогресс и проверить совпадения, ожидающие ручного "
+"подтверждения."
 
 #: cps/templates/cwa_settings.html:738
-#, fuzzy
 msgid "Web UI Settings"
-msgstr "Настройки CWA"
+msgstr "Настройки веб-интерфейса"
 
 #: cps/templates/cwa_settings.html:745
 msgid "Enable CWA Update Notifications"
@@ -4930,15 +5011,17 @@ msgstr ""
 "для выбранного языка неполные."
 
 #: cps/templates/cwa_settings.html:765
-#, fuzzy
 msgid "Sync Magic Shelves to Kobo"
-msgstr "Синхронизировать выбранные полки с Kobo"
+msgstr "Синхронизировать волшебные полки с Kobo"
 
 #: cps/templates/cwa_settings.html:767
 msgid ""
 "When active, your Magic Shelves will be synced to your Kobo device as "
 "collections. Note: You must also enable Kobo Sync in Basic Configuration."
 msgstr ""
+"При включении ваши «Волшебные полки» будут синхронизироваться с "
+"устройством Kobo как коллекции. Примечание: также необходимо включить "
+"Kobo Sync в основной конфигурации."
 
 #: cps/templates/cwa_settings.html:775
 msgid "Enable Blurred Backgrounds on Mobile (&lt;768px)"
@@ -4953,9 +5036,8 @@ msgstr ""
 "маленьких экранах. Отключите, если заметите задержку прокрутки или анимации."
 
 #: cps/templates/cwa_settings.html:782
-#, fuzzy
 msgid "Automatic Backup Settings"
-msgstr "Настройки OAuth"
+msgstr "Настройки автоматического резервного копирования"
 
 #: cps/templates/cwa_settings.html:789
 msgid "Enable CWA Import Auto-Backup"
@@ -4971,7 +5053,7 @@ msgstr ""
 
 #: cps/templates/cwa_settings.html:799
 msgid "Enable CWA Conversion Auto-Backup"
-msgstr "Включить автоматическое резервное копирование конверсий CWA"
+msgstr "Включить автоматическое резервное копирование конвертаций CWA"
 
 #: cps/templates/cwa_settings.html:801
 msgid ""
@@ -5017,7 +5099,7 @@ msgstr ""
 
 #: cps/templates/cwa_settings.html:828
 msgid "CWA Auto-Conversion Target Format - EPUB by Default"
-msgstr "Целевой формат автоматической конверсии CWA — по умолчанию EPUB"
+msgstr "Целевой формат автоматической конвертации CWA — по умолчанию EPUB"
 
 #: cps/templates/cwa_settings.html:831
 msgid ""
@@ -5025,32 +5107,27 @@ msgid ""
 "automatically converted to the format chosen here (except those formats "
 "selected in the ignore list below)"
 msgstr ""
-"Когда функция автоматической конверсии активна, все импортированные книги "
-"будут автоматически конвертированы в выбранный здесь формат (за исключением "
-"форматов, указанных в списке игнорируемых ниже)."
+"Когда функция автоматической конвертации активна, все импортированные "
+"книги будут автоматически конвертированы в выбранный здесь формат (за "
+"исключением форматов, указанных в списке игнорируемых ниже)."
 
 #: cps/templates/cwa_settings.html:833
-#, fuzzy
 msgid "Choose a target format:"
-msgstr "Конвертировать формат книги:"
+msgstr "Выберите целевой формат:"
 
 #: cps/templates/cwa_settings.html:845
-#, fuzzy
 msgid ""
 "Note: CWA's Metadata Enforcement service can currently only support file in "
 "either EPUB and AZW3 format. Files in other formats will simply be ignored "
 "by the service"
 msgstr ""
-"ПРИМЕЧАНИЕ: Сервис проверки метаданных CWA в настоящее время поддерживает "
-"только файлы форматов EPUB и AZW3. Файлы в других форматах будут просто "
+"ПРИМЕЧАНИЕ: Сервис проверки метаданных CWA в настоящее время поддерживает"
+" только файлы форматов EPUB и AZW3. Файлы в других форматах будут просто "
 "игнорироваться сервисом."
 
 #: cps/templates/cwa_settings.html:851
 msgid "CWA Auto-Convert - Ignored Formats"
-msgstr ""
-"Форматы, выбранные здесь, будут игнорироваться функцией автоматической "
-"крнвертации CWA при её активации, то есть они будут импортированы без "
-"изменений."
+msgstr "Автоматическая конвертация CWA — игнорируемые форматы"
 
 #: cps/templates/cwa_settings.html:853
 msgid ""
@@ -5058,16 +5135,11 @@ msgid ""
 "when it's active, meaning they will be imported as is."
 msgstr ""
 "Форматы, выбранные здесь, будут игнорироваться функцией автоматической "
-"конверсии CWA при её активации, то есть они будут импортированы без "
-"изменений."
+"конвертации CWA, то есть их исходные файлы останутся без изменений."
 
 #: cps/templates/cwa_settings.html:878
-#, fuzzy
 msgid "CWA Auto-Convert - Retained Formats"
-msgstr ""
-"Форматы, выбранные здесь, будут игнорироваться функцией автоматической "
-"конверсии CWA при её активации, то есть они будут импортированы без "
-"изменений."
+msgstr "Автоматическая конвертация CWA — сохраняемые форматы"
 
 #: cps/templates/cwa_settings.html:880
 msgid ""
@@ -5076,10 +5148,14 @@ msgid ""
 "the \"CWA Auto-Ingest - Ignored Formats\" list, it will not be imported. "
 "Note that the target format is always retained."
 msgstr ""
+"Выбранные здесь форматы всегда будут добавляться в библиотеку, даже после"
+" их преобразования в целевой формат. Однако если формат указан в списке "
+"«CWA Auto-Ingest — игнорируемые форматы», он не будет импортирован. "
+"Целевой формат сохраняется всегда."
 
 #: cps/templates/cwa_settings.html:907
 msgid "CWA Auto-Ingest Automerge"
-msgstr "Автослияние автоматического импорта CWA"
+msgstr "Автоматическая обработка дубликатов при импорте CWA"
 
 #: cps/templates/cwa_settings.html:910
 msgid "Calibre can detect Duplicate Book Titles on Import and depending on the"
@@ -5101,7 +5177,7 @@ msgstr ""
 
 #: cps/templates/cwa_settings.html:929
 msgid "Discards duplicate import, keeps library copy"
-msgstr "Отбрасывает дублирующий импорт, сохраняет копию в библиотеке"
+msgstr "Оставляет копию в библиотеке, новый файл не добавляет"
 
 #: cps/templates/cwa_settings.html:933
 msgid "Overwrites library copy with newly imported file"
@@ -5109,7 +5185,7 @@ msgstr "Перезаписывает копию в библиотеке новы
 
 #: cps/templates/cwa_settings.html:937
 msgid "Creates a duplicate record, keeping both copies"
-msgstr "Создает дубликат записи, сохраняя обе копии"
+msgstr "Создаёт дубликат записи, сохраняя обе копии"
 
 #: cps/templates/cwa_settings.html:943
 msgid "CWA Auto-Ingest - Ignored Formats"
@@ -5126,107 +5202,117 @@ msgstr ""
 "CWA во время процесса импорта"
 
 #: cps/templates/cwa_settings.html:970
-#, fuzzy
 msgid "CWA Duplicate Detection System"
-msgstr "Менеджер дубликатов CWA"
+msgstr "Система поиска дубликатов CWA"
 
 #: cps/templates/cwa_settings.html:973
 msgid ""
 "Enable or disable the duplicate detection system. When disabled, duplicate "
 "scanning will not run and no notifications will be shown."
 msgstr ""
+"Включить или отключить систему обнаружения дубликатов. При отключении "
+"сканирование дубликатов выполняться не будет и уведомления показываться "
+"не будут."
 
 #: cps/templates/cwa_settings.html:978
-#, fuzzy
 msgid "Enable Duplicate Detection"
-msgstr "Включить публичную регистрацию"
+msgstr "Включить поиск дубликатов"
 
 #: cps/templates/cwa_settings.html:982
 msgid "When enabled, CWA will scan for duplicate books after each import"
 msgstr ""
+"При включении CWA будет проверять наличие дубликатов книг после каждого "
+"импорта"
 
 #: cps/templates/cwa_settings.html:990
 msgid "Duplicate Detection Method"
-msgstr ""
+msgstr "Метод обнаружения дубликатов"
 
 #: cps/templates/cwa_settings.html:993
 msgid "Hybrid (SQL prefilter + Python validation)"
-msgstr ""
+msgstr "Гибридный (предварительный фильтр SQL + проверка Python)"
 
 #: cps/templates/cwa_settings.html:996
 msgid "Python only (slowest, most robust)"
-msgstr ""
+msgstr "Только Python (самый медленный, наиболее надёжный)"
 
 #: cps/templates/cwa_settings.html:999
 msgid "Legacy SQL only (experimental)"
-msgstr ""
+msgstr "Только устаревший SQL (экспериментально)"
 
 #: cps/templates/cwa_settings.html:1005
 msgid ""
 "Hybrid mode uses a fast SQL pre-filter to narrow candidates, then applies "
 "the robust Python logic for final results."
 msgstr ""
+"Гибридный режим использует быстрый предварительный фильтр SQL для сужения"
+" списка кандидатов, а затем применяет надёжную логику Python для "
+"получения окончательных результатов."
 
 #: cps/templates/cwa_settings.html:1014
-#, fuzzy
 msgid "Automatic Duplicate Scanning"
-msgstr "Настройки OAuth"
+msgstr "Автоматическое сканирование дубликатов"
 
 #: cps/templates/cwa_settings.html:1017
 msgid ""
 "Configure background duplicate scans. These run automatically without "
 "blocking the UI."
 msgstr ""
+"Настройте фоновые проверки дубликатов. Они выполняются автоматически, не "
+"блокируя интерфейс."
 
 #: cps/templates/cwa_settings.html:1022
 msgid "Enable automatic duplicate scans"
-msgstr ""
+msgstr "Включить автоматическое сканирование дубликатов"
 
 #: cps/templates/cwa_settings.html:1026
 msgid "After import scans"
-msgstr ""
+msgstr "Сканирование после импорта"
 
 #: cps/templates/cwa_settings.html:1029
 msgid "Run after each import (debounced)"
-msgstr ""
+msgstr "Запускать после каждого импорта (с задержкой)"
 
 #: cps/templates/cwa_settings.html:1032
-#, fuzzy
 msgid "Manual only"
-msgstr "Вручную?"
+msgstr "Только вручную"
 
 #: cps/templates/cwa_settings.html:1038
 msgid "After import debounce (seconds)"
-msgstr ""
+msgstr "Задержка сканирования после импорта (секунды)"
 
 #: cps/templates/cwa_settings.html:1046
 msgid ""
 "Wait this many seconds after the last import before starting a background "
 "scan."
 msgstr ""
+"Подождать указанное количество секунд после последнего импорта перед "
+"запуском фонового сканирования."
 
 #: cps/templates/cwa_settings.html:1051
 msgid "Scheduled scans (cron expression)"
-msgstr ""
+msgstr "Запланированные сканирования (выражение cron)"
 
 #: cps/templates/cwa_settings.html:1057
 msgid "Leave blank to disable scheduled scans. Example:"
-msgstr ""
+msgstr "Оставьте пустым, чтобы отключить запланированные сканирования. Пример:"
 
 #: cps/templates/cwa_settings.html:1062
 msgid ""
 "If enabled, after-import scans and cron scans can both run. Use “Manual "
 "only” to disable after-import scans while keeping cron schedules."
 msgstr ""
+"Если включено, сканирование после импорта и сканирование по cron могут "
+"выполняться одновременно. Выберите «Только вручную», чтобы отключить "
+"сканирование после импорта и сохранить расписание cron."
 
 #: cps/templates/cwa_settings.html:1069 cps/templates/duplicates.html:522
 msgid "Next scheduled scan:"
-msgstr ""
+msgstr "Следующее запланированное сканирование:"
 
 #: cps/templates/cwa_settings.html:1076
-#, fuzzy
 msgid "CWA Duplicate Detection Criteria"
-msgstr "Менеджер дубликатов CWA"
+msgstr "Критерии поиска дубликатов CWA"
 
 #: cps/templates/cwa_settings.html:1079
 msgid ""
@@ -5234,49 +5320,53 @@ msgid ""
 "duplicates. Books must match ALL selected criteria to be considered "
 "duplicates."
 msgstr ""
+"Настройте поля метаданных, используемые для определения дубликатов. Книги"
+" должны совпадать по ВСЕМ выбранным критериям, чтобы считаться "
+"дубликатами."
 
 #: cps/templates/cwa_settings.html:1086
 msgid "Consider book titles when detecting duplicates"
-msgstr ""
+msgstr "Учитывать названия книг при обнаружении дубликатов"
 
 #: cps/templates/cwa_settings.html:1092
 msgid "Consider book authors when detecting duplicates"
-msgstr ""
+msgstr "Учитывать авторов книг при обнаружении дубликатов"
 
 #: cps/templates/cwa_settings.html:1098
 msgid "Consider book language when detecting duplicates"
-msgstr ""
+msgstr "Учитывать язык книги при обнаружении дубликатов"
 
 #: cps/templates/cwa_settings.html:1104
 msgid "Consider book series when detecting duplicates"
-msgstr ""
+msgstr "Учитывать серию книг при обнаружении дубликатов"
 
 #: cps/templates/cwa_settings.html:1110
 msgid "Consider book publisher when detecting duplicates"
-msgstr ""
+msgstr "Учитывать издателя книги при обнаружении дубликатов"
 
 #: cps/templates/cwa_settings.html:1115
-#, fuzzy
 msgid "Format"
-msgstr "Конечный формат"
+msgstr "Формат"
 
 #: cps/templates/cwa_settings.html:1116
 msgid "Consider file format when detecting duplicates"
-msgstr ""
+msgstr "Учитывать формат файла при обнаружении дубликатов"
 
 #: cps/templates/cwa_settings.html:1122 cps/templates/cwa_settings.html:1208
 msgid "Note:"
-msgstr ""
+msgstr "Примечание:"
 
 #: cps/templates/cwa_settings.html:1122
 msgid ""
 "At least one criterion must be selected. Title and Author are recommended as "
 "core criteria."
 msgstr ""
+"Необходимо выбрать хотя бы один критерий. В качестве основных "
+"рекомендуется использовать название и автора."
 
 #: cps/templates/cwa_settings.html:1128
 msgid "Duplicate Format Priority Ranking"
-msgstr ""
+msgstr "Приоритет форматов для дубликатов"
 
 #: cps/templates/cwa_settings.html:1131
 msgid ""
@@ -5284,10 +5374,13 @@ msgid ""
 "Format\" auto-resolution strategy. Drag and drop to reorder formats by "
 "priority (higher = better)."
 msgstr ""
+"Настройте предпочтительные форматы файлов при использовании стратегии "
+"автоматического разрешения «Формат наивысшего качества». Перетаскивайте "
+"форматы для изменения приоритета (выше = лучше)."
 
 #: cps/templates/cwa_settings.html:1144
 msgid "Tip:"
-msgstr ""
+msgstr "Совет:"
 
 #: cps/templates/cwa_settings.html:1144
 msgid ""
@@ -5295,21 +5388,25 @@ msgid ""
 "with higher-ranked formats will be kept. Lower priority formats will be "
 "deleted."
 msgstr ""
+"При разрешении дубликатов со стратегией «Формат наивысшего качества» "
+"сохраняются книги с более высоким приоритетом формата. Форматы с более "
+"низким приоритетом удаляются."
 
 #: cps/templates/cwa_settings.html:1152
 msgid "Duplicate Notifications & Auto-Resolution"
-msgstr ""
+msgstr "Уведомления о дубликатах и автоматическое разрешение"
 
 #: cps/templates/cwa_settings.html:1155
 msgid ""
 "Configure how you are notified about duplicate books and optionally enable "
 "automatic resolution."
 msgstr ""
+"Настройте уведомления о дубликатах и при необходимости включите "
+"автоматическое разрешение."
 
 #: cps/templates/cwa_settings.html:1160
-#, fuzzy
 msgid "Enable Duplicate Notifications"
-msgstr "Включить уведомления о обновлениях CWA"
+msgstr "Включить уведомления о дубликатах"
 
 #: cps/templates/cwa_settings.html:1162
 msgid ""
@@ -5317,105 +5414,112 @@ msgid ""
 "users with edit rights will see a badge on the Duplicates sidebar button and "
 "a notification popup when they login."
 msgstr ""
+"Показывать всплывающие уведомления при обнаружении неразрешённых "
+"дубликатов. Администраторы и пользователи с правами редактирования увидят"
+" значок на кнопке «Дубликаты» в боковой панели и всплывающее уведомление "
+"при входе."
 
 #: cps/templates/cwa_settings.html:1166
-#, fuzzy
 msgid "Enable Automatic Duplicate Resolution"
-msgstr "Включить публичную регистрацию"
+msgstr "Включить автоматическое разрешение дубликатов"
 
 #: cps/templates/cwa_settings.html:1169 cps/templates/duplicates.html:593
 msgid "Warning:"
-msgstr ""
+msgstr "Предупреждение:"
 
 #: cps/templates/cwa_settings.html:1169
 msgid ""
 "This will automatically delete books based on the strategy below. Original "
 "files will be backed up to"
 msgstr ""
+"Это автоматически удалит книги в соответствии с указанной ниже "
+"стратегией. Исходные файлы будут сохранены в резервной копии по адресу"
 
 #: cps/templates/cwa_settings.html:1173
 msgid "Auto-Resolution Strategy"
-msgstr ""
+msgstr "Стратегия автоматического разрешения"
 
 #: cps/templates/cwa_settings.html:1176
 msgid "Keep Newest"
-msgstr ""
+msgstr "Оставлять новейшую"
 
 #: cps/templates/cwa_settings.html:1176
 msgid "Delete older copies, keep the most recently added book"
-msgstr ""
+msgstr "Удалить старые копии, оставить недавно добавленную книгу"
 
 #: cps/templates/cwa_settings.html:1179
 msgid "Keep Oldest"
-msgstr ""
+msgstr "Оставлять старейшую"
 
 #: cps/templates/cwa_settings.html:1179
 msgid "Delete newer copies, keep the earliest added"
-msgstr ""
+msgstr "Удалить новые копии, оставить книгу, добавленную раньше остальных"
 
 #: cps/templates/cwa_settings.html:1182
-#, fuzzy
 msgid "Merge Formats"
-msgstr "Исходный формат"
+msgstr "Объединить форматы"
 
 #: cps/templates/cwa_settings.html:1182
 msgid "Merge formats into the newest book, delete the rest"
-msgstr ""
+msgstr "Объединить форматы в новейшей книге, остальные удалить"
 
 #: cps/templates/cwa_settings.html:1185
 msgid "Keep Highest Quality Format"
-msgstr ""
+msgstr "Оставлять формат наивысшего качества"
 
 #: cps/templates/cwa_settings.html:1185
 msgid "Prefer formats based on your Duplicate Format Priority Ranking"
-msgstr ""
+msgstr "Предпочитать форматы в соответствии с приоритетом форматов дубликатов"
 
 #: cps/templates/cwa_settings.html:1188
-#, fuzzy
 msgid "Keep Most Metadata"
-msgstr "Получить метаданные"
+msgstr "Оставить книгу с наиболее полными данными"
 
 #: cps/templates/cwa_settings.html:1188
 msgid "Keep book with most complete information"
-msgstr ""
+msgstr "Оставлять книгу с наиболее полными данными"
 
 #: cps/templates/cwa_settings.html:1191
 msgid "Keep Largest File Size"
-msgstr ""
+msgstr "Оставлять книгу с наибольшим размером файла"
 
 #: cps/templates/cwa_settings.html:1191
 msgid "Keep book with largest total file size"
-msgstr ""
+msgstr "Оставлять книгу с наибольшим общим размером файла"
 
 #: cps/templates/cwa_settings.html:1194
 msgid "Choose which book to keep when duplicates are automatically resolved."
-msgstr ""
+msgstr "Выберите, какую книгу оставлять при автоматическом разрешении дубликатов."
 
 #: cps/templates/cwa_settings.html:1198
-#, fuzzy
 msgid "Rate Limiting"
-msgstr "Рейтинг"
+msgstr "Ограничение частоты запросов"
 
 #: cps/templates/cwa_settings.html:1199
 msgid "Cooldown Period (minutes)"
-msgstr ""
+msgstr "Период ожидания (минуты)"
 
 #: cps/templates/cwa_settings.html:1203
 msgid ""
 "Minimum time between automatic resolutions (0 to disable). Prevents rapid-"
 "fire deletions during batch imports."
 msgstr ""
+"Минимальный интервал между автоматическими разрешениями (0 — отключить). "
+"Предотвращает слишком частое удаление книг во время пакетного импорта."
 
 #: cps/templates/cwa_settings.html:1208
 msgid ""
 "Auto-resolution runs after duplicate scans detect new duplicates. Dismissed "
 "duplicate groups are never auto-resolved."
 msgstr ""
+"Автоматическое разрешение запускается после того, как сканирование "
+"дубликатов обнаружит новые дубликаты. Отклонённые группы дубликатов "
+"никогда не разрешаются автоматически."
 
 #: cps/templates/cwa_stats.html:66 cps/templates/cwa_stats_system.html:58
 #, python-format
 msgid "Review %(count)s Pending Match(es)"
-msgstr ""
+msgstr "Проверить ожидающие совпадения: %(count)s"
 
 #: cps/templates/cwa_stats.html:78 cps/templates/cwa_stats.html:100
 #: cps/templates/cwa_stats.html:122 cps/templates/cwa_stats.html:141
@@ -5444,14 +5548,12 @@ msgid "Mark As Read"
 msgstr "Пометить как прочитанное"
 
 #: cps/templates/detail.html:539
-#, fuzzy
 msgid "Marked as read"
-msgstr "Пометить как прочитанное"
+msgstr "Отмечено как прочитанное"
 
 #: cps/templates/detail.html:540
-#, fuzzy
 msgid "Marked as unread"
-msgstr "Пометить как непрочитанное"
+msgstr "Отмечено как непрочитанное"
 
 #: cps/templates/detail.html:545 cps/templates/detail.html:546
 #: cps/templates/detail.html:851 cps/templates/listenmp3.html:166
@@ -5460,19 +5562,16 @@ msgstr "Восстановить из архива"
 
 #: cps/templates/detail.html:545 cps/templates/detail.html:546
 #: cps/templates/detail.html:852 cps/templates/listenmp3.html:166
-#, fuzzy
 msgid "Add to archive"
-msgstr "Добавить в архив"
+msgstr "Добавлено в архив"
 
 #: cps/templates/detail.html:547 cps/templates/listenmp3.html:167
-#, fuzzy
 msgid "Archived"
 msgstr "В архиве"
 
 #: cps/templates/detail.html:548
-#, fuzzy
 msgid "Restored from archive"
-msgstr "Восстановить из архива"
+msgstr "Восстановлено из архива"
 
 #: cps/templates/detail.html:579 cps/templates/detail.html:773
 #: cps/templates/detail.html:774 cps/templates/detail.html:1288
@@ -5490,19 +5589,16 @@ msgid "(Public)"
 msgstr "(Публичная)"
 
 #: cps/templates/detail.html:602 cps/templates/detail.html:767
-#, fuzzy
 msgid "Remove from shelf"
-msgstr "Восстановить из архива"
+msgstr "Удалить с полки"
 
 #: cps/templates/detail.html:640
-#, fuzzy
 msgid "Rating updated"
-msgstr "Настройки базы данных обновлены"
+msgstr "Рейтинг обновлён"
 
 #: cps/templates/detail.html:641
-#, fuzzy
 msgid "Rating cleared"
-msgstr "Рейтинг выше"
+msgstr "Рейтинг сброшен"
 
 #: cps/templates/detail.html:659 cps/templates/listenmp3.html:62
 #, python-format
@@ -5511,151 +5607,136 @@ msgstr "Книга %(index)s из %(range)s"
 
 #: cps/templates/detail.html:664
 msgid "ID"
-msgstr ""
+msgstr "ID"
 
 #: cps/templates/detail.html:669
 msgid "UUID"
-msgstr ""
+msgstr "UUID"
 
 #: cps/templates/detail.html:672
 msgid "UUID copied to clipboard"
-msgstr ""
+msgstr "UUID скопирован в буфер обмена"
 
 #: cps/templates/detail.html:673
 msgid "Unable to copy UUID"
-msgstr ""
+msgstr "Не удалось скопировать UUID"
 
 #: cps/templates/detail.html:674 cps/templates/detail.html:675
 msgid "Copy UUID"
-msgstr ""
+msgstr "Копировать UUID"
 
 #: cps/templates/detail.html:680
 msgid "Date added"
-msgstr ""
+msgstr "Дата добавления"
 
 #: cps/templates/detail.html:684
 msgid "Last modified"
-msgstr ""
+msgstr "Последнее изменение"
 
 #: cps/templates/detail.html:689
-#, fuzzy
 msgid "File sizes"
-msgstr "Размеры шрифта"
+msgstr "Размеры файлов"
 
 #: cps/templates/detail.html:733
-#, fuzzy
 msgid "Remove tag"
-msgstr "Удалить"
+msgstr "Удалить тег"
 
 #: cps/templates/detail.html:741 cps/templates/detail.html:742
 #: cps/templates/detail.html:1166
 msgid "Add tag"
-msgstr ""
+msgstr "Добавить тег"
 
 #: cps/templates/detail.html:787 cps/templates/listenmp3.html:111
 msgid "Published"
 msgstr "Опубликовано"
 
 #: cps/templates/detail.html:793
-#, fuzzy
 msgid "KOReader Progress"
-msgstr "Прогресс"
+msgstr "Прогресс KOReader"
 
 #: cps/templates/detail.html:863 cps/templates/listenmp3.html:177
 msgid "Description:"
 msgstr "Описание:"
 
 #: cps/templates/detail.html:880
-#, fuzzy
 msgid "Select eReader Email Addresses"
-msgstr "Email для отправки на eReader"
+msgstr "Выберите адреса электронной почты устройств чтения"
 
 #: cps/templates/detail.html:893
 msgid "Choose email addresses:"
 msgstr "Выберите адреса электронной почты:"
 
 #: cps/templates/detail.html:898
-#, fuzzy
 msgid "Select All"
-msgstr "Выберите полку"
+msgstr "Выбрать всё"
 
 #: cps/templates/detail.html:917
-#, fuzzy
 msgid "Additional email addresses:"
-msgstr "Выберите адреса электронной почты:"
+msgstr "Дополнительные адреса электронной почты:"
 
 #: cps/templates/detail.html:918
-#, fuzzy
 msgid "Enter additional email addresses (separated by commas):"
-msgstr "Выберите адреса электронной почты:"
+msgstr "Введите дополнительные адреса электронной почты через запятую:"
 
 #: cps/templates/detail.html:919
 msgid "example@domain.com, another@domain.com"
-msgstr ""
+msgstr "example@domain.com, another@domain.com"
 
 #: cps/templates/detail.html:920
 msgid "Enter one or more email addresses separated by commas"
-msgstr ""
+msgstr "Введите один или несколько адресов электронной почты через запятую"
 
 #: cps/templates/detail.html:925
-#, fuzzy
 msgid "Select format:"
-msgstr "Удалить форматы:"
+msgstr "Выберите формат:"
 
 #: cps/templates/detail.html:937
 msgid "Send"
 msgstr "Отправить"
 
 #: cps/templates/detail.html:1144
-#, fuzzy
 msgid "Failed to update tags"
-msgstr "Не удалось создать путь для обложки"
+msgstr "Не удалось обновить теги"
 
 #: cps/templates/detail.html:1252
-#, fuzzy
 msgid "Failed to update shelves"
-msgstr "Не удалось создать путь для обложки"
+msgstr "Не удалось обновить полки"
 
 #: cps/templates/duplicates.html:497
 msgid "CWA Duplicates Manager"
 msgstr "Менеджер дубликатов CWA"
 
 #: cps/templates/duplicates.html:499
-#, fuzzy
 msgid ""
 "Books with matching titles, authors, and languages. Books in different "
 "languages are not considered duplicates."
 msgstr ""
-"Книги с совпадающими названиями и авторами. Рекомендуется визуальная "
-"проверка для выявления настоящих дубликатов."
+"Дубликатами считаются книги с совпадающими названиями, авторами и "
+"языками. Книги на разных языках дубликатами не считаются."
 
 #: cps/templates/duplicates.html:507
-#, fuzzy
 msgid "Run Full Duplicate Scan"
-msgstr "Дубликаты"
+msgstr "Запустить полную проверку на дубликаты"
 
 #: cps/templates/duplicates.html:509
-#, fuzzy
 msgid "Scan for Duplicates Now"
-msgstr "Показать книги с наивысшим рейтингом"
+msgstr "Проверить библиотеку на дубликаты"
 
 #: cps/templates/duplicates.html:513
 msgid "Select Duplicates"
 msgstr "Выбрать дубликаты"
 
 #: cps/templates/duplicates.html:514
-#, fuzzy
 msgid "Select None"
-msgstr "Выбрать"
+msgstr "Ничего не выбирать"
 
 #: cps/templates/duplicates.html:515
-#, fuzzy
 msgid "Delete Selected"
-msgstr "Удалить выбранные книги"
+msgstr "Удалить выбранные"
 
 #: cps/templates/duplicates.html:529
 msgid "Duplicate scanning needs a one-time full scan."
-msgstr ""
+msgstr "Для поиска дубликатов требуется однократное полное сканирование."
 
 #: cps/templates/duplicates.html:531
 msgid ""
@@ -5663,21 +5744,26 @@ msgid ""
 "and metadata changes. Before incremental scans can run, the index needs an "
 "initial baseline."
 msgstr ""
+"Теперь CWA использует индекс дубликатов, чтобы ускорить проверки во время"
+" импорта и изменения метаданных. Перед запуском инкрементальных проверок "
+"необходимо один раз создать исходный индекс."
 
 #: cps/templates/duplicates.html:534
 msgid ""
 "Click \"Run Full Duplicate Scan\" to build it. This may take several minutes "
 "on large libraries, and you can keep using CWA while it runs."
 msgstr ""
+"Нажмите «Запустить полное сканирование дубликатов», чтобы создать индекс."
+" В большой библиотеке это может занять несколько минут, при этом CWA "
+"можно продолжать использовать."
 
 #: cps/templates/duplicates.html:541
-#, fuzzy
 msgid "Duplicate scan is running."
-msgstr "Дубликаты"
+msgstr "Выполняется проверка на дубликаты."
 
 #: cps/templates/duplicates.html:542
 msgid "You can keep using CWA while it runs."
-msgstr ""
+msgstr "CWA можно продолжать использовать во время выполнения операции."
 
 #: cps/templates/duplicates.html:545 cps/templates/tasks.html:17
 msgid "Progress"
@@ -5685,94 +5771,101 @@ msgstr "Прогресс"
 
 #: cps/templates/duplicates.html:554
 msgid "View Background Tasks"
-msgstr ""
+msgstr "Просмотреть фоновые задачи"
 
 #: cps/templates/duplicates.html:565
-#, fuzzy
 msgid "Auto-Resolve Duplicates"
-msgstr "Выбрать дубликаты"
+msgstr "Автоматически разрешать дубликаты"
 
 #: cps/templates/duplicates.html:569
 msgid ""
 "Automatically resolve all duplicate groups by keeping one book and deleting "
 "others based on a strategy."
 msgstr ""
+"Автоматически разрешать все группы дубликатов, оставляя одну книгу и "
+"удаляя остальные в соответствии со стратегией."
 
 #: cps/templates/duplicates.html:573
 msgid "Strategy:"
-msgstr ""
+msgstr "Стратегия:"
 
 #: cps/templates/duplicates.html:575
 msgid "Keep Newest - Delete older copies, keep the most recently added"
-msgstr ""
+msgstr "Оставлять новейшую — удалить старые копии, оставить недавно добавленную"
 
 #: cps/templates/duplicates.html:576
 msgid "Keep Oldest - Delete newer copies, keep the earliest added"
 msgstr ""
+"Оставлять старейшую — удалить новые копии, оставить добавленную раньше "
+"остальных"
 
 #: cps/templates/duplicates.html:577
 msgid "Merge Formats - Merge formats into the newest book, delete the rest"
 msgstr ""
+"Объединить форматы — объединить форматы в новейшей книге, остальные "
+"удалить"
 
 #: cps/templates/duplicates.html:578
 msgid ""
 "Keep Highest Quality Format - Prefer formats based on your Duplicate Format "
 "Priority Ranking"
 msgstr ""
+"Оставлять формат наивысшего качества — предпочитать форматы в "
+"соответствии с приоритетом форматов дубликатов"
 
 #: cps/templates/duplicates.html:579
 msgid "Keep Most Metadata - Keep book with most complete information"
 msgstr ""
+"Оставлять больше всего метаданных — сохранить книгу с наиболее полными "
+"данными"
 
 #: cps/templates/duplicates.html:580
 msgid "Keep Largest File Size - Keep book with largest total file size"
 msgstr ""
+"Оставлять наибольший размер файла — сохранить книгу с наибольшим общим "
+"размером файла"
 
 #: cps/templates/duplicates.html:584
-#, fuzzy
 msgid "Preview"
-msgstr "Предыдущий"
+msgstr "Предпросмотр"
 
 #: cps/templates/duplicates.html:588 cps/templates/duplicates.html:695
 msgid "Execute Resolution"
-msgstr ""
+msgstr "Выполнить разрешение"
 
 #: cps/templates/duplicates.html:594
 msgid "This will permanently delete books. Original files will be backed up to"
 msgstr ""
+"Это навсегда удалит книги. Исходные файлы будут сохранены в резервной "
+"копии по адресу"
 
 #: cps/templates/duplicates.html:612
-#, fuzzy
 msgid "Merge Selected"
-msgstr "Объединить выбранные книги"
+msgstr "Объединить выбранные"
 
 #: cps/templates/duplicates.html:616
 msgid "Dismiss this duplicate group"
-msgstr ""
+msgstr "Отклонить эту группу дубликатов"
 
 #: cps/templates/duplicates.html:618
 msgid "Dismiss"
-msgstr ""
+msgstr "Отклонить"
 
 #: cps/templates/duplicates.html:629
-#, fuzzy
 msgid "View book details"
-msgstr "Подробнее о книге"
+msgstr "Просмотреть сведения о книге"
 
 #: cps/templates/duplicates.html:656
-#, fuzzy
 msgid "Edit book metadata"
-msgstr "редактировать метаданные"
+msgstr "Редактировать метаданные книги"
 
 #: cps/templates/duplicates.html:659
-#, fuzzy
 msgid "Archive/delete book"
-msgstr "Архивировать выбранные книги"
+msgstr "Архивировать или удалить книгу"
 
 #: cps/templates/duplicates.html:673
-#, fuzzy
 msgid "No Duplicate Books Found"
-msgstr "Результатов не найдено"
+msgstr "Дубликаты книг не найдены"
 
 #: cps/templates/duplicates.html:674
 msgid "Your library has no books with duplicate title and author combinations."
@@ -5789,50 +5882,49 @@ msgstr ""
 
 #: cps/templates/duplicates.html:685
 msgid "Execute Auto-Resolution"
-msgstr ""
+msgstr "Выполнить автоматическое разрешение"
 
 #: cps/templates/duplicates.html:688
 msgid ""
 "CWA will resolve duplicate groups using the selected strategy and "
 "permanently delete duplicate books."
 msgstr ""
+"CWA разрешит группы дубликатов в соответствии с выбранной стратегией и "
+"навсегда удалит дубликаты книг."
 
 #: cps/templates/duplicates.html:690
-#, fuzzy
 msgid "Selected strategy:"
-msgstr "Удалить форматы:"
+msgstr "Выбранная стратегия:"
 
 #: cps/templates/duplicates.html:692 cps/templates/duplicates.html:715
 msgid "This action cannot be undone!"
 msgstr "Это действие нельзя отменить!"
 
 #: cps/templates/duplicates.html:711
-#, fuzzy
 msgid "The following books will be permanently deleted:"
-msgstr "Следующие книги будут удалены:"
+msgstr "Следующие книги будут удалены без возможности восстановления:"
 
 #: cps/templates/duplicates.html:730
-#, fuzzy
 msgid "Merge Books"
-msgstr "Непрочитанные книги"
+msgstr "Объединить книги"
 
 #: cps/templates/duplicates.html:734
-#, fuzzy
 msgid "The following book will be kept:"
-msgstr "Следующие книги будут удалены:"
+msgstr "Следующая книга будет сохранена:"
 
 #: cps/templates/duplicates.html:738
-#, fuzzy
 msgid "The following books will be merged into it (and then deleted):"
-msgstr "Следующие книги будут удалены:"
+msgstr "Следующие книги будут объединены с ней, а затем удалены:"
 
 #: cps/templates/duplicates.html:742
 msgid "Note: File formats from source books will be added to the target book."
 msgstr ""
+"Примечание: форматы файлов из исходных книг будут добавлены в целевую "
+"книгу."
 
 #: cps/templates/duplicates.html:759
 msgid "Resolution Preview"
-msgstr ""
+msgstr "Предпросмотр разрешения"
 
 #: cps/templates/duplicates.html:777
 msgid "Success"
@@ -5847,23 +5939,20 @@ msgid "An error occurred while processing your request."
 msgstr "Произошла ошибка при обработке вашего запроса."
 
 #: cps/templates/email_edit.html:13
-#, fuzzy
 msgid "Email Account Type"
-msgstr "Тип учетной записи email"
+msgstr "Тип учётной записи электронной почты"
 
 #: cps/templates/email_edit.html:15
 msgid "Standard Email Account"
 msgstr "Стандартная учетная запись email"
 
 #: cps/templates/email_edit.html:16
-#, fuzzy
 msgid "Gmail Account"
-msgstr "Учетная запись Gmail"
+msgstr "Учётная запись Gmail"
 
 #: cps/templates/email_edit.html:22
-#, fuzzy
 msgid "Setup Gmail Account"
-msgstr "Настроить учетную запись Gmail"
+msgstr "Настроить учётную запись Gmail"
 
 #: cps/templates/email_edit.html:24
 msgid "Revoke Gmail Access"
@@ -5886,7 +5975,6 @@ msgid "Attachment Size Limit"
 msgstr "Ограничение размера вложения"
 
 #: cps/templates/email_edit.html:66
-#, fuzzy
 msgid "Save and Send Test Email"
 msgstr "Сохранить и отправить тестовое письмо"
 
@@ -5917,7 +6005,7 @@ msgstr "Следующая"
 
 #: cps/templates/feed.xml:88
 msgid "(Magic)"
-msgstr ""
+msgstr "(Волшебство)"
 
 #: cps/templates/generate_kobo_auth_url.html:6
 msgid ""
@@ -5937,25 +6025,27 @@ msgstr "Список"
 
 #: cps/templates/hardcover_review_matches.html:51
 msgid "Hardcover Match Review 🔖"
-msgstr ""
+msgstr "Проверка совпадений Hardcover 🔖"
 
 #: cps/templates/hardcover_review_matches.html:58
 msgid "All Caught Up!"
-msgstr ""
+msgstr "Всё проверено!"
 
 #: cps/templates/hardcover_review_matches.html:59
 msgid ""
 "There are no pending Hardcover matches requiring review. New matches will "
 "appear here when the auto-fetch task runs."
 msgstr ""
+"Нет ожидающих совпадений Hardcover, требующих проверки. Новые совпадения "
+"появятся здесь после запуска задачи автоматического получения."
 
 #: cps/templates/hardcover_review_matches.html:61
 msgid "Back to Admin Panel"
-msgstr ""
+msgstr "Вернуться в панель администратора"
 
 #: cps/templates/hardcover_review_matches.html:68
 msgid "Review Required"
-msgstr ""
+msgstr "Требуется проверка"
 
 #: cps/templates/hardcover_review_matches.html:69
 #, python-format
@@ -5963,10 +6053,13 @@ msgid ""
 "%(count)s book(s) have ambiguous Hardcover matches. Please review each match "
 "and select the correct result, or skip/reject if no good match exists."
 msgstr ""
+"%(count)s книг имеют неоднозначные совпадения Hardcover. Проверьте каждое"
+" совпадение и выберите правильный результат либо пропустите/отклоните "
+"его, если подходящего совпадения нет."
 
 #: cps/templates/hardcover_review_matches.html:73
 msgid "Pending Matches"
-msgstr ""
+msgstr "Ожидающие совпадения"
 
 #: cps/templates/hardcover_review_matches.html:76
 msgid ""
@@ -5974,6 +6067,9 @@ msgid ""
 "confidence matches are applied automatically; these require manual "
 "verification."
 msgstr ""
+"Проверьте и подтвердите неоднозначные совпадения ID Hardcover для ваших "
+"книг. Совпадения с высокой уверенностью применяются автоматически; эти "
+"требуют ручной проверки."
 
 #: cps/templates/hardcover_review_matches.html:81
 msgid "Reject All Pending"
@@ -5985,22 +6081,22 @@ msgstr "Поисковый запрос"
 
 #: cps/templates/hardcover_review_matches.html:98
 msgid "Candidate Matches"
-msgstr ""
+msgstr "Кандидаты на совпадение"
 
 #: cps/templates/hardcover_review_matches.html:98
 #, python-format
 msgid "Top %(count)s"
-msgstr ""
+msgstr "Лучшие %(count)s"
 
 #: cps/templates/hardcover_review_matches.html:108
 #: cps/templates/hardcover_review_matches.html:110
 #: cps/templates/hardcover_review_matches.html:112
 msgid "Confidence"
-msgstr ""
+msgstr "Уверенность"
 
 #: cps/templates/hardcover_review_matches.html:155
 msgid "Match Reason"
-msgstr ""
+msgstr "Причина совпадения"
 
 #: cps/templates/hardcover_review_matches.html:160
 msgid "View on Hardcover"
@@ -6008,7 +6104,7 @@ msgstr "Посмотреть на Hardcover"
 
 #: cps/templates/hardcover_review_matches.html:168
 msgid "Select This Match"
-msgstr ""
+msgstr "Выбрать это совпадение"
 
 #: cps/templates/hardcover_review_matches.html:180
 msgid "Reject All"
@@ -6016,7 +6112,7 @@ msgstr "Отклонить все"
 
 #: cps/templates/hardcover_review_matches.html:185
 msgid "Skip for Now"
-msgstr ""
+msgstr "Пропустить пока"
 
 #: cps/templates/hardcover_review_matches.html:258
 #: cps/templates/hardcover_review_matches.html:303
@@ -6028,11 +6124,11 @@ msgstr "Обработка..."
 #: cps/templates/hardcover_review_matches.html:280
 #: cps/templates/hardcover_review_matches.html:289
 msgid "✓ Select This Match"
-msgstr ""
+msgstr "✓ Выбрать это совпадение"
 
 #: cps/templates/hardcover_review_matches.html:284
 msgid "Failed to apply match"
-msgstr ""
+msgstr "Не удалось применить совпадение"
 
 #: cps/templates/hardcover_review_matches.html:299
 msgid ""
@@ -6045,7 +6141,7 @@ msgstr ""
 #: cps/templates/hardcover_review_matches.html:324
 #: cps/templates/hardcover_review_matches.html:333
 msgid "✗ Reject All Matches"
-msgstr ""
+msgstr "✗ Отклонить все совпадения"
 
 #: cps/templates/hardcover_review_matches.html:328
 msgid "Failed to reject match"
@@ -6070,18 +6166,17 @@ msgstr "Не удалось отклонить все ожидающие сов�
 #: cps/templates/hardcover_review_matches.html:401
 #: cps/templates/hardcover_review_matches.html:410
 msgid "→ Skip for Now"
-msgstr ""
+msgstr "→ Пропустить пока"
 
 #: cps/templates/hardcover_review_matches.html:405
 msgid "Failed to skip match"
-msgstr ""
+msgstr "Не удалось пропустить совпадение"
 
 #: cps/templates/http_error.html:34
-#, fuzzy
 msgid ""
 "Calibre-Web Automated Instance is unconfigured, please contact your "
 "administrator"
-msgstr "Экземпляр Calibre-Web не настроен, свяжитесь с администратором"
+msgstr "Экземпляр Calibre-Web Automated не настроен. Обратитесь к администратору."
 
 #: cps/templates/http_error.html:44
 msgid "Create Issue"
@@ -6097,15 +6192,15 @@ msgstr "Выйти"
 
 #: cps/templates/index.html:119
 msgid "Mobile Notice"
-msgstr ""
+msgstr "Уведомление для мобильных устройств"
 
 #: cps/templates/index.html:119
 msgid "Magic shelf editing works best on desktop or tablet devices."
-msgstr ""
+msgstr "Редактировать «Волшебные полки» удобнее всего на компьютере или планшете."
 
 #: cps/templates/index.html:134
 msgid "Refresh shelf to update with latest changes"
-msgstr ""
+msgstr "Обновить полку, чтобы показать последние изменения"
 
 #: cps/templates/index.html:135
 msgid "Refresh"
@@ -6117,7 +6212,7 @@ msgstr "Редактировать правила полки"
 
 #: cps/templates/index.html:159
 msgid "Hide this shelf from your sidebar"
-msgstr ""
+msgstr "Скрыть эту полку в боковой панели"
 
 #: cps/templates/index.html:159
 msgid "Show this shelf in your sidebar"
@@ -6166,15 +6261,16 @@ msgid ""
 "Enable it in CWA Settings to activate the /kosync endpoints and checksum "
 "generation."
 msgstr ""
+"Включите эту настройку в CWA, чтобы активировать конечные точки /kosync и"
+" создание контрольных сумм."
 
 #: cps/templates/kosync_plugin.html:115
-#, fuzzy
 msgid "Open CWA Settings"
-msgstr "Настройки CWA"
+msgstr "Открыть настройки CWA"
 
 #: cps/templates/kosync_plugin.html:139
 msgid "Download is available after enabling KOReader Sync in CWA Settings."
-msgstr ""
+msgstr "Скачивание доступно после включения KOReader Sync в настройках CWA."
 
 #: cps/templates/layout.html:94
 msgid "Home"
@@ -6215,9 +6311,8 @@ msgid "See Changelog"
 msgstr "Смотреть историю изменений"
 
 #: cps/templates/layout.html:220
-#, fuzzy
 msgid "Open Duplicates"
-msgstr "Дубликаты"
+msgstr "Открыть дубликаты"
 
 #: cps/templates/layout.html:242
 msgid "Contribute here!"
@@ -6241,7 +6336,7 @@ msgstr "Создать полку"
 
 #: cps/templates/layout.html:322
 msgid "Magic Shelves ✨"
-msgstr ""
+msgstr "Волшебные полки ✨"
 
 #: cps/templates/layout.html:331 cps/templates/stats.html:3
 msgid "About"
@@ -6253,7 +6348,7 @@ msgstr "Предыдущий"
 
 #: cps/templates/layout.html:354
 msgid "Go to page"
-msgstr ""
+msgstr "Перейти на страницу"
 
 #: cps/templates/layout.html:377
 msgid "Book Details"
@@ -6265,7 +6360,7 @@ msgstr "Обнаружены дубликаты книг"
 
 #: cps/templates/layout.html:448
 msgid "You have unresolved duplicate books in your library"
-msgstr ""
+msgstr "В вашей библиотеке есть неразрешённые дубликаты книг"
 
 #: cps/templates/layout.html:453
 msgid "Duplicate Groups Found"
@@ -6273,7 +6368,7 @@ msgstr "Найдены дубликаты групп"
 
 #: cps/templates/layout.html:461
 msgid "Remind Me Later"
-msgstr ""
+msgstr "Напомнить позже"
 
 #: cps/templates/layout.html:464
 msgid "View & Resolve Duplicates"
@@ -6292,9 +6387,8 @@ msgid "Read"
 msgstr "Прочитано"
 
 #: cps/templates/login.html:11
-#, fuzzy
 msgid "Sign in to your library"
-msgstr "Серий в библиотеке"
+msgstr "Вход в библиотеку"
 
 #: cps/templates/login.html:34
 msgid "Show Password"
@@ -6309,27 +6403,22 @@ msgid "Forgot Password?"
 msgstr "Забыли пароль?"
 
 #: cps/templates/login.html:56
-#, fuzzy
 msgid "or"
-msgstr "Порт"
+msgstr "или"
 
 #: cps/templates/login.html:63
-#, fuzzy
 msgid "Log in with SSO"
-msgstr "Войти по волшебной ссылке"
+msgstr "Войти через SSO"
 
 #: cps/templates/login.html:72
-#, fuzzy
 msgid "Login with GitHub"
-msgstr "Не удалось войти через GitHub."
+msgstr "Войти через GitHub"
 
 #: cps/templates/login.html:83
-#, fuzzy
 msgid "Login with Google"
-msgstr "Не удалось войти через Google."
+msgstr "Войти через Google"
 
 #: cps/templates/login.html:90
-#, fuzzy
 msgid "Log in with Magic Link"
 msgstr "Войти по волшебной ссылке"
 
@@ -6337,6 +6426,8 @@ msgstr "Войти по волшебной ссылке"
 msgid ""
 "Standard login is disabled. Please use one of the alternative login methods."
 msgstr ""
+"Стандартный вход отключён. Используйте один из альтернативных способов "
+"входа."
 
 #: cps/templates/login.html:109
 msgid "Continue as guest"
@@ -6368,11 +6459,13 @@ msgstr "Скачать журнал доступа"
 
 #: cps/templates/magic_shelf_edit.html:332
 msgid "System Template"
-msgstr ""
+msgstr "Системный шаблон"
 
 #: cps/templates/magic_shelf_edit.html:332
 msgid "This is a pre-configured template shelf. You can edit it freely."
 msgstr ""
+"Это предварительно настроированный шаблон полки. Вы можете свободно его "
+"редактировать."
 
 #: cps/templates/magic_shelf_edit.html:399
 msgid "Share with Everyone (Public)"
@@ -6383,6 +6476,9 @@ msgid ""
 "Other users can view this shelf. Users with \"Edit Public Shelves\" "
 "permission can edit/delete it."
 msgstr ""
+"Другие пользователи могут просматривать эту полку. Пользователи с "
+"разрешением «Редактирование общедоступных полок» могут изменять и удалять"
+" её."
 
 #: cps/templates/modal_dialogs.html:6
 msgid "Select Allowed/Denied Tags"
@@ -6466,14 +6562,12 @@ msgid "Ok"
 msgstr "ОК"
 
 #: cps/templates/osd.xml:5
-#, fuzzy
 msgid "Calibre-Web Automated eBook Catalog"
-msgstr "Автоматизированный каталог электронных книг Calibre-Web"
+msgstr "Каталог электронных книг Calibre-Web Automated"
 
 #: cps/templates/read.html:7
-#, fuzzy
 msgid "epub Reader"
-msgstr "Читатель EPUB"
+msgstr "Читалка EPUB"
 
 #: cps/templates/read.html:85 cps/templates/readcbr.html:104
 msgid "Light"
@@ -6516,17 +6610,14 @@ msgid "SimSun"
 msgstr "SimSun"
 
 #: cps/templates/read.html:110
-#, fuzzy
 msgid "KaiTi"
 msgstr "KaiTi"
 
 #: cps/templates/read.html:111
-#, fuzzy
 msgid "Arial"
 msgstr "Arial"
 
 #: cps/templates/read.html:114
-#, fuzzy
 msgid "Spread"
 msgstr "Разворот"
 
@@ -6539,9 +6630,8 @@ msgid "One column"
 msgstr "Одна колонка"
 
 #: cps/templates/readcbr.html:8
-#, fuzzy
 msgid "Comic Reader"
-msgstr "Читатель комиксов"
+msgstr "Читалка комиксов"
 
 #: cps/templates/readcbr.html:75
 msgid "Keyboard Shortcuts"
@@ -6600,7 +6690,6 @@ msgid "Display"
 msgstr "Отображение"
 
 #: cps/templates/readcbr.html:113
-#, fuzzy
 msgid "Single Page"
 msgstr "Одна страница"
 
@@ -6645,7 +6734,6 @@ msgid "Vertical"
 msgstr "Вертикально"
 
 #: cps/templates/readcbr.html:150
-#, fuzzy
 msgid "Direction"
 msgstr "Направление"
 
@@ -6658,9 +6746,8 @@ msgid "Right to Left"
 msgstr "Справа налево"
 
 #: cps/templates/readcbr.html:162
-#, fuzzy
 msgid "Reset to Top"
-msgstr "Сбросить к началу"
+msgstr "Вернуться в начало"
 
 #: cps/templates/readcbr.html:163
 msgid "Remember Position"
@@ -6679,19 +6766,16 @@ msgid "Hide"
 msgstr "Скрыть"
 
 #: cps/templates/readdjvu.html:5
-#, fuzzy
 msgid "DJVU Reader"
-msgstr "Читатель DJVU"
+msgstr "Читалка DJVU"
 
 #: cps/templates/readpdf.html:32
-#, fuzzy
 msgid "PDF Reader"
-msgstr "Читатель PDF"
+msgstr "Читалка PDF"
 
 #: cps/templates/readtxt.html:6
-#, fuzzy
 msgid "txt Reader"
-msgstr "Читатель TXT"
+msgstr "Читалка TXT"
 
 #: cps/templates/register.html:4
 msgid "Register New Account"
@@ -6726,6 +6810,8 @@ msgid ""
 "Automatically refresh all thumbnails during scheduled maintenance. "
 "Thumbnails are always generated on-demand regardless of this setting."
 msgstr ""
+"Автоматически обновлять все миниатюры во время планового обслуживания. "
+"Миниатюры всегда создаются по запросу независимо от этой настройки."
 
 #: cps/templates/schedule_edit.html:34
 msgid "Generate Series Cover Thumbnails"
@@ -6874,7 +6960,6 @@ msgid "System Statistics"
 msgstr "Статистика системы"
 
 #: cps/templates/stats.html:33
-#, fuzzy
 msgid "Program"
 msgstr "Программа"
 
@@ -6884,7 +6969,7 @@ msgstr "Установленная версия"
 
 #: cps/templates/tasks.html:8
 msgid "Background Tasks Overview"
-msgstr ""
+msgstr "Обзор фоновых задач"
 
 #: cps/templates/tasks.html:13 cps/templates/tasks.html:42
 #: cps/templates/tasks.html:65
@@ -6914,11 +6999,11 @@ msgstr "Действия"
 
 #: cps/templates/tasks.html:33
 msgid "Upcoming scheduled sends"
-msgstr ""
+msgstr "Предстоящие запланированные отправки"
 
 #: cps/templates/tasks.html:44 cps/templates/tasks.html:66
 msgid "Scheduled Time"
-msgstr ""
+msgstr "Запланированное время"
 
 #: cps/templates/tasks.html:45 cps/templates/tasks.html:67
 msgid "State"
@@ -6929,20 +7014,24 @@ msgid ""
 "Upcoming sends are persisted and will enqueue as tasks at the scheduled "
 "time. You can cancel a pending send before it runs."
 msgstr ""
+"Предстоящие отправки сохраняются и добавляются в очередь задач в "
+"назначенное время. Вы можете отменить ожидающую отправку до её запуска."
 
 #: cps/templates/tasks.html:55
 msgid "Upcoming scheduled operations"
-msgstr ""
+msgstr "Предстоящие запланированные операции"
 
 #: cps/templates/tasks.html:63
 msgid "Type"
-msgstr ""
+msgstr "Тип"
 
 #: cps/templates/tasks.html:72
 msgid ""
 "Convert Library and EPUB Fixer runs scheduled here will persist across "
 "restarts. Cancel to prevent them from triggering."
 msgstr ""
+"Запланированные здесь операции «Конвертация библиотеки» и «EPUB Fixer» "
+"сохраняются после перезапуска. Отмените их, чтобы они не запускались."
 
 #: cps/templates/tasks.html:88
 msgid ""
@@ -6965,7 +7054,7 @@ msgstr "Запланированная задача успешно отмене�
 
 #: cps/templates/tasks.html:197
 msgid "Error cancelling scheduled item"
-msgstr ""
+msgstr "Ошибка отмены запланированного элемента"
 
 #: cps/templates/user_edit.html:173
 msgid "Your Profile"
@@ -6977,12 +7066,14 @@ msgstr "Настройки пользователя"
 
 #: cps/templates/user_edit.html:181
 msgid "Account Information"
-msgstr ""
+msgstr "Информация об учётной записи"
 
 #: cps/templates/user_edit.html:190
 msgid ""
 "If you need to change your email address or password, you can do so here."
 msgstr ""
+"Если нужно изменить адрес электронной почты или пароль, это можно сделать"
+" здесь."
 
 #: cps/templates/user_edit.html:200
 msgid "Reset user Password"
@@ -6993,23 +7084,24 @@ msgid "eReader Configuration"
 msgstr "конфигурация eReader-а"
 
 #: cps/templates/user_edit.html:215
-#, fuzzy
 msgid "Send to eReader Email Address"
-msgstr "Email для отправки на eReader"
+msgstr "Адрес электронной почты устройства чтения"
 
 #: cps/templates/user_edit.html:216
 msgid "Use comma to separate multiple addresses"
-msgstr ""
+msgstr "Используйте запятую для разделения нескольких адресов"
 
 #: cps/templates/user_edit.html:217
 msgid ""
 "Email address(es) for your eReader devices. Separate multiple addresses with "
 "commas."
 msgstr ""
+"Адреса электронной почты ваших устройств чтения. Несколько адресов "
+"разделяйте запятыми."
 
 #: cps/templates/user_edit.html:228
 msgid "Enable Send-to-eReader Pop-up Modal"
-msgstr ""
+msgstr "Включить всплывающее окно «Отправить на устройство чтения»"
 
 #: cps/templates/user_edit.html:230
 msgid ""
@@ -7017,26 +7109,34 @@ msgid ""
 "enter extra email addresses and only send to a selection of saved addresses "
 "when sending to eReader."
 msgstr ""
+"Включает или отключает всплывающее окно «Отправить на устройство чтения»,"
+" позволяющее указать дополнительные адреса электронной почты и отправить "
+"книгу только выбранным сохранённым адресам."
 
 #: cps/templates/user_edit.html:232
 msgid ""
 "When disabled, emails will be sent to all configured eReader addresses "
 "without prompting."
 msgstr ""
+"Если отключено, электронные письма будут отправляться на все настроенные "
+"адреса устройств чтения без дополнительных запросов."
 
 #: cps/templates/user_edit.html:240
 msgid "Automatically send new books to my eReader(s)"
-msgstr ""
+msgstr "Автоматически отправлять новые книги на мои устройства чтения"
 
 #: cps/templates/user_edit.html:241
 msgid ""
 "When enabled, newly ingested books will be automatically sent to all "
 "configured eReader email addresses above."
 msgstr ""
+"При включении новые импортированные книги будут автоматически "
+"отправляться на все указанные выше адреса электронной почты устройств "
+"чтения."
 
 #: cps/templates/user_edit.html:249
 msgid "Language & Theme Preferences"
-msgstr ""
+msgstr "Настройки языка и темы"
 
 #: cps/templates/user_edit.html:252
 msgid "Interface Language"
@@ -7048,16 +7148,15 @@ msgstr "Язык книг"
 
 #: cps/templates/user_edit.html:268 cps/templates/user_edit.html:290
 msgid "Filter the library to only show books in a specific language."
-msgstr ""
+msgstr "Фильтровать библиотеку, показывая книги только на выбранном языке."
 
 #: cps/templates/user_edit.html:280
-#, fuzzy
 msgid "Book Language Filter"
-msgstr "Не указан допустимый язык книг"
+msgstr "Фильтр языка книг"
 
 #: cps/templates/user_edit.html:298
 msgid "OAuth & API Integrations"
-msgstr ""
+msgstr "Интеграции OAuth и API"
 
 #: cps/templates/user_edit.html:303
 msgid "OAuth Settings"
@@ -7077,7 +7176,7 @@ msgstr "Токен API Hardcover"
 
 #: cps/templates/user_edit.html:317
 msgid "API token for Hardcover metadata provider integration."
-msgstr ""
+msgstr "API-токен для интеграции поставщика метаданных Hardcover."
 
 #: cps/templates/user_edit.html:323
 msgid "Kobo Sync Token"
@@ -7101,7 +7200,7 @@ msgstr "Настройки отображения боковой панели"
 
 #: cps/templates/user_edit.html:347
 msgid "Choose which sections to display in your sidebar navigation."
-msgstr ""
+msgstr "Выберите разделы, которые будут отображаться в навигации боковой панели."
 
 #: cps/templates/user_edit.html:372
 msgid "Add allowed/Denied Custom Column Values"
@@ -7109,95 +7208,101 @@ msgstr "Добавить разрешённые/запрещённые знач�
 
 #: cps/templates/user_edit.html:380
 msgid "OPDS Catalog Order"
-msgstr ""
+msgstr "Порядок каталога OPDS"
 
 #: cps/templates/user_edit.html:381
 msgid ""
 "Reorder the OPDS root catalog by listing entry IDs in the order you want. "
 "Unknown IDs are ignored and missing entries are appended automatically."
 msgstr ""
+"Измените порядок корневого каталога OPDS, указав ID записей в нужной "
+"последовательности. Неизвестные ID игнорируются, а отсутствующие записи "
+"автоматически добавляются в конец."
 
 #: cps/templates/user_edit.html:389
 msgid ""
 "Drag to reorder OPDS root entries. Missing entries are appended "
 "automatically."
 msgstr ""
+"Перетащите записи корневого каталога OPDS для изменения порядка. "
+"Отсутствующие записи автоматически добавляются в конец."
 
 #: cps/templates/user_edit.html:398
 msgid "User Permissions"
-msgstr ""
+msgstr "Права пользователя"
 
 #: cps/templates/user_edit.html:399
 msgid "Configure what actions this user is allowed to perform."
-msgstr ""
+msgstr "Настройте действия, которые разрешено выполнять этому пользователю."
 
 #: cps/templates/user_edit.html:454
-#, fuzzy
 msgid "Magic Shelves Order"
-msgstr "Синхронизировать выбранные полки с Kobo"
+msgstr "Порядок «Волшебных полок»"
 
 #: cps/templates/user_edit.html:455
 msgid "Choose how your magic shelves are ordered in the sidebar."
-msgstr ""
+msgstr "Выберите порядок отображения ваших «Волшебных полок» в боковой панели."
 
 #: cps/templates/user_edit.html:459
 msgid "Order Mode"
-msgstr ""
+msgstr "Режим сортировки"
 
 #: cps/templates/user_edit.html:461
 msgid "Manual (drag to reorder)"
-msgstr ""
+msgstr "Вручную (перетаскиванием)"
 
 #: cps/templates/user_edit.html:462
 msgid "Name (A-Z)"
-msgstr ""
+msgstr "Название (А–Я)"
 
 #: cps/templates/user_edit.html:463
 msgid "Name (Z-A)"
-msgstr ""
+msgstr "Название (Я–А)"
 
 #: cps/templates/user_edit.html:464
 msgid "Book count (high to low)"
-msgstr ""
+msgstr "Количество книг (от большего к меньшему)"
 
 #: cps/templates/user_edit.html:465
 msgid "Book count (low to high)"
-msgstr ""
+msgstr "Количество книг (от меньшего к большему)"
 
 #: cps/templates/user_edit.html:466
 msgid "Created (newest first)"
-msgstr ""
+msgstr "Дата создания (сначала новые)"
 
 #: cps/templates/user_edit.html:467
 msgid "Created (oldest first)"
-msgstr ""
+msgstr "Дата создания (сначала старые)"
 
 #: cps/templates/user_edit.html:468
-#, fuzzy
 msgid "Recently modified"
-msgstr "Недавно добавленные книги"
+msgstr "Недавно изменённые"
 
 #: cps/templates/user_edit.html:469
 msgid "Least recently modified"
-msgstr ""
+msgstr "Давно не изменявшиеся"
 
 #: cps/templates/user_edit.html:480
 msgid "Manual order is used only when the order mode is set to Manual."
-msgstr ""
+msgstr "Ручной порядок используется только при выборе режима «Вручную»."
 
 #: cps/templates/user_edit.html:486
 msgid "Magic Shelves Visibility"
-msgstr ""
+msgstr "Видимость «Волшебных полок»"
 
 #: cps/templates/user_edit.html:487
 msgid ""
 "Uncheck shelves you want to hide from your sidebar. System shelves cannot be "
 "deleted, only hidden. Public shelves from other users can also be hidden."
 msgstr ""
+"Снимите отметку с полок, которые хотите скрыть в боковой панели. "
+"Системные полки нельзя удалить, только скрыть. Общедоступные полки других"
+" пользователей также можно скрыть."
 
 #: cps/templates/user_edit.html:491
 msgid "Default System Shelves:"
-msgstr ""
+msgstr "Системные полки по умолчанию:"
 
 #: cps/templates/user_edit.html:515
 msgid "Public Shelves:"
@@ -7206,12 +7311,12 @@ msgstr "Публичные полки:"
 #: cps/templates/user_edit.html:540
 #, python-format
 msgid "%(visible)s of %(total)s default shelves visible"
-msgstr ""
+msgstr "Видимые стандартные полки: %(visible)s из %(total)s"
 
 #: cps/templates/user_edit.html:544
 #, python-format
 msgid "%(visible)s of %(total)s public shelves visible"
-msgstr ""
+msgstr "Видимые общедоступные полки: %(visible)s из %(total)s"
 
 #: cps/templates/user_edit.html:558 cps/templates/user_table.html:170
 msgid "Delete User"
@@ -7223,7 +7328,7 @@ msgstr "Сгенерировать URL авторизации Kobo"
 
 #: cps/templates/user_edit.html:631
 msgid "Visible"
-msgstr ""
+msgstr "Видимая"
 
 #: cps/templates/user_table.html:80 cps/templates/user_table.html:103
 msgid "Select..."
@@ -7254,62 +7359,50 @@ msgid "eReader Email"
 msgstr "Адрес электронной почты eReader"
 
 #: cps/templates/user_table.html:137
-#, fuzzy
 msgid "Enter eReader Email Subject"
-msgstr "Введите Email eReader"
+msgstr "Введите тему письма для устройства чтения"
 
 #: cps/templates/user_table.html:137
-#, fuzzy
 msgid "eReader Email Subject"
-msgstr "Email eReader"
+msgstr "Тема письма для устройства чтения"
 
 #: cps/templates/user_table.html:138
-#, fuzzy
 msgid "Locale"
 msgstr "Локаль"
 
 #: cps/templates/user_table.html:139
-#, fuzzy
 msgid "Visible Book Languages"
 msgstr "Видимые языки книг"
 
 #: cps/templates/user_table.html:140
-#, fuzzy
 msgid "Edit Allowed Tags"
 msgstr "Редактировать разрешённые теги"
 
 #: cps/templates/user_table.html:140
-#, fuzzy
 msgid "Allowed Tags"
 msgstr "Разрешённые теги"
 
 #: cps/templates/user_table.html:141
-#, fuzzy
 msgid "Edit Denied Tags"
 msgstr "Редактировать запрещённые теги"
 
 #: cps/templates/user_table.html:141
-#, fuzzy
 msgid "Denied Tags"
 msgstr "Запрещённые теги"
 
 #: cps/templates/user_table.html:142
-#, fuzzy
 msgid "Edit Allowed Column Values"
 msgstr "Редактировать разрешённые значения столбцов"
 
 #: cps/templates/user_table.html:142
-#, fuzzy
 msgid "Allowed Column Values"
 msgstr "Разрешённые значения столбцов"
 
 #: cps/templates/user_table.html:143
-#, fuzzy
 msgid "Edit Denied Column Values"
 msgstr "Редактировать запрещённые значения столбцов"
 
 #: cps/templates/user_table.html:143
-#, fuzzy
 msgid "Denied Column Values"
 msgstr "Запрещённые значения столбцов"
 
@@ -7332,6 +7425,12 @@ msgstr "Синхронизировать выбранные полки с Kobo"
 #: cps/templates/user_table.html:157
 msgid "Show Read/Unread Section"
 msgstr "Показать раздел прочитанного/непрочитанного"
+
+#~ msgid "title"
+#~ msgstr "название"
+
+#~ msgid "description"
+#~ msgstr "описание"
 
 #, fuzzy
 #~ msgid "EPUB Fixer scheduled successfully"

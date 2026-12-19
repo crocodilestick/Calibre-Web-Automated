@@ -45,9 +45,13 @@ echo "[i] Project version: $VERSION"
     --copyright-holder="Calibre-Web Automated Contributors" \
     . || { echo "pybabel extract failed"; exit 1; }
 
-# 2. Merge updates
+# 2. Merge updates (skipped when SKIP_PO_MERGE=1: Weblate merges messages.pot into the .po files itself)
 shopt -s nullglob
+if [ "${SKIP_PO_MERGE:-0}" = "1" ]; then
+    echo "[i] SKIP_PO_MERGE=1: leaving .po files to Weblate"
+fi
 for po in "$ROOT_DIR"/cps/translations/*/LC_MESSAGES/messages.po; do
+    [ "${SKIP_PO_MERGE:-0}" = "1" ] && break
     echo "[i] Updating $po"
     
     # Try msgmerge, but capture any failures

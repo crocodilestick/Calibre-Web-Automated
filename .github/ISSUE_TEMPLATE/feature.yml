@@ -1,0 +1,29 @@
+name: Accepted feature
+description: Track a feature that was already discussed and accepted in Ideas.
+title: "[Feature] "
+labels: ["feature", "status: needs-triage"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        New feature ideas start in [Ideas](https://github.com/crocodilestick/Calibre-Web-Automated/discussions/categories/ideas), where others can vote on them.
+        Use this form only to track an idea a maintainer has accepted.
+  - type: input
+    id: discussion
+    attributes:
+      label: Link to the Ideas discussion
+      placeholder: https://github.com/crocodilestick/Calibre-Web-Automated/discussions/...
+    validations:
+      required: true
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem it solves
+    validations:
+      required: true
+  - type: textarea
+    id: solution
+    attributes:
+      label: Proposed solution
+    validations:
+      required: true

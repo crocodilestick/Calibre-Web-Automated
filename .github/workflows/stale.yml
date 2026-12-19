@@ -1,0 +1,69 @@
+name: Stale issues and PRs
+
+# Dry run until the repository variable MAINTENANCE_BOTS_LIVE is set to "true"
+# (Settings > Secrets and variables > Actions > Variables). In dry run the job
+# only logs what it would mark or close; the log is under the run's "Mark stale" step.
+on:
+  schedule:
+    - cron: '17 3 * * *'
+  workflow_dispatch:
+
+permissions:
+  issues: write
+  pull-requests: write
+
+concurrency:
+  group: stale
+  cancel-in-progress: false
+
+jobs:
+  general:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Mark stale
+        uses: actions/stale@v10
+        with:
+          debug-only: ${{ vars.MAINTENANCE_BOTS_LIVE != 'true' }}
+          operations-per-run: 200
+          stale-issue-label: 'stale'
+          stale-pr-label: 'stale'
+          days-before-issue-stale: 60
+          days-before-issue-close: 14
+          days-before-pr-stale: 45
+          days-before-pr-close: 14
+          exempt-draft-pr: true
+          exempt-issue-labels: 'status: needs-info,status: confirmed,status: accepted,status: in-progress,status: fixed-in-dev,status: blocked,priority: p1-critical'
+          exempt-pr-labels: 'status: accepted,status: in-progress,status: blocked,priority: p1-critical'
+          stale-issue-message: >
+            This issue has had no activity for 60 days. Does it still happen on the latest release?
+            If so, reply with the version you tested and it stays open. Otherwise it closes in 14 days.
+          close-issue-message: >
+            Closed after 74 days without activity. If this still happens on the latest release,
+            open a new issue with the bug form and link this one.
+          stale-pr-message: >
+            This PR has had no activity for 45 days. If you still want it merged, rebase on main or
+            reply here and it stays open. Otherwise it closes in 14 days; you can reopen it any time.
+          close-pr-message: >
+            Closed after 59 days without activity. Thanks for the work; reopen it any time once it is
+            rebased on main.
+
+  needs-info:
+    runs-on: ubuntu-latest
+    needs: general
+    steps:
+      - name: Close unanswered needs-info issues
+        uses: actions/stale@v10
+        with:
+          debug-only: ${{ vars.MAINTENANCE_BOTS_LIVE != 'true' }}
+          operations-per-run: 100
+          only-issue-labels: 'status: needs-info'
+          stale-issue-label: 'stale'
+          days-before-issue-stale: 14
+          days-before-issue-close: 7
+          days-before-pr-stale: -1
+          days-before-pr-close: -1
+          stale-issue-message: >
+            We asked for more information 14 days ago and haven't heard back. Reply with the details
+            requested above and this stays open. Otherwise it closes in 7 days.
+          close-issue-message: >
+            Closed because the information we needed didn't arrive. Reply with it and we'll reopen.

@@ -392,6 +392,8 @@ services:
       - HARDCOVER_TOKEN=your_hardcover_api_key_here
       # Optional Google Books API key for the Google Metadata Provider (own daily quota instead of the shared keyless one), get one here: https://developers.google.com/books/docs/v1/using#APIKey
       # - GOOGLE_BOOKS_API_KEY=your_google_books_api_key_here
+      # Contact email for the Forrigebok Metadata Provider (Norwegian library data); the API requires one and the provider returns no results without it: https://forrigebok.no/apidoc/v2023-01-12
+      # - FORRIGEBOK_CONTACT_EMAIL=you@example.com
       # If your library is on a network share (e.g., NFS/SMB), disable WAL to reduce locking issues
       # Accepts: true/false (default: false)
       - NETWORK_SHARE_MODE=false

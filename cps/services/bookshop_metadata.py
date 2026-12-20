@@ -46,6 +46,14 @@ def isbn13_to_isbn10(isbn: str) -> Optional[str]:
     return core + ("X" if check == 10 else str(check))
 
 
+def isbn10_to_isbn13(isbn: str) -> str:
+    if len(isbn) == 13:
+        return isbn
+    core = "978" + isbn[:9]
+    check = (10 - sum(int(d) * (3 if i % 2 else 1) for i, d in enumerate(core)) % 10) % 10
+    return core + str(check)
+
+
 def parse_french_date(text: str) -> str:
     text = (text or "").strip().lower()
     match = re.search(r"(\d{1,2})(?:er)?\s+([a-zéû]+)\s+(\d{4})", text)

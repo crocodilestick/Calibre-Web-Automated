@@ -26,3 +26,5 @@ requirements-dev.txt
 TEST*.md
 TESTING*.md
 .pytest_cache/
+CLAUDE.md
+.claude

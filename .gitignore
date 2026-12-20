@@ -200,8 +200,12 @@ cython_debug/
 # Dev instance files for testing in the same folder
 instance/
 
+# Claude Code: only the shared root files are tracked; local ones stay ignored
 CLAUDE.md
-.claude
+!/CLAUDE.md
+**/.claude/*
+!/.claude/settings.json
+CLAUDE.local.md
 pr-analysis-*
 # Local issue/PR triage export (see .github/triage/)
 .triage/

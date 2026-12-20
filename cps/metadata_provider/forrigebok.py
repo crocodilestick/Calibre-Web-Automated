@@ -105,6 +105,9 @@ class ForrigeBok(Metadata):
         if edition:
             match.identifiers["isbn"] = edition["isbn"]
             match.languages = self._parse_languages(edition.get("language"), locale)
+            edition_date = self._parse_date(edition.get("datePublished"))
+            if edition_date:
+                match.publishedDate = edition_date
             if edition.get("coverImage"):
                 match.cover = edition["coverImage"]
         return match

@@ -146,6 +146,20 @@ def test_search_by_isbn_adds_matching_edition_details(monkeypatch, contact_email
     assert match.identifiers == {"forrigebok": "1229429", "isbn": "9788203362446"}
     assert match.languages == ["Norwegian Bokmål"]
     assert match.cover == "https://media.aja.bs.no/edition-cover/thumbnail.jpg"
+    assert match.publishedDate == "2017-01-01"
+
+
+def test_search_by_isbn_keeps_original_year_when_edition_year_is_not_plain(monkeypatch, contact_email):
+    work = {
+        "id": "44",
+        "simplifiedPresentationMetadata": {"title": "Diktsamling", "originalYear": "1999"},
+        "publications": [{"isbn": "9788200000002", "datePublished": "© 2019"}],
+    }
+    record_requests(monkeypatch, FakeResponse(payload={"total": 1, "works": [work]}))
+
+    [match] = ForrigeBok().search("9788200000002")
+
+    assert match.publishedDate == "1999-01-01"
 
 
 def test_search_by_isbn_keeps_work_cover_when_edition_has_none(monkeypatch, contact_email):

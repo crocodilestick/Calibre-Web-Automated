@@ -9,16 +9,18 @@ msgstr ""
 "Report-Msgid-Bugs-To: https://github.com/crocodilestick/Calibre-Web-"
 "Automated\n"
 "POT-Creation-Date: 2026-12-19 23:55+0000\n"
-"PO-Revision-Date: 2021-05-13 11:00+0000\n"
-"Last-Translator: Jonatan Nyberg <jonatan.nyberg.karl@gmail.com>\n"
+"PO-Revision-Date: 2026-12-21 19:37+0000\n"
+"Last-Translator: Daniel Nylander "
+"<yeagersthlm2@users.noreply.hosted.weblate.org>\n"
 "Language-Team: Swedish <https://hosted.weblate.org/projects/calibre-web-"
 "automated/calibre-web-automated/sv/>\n"
 "Language: sv\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+"Plural-Forms: nplurals=2; plural=n != 1;\n"
 "Generated-By: Babel 2.13.1\n"
+"X-Generator: Weblate 2027.1.0.dev0\n"
 
 #: cps/about.py:65
 msgid "Statistics"
@@ -26,92 +28,93 @@ msgstr "Statistik"
 
 #: cps/admin.py:129
 msgid "Calibre database unavailable. Please reconfigure the library path."
-msgstr ""
+msgstr "Calibres databas är inte tillgänglig. Konfigurera bibliotekets sökväg."
 
 #: cps/admin.py:181
-#, fuzzy
 msgid "Server restarted, please reload page."
-msgstr "Server startas om, vänligen uppdatera sidan"
+msgstr "Server startas om, ladda om sidan."
 
 #: cps/admin.py:183
-#, fuzzy
 msgid "Performing Server shutdown, please close window."
-msgstr "Stänger servern, vänligen stäng fönstret"
+msgstr "Utför serveravstängning, stäng fönstret."
 
 #: cps/admin.py:191
 msgid "Success! Database Reconnected"
-msgstr ""
+msgstr "Framgång! Databasen återansluten"
 
 #: cps/admin.py:194
 msgid "Unknown command"
 msgstr "Okänt kommando"
 
 #: cps/admin.py:205
-#, fuzzy
 msgid ""
 "Success! Books queued for Metadata Backup, please check Tasks for result"
 msgstr ""
-"Testa e-post i kö för att skicka till %(email)s, vänligen kontrollera "
-"Uppgifter för resultat"
+"Framgång! Böcker köade för Metadata Backup, kontrollera uppgifter för "
+"resultat"
 
 #: cps/admin.py:225
 msgid ""
 "Error: No Hardcover token available. Set HARDCOVER_TOKEN environment "
 "variable or configure in Basic Configuration."
 msgstr ""
+"Fel: Ingen Inbunden token tillgänglig. Ställ in miljövariabeln HARDCVER_ "
+"TOKEN eller konfigurera i grundläggande inställning."
 
 #: cps/admin.py:253
 msgid ""
 "Success! Hardcover auto-fetch task started. Check Tasks panel for progress."
 msgstr ""
+"Framgång! Inbunden automatisk Hämta uppgift startad. Kontrollera "
+"aktivitetspanelen för framsteg."
 
 #: cps/admin.py:258
 #, python-format
 msgid "Error starting Hardcover auto-fetch task: %(error)s"
-msgstr ""
+msgstr "Fel vid start av automatisk hämtad hårddisk: %(error)s"
 
 #: cps/admin.py:297 cps/templates/admin.html:223
 msgid "Review Hardcover Matches"
-msgstr ""
+msgstr "Granska hårdgjorda matchningar"
 
 #: cps/admin.py:304
 #, python-format
 msgid "Error loading review queue: %(error)s"
-msgstr ""
+msgstr "Fel vid laddning av granskningskö: %(error)s"
 
 #: cps/admin.py:385
-#, fuzzy
 msgid "Hardcover ID applied successfully"
-msgstr "{} användare har tagits bort"
+msgstr "Hardcover ID applicerad med lyckat resultat"
 
 #: cps/admin.py:402
 #, python-format
 msgid "Match %(action)s"
-msgstr ""
+msgstr "Matcha %(action)s"
 
 #: cps/admin.py:440
 msgid "No pending matches to reject"
-msgstr ""
+msgstr "Inga väntande matcher att avvisa"
 
 #: cps/admin.py:446
 #, python-format
 msgid "Rejected %(count)s match(es)"
-msgstr ""
+msgstr "Avslagna %(count)s matchar( er)"
 
 #: cps/admin.py:483
 #, python-brace-format
 msgid ""
 "Thumbnail cache refresh started for {} book(s). This may take a few minutes."
 msgstr ""
+"Tumbail cache uppdatering startas för {} bok(er). Detta kan ta några minuter."
 
 #: cps/admin.py:485
 msgid "No books with covers found to process."
-msgstr ""
+msgstr "Inga böcker med omslag som har hittats att bearbeta."
 
 #: cps/admin.py:497
 #, python-brace-format
 msgid "Failed to start thumbnail refresh: {}"
-msgstr ""
+msgstr "Misslyckades starta miniatyruppdatering: {}"
 
 #: cps/admin.py:540
 msgid "Admin page"
@@ -127,9 +130,9 @@ msgstr "Användargränssnitt konfiguration"
 
 #: cps/admin.py:639 cps/admin.py:1335 cps/db.py:1015 cps/search.py:156
 #: cps/web.py:834
-#, fuzzy, python-format
+#, python-format
 msgid "Custom Column No.%(column)d does not exist in calibre database"
-msgstr "Anpassad kolumn n.%(column)d finns inte i calibre-databasen"
+msgstr "Anpassat kolumnnummer. %(column)d finns inte i kaliberdatabasen"
 
 #: cps/admin.py:657 cps/templates/admin.html:55
 msgid "Edit Users"
@@ -205,23 +208,20 @@ msgid "Parameter not found"
 msgstr "Parameter hittades inte"
 
 #: cps/admin.py:907
-#, fuzzy
 msgid "Invalid Read Column"
-msgstr "Ogiltig roll"
+msgstr "Felaktig läskolumn"
 
 #: cps/admin.py:913
-#, fuzzy
 msgid "Invalid Subtitle Column"
-msgstr "Ogiltig roll"
+msgstr "Ogiltig undertitelkolumn"
 
 #: cps/admin.py:919
 msgid "Invalid Restricted Column"
-msgstr ""
+msgstr "Ogiltig begränsad kolumn"
 
 #: cps/admin.py:939 cps/admin.py:2534
-#, fuzzy
 msgid "Calibre-Web Automated configuration updated"
-msgstr "Calibre-Web konfiguration uppdaterad"
+msgstr "Calibre-Web Automatiserad konfiguration uppdaterad"
 
 #: cps/admin.py:951
 msgid "Do you really want to delete the Kobo Token?"
@@ -271,28 +271,32 @@ msgstr ""
 "valda användarna?"
 
 #: cps/admin.py:970
-#, fuzzy
 msgid ""
 "Are you sure you want to change shelf sync behavior for the selected user(s)?"
 msgstr ""
-"Är du säker på att du vill ändra den valda rollen för de valda användarna?"
+"Är du säker på att du vill ändra synkroniseringsbeteendet i hyllan för de "
+"valda användarna?"
 
 #: cps/admin.py:972
-#, fuzzy
 msgid "Are you sure you want to change Calibre library location?"
-msgstr "Är du säker på att du vill stoppa Calibre-Web?"
+msgstr "Är du säker på att du vill ändra Calibres biblioteksplats?"
 
 #: cps/admin.py:974
 msgid ""
 "Calibre-Web Automated will search for updated Covers and update Cover "
 "Thumbnails, this may take a while?"
 msgstr ""
+"Calibre-Web Automatiserad kommer att söka efter uppdaterade omslag och "
+"uppdatera Cover Thumbnails, detta kan ta ett tag?"
 
 #: cps/admin.py:977
 msgid ""
 "Are you sure you want delete Calibre-Web Automated's sync database to force "
 "a full sync with your Kobo Reader?"
 msgstr ""
+"Är du säker på att du vill ta bort Calibre-Web Automatiserad "
+"synkroniseringsdatabas för att tvinga fram en fullständig synkronisering med "
+"din Kobo Reader?"
 
 #: cps/admin.py:1216 cps/admin.py:1222 cps/admin.py:1232 cps/admin.py:1242
 #: cps/templates/modal_dialogs.html:29 cps/templates/user_table.html:41
@@ -309,7 +313,7 @@ msgstr "Tillåt"
 #: cps/admin.py:1277
 #, python-brace-format
 msgid "{} sync entries deleted"
-msgstr ""
+msgstr "{} synkroniseringsposter borttagna"
 
 #: cps/admin.py:1326
 msgid "Tag not found"
@@ -337,13 +341,12 @@ msgstr ""
 "Vänligen ange en LDAP-leverantör, port, DN och användarobjektidentifierare"
 
 #: cps/admin.py:1657
-#, fuzzy
 msgid "Please Enter a LDAP Service Account and Password"
-msgstr "Ange giltigt användarnamn för att återställa lösenordet"
+msgstr "Ange ett LDAP- tjänstekonto och lösenord"
 
 #: cps/admin.py:1660
 msgid "Please Enter a LDAP Service Account"
-msgstr ""
+msgstr "Ange ett LDAP- tjänstekonto"
 
 #: cps/admin.py:1665
 #, python-format
@@ -391,7 +394,7 @@ msgstr "Ändra SMTP-inställningar"
 
 #: cps/admin.py:1756
 msgid "Success! Gmail Account Verified."
-msgstr ""
+msgstr "Framgång! Gmail-konto verifierat."
 
 #: cps/admin.py:1776 cps/admin.py:1779 cps/admin.py:2269 cps/admin.py:2518
 #: cps/admin.py:2633 cps/admin.py:2904 cps/editbooks.py:1112
@@ -425,19 +428,19 @@ msgstr "E-postserverinställningar uppdaterade"
 
 #: cps/admin.py:1816 cps/templates/admin.html:201
 msgid "Edit Scheduled Tasks Settings"
-msgstr ""
+msgstr "Redigera schemalagda aktiviteter Inställningar"
 
 #: cps/admin.py:1828
 msgid "Invalid start time for task specified"
-msgstr ""
+msgstr "Ogiltig starttid för angiven aktivitet"
 
 #: cps/admin.py:1833
 msgid "Invalid duration for task specified"
-msgstr ""
+msgstr "Ogiltig varaktighet för angiven aktivitet"
 
 #: cps/admin.py:1843
 msgid "Scheduled tasks settings updated"
-msgstr ""
+msgstr "Schemalagda funktioner uppdaterade"
 
 #: cps/admin.py:1853 cps/admin.py:1997 cps/admin.py:2900 cps/web.py:2145
 msgid "Oops! An unknown error occurred. Please try again later."
@@ -445,7 +448,7 @@ msgstr "Ett okänt fel uppstod. Försök igen senare."
 
 #: cps/admin.py:1857
 msgid "Settings DB is not Writeable"
-msgstr ""
+msgstr "Inställningar DB är inte skrivbart"
 
 #: cps/admin.py:1982 cps/admin.py:2892
 #, python-format
@@ -453,9 +456,9 @@ msgid "Edit User %(nick)s"
 msgstr "Redigera användaren %(nick)s"
 
 #: cps/admin.py:1994
-#, fuzzy, python-format
+#, python-format
 msgid "Success! Password for user %(user)s reset"
-msgstr "Lösenord för användaren %(user)s återställd"
+msgstr "Framgång! Lösenord för användaren %(user)s återställning"
 
 #: cps/admin.py:2000
 #, python-format
@@ -463,11 +466,12 @@ msgid ""
 "Password for user %(user)s was not reset because the user has no email "
 "address"
 msgstr ""
+"Lösenord för användaren %(user)s återställdes inte eftersom användaren inte "
+"har någon e-postadress"
 
 #: cps/admin.py:2004
-#, fuzzy
 msgid "Oops! Please configure the SMTP mail settings."
-msgstr "Konfigurera SMTP-postinställningarna först..."
+msgstr "Hoppsan! Konfigurera SMTP-postinställningarna."
 
 #: cps/admin.py:2015
 msgid "Logfile viewer"
@@ -523,18 +527,16 @@ msgid "General error"
 msgstr "Allmänt fel"
 
 #: cps/admin.py:2092
-#, fuzzy
 msgid "Update file could not be saved in temp dir"
-msgstr "Uppdateringsfilen kunde inte sparas i Temp Dir"
+msgstr "Uppdatera fil kunde inte sparas i temp dir"
 
 #: cps/admin.py:2093
 msgid "Files could not be replaced during update"
-msgstr ""
+msgstr "Filer kunde inte bytas ut under uppdateringen"
 
 #: cps/admin.py:2117
-#, fuzzy
 msgid "Failed to extract at least One LDAP User"
-msgstr "Det gick inte att skapa minst en LDAP-användare"
+msgstr "Misslyckades extrahera minst en LDAP- användare"
 
 #: cps/admin.py:2162
 msgid "Failed to Create at Least One LDAP User"
@@ -560,7 +562,7 @@ msgstr "{} användare har importerats"
 
 #: cps/admin.py:2281
 msgid "Books path not valid"
-msgstr ""
+msgstr "Sökväg till böcker inte giltig"
 
 #: cps/admin.py:2288
 msgid "DB Location is not Valid, Please Enter Correct Path"
@@ -573,12 +575,14 @@ msgstr "DB är inte skrivbar"
 #: cps/admin.py:2334
 msgid "Cloudflare Access verification needs both a team domain and an AUD tag"
 msgstr ""
+"Verifiering av Cloudflare Access behöver både en teamdomän och en AUD-tag"
 
 #: cps/admin.py:2341
 #, python-format
 msgid ""
 "Could not get signing keys from that Cloudflare Access team domain: %(error)s"
 msgstr ""
+"Kunde inte få signeringsnycklar från Cloudflare Access-teamdomänen: %(error)s"
 
 #: cps/admin.py:2352
 msgid "Keyfile Location is not Valid, Please Enter Correct Path"
@@ -593,36 +597,40 @@ msgid ""
 "Auto-create users cannot be enabled without enabling reverse proxy "
 "authentication"
 msgstr ""
+"Automatiskt skapa användare kan inte aktiveras utan att aktivera omvänd "
+"proxyautentisering"
 
 #: cps/admin.py:2443
 msgid "Auto-create users requires a valid reverse proxy header name"
-msgstr ""
+msgstr "Automatiskt skapa användare kräver en giltig omvänd proxyhuvudnamn"
 
 #: cps/admin.py:2462 cps/admin.py:2469
 msgid ""
 "Invalid OAuth Redirect Host format. Please include the full URL with "
 "protocol (e.g., https://your-domain.com)"
 msgstr ""
+"Ogiltigt OAuth Redirect Host- format. Please include the full URL with "
+"protocol (t. ex. https://your-domain.com)"
 
 #: cps/admin.py:2466
 msgid ""
 "OAuth Redirect Host should not include a path. Use only the base URL (e.g., "
 "https://your-domain.com)"
 msgstr ""
+"OAuth Redirect Host ska inte inkludera en sökväg. Använd bara "
+"baswebbadressen (t. ex. https://your-domain.com)"
 
 #: cps/admin.py:2501
 msgid "Password length has to be between 1 and 40"
-msgstr ""
+msgstr "Lösenordslängden måste vara mellan 1 och 40"
 
 #: cps/admin.py:2561
-#, fuzzy
 msgid "Database Settings updated"
-msgstr "E-postserverinställningar uppdaterade"
+msgstr "Databasinställningar uppdaterade"
 
 #: cps/admin.py:2569
-#, fuzzy
 msgid "Database Configuration"
-msgstr "Funktion konfiguration"
+msgstr "Databasinställning"
 
 #: cps/admin.py:2589 cps/web.py:2114
 msgid "Oops! Please complete all fields."
@@ -660,7 +668,7 @@ msgstr "Ingen adminstratörsanvändare kvar, kan inte ta bort användaren"
 
 #: cps/admin.py:2855 cps/web.py:2452
 msgid "Email can't be empty and has to be a valid Email"
-msgstr ""
+msgstr "E-post kan inte vara tom och måste vara en giltig e-post"
 
 #: cps/admin.py:2896
 #, python-format
@@ -672,39 +680,48 @@ msgstr "Användaren '%(nick)s' uppdaterad"
 msgid ""
 "Connection successful! OIDC discovery endpoint is accessible.%(endpoints)s"
 msgstr ""
+"Anslutning framgångsrik! OIDC upptäckt endpoint är tillgänglig. %(endpoints)s"
 
 #: cps/admin.py:2966
 msgid ""
 "Connection failed: OIDC discovery endpoint not found (404). Check if the "
 "base URL is correct."
 msgstr ""
+"Anslutning misslyckades: OIDC- objektet hittades inte (404). Kontrollera om "
+"baswebbadressen är korrekt."
 
 #: cps/admin.py:2968 cps/admin.py:3025
 #, python-format
 msgid "Connection failed: Server returned status code %(code)s"
-msgstr ""
+msgstr "Anslutning misslyckades: Servern returnerade statuskoden %(code)s"
 
 #: cps/admin.py:2970
 msgid ""
 "Connection failed: Could not connect to server. Check the URL and network "
 "connectivity."
 msgstr ""
+"Anslutning misslyckades: Kunde inte ansluta till servern. Kontrollera "
+"webbadress och nätverksanslutning."
 
 #: cps/admin.py:2972
 msgid ""
 "Connection failed: Request timed out. The server may be slow or unreachable."
 msgstr ""
+"Anslutning misslyckades: Begär tidsgräns. Servern kan vara långsam eller "
+"oåtkomlig."
 
 #: cps/admin.py:2974
 msgid ""
 "Connection failed: Server returned invalid JSON. This may not be an OIDC "
 "endpoint."
 msgstr ""
+"Anslutning misslyckades: Servern returnerade ogiltig JSON. Det kanske inte "
+"är ett OIDC- effektmått."
 
 #: cps/admin.py:2977
-#, fuzzy, python-format
+#, python-format
 msgid "Connection failed: %(error)s"
-msgstr "Anslutningsfel"
+msgstr "Anslutning misslyckades: %(error)s"
 
 #: cps/admin.py:3003
 #, python-format
@@ -712,72 +729,79 @@ msgid ""
 "Metadata is missing required OIDC fields: %(fields)s. This may not be a "
 "valid OIDC metadata endpoint."
 msgstr ""
+"Metadata saknas krävs OIDC fält: %(fields)s. Detta kanske inte är en giltig "
+"OIDC metadata endpoint."
 
 #: cps/admin.py:3014
 #, python-format
 msgid "Metadata URL is valid! Found %(count)s OAuth endpoints."
-msgstr ""
+msgstr "Metadata URL är giltig! Hittade %(count)s OAuth endpoints."
 
 #: cps/admin.py:3016
-#, fuzzy
 msgid " User info endpoint is available."
-msgstr "Ingen versionsinformation tillgänglig"
+msgstr " Slutmålet för användarinformation är tillgängligt."
 
 #: cps/admin.py:3018
 msgid ""
 " Note: User info endpoint not found - this may cause authentication issues."
 msgstr ""
+" Obs: Slutmålet för användarinformation hittades inte - detta kan orsaka "
+"behörighetsprövningsproblem."
 
 #: cps/admin.py:3023
 msgid "Metadata URL not found (404). Please check the URL is correct."
 msgstr ""
+"Metadatawebbadress hittades inte (404). Kontrollera att webbadressen är "
+"korrekt."
 
 #: cps/admin.py:3027
 msgid ""
 "Connection failed: Could not connect to metadata URL. Check the URL and "
 "network connectivity."
 msgstr ""
+"Anslutning misslyckades: Kunde inte ansluta till metadatawebbadressen. "
+"Kontrollera webbadressen och nätverksanslutningen."
 
 #: cps/admin.py:3029
 msgid "Connection failed: Request timed out."
-msgstr ""
+msgstr "Anslutning misslyckades: Tidsgräns för begäran gick ut."
 
 #: cps/admin.py:3031
 msgid "Connection failed: Invalid JSON in response."
-msgstr ""
+msgstr "Anslutning misslyckades: Ogiltig JSON som svar."
 
 #: cps/admin.py:3034
-#, fuzzy
 msgid "An unknown error occurred."
-msgstr "Ett okänt fel uppstod. Försök igen senare."
+msgstr "Ett okänt fel uppstod."
 
 #: cps/admin.py:3046
-#, fuzzy
 msgid "Restore already in progress."
-msgstr "Anslutningsfel"
+msgstr "Återställer redan pågående."
 
 #: cps/admin.py:3050
 msgid "Restore failed: Calibre library path is not configured."
 msgstr ""
+"Misslyckades återställa: Sökvägen till Calibre- bibliotek är inte inställd."
 
 #: cps/admin.py:3055
 #, python-format
 msgid "Restore failed: metadata.db not found at %(path)s"
-msgstr ""
+msgstr "Återställning misslyckades: metadata.db hittades inte på %(path)s"
 
 #: cps/admin.py:3060
 #, python-format
 msgid "Restore failed: app.db not found at %(path)s"
-msgstr ""
+msgstr "Återställning misslyckades: app.db hittades inte på %(path)s"
 
 #: cps/admin.py:3145 cps/admin.py:3191
-#, fuzzy, python-format
+#, python-format
 msgid "Restore failed: %(err)s"
-msgstr "Anslutningsfel"
+msgstr "Återställning misslyckades: %(err)s"
 
 #: cps/admin.py:3162
 msgid "Restore completed but app.db cleanup failed. See logs for details."
 msgstr ""
+"Återställ färdig, men app.db- rengöring misslyckades. Se logg för detaljer."
 
 #: cps/admin.py:3187
 #, python-format
@@ -785,116 +809,116 @@ msgid ""
 "Restore complete. Backups and restore log saved to %(dir)s. All book-linked "
 "data was reset."
 msgstr ""
+"Återställ komplett. Säkerhetskopieringar och återställningslogg sparade till "
+"%(dir)s. All boklänkad data återställdes."
 
 #: cps/constants.py:207
 msgid "Czech"
-msgstr ""
+msgstr "Tjeckiska"
 
 #: cps/constants.py:208
 msgid "German"
-msgstr ""
+msgstr "Tyska"
 
 #: cps/constants.py:209
 msgid "Greek"
-msgstr ""
+msgstr "Grekiska"
 
 #: cps/constants.py:210
 msgid "Spanish"
-msgstr ""
+msgstr "Spanska"
 
 #: cps/constants.py:211
-#, fuzzy
 msgid "Finnish"
-msgstr "Klar"
+msgstr "Finska"
 
 #: cps/constants.py:212
 msgid "French"
-msgstr ""
+msgstr "Franska"
 
 #: cps/constants.py:213
 msgid "Galician"
-msgstr ""
+msgstr "Galiciska"
 
 #: cps/constants.py:214
 msgid "Hungarian"
-msgstr ""
+msgstr "Ungerska"
 
 #: cps/constants.py:215
 msgid "Indonesian"
-msgstr ""
+msgstr "Indonesisk"
 
 #: cps/constants.py:216
 msgid "Italian"
-msgstr ""
+msgstr "Italienska"
 
 #: cps/constants.py:217
 msgid "Japanese"
-msgstr ""
+msgstr "Japanska"
 
 #: cps/constants.py:218
 msgid "Khmer"
-msgstr ""
+msgstr "Khmer"
 
 #: cps/constants.py:219
 msgid "Korean"
-msgstr ""
+msgstr "Koreanska"
 
 #: cps/constants.py:220
 msgid "Dutch"
-msgstr ""
+msgstr "Nederländska"
 
 #: cps/constants.py:221
 msgid "Norwegian"
-msgstr ""
+msgstr "Norska"
 
 #: cps/constants.py:222
-#, fuzzy
 msgid "Polish"
-msgstr "Förlag"
+msgstr "Polska"
 
 #: cps/constants.py:223
 msgid "Portuguese"
-msgstr ""
+msgstr "Portugisiska"
 
 #: cps/constants.py:224
 msgid "Portuguese (Brazil)"
-msgstr ""
+msgstr "Portugisiska (Brasilien)"
 
 #: cps/constants.py:225
 msgid "Russian"
-msgstr ""
+msgstr "Ryska"
 
 #: cps/constants.py:226
 msgid "Slovak"
-msgstr ""
+msgstr "Slovakien"
 
 #: cps/constants.py:227
 msgid "Slovenian"
-msgstr ""
+msgstr "Slovenien"
 
 #: cps/constants.py:228
 msgid "Swedish"
-msgstr ""
+msgstr "Svenska"
 
 #: cps/constants.py:229
 msgid "Turkish"
-msgstr ""
+msgstr "Turkiska"
 
 #: cps/constants.py:230
 msgid "Ukrainian"
-msgstr ""
+msgstr "Ukrainska"
 
 #: cps/constants.py:231
 msgid "Vietnamese"
-msgstr ""
+msgstr "Vietnamesiska"
 
 #: cps/constants.py:232
 msgid "Chinese (Simplified, China)"
-msgstr ""
+msgstr "Kinesiska (förenklad, Kina)"
 
 #: cps/constants.py:233
 msgid "Chinese (Traditional, Taiwan)"
-msgstr ""
+msgstr "Kinesiska (traditionella, Taiwan)"
 
 #: cps/converter.py:20
 msgid "not installed"
@@ -906,34 +930,35 @@ msgstr "Körningstillstånd saknas"
 
 #: cps/cwa_functions.py:166
 msgid "Theme switching is temporarily disabled until v5.0.0"
-msgstr ""
+msgstr "Temabytet är tillfälligt inaktiverat tills v5.0.0"
 
 #: cps/cwa_functions.py:281
 msgid ""
 "Library Refresh 🔄 Checking for any books that may have been missed, please "
 "wait..."
 msgstr ""
+"Library Refresh (Uppdatera) Kontrollerar om det finns några böcker som kan "
+"ha missats, var god vänta..."
 
 #: cps/cwa_functions.py:910
 msgid "Invalid cron expression for duplicate scans. Changes were not saved."
 msgstr ""
+"Ogiltigt cron- uttryck för dubblettavsökningar. Ändringar sparades inte."
 
 #: cps/cwa_functions.py:1006
-#, fuzzy
 msgid "Calibre-Web Automated User Settings"
-msgstr "Inställningar för calibre e-bokkonverterare"
+msgstr "Calibre-Web automatiserade användarinställningar"
 
 #: cps/cwa_functions.py:1052 cps/cwa_functions.py:1054
 #: cps/cwa_functions.py:1058 cps/cwa_functions.py:1060
 #: cps/cwa_functions.py:1063 cps/cwa_functions.py:1065
 msgid "Timestamp"
-msgstr ""
+msgstr "Tidsstämpel"
 
 #: cps/cwa_functions.py:1052 cps/cwa_functions.py:1054
 #: cps/templates/tasks.html:43
-#, fuzzy
 msgid "Book ID"
-msgstr "Böcker"
+msgstr "Boknummer"
 
 #: cps/cwa_functions.py:1052 cps/templates/book_edit.html:83
 #: cps/templates/search_form.html:8
@@ -941,191 +966,178 @@ msgid "Book Title"
 msgstr "Boktitel"
 
 #: cps/cwa_functions.py:1052
-#, fuzzy
 msgid "Book Author"
-msgstr "Författare"
+msgstr "Bokförfattare"
 
 #: cps/cwa_functions.py:1052
 msgid "Trigger Type"
-msgstr ""
+msgstr "Utlösande typ"
 
 #: cps/cwa_functions.py:1054 cps/cwa_functions.py:1060
-#, fuzzy
 msgid "Filepath"
-msgstr "Filformat"
+msgstr "Filsökväg"
 
 #: cps/cwa_functions.py:1058 cps/cwa_functions.py:1060
 #: cps/cwa_functions.py:1063 cps/cwa_functions.py:1065
-#, fuzzy
 msgid "Filename"
-msgstr "namn"
+msgstr "Filnamn"
 
 #: cps/cwa_functions.py:1058
 msgid "Manual?"
-msgstr ""
+msgstr "Manuellt?"
 
 #: cps/cwa_functions.py:1058
 msgid "No. Fixes"
-msgstr ""
+msgstr "- Nej, det är fixat."
 
 #: cps/cwa_functions.py:1058 cps/cwa_functions.py:1063
 #: cps/cwa_functions.py:1065
 msgid "Original Backed Up?"
-msgstr ""
+msgstr "Ursprungligt backat upp?"
 
 #: cps/cwa_functions.py:1060
 msgid "Fixes Applied"
-msgstr ""
+msgstr "Rättningar som tillämpas"
 
 #: cps/cwa_functions.py:1065
 msgid "Original Format"
-msgstr ""
+msgstr "Ursprungligt format"
 
 #: cps/cwa_functions.py:1065
-#, fuzzy
 msgid "End Format"
-msgstr "Ladda upp format"
+msgstr "Slutformat"
 
 #: cps/cwa_functions.py:1141 cps/cwa_functions.py:1170
-#, fuzzy
 msgid "Unknown User"
-msgstr "Okänd"
+msgstr "Okänd användare"
 
 #: cps/cwa_functions.py:1278
-#, fuzzy
 msgid "Calibre-Web Automated Stats & Activity"
-msgstr "Calibre-Web test e-post"
+msgstr "&Calibre-Web Automatiserad statistik och aktivitet"
 
 #: cps/cwa_functions.py:1662
 msgid "Calibre-Web Automated - Full Enforcement History"
-msgstr ""
+msgstr "Calibre-Web Automatiserad - Fullständig efterlevnadshistorik"
 
 #: cps/cwa_functions.py:1671
 msgid "Calibre-Web Automated - Full Enforcement History (w/ Paths)"
 msgstr ""
+"Calibre- Web Automatiserad - Fullständig efterlevnadshistorik (w/ Paths)"
 
 #: cps/cwa_functions.py:1680
 msgid "Calibre-Web Automated - Full Import History"
-msgstr ""
+msgstr "Calibre-Web automatiserad - Fullständig importhistorik"
 
 #: cps/cwa_functions.py:1689
 msgid "Calibre-Web Automated - Full Conversion History"
-msgstr ""
+msgstr "Calibre-Web Automatiserad - Full konverteringshistorik"
 
 #: cps/cwa_functions.py:1698
 msgid "Calibre-Web Automated - Full EPUB Fixer History (w/out Paths & Fixes)"
-msgstr ""
+msgstr "Calibre-Web Automate - Full EPUB Fixer Historia (w/out Paths & Fixes)"
 
 #: cps/cwa_functions.py:1707
 msgid "Calibre-Web Automated - Full EPUB Fixer History (w/ Paths & Fixes)"
-msgstr ""
+msgstr "Calibre-Web Automate - Full EPUB Fixer Historia (w/ Paths & Fixes)"
 
 #: cps/cwa_functions.py:1725
 msgid "✅ All Monitoring Services are running as intended! 👍"
-msgstr ""
+msgstr "Alla övervakningstjänster körs som avsett!"
 
 #: cps/cwa_functions.py:1727
 msgid ""
 "🔴 The Ingest Service is running but the Metadata Change Detector is not"
-msgstr ""
+msgstr "till Ingest Service kör men Metadata Change Detector är inte"
 
 #: cps/cwa_functions.py:1729
 msgid ""
 "🔴 The Metadata Change Detector is running but the Ingest Service is not"
-msgstr ""
+msgstr "Detektorn Metadata Change Detector kör, men Ingest Service är inte"
 
 #: cps/cwa_functions.py:1731
 msgid ""
 "⛔ Neither the Ingest Service or the Metadata Change Detector are running"
-msgstr ""
+msgstr "och varken detektorn för inmatningstjänst eller metadataändringen kör"
 
 #: cps/cwa_functions.py:1733
 msgid "An Error has occurred"
-msgstr ""
+msgstr "Ett fel har inträffat"
 
 #: cps/cwa_functions.py:1910 cps/cwa_functions.py:1934
 msgid "Calibre-Web Automated - Convert Library"
-msgstr ""
+msgstr "Calibre-Web automatiserad - Konvertera bibliotek"
 
 #: cps/cwa_functions.py:2073 cps/cwa_functions.py:2095
-#, fuzzy
 msgid "Calibre-Web Automated - EPUB Fixer Service"
-msgstr "Inställningar för calibre e-bokkonverterare"
+msgstr "Calibre-Web Administratör - EPUB Fixer Service"
 
 #: cps/cwa_functions.py:2175
 msgid "Single-book EPUB Fixer is not supported with Google Drive libraries."
-msgstr ""
+msgstr "Single-book EPUB Fixer stöds inte med Google Drive bibliotek."
 
 #: cps/cwa_functions.py:2182
-#, fuzzy
 msgid "Invalid book selection."
-msgstr "Ogiltig roll"
+msgstr "Ogiltigt bokval."
 
 #: cps/cwa_functions.py:2188
-#, fuzzy
 msgid "Book not found."
-msgstr "Token hittades inte"
+msgstr "Bok hittades inte."
 
 #: cps/cwa_functions.py:2194
-#, fuzzy
 msgid "Selected book has no EPUB format."
-msgstr "Slå ihop utvalda böcker"
+msgstr "Utvalda böcker har inget EPUB-format."
 
 #: cps/cwa_functions.py:2198
-#, fuzzy
 msgid "EPUB file not found on disk."
-msgstr "%(format)s-format hittades inte på disken"
+msgstr "EPUB- fil hittades inte på disk."
 
 #: cps/cwa_functions.py:2213
-#, fuzzy
 msgid "EPUB Fixer started for selected book."
-msgstr "Slå ihop utvalda böcker"
+msgstr "EPUB Fixer började för utvalda bok."
 
 #: cps/cwa_functions.py:2216
 msgid "Failed to start EPUB Fixer for selected book."
-msgstr ""
+msgstr "Misslyckades starta EPUB Fixer för vald bok."
 
 #: cps/cwa_functions.py:2261
 msgid "You must be an admin to access this page."
-msgstr ""
+msgstr "Du måste vara en administratör för att komma åt den här sidan."
 
 #: cps/cwa_functions.py:2276
 msgid "Both username and image data are required."
-msgstr ""
+msgstr "Både användarnamn och bilddata krävs."
 
 #: cps/cwa_functions.py:2284
 msgid "Invalid image data format. Must be a valid image."
-msgstr ""
+msgstr "Ogiltigt bilddataformat. Måste vara en giltig bild."
 
 #: cps/cwa_functions.py:2292
 msgid "Unsupported image type. Only PNG and JPEG are allowed."
-msgstr ""
+msgstr "Bildtyp som inte stöds. Endast PNG och JPEG är tillåtna."
 
 #: cps/cwa_functions.py:2304
 msgid "Image is too large. Please use an image smaller than 500KB."
-msgstr ""
+msgstr "Bilden är för stor. Använd en bild som är mindre än 500KB."
 
 #: cps/cwa_functions.py:2308
 msgid "Invalid Base64 image data."
-msgstr ""
+msgstr "Ogiltig bilddata från Base64."
 
 #: cps/cwa_functions.py:2312
-#, fuzzy
 msgid "Invalid image data format."
-msgstr "Ogiltigt e-postadressformat"
+msgstr "Ogiltigt bilddataformat."
 
 #: cps/cwa_functions.py:2317
 msgid "Error validating image data."
-msgstr ""
+msgstr "Fel vid validering av bilddata."
 
 #: cps/cwa_functions.py:2335
-#, fuzzy
 msgid "Profile picture updated successfully."
-msgstr "{} användare har tagits bort"
+msgstr "Profilbild uppdaterad med framgång."
 
 #: cps/cwa_functions.py:2348
 msgid "CWA Profile Picture Management (WIP)"
-msgstr ""
+msgstr "CWA profilbildshantering (WIP)"
 
 #: cps/db.py:1300 cps/templates/config_edit.html:218
 #: cps/templates/config_edit.html:227 cps/templates/config_edit.html:236
@@ -1138,64 +1150,61 @@ msgid "None"
 msgstr "Ingen"
 
 #: cps/duplicates.py:353 cps/duplicates.py:364
-#, fuzzy
 msgid "Duplicate Books"
-msgstr "Ta bort boken"
+msgstr "Duplicerade böcker"
 
 #: cps/duplicates.py:1202
 msgid "Duplicate group already dismissed"
-msgstr ""
+msgstr "Dupliceringsgruppen har redan avskrivits"
 
 #: cps/duplicates.py:1222
-#, fuzzy
 msgid "Duplicate group dismissed"
-msgstr "Ta bort boken"
+msgstr "Dupliceringsgruppen avvisades"
 
 #: cps/duplicates.py:1259
-#, fuzzy
 msgid "Duplicate group restored"
-msgstr "Ta bort boken"
+msgstr "Dubbla grupp återställd"
 
 #: cps/duplicates.py:1261
 msgid "Duplicate group was not dismissed"
-msgstr ""
+msgstr "Dupliceringsgruppen avvisades inte"
 
 #: cps/duplicates.py:1316
 msgid "Import is in progress. Run a full duplicate scan after ingest finishes."
-msgstr ""
+msgstr "Import pågår. Kör en fullständig dubblettavsökning efter intag."
 
 #: cps/duplicates.py:1337
-#, fuzzy
 msgid "Duplicate scan queued"
-msgstr "Inga resultat hittades"
+msgstr "Duplicera sökning köad"
 
 #: cps/duplicates.py:1406
 msgid "Duplicate scan completed (fallback)"
-msgstr ""
+msgstr "Dubbla scanning klar (fall tillbaka)"
 
 #: cps/duplicates.py:1481
-#, fuzzy
 msgid "Invalid resolution strategy"
-msgstr "Ogiltig roll"
+msgstr "Ogiltig resolutionsstrategi"
 
 #: cps/duplicates.py:1492
 msgid ""
 "Import is in progress. Execute duplicate resolution after ingest finishes."
-msgstr ""
+msgstr "Import pågår. Kör dubblettupplösning efter intag."
 
 #: cps/editbooks.py:119 cps/editbooks.py:176
 msgid ""
 "Ingest folder is not writable. Check your /cwa-book-ingest volume "
 "permissions."
 msgstr ""
+"Intag av katalog är inte skrivbart. Kontrollera dina /cwa-book-ingest "
+"volymbehörigheter."
 
 #: cps/editbooks.py:128
 msgid "Missing or invalid book id for format upload"
-msgstr ""
+msgstr "Saknar eller ogiltigt bok-id för uppladdning av format"
 
 #: cps/editbooks.py:134
 msgid "Cannot upload format: Book no longer exists in library"
-msgstr ""
+msgstr "Kan inte ladda upp format: Bokan finns inte längre i biblioteket"
 
 #: cps/editbooks.py:159 cps/editbooks.py:186 cps/templates/book_edit.html:52
 #: cps/templates/layout.html:153
@@ -1203,9 +1212,8 @@ msgid "Upload done, processing, please wait..."
 msgstr "Uppladdning klar, bearbetning, vänligen vänta ..."
 
 #: cps/editbooks.py:164 cps/editbooks.py:190
-#, fuzzy
 msgid "Failed to queue upload for processing"
-msgstr "Det gick inte att skapa sökväg för omslag"
+msgstr "Misslyckades köa uppladdning för behandling"
 
 #: cps/editbooks.py:206
 msgid "Source or destination format for conversion missing"
@@ -1222,9 +1230,8 @@ msgid "There was an error converting this book: %(res)s"
 msgstr "Det gick inte att konvertera den här boken: %(res)s"
 
 #: cps/editbooks.py:374 cps/editbooks.py:1315 cps/editbooks.py:1858
-#, fuzzy
 msgid "File type isn't allowed to be uploaded to this server"
-msgstr "Filändelsen '%(ext)s' får inte laddas upp till den här servern"
+msgstr "Filtypen får inte laddas upp till servern"
 
 #: cps/editbooks.py:379 cps/editbooks.py:1321 cps/editbooks.py:1869
 #, python-format
@@ -1245,7 +1252,7 @@ msgstr ""
 
 #: cps/editbooks.py:951 cps/editbooks.py:1942
 msgid "User has no rights to upload cover"
-msgstr ""
+msgstr "Användaren har inga rättigheter att ladda upp omslag"
 
 #: cps/editbooks.py:974 cps/editbooks.py:1303
 msgid "Identifiers are not Case Sensitive, Overwriting Old Identifier"
@@ -1253,7 +1260,7 @@ msgstr ""
 "Identifierare är inte skiftlägeskänsliga, skriver över gammal identifierare"
 
 #: cps/editbooks.py:986 cps/editbooks.py:1277 cps/editbooks.py:1669
-#, fuzzy, python-format
+#, python-format
 msgid "'%(langname)s' is not a valid language"
 msgstr "%(langname)s är inte ett giltigt språk"
 
@@ -1264,7 +1271,7 @@ msgstr "Metadata uppdaterades"
 #: cps/editbooks.py:1117
 #, python-brace-format
 msgid "Error editing book: {}"
-msgstr ""
+msgstr "Fel vid redigering av bok: {}"
 
 #: cps/editbooks.py:1172 cps/editbooks.py:1217 cps/editbooks.py:1960
 #: cps/updater.py:618 cps/uploader.py:97 cps/uploader.py:106
@@ -1299,7 +1306,7 @@ msgstr "Boken har tagits bort"
 
 #: cps/editbooks.py:1520
 msgid "You are missing permissions to delete books"
-msgstr ""
+msgstr "Du saknar behörighet att ta bort böcker"
 
 #: cps/editbooks.py:1574
 msgid "edit metadata"
@@ -1308,11 +1315,11 @@ msgstr "redigera metadata"
 #: cps/editbooks.py:1628
 #, python-format
 msgid "Seriesindex: %(seriesindex)s is not a valid number, skipping"
-msgstr ""
+msgstr "Serieindex: %(seriesindex)s är inte ett giltigt nummer, hoppa över"
 
 #: cps/editbooks.py:1863
 msgid "User has no rights to upload additional file formats"
-msgstr ""
+msgstr "Användaren har inga rättigheter att ladda upp ytterligare filformat"
 
 #: cps/editbooks.py:1887
 #, python-format
@@ -1362,59 +1369,54 @@ msgstr "%(format)s hittades inte: %(fn)s"
 
 #: cps/helper.py:113 cps/helper.py:244 cps/templates/detail.html:516
 #: cps/templates/detail.html:520
-#, fuzzy
 msgid "Send to eReader"
-msgstr "Skicka till Kindle"
+msgstr "Skicka till e-läsare"
 
 #: cps/helper.py:115 cps/helper.py:142 cps/helper.py:255
-#, fuzzy
 msgid "This Email has been sent via Calibre-Web Automated."
-msgstr "Detta e-postmeddelande har skickats via Calibre-Web."
+msgstr "Denna e-post har skickats via Calibre-Web Automatiserad."
 
 #: cps/helper.py:130
-#, fuzzy, python-format
+#, python-format
 msgid "Conversion timed out for book id: %(book)d"
-msgstr "%(format)s formatet hittades inte för bok-id: %(book)d"
+msgstr "Konvertering har gått ut för bok-id: %(book)d"
 
 #: cps/helper.py:132
-#, fuzzy, python-format
+#, python-format
 msgid "Conversion failed for book id: %(book)d"
-msgstr "%(format)s formatet hittades inte för bok-id: %(book)d"
+msgstr "Konvertering misslyckades för bok- id: %(book)d"
 
 #: cps/helper.py:140
-#, fuzzy
 msgid "Calibre-Web Automated Test Email"
-msgstr "Calibre-Web test e-post"
+msgstr "Kalibreringswebben automatiserad testmail"
 
 #: cps/helper.py:141
-#, fuzzy
 msgid "Test Email"
-msgstr "Test e-post"
+msgstr "Testa e- post"
 
 #: cps/helper.py:158
-#, fuzzy
 msgid "Get Started with Calibre-Web Automated"
-msgstr "Kom igång med Calibre-Web"
+msgstr "Kom igång med Calibre-Web Automatiserad"
 
 #: cps/helper.py:163
-#, fuzzy, python-format
+#, python-format
 msgid "Registration Email for user: %(name)s"
-msgstr "Registrera e-post för användare: %(name)s"
+msgstr "Registrering E-post för användare: %(name)s"
 
 #: cps/helper.py:174 cps/helper.py:180
-#, fuzzy, python-format
+#, python-format
 msgid "Convert %(orig)s to %(format)s and send to eReader"
-msgstr "Konvertera %(orig)s till %(format)s och skicka till Kindle"
+msgstr "Konvertera %(orig)s till %(format)s och skicka till eReader"
 
 #: cps/helper.py:199 cps/helper.py:203 cps/helper.py:207
-#, fuzzy, python-format
+#, python-format
 msgid "Send %(format)s to eReader"
-msgstr "Skicka %(format)s till Kindle"
+msgstr "Skicka %(format)s till e-läsare"
 
 #: cps/helper.py:250
-#, fuzzy, python-format
+#, python-format
 msgid "%(book)s send to eReader"
-msgstr "Skicka till Kindle"
+msgstr "%(book)s skicka till eReader"
 
 #: cps/helper.py:257
 msgid "The requested file could not be read. Maybe wrong permissions?"
@@ -1423,7 +1425,7 @@ msgstr "Den begärda filen kunde inte läsas. Kanske fel behörigheter?"
 #: cps/helper.py:403
 #, python-brace-format
 msgid "Read status could not set: {}"
-msgstr ""
+msgstr "Lässtatus kunde inte ställa in: {}"
 
 #: cps/helper.py:426
 #, python-format
@@ -1439,19 +1441,21 @@ msgid "Deleting book %(id)s failed: %(message)s"
 msgstr "Borttagning av boken %(id)s misslyckades: %(message)s"
 
 #: cps/helper.py:449
-#, fuzzy, python-format
+#, python-format
 msgid ""
 "Deleting book %(id)s from database only, book path in database not valid: "
 "%(path)s"
-msgstr "Borttagning av boken %(id)s, boksökväg inte giltig: %(path)s"
+msgstr ""
+"Ta bort bok %(id)s från bara databas, boksökväg i databas inte giltig: %"
+"(path)s"
 
 #: cps/helper.py:538
-#, fuzzy, python-format
+#, python-format
 msgid ""
 "Rename author from: '%(src)s' to '%(dest)s' failed with error: %(error)s"
 msgstr ""
-"Byt namn på titel från: \"%(src)s\" till \"%(dest)s\" misslyckades med fel: "
-"%(error)s"
+"Byt namn på upphovsman från: ' %(src)s' till '%(dest)s' misslyckades med "
+"fel: %(error)s"
 
 #: cps/helper.py:607 cps/helper.py:616
 #, python-format
@@ -1472,30 +1476,31 @@ msgstr "Boksökvägen %(path)s hittades inte på Google Drive"
 
 #: cps/helper.py:795
 msgid "Found an existing account for this Email address"
-msgstr ""
+msgstr "Hittade ett befintligt konto för den här e-postadressen"
 
 #: cps/helper.py:803
 msgid "This username is already taken"
 msgstr "Detta användarnamn är redan taget"
 
 #: cps/helper.py:819
-#, fuzzy
 msgid "Invalid Email address format"
-msgstr "Ogiltigt e-postadressformat"
+msgstr "Ogiltigt e- postadressformat"
 
 #: cps/helper.py:840
 msgid "Password doesn't comply with password validation rules"
-msgstr ""
+msgstr "Lösenordet uppfyller inte reglerna för lösenordsvalidering"
 
 #: cps/helper.py:1083
 msgid ""
 "Python module 'advocate' is not installed but is needed for cover uploads"
 msgstr ""
+"Pythonmodulen 'advocate' är inte installerad men behövs för att täcka "
+"uppladdningar"
 
 #: cps/helper.py:1088 cps/helper.py:1096
 #, python-format
 msgid "Cover image exceeds maximum size of %(size)s MB"
-msgstr ""
+msgstr "Omslagsbild överskrider maximal storlek på %(size)s MB"
 
 #: cps/helper.py:1107
 msgid "Error Downloading Cover"
@@ -1510,6 +1515,8 @@ msgid ""
 "You are not allowed to access localhost or the local network for cover "
 "uploads"
 msgstr ""
+"Du får inte komma åt localhost eller det lokala nätverket för "
+"omslagsuppladdningar"
 
 #: cps/helper.py:1129
 msgid "Failed to create path for cover"
@@ -1525,27 +1532,23 @@ msgstr "Endast jpg/jpeg/png/webp/bmp-filer stöds som omslagsfil"
 
 #: cps/helper.py:1176
 msgid "Invalid cover file content"
-msgstr ""
+msgstr "Ogiltigt omslagsfilinnehåll"
 
 #: cps/helper.py:1180
 msgid "Only jpg/jpeg files are supported as coverfile"
 msgstr "Endast jpg/jpeg-filer stöds som omslagsfil"
 
 #: cps/helper.py:1339 cps/helper.py:1588
-#, fuzzy
 msgid "Cover"
-msgstr "Upptäck"
+msgstr "Täckning"
 
 #: cps/helper.py:1356
-#, fuzzy
-#| msgid "UnRar binary file not found"
 msgid "Unar binary file not found"
-msgstr "UnRar binär fil hittades inte"
+msgstr "Unar binärfil hittades inte"
 
 #: cps/helper.py:1367
-#, fuzzy
 msgid "Error executing Unar"
-msgstr "Fel vid körning av UnRar"
+msgstr "Fel vid körning av unar"
 
 #: cps/helper.py:1373
 #, python-format
@@ -1553,47 +1556,46 @@ msgid ""
 "Unsupported architecture detected: %(arch)s. CWA is optimized for x86_64 and "
 "aarch64."
 msgstr ""
+"Ostödd arkitektur detekterad: %(arch)s. CWA är optimerad för x86_64 och "
+"aarch64."
 
 #: cps/helper.py:1382
 msgid "Could not find the specified directory"
-msgstr ""
+msgstr "Kunde inte hitta angiven katalog"
 
 #: cps/helper.py:1385
 msgid "Please specify a directory, not a file"
-msgstr ""
+msgstr "Ange en katalog, inte en fil"
 
 #: cps/helper.py:1399
-#, fuzzy
 msgid "Calibre binaries not viable"
-msgstr "DB är inte skrivbar"
+msgstr "Kalibreringsbinärer som inte är livskraftiga"
 
 #: cps/helper.py:1408
 #, python-format
 msgid "Missing calibre binaries: %(missing)s"
-msgstr ""
+msgstr "Saknade kaliberbinärer: %(missing)s"
 
 #: cps/helper.py:1410
-#, fuzzy, python-format
+#, python-format
 msgid "Missing executable permissions: %(missing)s"
-msgstr "Körningstillstånd saknas"
+msgstr "Saknar körbara behörigheter: %(missing)s"
 
 #: cps/helper.py:1415
-#, fuzzy
 msgid "Error executing Calibre"
-msgstr "Fel vid körning av UnRar"
+msgstr "Fel vid körning av Kaliber"
 
 #: cps/helper.py:1590 cps/templates/admin.html:240
 msgid "Queue all books for metadata backup"
-msgstr ""
+msgstr "Köa alla böcker för metadatabackup"
 
 #: cps/kobo_auth.py:87
-#, fuzzy
 msgid ""
 "Please access Calibre-Web Automated from non localhost to get valid "
 "api_endpoint for kobo device"
 msgstr ""
-"Vänligen få tillgång till calibre-web från icke localhost för att få giltig "
-"api_endpoint för Kobo-enhet"
+"Kom åt Calibre-Web Automatiserad från icke-localhost för att få giltig "
+"api_endpoint för kobo-enhet"
 
 #: cps/kobo_auth.py:106
 msgid "Kobo Setup"
@@ -1610,23 +1612,30 @@ msgid ""
 "configuration mismatch. Please check your OAuth scopes configuration or "
 "contact your administrator."
 msgstr ""
+"Inloggning misslyckades: Validering av OAuth- token. Det kan bero på "
+"felaktig inställning av omfattning. Kontrollera inställningarna för OAuth- "
+"omfattning eller kontakta administratören."
 
 #: cps/oauth_bb.py:259
 msgid "Login failed: OAuth token expired. Please try logging in again."
-msgstr ""
+msgstr "Inloggning misslyckades: OAuth- token gick ut. Försök logga in igen."
 
 #: cps/oauth_bb.py:263
 msgid ""
 "Login failed: Could not connect to the OAuth provider's user info endpoint. "
 "Please try again or contact your administrator."
 msgstr ""
+"Inloggning misslyckades: Kunde inte ansluta till OAuth- leverantörens "
+"slutpunkt för användarinformation. Försök igen eller kontakta "
+"administratören."
 
 #: cps/oauth_bb.py:268
-#, fuzzy
 msgid ""
 "Login failed: The OAuth provider returned invalid user profile data. Please "
 "contact your administrator."
-msgstr "E-postservern är inte konfigurerad, kontakta din administratör!"
+msgstr ""
+"Inloggning misslyckades: OAuth- leverantören returnerade ogiltig "
+"användarprofildata. Kontakta din administratör."
 
 #: cps/oauth_bb.py:290
 #, python-format
@@ -1635,15 +1644,19 @@ msgid ""
 "%(fields)s. Please check your OAuth configuration or contact your "
 "administrator."
 msgstr ""
+"Inloggning misslyckades: OAuth leverantör svar saknas krävs fält: %(fields)"
+"s. Kontrollera din OAuth konfiguration eller kontakta din administratör."
 
 #: cps/oauth_bb.py:316 cps/oauth_bb.py:576
 msgid "Failed to link OAuth account. Please try again."
-msgstr ""
+msgstr "Misslyckades länka OAuth- konto. Försök igen."
 
 #: cps/oauth_bb.py:547
 msgid ""
 "OAuth error: Provider returned invalid user information. Please try again."
 msgstr ""
+"OAuth- fel: Leverantören returnerade ogiltig användarinformation. Försök "
+"igen."
 
 #: cps/oauth_bb.py:560 cps/remotelogin.py:149
 #, python-format
@@ -1662,15 +1675,19 @@ msgid ""
 "contact your administrator to create an account or link your existing "
 "account."
 msgstr ""
+"Inloggning misslyckades: Inget användarkonto är kopplat till ditt %(provider)"
+"s-konto. Kontakta din administratör för att skapa ett konto eller länka ditt "
+"befintliga konto."
 
 #: cps/oauth_bb.py:586
 msgid "OAuth authentication failed. Please try again or contact administrator."
 msgstr ""
+"Behörighetskontroll av OAuth misslyckades. Försök igen eller kontakta "
+"administratör."
 
 #: cps/oauth_bb.py:590
-#, fuzzy
 msgid "OAuth system error. Please contact administrator."
-msgstr "E-postservern är inte konfigurerad, kontakta din administratör!"
+msgstr "Fel i OAuth- systemet. Kontakta administratören."
 
 #: cps/oauth_bb.py:623
 #, python-format
@@ -1704,19 +1721,22 @@ msgid "Failed to fetch user info from Google."
 msgstr "Det gick inte att hämta användarinformation från Google."
 
 #: cps/oauth_bb.py:897
-#, fuzzy
 msgid "Failed to log in with Generic OAuth."
-msgstr "Det gick inte att logga in med GitHub."
+msgstr "Misslyckades logga in med Generisk OAuth."
 
 #: cps/oauth_bb.py:913
 msgid "OAuth authentication failed: Token validation error. Please try again."
 msgstr ""
+"Behörighetskontroll av OAuth misslyckades: Fel i tokenvalidering. Försök "
+"igen."
 
 #: cps/oauth_bb.py:917
 msgid ""
 "OAuth authentication failed due to an unexpected error. Please contact "
 "administrator."
 msgstr ""
+"OAuth- behörighetskontroll misslyckades på grund av ett oväntat fel. "
+"Kontakta administratören."
 
 #: cps/oauth_bb.py:925 cps/oauth_bb.py:943 cps/oauth_bb.py:961
 msgid ""
@@ -1724,6 +1744,9 @@ msgid ""
 "repeatedly, please configure the 'OAuth Redirect Host' setting in Admin > "
 "Basic Configuration > OAuth."
 msgstr ""
+"OAuth fel: Ogiltig omdirigering av URI. Om du upplever detta fel upprepade "
+"gånger, ställ in inställningen 'OAuth Redirect Host' i Admin > Grundläggande "
+"konfiguration > OAuth."
 
 #: cps/oauth_bb.py:997
 msgid "GitHub Oauth error, please retry later."
@@ -1744,9 +1767,9 @@ msgid "Google Oauth error: {}"
 msgstr "Google Oauth-fel: {}"
 
 #: cps/oauth_bb.py:1097 cps/oauth_bb.py:1105
-#, fuzzy, python-brace-format
+#, python-brace-format
 msgid "OAuth error: {}"
-msgstr "GitHub Oauth-fel: {}"
+msgstr "Fel vid behörighetskontroll: {}"
 
 #: cps/opds.py:483
 #, python-brace-format
@@ -1776,6 +1799,8 @@ msgid ""
 "Duplicate scanning needs a one-time full scan before fast duplicate checks "
 "can run after imports and metadata changes. "
 msgstr ""
+"Dubbla skanning behöver en engångs full scan innan snabba dubbletter "
+"kontroller kan köras efter import och metadata förändringar. "
 
 #: cps/render_template.py:74
 msgid "Books"
@@ -1815,9 +1840,8 @@ msgid "Read Books"
 msgstr "Lästa böcker"
 
 #: cps/render_template.py:96
-#, fuzzy
 msgid "Show Read and Unread"
-msgstr "Visa lästa och olästa"
+msgstr "Visa läsning och oläst"
 
 #: cps/render_template.py:98 cps/web.py:856
 msgid "Unread Books"
@@ -1841,9 +1865,8 @@ msgid "Categories"
 msgstr "Kategorier"
 
 #: cps/render_template.py:106 cps/templates/user_table.html:159
-#, fuzzy
 msgid "Show Category Section"
-msgstr "Visa kategorival"
+msgstr "Visa kategorisektion"
 
 #: cps/render_template.py:107 cps/templates/book_edit.html:98
 #: cps/templates/book_table.html:107 cps/templates/cwa_settings.html:370
@@ -1854,9 +1877,8 @@ msgid "Series"
 msgstr "Serier"
 
 #: cps/render_template.py:109 cps/templates/user_table.html:158
-#, fuzzy
 msgid "Show Series Section"
-msgstr "Visa serieval"
+msgstr "Visa seriesektion"
 
 #: cps/render_template.py:110 cps/templates/book_table.html:105
 #: cps/templates/cwa_settings.html:342 cps/templates/cwa_settings.html:344
@@ -1865,18 +1887,16 @@ msgid "Authors"
 msgstr "Författare"
 
 #: cps/render_template.py:112 cps/templates/user_table.html:161
-#, fuzzy
 msgid "Show Author Section"
-msgstr "Visa författarval"
+msgstr "Visa författarsektion"
 
 #: cps/render_template.py:114 cps/templates/book_table.html:111 cps/web.py:1646
 msgid "Publishers"
 msgstr "Förlag"
 
 #: cps/render_template.py:116 cps/templates/user_table.html:164
-#, fuzzy
 msgid "Show Publisher Section"
-msgstr "Visa urval av förlag"
+msgstr "Visa utgivare- sektion"
 
 #: cps/render_template.py:117 cps/templates/book_table.html:109
 #: cps/templates/detail.html:711 cps/templates/search_form.html:108
@@ -1885,34 +1905,30 @@ msgid "Languages"
 msgstr "Språk"
 
 #: cps/render_template.py:120 cps/templates/user_table.html:156
-#, fuzzy
 msgid "Show Language Section"
-msgstr "Visa språkval"
+msgstr "Visa språksektion"
 
 #: cps/render_template.py:121 cps/web.py:1730
 msgid "Ratings"
 msgstr "Betyg"
 
 #: cps/render_template.py:123 cps/templates/user_table.html:165
-#, fuzzy
 msgid "Show Ratings Section"
-msgstr "Visa val av betyg"
+msgstr "Visa betygssektion"
 
 #: cps/render_template.py:124
 msgid "File formats"
 msgstr "Filformat"
 
 #: cps/render_template.py:126 cps/templates/user_table.html:166
-#, fuzzy
 msgid "Show File Formats Section"
-msgstr "Visa val av filformat"
+msgstr "Visa avsnitt med filformat"
 
 #: cps/render_template.py:128 cps/web.py:879
 msgid "Archived Books"
 msgstr "Arkiverade böcker"
 
 #: cps/render_template.py:130 cps/templates/user_table.html:167
-#, fuzzy
 msgid "Show Archived Books"
 msgstr "Visa arkiverade böcker"
 
@@ -1926,18 +1942,19 @@ msgstr "Visa boklista"
 
 #: cps/render_template.py:138
 msgid "Duplicates"
-msgstr ""
+msgstr "Dubbla"
 
 #: cps/render_template.py:140
-#, fuzzy
 msgid "Show Duplicate Books"
-msgstr "Visa böcker med bästa betyg"
+msgstr "Visa dubblettböcker"
 
 #: cps/render_template.py:217
 msgid ""
 "ℹ️ Your theme has been updated to caliBlur (Dark). Theme switching is "
 "temporarily disabled while we develop a new frontend for v5.0.0."
 msgstr ""
+"Ditt tema har uppdaterats till kaliBlur (Dark). Temabytet är tillfälligt "
+"inaktiverat medan vi utvecklar ett nytt gränssnitt för v5.0.0."
 
 #: cps/search.py:55 cps/search.py:455 cps/templates/book_edit.html:275
 #: cps/templates/cwa_epub_fixer.html:25 cps/templates/feed.xml:34
@@ -1965,13 +1982,13 @@ msgid "Rating >= %(rating)s"
 msgstr "Betyg >= %(rating)s"
 
 #: cps/search.py:252
-#, fuzzy, python-format
+#, python-format
 msgid "Read Status = '%(status)s'"
 msgstr "Lässtatus = %(status)s"
 
 #: cps/search.py:369
 msgid "Error on search for custom columns, please restart Calibre-Web"
-msgstr ""
+msgstr "Fel vid sökning efter anpassade kolumner, starta om Calibre-Web"
 
 #: cps/search.py:399 cps/search.py:431 cps/templates/layout.html:126
 msgid "Advanced Search"
@@ -1982,9 +1999,8 @@ msgid "Invalid shelf specified"
 msgstr "Ogiltig hylla specificerad"
 
 #: cps/shelf.py:40
-#, fuzzy
 msgid "Sorry you are not allowed to add a book to that shelf"
-msgstr "Tyvärr får du inte lägga till en bok på hyllan: %(shelfname)s"
+msgstr "Ledsen att du inte får lägga till en bok i hyllan."
 
 #: cps/shelf.py:49
 #, python-format
@@ -1994,7 +2010,7 @@ msgstr "Boken är redan en del av hyllan: %(shelfname)s"
 #: cps/shelf.py:63
 #, python-format
 msgid "%(book_id)s is a invalid Book Id. Could not be added to Shelf"
-msgstr ""
+msgstr "%(book_id)s är ett ogiltigt bok- id. Kunde inte läggas till i hyllan"
 
 #: cps/shelf.py:100
 #, python-format
@@ -2003,7 +2019,7 @@ msgstr "Boken har lagts till i hyllan: %(sname)s"
 
 #: cps/shelf.py:133
 msgid "You are not allowed to add a book to the shelf"
-msgstr ""
+msgstr "Du får inte lägga till en bok i hyllan"
 
 #: cps/shelf.py:151
 #, python-format
@@ -2027,17 +2043,15 @@ msgstr "Boken har tagits bort från hyllan: %(sname)s"
 
 #: cps/shelf.py:243
 msgid "Sorry you are not allowed to remove a book from this shelf"
-msgstr ""
+msgstr "Ledsen att du inte får ta bort en bok från hyllan."
 
 #: cps/shelf.py:253
 msgid "Create a Shelf"
 msgstr "Skapa en hylla"
 
 #: cps/shelf.py:261
-#, fuzzy
 msgid "Sorry you are not allowed to edit this shelf"
-msgstr ""
-"Tyvärr har du inte rätt att ta bort en bok från den här hyllan: %(sname)s"
+msgstr "Ledsen att du inte får redigera hyllan"
 
 #: cps/shelf.py:263
 msgid "Edit a shelf"
@@ -2045,12 +2059,11 @@ msgstr "Redigera en hylla"
 
 #: cps/shelf.py:272
 msgid "Error deleting Shelf"
-msgstr ""
+msgstr "Fel vid borttagning av hylla"
 
 #: cps/shelf.py:274
-#, fuzzy
 msgid "Shelf successfully deleted"
-msgstr "Boken har tagits bort"
+msgstr "Hylla borttagen med lyckat resultat"
 
 #: cps/shelf.py:324
 #, python-format
@@ -2059,7 +2072,7 @@ msgstr "Ändra ordning på hyllan: '%(name)s'"
 
 #: cps/shelf.py:359
 msgid "Sorry you are not allowed to create a public shelf"
-msgstr ""
+msgstr "Ledsen att du inte får skapa en offentlig hylla"
 
 #: cps/shelf.py:376
 #, python-format
@@ -2117,11 +2130,11 @@ msgstr "Klar"
 
 #: cps/tasks_status.py:62
 msgid "Ended"
-msgstr ""
+msgstr "Avslutad"
 
 #: cps/tasks_status.py:64
 msgid "Cancelled"
-msgstr ""
+msgstr "Inställd"
 
 #: cps/tasks_status.py:66
 msgid "Unknown Status"
@@ -2196,7 +2209,7 @@ msgstr "Serier: %(serie)s"
 
 #: cps/web.py:708
 msgid "Rating: None"
-msgstr ""
+msgstr "Betyg: Inga"
 
 #: cps/web.py:717
 #, python-format
@@ -2219,122 +2232,112 @@ msgid "Language: %(name)s"
 msgstr "Språk: %(name)s"
 
 #: cps/web.py:942
-#, fuzzy
 msgid "Error loading magic shelf"
-msgstr "Fel vid hämtning av omslaget"
+msgstr "Fel vid laddning av magisk hylla"
 
 #: cps/web.py:967
 #, python-format
 msgid "Magic Shelf&nbsp&nbsp&nbsp—&nbsp&nbsp&nbsp%(icon)s %(name)s"
-msgstr ""
+msgstr "Magisk hyllplan och nbsp&nbspf—&nbsp&nbsp&nbsp %(icon)s %(name)s"
 
 #: cps/web.py:1074
 msgid "No rules provided"
-msgstr ""
+msgstr "Inga regler"
 
 #: cps/web.py:1080
-#, fuzzy
 msgid "Invalid rules format"
-msgstr "Ogiltigt e-postadressformat"
+msgstr "Ogiltigt regelformat"
 
 #: cps/web.py:1102
 msgid "Error processing rules"
-msgstr ""
+msgstr "Felhanteringsregler"
 
 #: cps/web.py:1106
-#, fuzzy
 msgid "Invalid request"
-msgstr "Ogiltig roll"
+msgstr "Ogiltig begäran"
 
 #: cps/web.py:1150
 msgid "Name and rules are required"
-msgstr ""
+msgstr "Namn och regler krävs"
 
 #: cps/web.py:1153 cps/web.py:1250
 msgid "Shelf name too long (max 100 characters)"
-msgstr ""
+msgstr "Hyllnamn för långt (max 100 tecken)"
 
 #: cps/web.py:1175
-#, fuzzy
 msgid "Error creating shelf"
-msgstr "Fel vid hämtning av omslaget"
+msgstr "Fel när hylla skulle skapas"
 
 #: cps/templates/layout.html:327 cps/web.py:1189
-#, fuzzy
 msgid "Create Magic Shelf"
-msgstr "Skapa en hylla"
+msgstr "Skapa magisk hyllplan"
 
 #: cps/web.py:1243
 msgid "Permission denied to change public status"
-msgstr ""
+msgstr "Tillstånd nekas att ändra offentlig status"
 
 #: cps/web.py:1247
-#, fuzzy
 msgid "Shelf name is required"
-msgstr "Detta fält är obligatoriskt"
+msgstr "Hyllnamn krävs"
 
 #: cps/web.py:1281
-#, fuzzy
 msgid "Error updating shelf"
-msgstr "Fel vid hämtning av omslaget"
+msgstr "Fel vid uppdatering av hylla"
 
 #: cps/web.py:1296
-#, fuzzy
 msgid "Edit Magic Shelf"
-msgstr "Redigera en hylla"
+msgstr "Redigera magisk hyllkant"
 
 #: cps/web.py:1309
-#, fuzzy
 msgid "Shelf not found"
-msgstr "Användaren hittades inte"
+msgstr "Hylla hittades inte"
 
 #: cps/web.py:1314
 msgid "Permission denied"
-msgstr ""
+msgstr "Tillstånd nekat"
 
 #: cps/web.py:1345
-#, fuzzy
 msgid "Shelf duplicated successfully"
-msgstr "{} användare har tagits bort"
+msgstr "Hylla duplicerad med lyckat resultat"
 
 #: cps/web.py:1351
-#, fuzzy
 msgid "Error duplicating shelf"
-msgstr "Fel vid hämtning av omslaget"
+msgstr "Fel vid duplicering av hylla"
 
 #: cps/templates/magic_shelf_edit.html:450 cps/web.py:1378
 msgid ""
 "System shelves cannot be deleted. You can hide them in your user profile "
 "settings."
 msgstr ""
+"Systemhyllorna kan inte tas bort. Du kan dölja dem i inställningarna för "
+"användarprofil."
 
 #: cps/web.py:1395
-#, fuzzy
 msgid "Error deleting shelf"
-msgstr "Fel vid hämtning av omslaget"
+msgstr "Fel vid borttagning av hylla"
 
 #: cps/web.py:1411
 msgid ""
 "You cannot hide your own shelves. Delete them instead if you don't want them."
 msgstr ""
+"Du kan inte dölja dina egna hyllor. Radera dem istället om du inte vill ha "
+"dem."
 
 #: cps/web.py:1421
 msgid "Shelf already hidden"
-msgstr ""
+msgstr "Hylla redan dold"
 
 #: cps/web.py:1435
-#, fuzzy
 msgid "Error hiding shelf"
-msgstr "Fel vid hämtning av omslaget"
+msgstr "Fel vid döljande av hylla"
 
 #: cps/web.py:1449
 msgid "Shelf was not hidden"
-msgstr ""
+msgstr "Hylla var inte dold"
 
 #: cps/web.py:1458
-#, fuzzy
 msgid "Error unhiding shelf"
-msgstr "Fel vid hämtning av omslaget"
+msgstr "Fel vid odöljning av hylla"
 
 #: cps/templates/admin.html:18 cps/web.py:1605
 msgid "Downloads"
@@ -2345,14 +2348,12 @@ msgid "File formats list"
 msgstr "Lista över filformat"
 
 #: cps/web.py:1997 cps/web.py:2035
-#, fuzzy
 msgid "Please configure the SMTP mail settings first..."
-msgstr "Konfigurera SMTP-postinställningarna först..."
+msgstr "Ställ in SMTP- e- postinställningar först..."
 
 #: cps/web.py:2001
-#, fuzzy
 msgid "Oops! Please update your profile with a valid eReader Email."
-msgstr "Konfigurera din kindle-e-postadress först..."
+msgstr "Hoppsan! Uppdatera din profil med en giltig e-post."
 
 #: cps/web.py:2023
 #, python-format
@@ -2366,20 +2367,19 @@ msgstr "Det gick inte att skicka den här boken: %(res)s"
 
 #: cps/web.py:2043 cps/web.py:2053
 msgid "No email addresses selected"
-msgstr ""
+msgstr "Inga e- postadresser markerade"
 
 #: cps/web.py:2060
 msgid "Additional email addresses are disabled for your account."
-msgstr ""
+msgstr "Ytterligare e-postadresser inaktiveras för ditt konto."
 
 #: cps/web.py:2082
-#, fuzzy
 msgid "Success! Book queued for sending to the selected address(es)!"
-msgstr "Boken är i kö för att skicka till %(eReadermail)s"
+msgstr "Framgång! Boka köad för att skicka till den valda adressen/adresserna!"
 
 #: cps/web.py:2101
 msgid "Please wait one minute to register next user"
-msgstr ""
+msgstr "Vänligen vänta en minut för att registrera nästa användare"
 
 #: cps/templates/layout.html:137 cps/templates/layout.html:179
 #: cps/templates/login.html:107 cps/templates/register.html:17 cps/web.py:2102
@@ -2389,9 +2389,10 @@ msgid "Register"
 msgstr "Registrera"
 
 #: cps/web.py:2105 cps/web.py:2270
-#, fuzzy
 msgid "Connection error to limiter backend, please contact your administrator"
-msgstr "E-postservern är inte konfigurerad, kontakta din administratör!"
+msgstr ""
+"Anslutningsfel till limiter- gränssnittet, vänligen kontakta din "
+"administratör"
 
 #: cps/web.py:2110 cps/web.py:2162
 msgid ""
@@ -2407,60 +2408,66 @@ msgid "Success! Confirmation Email has been sent."
 msgstr "Bekräftelsemail skickades till ditt e-postkonto."
 
 #: cps/web.py:2199
-#, fuzzy
 msgid ""
 "Authentication loop detected. If you're experiencing login issues, please "
 "contact your administrator."
-msgstr "E-postservern är inte konfigurerad, kontakta din administratör!"
+msgstr ""
+"Behörighetskontroll loop upptäckt. Om du upplever inloggningsproblem, "
+"kontakta din administratör."
 
 #: cps/web.py:2244
-#, fuzzy
 msgid ""
 "OAuth authentication is not properly configured. Please contact "
 "administrator."
-msgstr "E-postservern är inte konfigurerad, kontakta din administratör!"
+msgstr ""
+"OAuth- behörighetskontroll är inte korrekt inställd. Kontakta "
+"administratören."
 
 #: cps/web.py:2249 cps/web.py:2276
-#, fuzzy
 msgid "Cannot activate LDAP authentication"
-msgstr "Det går inte att aktivera LDAP-autentisering"
+msgstr "Kan inte aktivera LDAP- behörighetskontroll"
 
 #: cps/web.py:2258
 msgid "Standard login is disabled."
-msgstr ""
+msgstr "Standardinloggningen är inaktiverad."
 
 #: cps/web.py:2266
 msgid "Please wait one minute before next login"
-msgstr ""
+msgstr "Vänta en minut innan nästa inloggning"
 
 #: cps/web.py:2284
 msgid "Username cannot be empty"
-msgstr ""
+msgstr "Användarnamnet kan inte vara tomt"
 
 #: cps/web.py:2296
-#, fuzzy, python-format
+#, python-format
 msgid "you are now logged in as: '%(nickname)s'"
-msgstr "du är nu inloggad som: \"%(nickname)s\""
+msgstr "du är nu inloggad som: %(nickname)s"
 
 #: cps/web.py:2315
-#, fuzzy, python-format
+#, python-format
 msgid ""
 "Welcome! Your account has been automatically created. You are now logged in "
 "as: '%(nickname)s'"
-msgstr "du är nu inloggad som: \"%(nickname)s\""
+msgstr ""
+"Välkommen! Ditt konto har skapats automatiskt. Du är nu inloggad som: %"
+"(nickname)s"
 
 #: cps/web.py:2320 cps/web.py:2323
-#, fuzzy
 msgid ""
 "Authentication successful, but account creation failed. Please contact your "
 "administrator."
-msgstr "E-postservern är inte konfigurerad, kontakta din administratör!"
+msgstr ""
+"Behörighetskontroll lyckades, men kontoskapandet misslyckades. Kontakta "
+"administratören."
 
 #: cps/web.py:2327
 msgid ""
 "Authentication successful, but no local account found. Please contact your "
 "administrator to create your account."
 msgstr ""
+"Behörighetskontroll lyckades, men inget lokalt konto hittades. Kontakta "
+"administratören för att skapa ditt konto."
 
 #: cps/web.py:2335
 #, python-format
@@ -2468,54 +2475,50 @@ msgid ""
 "Fallback Login as: '%(nickname)s', LDAP Server not reachable, or user not "
 "known"
 msgstr ""
+"Fallback- inloggning som: ' %(nickname)s', LDAP Server kan inte nås, eller "
+"användare inte känd"
 
 #: cps/web.py:2341
-#, fuzzy, python-format
+#, python-format
 msgid "Could not login: %(message)s"
-msgstr "Det gick inte att logga in: %(message)s"
+msgstr "Kunde inte logga in: %(message)s"
 
 #: cps/web.py:2364 cps/web.py:2365 cps/web.py:2411
-#, fuzzy
 msgid "Wrong Username or Password"
 msgstr "Fel användarnamn eller lösenord"
 
 #: cps/web.py:2376
-#, fuzzy
 msgid "New Password was sent to your email address"
 msgstr "Nytt lösenord skickades till din e-postadress"
 
 #: cps/web.py:2380
-#, fuzzy
 msgid "An unknown error occurred. Please try again later."
 msgstr "Ett okänt fel uppstod. Försök igen senare."
 
 #: cps/web.py:2382
-#, fuzzy
 msgid "Please enter valid username to reset password"
-msgstr "Ange giltigt användarnamn för att återställa lösenordet"
+msgstr "Ange giltigt användarnamn för att återställa lösenord"
 
 #: cps/web.py:2390
-#, fuzzy, python-format
+#, python-format
 msgid "You are now logged in as: '%(nickname)s'"
-msgstr "du är nu inloggad som: \"%(nickname)s\""
+msgstr "Du är nu inloggad som: %(nickname)s"
 
 #: cps/web.py:2706
-#, fuzzy
 msgid "Success! Profile Updated"
-msgstr "Profilen uppdaterad"
+msgstr "Framgång! Profil uppdaterad"
 
 #: cps/web.py:2712
 msgid "Oops! An account already exists for this Email."
 msgstr "Hittade ett befintligt konto för den här e-postadressen"
 
 #: cps/web.py:2934
-#, fuzzy
 msgid "Invalid book ID."
-msgstr "Ogiltig roll"
+msgstr "Ogiltigt bok-ID."
 
 #: cps/progress_syncing/protocols/kosync.py:492
 msgid "KOReader Sync Plugin"
-msgstr ""
+msgstr "Insticksmoduler för KOreader synkroniseringName"
 
 #: cps/services/gmail.py:48
 msgid "Found no valid gmail.json file with OAuth information"
@@ -2523,39 +2526,36 @@ msgstr "Hittade ingen giltig gmail.json-fil med OAuth-information"
 
 #: cps/tasks/auto_hardcover_id.py:45
 msgid "Auto-fetching Hardcover IDs"
-msgstr ""
+msgstr "Hämtar automatiskt hårddisk- ID"
 
 #: cps/tasks/auto_send.py:34
-#, fuzzy
 msgid "Preparing to send to eReader..."
-msgstr "Skicka till Kindle"
+msgstr "Förbereder för att skicka till eReader..."
 
 #: cps/tasks/auto_send.py:56
 msgid "Checking available formats..."
-msgstr ""
+msgstr "Kontrollerar tillgängliga format..."
 
 #: cps/tasks/auto_send.py:69
-#, fuzzy
 msgid "Sending to eReader..."
-msgstr "Skicka till Kindle"
+msgstr "Skickar till e-läsare..."
 
 #: cps/tasks/auto_send.py:86
-#, fuzzy
 msgid "Auto-send completed successfully"
-msgstr "{} användare har tagits bort"
+msgstr "Automatiskt meddelande avslutat med lyckat resultat"
 
 #: cps/tasks/auto_send.py:102
 msgid "Auto-Send"
-msgstr ""
+msgstr "Skicka automatiskt"
 
 #: cps/tasks/clean.py:18
 msgid "Delete temp folder contents"
-msgstr ""
+msgstr "Ta bort korginnehåll i temp"
 
 #: cps/tasks/convert.py:98
-#, fuzzy, python-format
+#, python-format
 msgid "%(book)s send to E-Reader"
-msgstr "Skicka till Kindle"
+msgstr "%(book)s skicka till E-läsare"
 
 #: cps/tasks/convert.py:162
 #, python-format
@@ -2592,117 +2592,108 @@ msgid "Ebook-converter failed: %(error)s"
 msgstr "E-bokkonverteraren misslyckades: %(error)s"
 
 #: cps/tasks/convert.py:341
-#, fuzzy
 msgid "Convert"
-msgstr "Konvertera till:"
+msgstr "Konvertera"
 
 #: cps/tasks/database.py:15
-#, fuzzy
 msgid "Reconnecting Calibre database"
-msgstr "Plats för Calibre-databasen"
+msgstr "Återuppkoppling av Calibres databas"
 
 #: cps/tasks/database.py:39
 msgid "Clean archived book references"
-msgstr ""
+msgstr "Rensa arkiverade bokhänvisningar"
 
 #: cps/tasks/duplicate_scan.py:37 cps/tasks/duplicate_scan.py:53
-#, fuzzy
 msgid "Duplicate scan"
-msgstr "Ta bort boken"
+msgstr "Duplicera genomsökning"
 
 #: cps/tasks/duplicate_scan.py:94
 msgid "Duplicate scan skipped: import in progress"
-msgstr ""
+msgstr "Dubbla scan hoppade över: import pågår"
 
 #: cps/tasks/duplicate_scan.py:102
 msgid "Building duplicate index"
-msgstr ""
+msgstr "Byggnads dubblettindex"
 
 #: cps/tasks/duplicate_scan.py:110
 #, python-format
 msgid "Building duplicate index: %(processed)s/%(total)s books"
-msgstr ""
+msgstr "Byggnads dubblettindex: %(processed)s / %(total)s böcker"
 
 #: cps/tasks/duplicate_scan.py:116
 msgid "Building duplicate index: no books"
-msgstr ""
+msgstr "Bygg dubblettindex: inga böcker"
 
 #: cps/tasks/duplicate_scan.py:120
-#, fuzzy
 msgid "Finding duplicate groups"
-msgstr "Ta bort boken"
+msgstr "Hitta dubblettgrupper"
 
 #: cps/tasks/duplicate_scan.py:136
-#, fuzzy
 msgid "Updating duplicate cache"
-msgstr "Packar upp uppdateringspaketet"
+msgstr "Uppdaterar dubblettcache"
 
 #: cps/tasks/duplicate_scan.py:165 cps/tasks/duplicate_scan.py:175
 #: cps/tasks/duplicate_scan.py:215 cps/tasks/duplicate_scan.py:224
-#, fuzzy
 msgid "Duplicate scan pending: manual scan required"
-msgstr "Inga resultat hittades"
+msgstr "Duplicera sökning pågående: manuell scanning krävs"
 
 #: cps/tasks/duplicate_scan.py:243
 #, python-format
 msgid "Duplicate scan completed: %(count)s groups"
-msgstr ""
+msgstr "Duplicerar genomgången: %(count)s-grupper"
 
 #: cps/tasks/duplicate_scan.py:245
 #, python-format
 msgid "Duplicate scan completed: %(count)s new groups"
-msgstr ""
+msgstr "Duplicerar genomgången klar: %(count)s nya grupper"
 
 #: cps/tasks/duplicate_scan.py:305
 #, python-format
 msgid "Duplicate scan completed: %(count)s groups auto-resolved"
-msgstr ""
+msgstr "Duplicerar sökningen klar: %(count)s-grupper automatisk lösning"
 
 #: cps/tasks/mail.py:297
-#, fuzzy
 msgid "E-mail"
 msgstr "E-post"
 
 #: cps/tasks/metadata_backup.py:23
-#, fuzzy
 msgid "Backing up Metadata"
-msgstr "redigera metadata"
+msgstr "Säkerhetskopiering av metadata"
 
 #: cps/tasks/ops.py:28
 msgid "Convert Library – full run"
-msgstr ""
+msgstr "Konvertera Library – full körning"
 
 #: cps/tasks/ops.py:81
-#, fuzzy
 msgid "Convert Library"
-msgstr "I biblioteket"
+msgstr "Konvertera bibliotek"
 
 #: cps/tasks/ops.py:92
 msgid "EPUB Fixer – full run"
-msgstr ""
+msgstr "EPUB Fixer – helt och hållet"
 
 #: cps/tasks/ops.py:136
 msgid "EPUB Fixer"
-msgstr ""
+msgstr "EPUB-korrigerare"
 
 #: cps/tasks/thumbnail.py:96
 #, python-format
 msgid "Generated %(count)s cover thumbnails"
-msgstr ""
+msgstr "Genererade %(count)s täckthumbnails"
 
 #: cps/tasks/thumbnail.py:316 cps/tasks/thumbnail.py:534
 #: cps/tasks/thumbnail.py:602
 msgid "Cover Thumbnails"
-msgstr ""
+msgstr "Täck tumnaglar"
 
 #: cps/tasks/thumbnail.py:375
 #, python-brace-format
 msgid "Generated {0} series thumbnails"
-msgstr ""
+msgstr "Genererade {0}-serien miniatyrbilder"
 
 #: cps/tasks/thumbnail.py:545
 msgid "Clearing cover thumbnail cache"
-msgstr ""
+msgstr "Rensa omslagets miniatyrcacheName"
 
 #: cps/tasks/upload.py:28 cps/templates/admin.html:22
 #: cps/templates/layout.html:156 cps/templates/user_table.html:146
@@ -2711,7 +2702,7 @@ msgstr "Ladda upp"
 
 #: cps/templates/admin.html:9
 msgid "Users&nbsp;&nbsp;👤"
-msgstr ""
+msgstr "Användare & nbsp; & nbsp;"
 
 #: cps/templates/admin.html:14 cps/templates/login.html:25
 #: cps/templates/register.html:9 cps/templates/user_edit.html:185
@@ -2725,14 +2716,12 @@ msgid "Email"
 msgstr "E-post"
 
 #: cps/templates/admin.html:16
-#, fuzzy
 msgid "Send to eReader Email"
-msgstr "Kindle"
+msgstr "Skicka e- post till e-läsaren"
 
 #: cps/templates/admin.html:17 cps/templates/user_edit.html:221
-#, fuzzy
 msgid "Send to eReader Subject"
-msgstr "Skicka till Kindle"
+msgstr "Skicka till e-läsarens ämne"
 
 #: cps/templates/admin.html:19 cps/templates/layout.html:167
 #: cps/templates/user_table.html:144
@@ -2774,16 +2763,15 @@ msgstr "Publik hylla"
 
 #: cps/templates/admin.html:58
 msgid "Manage Profile Pictures"
-msgstr ""
+msgstr "Hantera profilbilder"
 
 #: cps/templates/admin.html:60
 msgid "Import LDAP Users"
 msgstr "Importera LDAP-användare"
 
 #: cps/templates/admin.html:67
-#, fuzzy
 msgid "Email Server Settings&nbsp;&nbsp;📬"
-msgstr "Inställningar för SMTP-e-postserver"
+msgstr "Inställningar för e-postserver&nbsp;&nbsp;"
 
 #: cps/templates/admin.html:72 cps/templates/email_edit.html:31
 msgid "SMTP Hostname"
@@ -2807,7 +2795,6 @@ msgid "From Email"
 msgstr "Från meddelande"
 
 #: cps/templates/admin.html:95
-#, fuzzy
 msgid "Email Service"
 msgstr "E-posttjänst"
 
@@ -2817,7 +2804,7 @@ msgstr "Gmail via Oauth2"
 
 #: cps/templates/admin.html:111
 msgid "Configuration&nbsp;&nbsp;⚙️"
-msgstr ""
+msgstr "Konfiguration&nbsp;&nbsp; och/eller"
 
 #: cps/templates/admin.html:114
 msgid "Calibre Database Directory"
@@ -2833,7 +2820,7 @@ msgstr "Extern port"
 
 #: cps/templates/admin.html:123
 msgid "Not set — reverse proxy detected"
-msgstr ""
+msgstr "Inte inställd – omvänd proxy detekterad"
 
 #: cps/templates/admin.html:134 cps/templates/config_view_edit.html:45
 msgid "Books per Page"
@@ -2864,9 +2851,8 @@ msgid "Reverse Proxy Header Name"
 msgstr "Omvänt proxy rubriknamn"
 
 #: cps/templates/admin.html:164
-#, fuzzy
 msgid "CWA Settings"
-msgstr "Inställningar"
+msgstr "CWA- inställningar"
 
 #: cps/templates/admin.html:165
 msgid "Edit Basic Configuration"
@@ -2877,90 +2863,82 @@ msgid "Edit UI Configuration"
 msgstr "Redigera UI-konfiguration"
 
 #: cps/templates/admin.html:167
-#, fuzzy
 msgid "Edit Calibre Database Configuration"
-msgstr "Redigera grundläggande konfiguration"
+msgstr "Redigera Calibre- databasinställning"
 
 #: cps/templates/admin.html:173
 msgid "Scheduled Tasks&nbsp;&nbsp;⌛"
-msgstr ""
+msgstr "Planerade uppgifter&nbsp;&nbsp;"
 
 #: cps/templates/admin.html:176 cps/templates/schedule_edit.html:12
 #: cps/templates/tasks.html:19
-#, fuzzy
 msgid "Start Time"
-msgstr "Startad"
+msgstr "Starttid"
 
 #: cps/templates/admin.html:180 cps/templates/schedule_edit.html:20
 msgid "Maximum Duration"
-msgstr ""
+msgstr "Maximal varaktighet"
 
 #: cps/templates/admin.html:184 cps/templates/schedule_edit.html:29
 msgid "Scheduled Thumbnail Refresh"
-msgstr ""
+msgstr "Schemalagd uppdatering av tumnagel"
 
 #: cps/templates/admin.html:188
 msgid "Generate series cover thumbnails"
-msgstr ""
+msgstr "Generera serieomslag miniatyrbilder"
 
 #: cps/templates/admin.html:192 cps/templates/admin.html:232
 #: cps/templates/schedule_edit.html:38
-#, fuzzy
 msgid "Reconnect Calibre Database"
-msgstr "Plats för Calibre-databasen"
+msgstr "Återanslut Kalibreringsdatabas"
 
 #: cps/templates/admin.html:196 cps/templates/schedule_edit.html:42
 msgid "Generate Metadata Backup Files"
-msgstr ""
+msgstr "Skapa metadatabackupfiler"
 
 #: cps/templates/admin.html:202
 msgid "Refresh Thumbnail Cache"
-msgstr ""
+msgstr "Uppdatera tumnagelcache"
 
 #: cps/templates/admin.html:208
 msgid "CWA Admin Functions&nbsp;&nbsp;⚡"
-msgstr ""
+msgstr "CWA Administratörsfunktionerna&nbsp;&nbsp;"
 
 #: cps/templates/admin.html:209
-#, fuzzy
 msgid "Show CWA Stats"
-msgstr "Inställningar"
+msgstr "Visa CWA- statistik"
 
 #: cps/templates/admin.html:210
 msgid "Check CWA Status"
-msgstr ""
+msgstr "Kontrollera CWA- status"
 
 #: cps/templates/admin.html:211
-#, fuzzy
 msgid "Setup KOReader Sync"
-msgstr "PDF-läsare"
+msgstr "Ställ in KOreader synkronisering"
 
 #: cps/templates/admin.html:214
 msgid "CWA Library Conversion Service"
-msgstr ""
+msgstr "CWA- bibliotekskonverteringstjänst"
 
 #: cps/templates/admin.html:215
-#, fuzzy
 msgid "CWA EPUB Fixer Service"
-msgstr "Upptäck"
+msgstr "Tjänst för CWA EPUB Fixer"
 
 #: cps/templates/admin.html:218
 msgid "CWA GitHub"
-msgstr ""
+msgstr "CWA GitHub"
 
 #: cps/templates/admin.html:219
-#, fuzzy
 msgid "CWA Discord Server"
-msgstr "Upptäck"
+msgstr "CWA- störningsserverName"
 
 #: cps/templates/admin.html:222
 msgid "Run Hardcover Auto-Fetch"
-msgstr ""
+msgstr "Kör automatisk inmatning av hårddisk"
 
 #: cps/templates/admin.html:227
-#, fuzzy
 msgid "Administration&nbsp;&nbsp;🚀"
-msgstr "Administration"
+msgstr "Administration & nbsp;&nbsp; och"
 
 #: cps/templates/admin.html:228
 msgid "Download Debug Package"
@@ -2980,7 +2958,7 @@ msgstr "Stoppa Calibre-Web"
 
 #: cps/templates/admin.html:245
 msgid "Version Information&nbsp;&nbsp;📜"
-msgstr ""
+msgstr "Versionsinformation & nbsp;&nbsp;"
 
 #: cps/templates/admin.html:250
 msgid "Version"
@@ -2996,7 +2974,7 @@ msgstr "Aktuell version"
 
 #: cps/templates/admin.html:263 cps/templates/admin.html:268
 msgid "-"
-msgstr ""
+msgstr "- Ja, det gör jag."
 
 #: cps/templates/admin.html:275
 msgid "Check for Update"
@@ -3109,9 +3087,8 @@ msgid "Convert from:"
 msgstr "Konvertera från:"
 
 #: cps/templates/book_edit.html:32 cps/templates/book_edit.html:39
-#, fuzzy
 msgid "select an option"
-msgstr "välj ett alternativ"
+msgstr "Välj ett alternativ"
 
 #: cps/templates/book_edit.html:37
 msgid "Convert to:"
@@ -3235,17 +3212,16 @@ msgid "No"
 msgstr "Nej"
 
 #: cps/templates/book_edit.html:228
-#, fuzzy
 msgid "Hardcover Sync Blacklist"
-msgstr "Aktivera Kobo sync"
+msgstr "Inbunden synkroniseringssvartlista"
 
 #: cps/templates/book_edit.html:232
 msgid "Blacklist annotations from syncing to Hardcover"
-msgstr ""
+msgstr "Svartlistade anteckningar från synkning till Hardcover"
 
 #: cps/templates/book_edit.html:239
 msgid "Blacklist reading progress from syncing to Hardcover"
-msgstr ""
+msgstr "Svartlistade läsförlopp från synkning till Hardcover"
 
 #: cps/templates/book_edit.html:248
 msgid "View Book on Save"
@@ -3268,13 +3244,12 @@ msgid "Keyword"
 msgstr "Sökord"
 
 #: cps/templates/book_edit.html:273
-#, fuzzy
 msgid "Search keyword"
-msgstr " Sök sökord "
+msgstr "Sök sökord"
 
 #: cps/templates/book_edit.html:282
 msgid "Selected metadata fields were applied to the edit form."
-msgstr ""
+msgstr "Valda metadatafält tillämpades på redigeringsformuläret."
 
 #: cps/templates/book_edit.html:288 cps/templates/book_edit.html:368
 msgid "Loading..."
@@ -3282,7 +3257,7 @@ msgstr "Läser in..."
 
 #: cps/templates/book_edit.html:312
 msgid "Apply"
-msgstr ""
+msgstr "Tillämpa"
 
 #: cps/templates/book_edit.html:369
 msgid "Search error!"
@@ -3309,47 +3284,40 @@ msgstr "Slå samman"
 
 #: cps/templates/book_table.html:50 cps/templates/book_table.html:210
 #: cps/templates/duplicates.html:660
-#, fuzzy
 msgid "Archive"
-msgstr "Arkiverad"
+msgstr "Arkiv"
 
 #: cps/templates/book_table.html:53 cps/templates/book_table.html:230
-#, fuzzy
 msgid "Unarchive"
-msgstr "Arkiverad"
+msgstr "Oarkiverande"
 
 #: cps/templates/book_table.html:56 cps/templates/book_table.html:250
-#, fuzzy
 msgid "Mark as read"
-msgstr "Markera som oläst"
+msgstr "Markera som läst"
 
 #: cps/templates/book_table.html:59 cps/templates/book_table.html:270
-#, fuzzy
 msgid "Mark as unread"
 msgstr "Markera som oläst"
 
 #: cps/templates/book_table.html:65
-#, fuzzy
 msgid "Add to Shelf"
-msgstr "Lägg till hyllan"
+msgstr "Lägg till i hyllan"
 
 #: cps/templates/book_table.html:67
 msgid " Exchange author & title"
-msgstr ""
+msgstr " &Byt upphovsmans namn"
 
 #: cps/templates/book_table.html:72
-#, fuzzy
 msgid "Select all"
-msgstr "Skapa en hylla"
+msgstr "Markera alla"
 
 #: cps/templates/book_table.html:75
 msgid "Clear all"
-msgstr ""
+msgstr "Rensa alla"
 
 #: cps/templates/book_table.html:84
-#, fuzzy
 msgid "Update Title Sort automatically  "
-msgstr "Uppdatera titelsortering automatiskt"
+msgstr "Uppdatera Title Sortera automatiskt  "
 
 #: cps/templates/book_table.html:88
 msgid "Update Author Sort automatically"
@@ -3407,32 +3375,27 @@ msgid "Enter Publishers"
 msgstr "Ange utgivare"
 
 #: cps/templates/book_table.html:112
-#, fuzzy
 msgid "Enter comments"
-msgstr "Ange domännamn"
+msgstr "Ange kommentarer"
 
 #: cps/templates/book_table.html:112
-#, fuzzy
 msgid "Comments"
-msgstr "Ange domännamn"
+msgstr "Anmärkningar"
 
 #: cps/templates/book_table.html:114
-#, fuzzy
 msgid "Archived?"
-msgstr "Arkiverad"
+msgstr "Arkiverad?"
 
 #: cps/templates/book_table.html:116
-#, fuzzy
 msgid "Read?"
-msgstr "Läst"
+msgstr "Läsa?"
 
 #: cps/templates/book_table.html:119 cps/templates/book_table.html:121
 #: cps/templates/book_table.html:123 cps/templates/book_table.html:125
 #: cps/templates/book_table.html:129 cps/templates/book_table.html:131
 #: cps/templates/book_table.html:135
-#, fuzzy
 msgid "Enter "
-msgstr "Identifierare"
+msgstr "Ange "
 
 #: cps/templates/book_table.html:158 cps/templates/book_table.html:182
 #: cps/templates/book_table.html:202 cps/templates/book_table.html:222
@@ -3452,23 +3415,23 @@ msgstr "I bok med titel:"
 
 #: cps/templates/book_table.html:186
 msgid "The following books will be deleted:"
-msgstr ""
+msgstr "Följande böcker kommer att utgå:"
 
 #: cps/templates/book_table.html:206
 msgid "The following books will be archived:"
-msgstr ""
+msgstr "Följande böcker kommer att arkiveras:"
 
 #: cps/templates/book_table.html:226
 msgid "The following books will be unarchived:"
-msgstr ""
+msgstr "Följande böcker kommer att vara oarkiverade:"
 
 #: cps/templates/book_table.html:246
 msgid "The following books will be marked read:"
-msgstr ""
+msgstr "Följande böcker kommer att märkas med texten:"
 
 #: cps/templates/book_table.html:266
 msgid "The following books will be marked unread:"
-msgstr ""
+msgstr "Följande böcker kommer att markeras olästa:"
 
 #: cps/templates/book_table.html:282 cps/templates/detail.html:556
 msgid "Edit Metadata"
@@ -3476,26 +3439,27 @@ msgstr "Redigera metadata"
 
 #: cps/templates/book_table.html:285
 msgid "Edit the fields you want changed. Blank fields will be ignored:"
-msgstr ""
+msgstr "Redigera fälten du vill ändra. Tomma fält ignoreras:"
 
 #: cps/templates/book_table.html:287
 msgid ""
 "Multiple values are supported for Authors, Tags/Categories, Languages, and "
 "Publishers. Use comma-separated values (e.g., \"Name1, Name2\")."
 msgstr ""
+"Flera värden stöds för författare, taggar/kategorier, språk och Publishers. "
+"Använd värden åtskilda med kommatecken (t.ex. namn1, namn2)."
 
 #: cps/templates/book_table.html:343
-#, fuzzy
 msgid "Select a Shelf"
-msgstr "Skapa en hylla"
+msgstr "Välj en hyllplan"
 
 #: cps/templates/book_table.html:346
 msgid "Please select a shelf to add the selected books to:"
-msgstr ""
+msgstr "Välj en hylla för att lägga till de valda böckerna till:"
 
 #: cps/templates/book_table.html:348
 msgid "-- Select a Shelf --"
-msgstr ""
+msgstr "-- Välj en hyllplan --"
 
 #: cps/templates/book_table.html:366 cps/templates/email_edit.html:81
 #: cps/templates/email_edit.html:108 cps/templates/user_table.html:27
@@ -3503,9 +3467,8 @@ msgid "Add"
 msgstr "Lägg till"
 
 #: cps/templates/config_db.html:38
-#, fuzzy
 msgid "Location of Calibre Database (metadata.db file)"
-msgstr "Plats för Calibre-databasen"
+msgstr "Plats för Calibre-databasen (metadata.db-fil)"
 
 #: cps/templates/config_db.html:48
 msgid ""
@@ -3521,12 +3484,24 @@ msgid ""
 "        <a href=\"https://github.com/crocodilestick/Calibre-Web-Automated/"
 "wiki/Configuration#database-configuration\">see here</a>!"
 msgstr ""
+"CWA är konfigurerat så att Calibre-databasen (<code>metadata.db</code>) "
+"alltid ska finnas någonstans under <code>/calibre-library</code>.\n"
+"        Vid start söker CWA automatiskt efter befintliga Calibre Libraries/"
+"metadata.db-filer i katalogen du har kopplat till <code>/calibre-library</"
+"code> i din Docker Compose-fil.\n"
+"        Hittas ett bibliotek monteras det automatiskt.\n"
+"        Finns flera monteras som standard det största.\n"
+"        Finns inget skapas och monteras ett nytt. Mer information finns <a "
+"href=\"https://github.com/crocodilestick/Calibre-Web-Automated/wiki/"
+"Configuration#database-configuration\">här</a>!"
 
 #: cps/templates/config_db.html:54
 msgid ""
 "Therefore, when configuring your docker-compose file for CWA, <b>DO NOT "
 "CHANGE THE PATHS IN THE VOLUMES SECTION ON THE RIGHT SIDE OF THE COLONS!</b>"
 msgstr ""
+"När du konfigurerar din Docker-compose-fil för CWA ändrar <b> INTE PATHEN I "
+"VOLUMEN SEKTIONEN PÅ KOLONERNAS RIKTIGT! </b>"
 
 #: cps/templates/config_db.html:55
 msgid ""
@@ -3538,6 +3513,12 @@ msgid ""
 "        library, use the <b>Separate Book Files from Library Option below "
 "and there, enter the path to the rest of the library</b>"
 msgstr ""
+"Dessa sökvägar är interna för CWA. Du kan ändra kopplingarna till vänster "
+"som du vill, men det finns ingen anledning att\n"
+"        ändra sökvägarna till höger.<br><br>Om du vill ha <code>metadata.db</"
+"code> på en annan plats än resten av\n"
+"        biblioteket använder du alternativet <b>Separate Book Files from "
+"Library</b> nedan och anger sökvägen till resten av biblioteket."
 
 #: cps/templates/config_db.html:59
 msgid ""
@@ -3549,10 +3530,16 @@ msgid ""
 "        once you've checked the <b>Separate Book Files from Library</b> "
 "option."
 msgstr ""
+"Så länge bibliotekets <code>metadata.db</code> är kopplad någonstans under "
+"<code>/calibre-library</code> kan du exempelvis koppla katalogen\n"
+"        med motsvarande bokfiler till <code>/books</code> och ange <code>/"
+"books</code> i fältet som visas nedan\n"
+"        när du har markerat alternativet <b>Separate Book Files from "
+"Library</b>."
 
 #: cps/templates/config_db.html:63
 msgid "Split Library Functionality"
-msgstr ""
+msgstr "Dela bibliotekets funktion"
 
 #: cps/templates/config_db.html:66
 msgid ""
@@ -3560,6 +3547,9 @@ msgid ""
 "should remain in <code>/calibre-library</code>, however your library files "
 "can be wherever you desire"
 msgstr ""
+"<b> Separata bokfiler från biblioteket </b> - <code> metadata.db </code>-"
+"filen ska finnas kvar i <code> /calibre-library </code>, men dina "
+"biblioteksfiler kan vara var du vill"
 
 #: cps/templates/config_db.html:79
 msgid "Use Google Drive?"
@@ -3582,9 +3572,8 @@ msgid "Revoke"
 msgstr "Återkalla"
 
 #: cps/templates/config_db.html:118
-#, fuzzy
 msgid "Last Resort: Restore Calibre Database (experimental)"
-msgstr "Plats för Calibre-databasen"
+msgstr "Last Resort: Återställ Calibre-databasen (experimentell)"
 
 #: cps/templates/config_db.html:119
 msgid ""
@@ -3595,21 +3584,25 @@ msgid ""
 "databases will be automatically backed up in /config/backup before any "
 "destructive action.</b> A restore log will be saved alongside the backups."
 msgstr ""
+"Om ditt Calibre-bibliotek är skadat och inte kan öppnas kan du försöka "
+"återställa det från bibliotekets OPF-filer. Detta <b>raderar alla data per "
+"bok</b> (lästa sidor, bokmärken, hylllänkar, hämtningar med mera) i appens "
+"databas, men påverkar inte användarkonton eller inställningar. <b>Båda "
+"databaserna säkerhetskopieras automatiskt i /config/backup före varje "
+"destruktiv åtgärd.</b> En återställningslogg sparas tillsammans med "
+"säkerhetskopiorna."
 
 #: cps/templates/config_db.html:122
-#, fuzzy
 msgid "Are you sure? This cannot be undone."
-msgstr "Är du säker på att du vill stoppa Calibre-Web?"
+msgstr "Det här kan inte göras ogjort."
 
 #: cps/templates/config_db.html:122
-#, fuzzy
 msgid "Restore Calibre Database (Last Resort)"
-msgstr "Plats för Calibre-databasen"
+msgstr "Återställ Calibre- databas (sista anläggningen)"
 
 #: cps/templates/config_db.html:137
-#, fuzzy
 msgid "New db location is invalid, please enter valid path"
-msgstr "DB-plats är inte giltig, vänligen ange rätt sökväg"
+msgstr "Ny plats för db är ogiltig, ange giltig sökväg"
 
 #: cps/templates/config_edit.html:6 cps/templates/config_edit.html:317
 msgid "Use Standard Authentication"
@@ -3653,16 +3646,15 @@ msgstr "Ostabil"
 
 #: cps/templates/config_edit.html:132
 msgid "Trusted Hosts (Comma Separated)"
-msgstr ""
+msgstr "Tillförlitliga värdar (Komma separerade)"
 
 #: cps/templates/config_edit.html:138
 msgid "Logfile Configuration"
 msgstr "Loggfil konfiguration"
 
 #: cps/templates/config_edit.html:149
-#, fuzzy
 msgid "Location and name of logfile (/dev/stdout for no entry)"
-msgstr "Plats och namn på åtkomstloggfil (access.log för ingen post)"
+msgstr "Plats och namn på loggfil (/dev/stdout för ingen post)"
 
 #: cps/templates/config_edit.html:154
 msgid "Enable Access Log"
@@ -3673,19 +3665,22 @@ msgid "Location and name of access logfile (access.log for no entry)"
 msgstr "Plats och namn på åtkomstloggfil (access.log för ingen post)"
 
 #: cps/templates/config_edit.html:163
-#, fuzzy
 msgid "Feature Configuration"
-msgstr "Serverkonfiguration"
+msgstr "Inställning av funktioner"
 
 #: cps/templates/config_edit.html:166
 msgid "Convert non-English characters in title and author while saving to disk"
 msgstr ""
+"Konvertera icke-engelska tecken i titel och författare samtidigt spara till "
+"disk"
 
 #: cps/templates/config_edit.html:170
 msgid ""
 "Embed Metadata to Ebook File on Download/Conversion/e-mail (needs Calibre/"
 "Kepubify binaries)"
 msgstr ""
+"Lägg in metadata till Ebook-fil på nedladdning/konversion/e-post (behov "
+"Calibre/Kepubify binärer)"
 
 #: cps/templates/config_edit.html:174
 msgid "Enable Uploads"
@@ -3693,7 +3688,7 @@ msgstr "Aktivera uppladdning"
 
 #: cps/templates/config_edit.html:174
 msgid "(Please ensure that users also have upload permissions)"
-msgstr ""
+msgstr "(Se till att användare också har uppladdningsbehörigheter)"
 
 #: cps/templates/config_edit.html:178
 msgid "Allowed Upload Fileformats"
@@ -3732,34 +3727,40 @@ msgid ""
 "A reverse proxy was detected. Leave blank unless you need to override the "
 "port for direct access."
 msgstr ""
+"En omvänd proxy detekterades. Lämna tomt om du inte behöver åsidosätta "
+"porten för direkt åtkomst."
 
 #: cps/templates/config_edit.html:216
 msgid "Pages Custom Column"
-msgstr ""
+msgstr "Sidor egen kolumn"
 
 #: cps/templates/config_edit.html:225
 msgid "Words Custom Column"
-msgstr ""
+msgstr "Ord egen kolumn"
 
 #: cps/templates/config_edit.html:234
 msgid "Subtitle Custom Column"
-msgstr ""
+msgstr "Textning Anpassad kolumn"
 
 #: cps/templates/config_edit.html:243
 msgid "Subtitle Prefix"
-msgstr ""
+msgstr "Översättning: Prefix"
 
 #: cps/templates/config_edit.html:247
 msgid "Subtitle Suffix"
-msgstr ""
+msgstr "Översättning: Suffix"
 
 #: cps/templates/config_edit.html:252
 msgid "Sync Kobo read progress to Hardcover (Requires API key per user)"
 msgstr ""
+"Synkronisera Kobo läsförloppet till Hardcover (kräver API-nyckel per "
+"användare)"
 
 #: cps/templates/config_edit.html:256
 msgid "Sync Kobo annotations to Hardcover (Requires API key per user)"
 msgstr ""
+"Synkronisera Kobo-anteckningar till Hardcover (kräver API-nyckel per "
+"användare)"
 
 #: cps/templates/config_edit.html:263
 msgid "Use Goodreads"
@@ -3770,13 +3771,12 @@ msgid "Goodreads API Key"
 msgstr "Goodreads API-nyckel"
 
 #: cps/templates/config_edit.html:274
-#, fuzzy
 msgid "Enable Hardcover Sync"
-msgstr "Aktivera Kobo sync"
+msgstr "Aktivera synkronisering av hårddisk"
 
 #: cps/templates/config_edit.html:278
 msgid "Hardcover API Key"
-msgstr ""
+msgstr "Hårddiskad API- nyckel"
 
 #: cps/templates/config_edit.html:284
 msgid "Allow Reverse Proxy Authentication"
@@ -3788,20 +3788,25 @@ msgid ""
 "This is an authentication method, distinct from the HTTPS security setting "
 "below."
 msgstr ""
+"Litar på huvudet \"Remote- User\" från en omvänd proxy för "
+"behörighetskontroll. Det här är en behörighetskontrollmetod, som skiljer sig "
+"från HTTPS säkerhetsinställning nedan."
 
 #: cps/templates/config_edit.html:289
 msgid "Use via HTTPS"
-msgstr ""
+msgstr "Använd via HTTPS"
 
 #: cps/templates/config_edit.html:290
 msgid ""
 "Enables secure cookie settings (Secure, SameSite=Lax). Enable this ONLY if "
 "you are accessing the server via HTTPS, otherwise you will be locked out."
 msgstr ""
+"Aktiverar säkra cookieinställningar (Secure, SameSite=Lax). Aktivera detta "
+"ENDAST om du kommer åt servern via HTTPS, annars blir du utelåst."
 
 #: cps/templates/config_edit.html:299
 msgid "Auto-create users from reverse proxy"
-msgstr ""
+msgstr "Skapa användare automatiskt från omvänd proxy"
 
 #: cps/templates/config_edit.html:300
 msgid ""
@@ -3809,14 +3814,16 @@ msgid ""
 "received. Only enable if your reverse proxy authentication is properly "
 "secured."
 msgstr ""
+"Skapa automatiskt användarkonton när giltiga omvända proxyhuvuden tas emot. "
+"Aktivera bara om din omvända proxyautentisering är ordentligt säkrad."
 
 #: cps/templates/config_edit.html:303
 msgid "Cloudflare Access Team Domain"
-msgstr ""
+msgstr "Molnflare Åtkomst Team Domän"
 
 #: cps/templates/config_edit.html:307
 msgid "Cloudflare Access Application AUD Tag"
-msgstr ""
+msgstr "Molnflare Access Application AUD Tag"
 
 #: cps/templates/config_edit.html:309
 msgid ""
@@ -3829,6 +3836,14 @@ msgid ""
 "refuses every header login, so keep an admin account with a local password "
 "to fix it."
 msgstr ""
+"Om du använder Cloudflare Access, ange båda fälten för att kontrollera den "
+"signerade Cf- Access- Jwt- Assertion token på varje rubrikinloggning. "
+"Rubriken måste sedan matcha e- post i den token. Utan detta kan alla som kan "
+"nå servern utan att gå igenom Cloudflare logga in som alla användare genom "
+"att skicka huvudet. Lämna båda tomma för att lita på huvudet som tidigare. "
+"Teamdomänen kontrolleras när du sparar. AUD- taggen kan bara kontrolleras av "
+"en riktig inloggning, och fel person vägrar varje rubrikinloggning, så "
+"behåll ett admin- konto med ett lokalt lösenord för att fixa den."
 
 #: cps/templates/config_edit.html:315
 msgid "Login type"
@@ -3836,7 +3851,7 @@ msgstr "Inloggningstyp"
 
 #: cps/templates/config_edit.html:322
 msgid "Use OAuth (requires HTTPS)"
-msgstr ""
+msgstr "Använd OAuth (kräver HTTPS)"
 
 #: cps/templates/config_edit.html:329
 msgid "LDAP Server Host Name or IP Address"
@@ -3914,13 +3929,15 @@ msgstr "LDAP-server är OpenLDAP?"
 
 #: cps/templates/config_edit.html:401
 msgid "Auto-create users from LDAP"
-msgstr ""
+msgstr "Skapa användare automatiskt från LDAP"
 
 #: cps/templates/config_edit.html:402
 msgid ""
 "Automatically create user accounts when LDAP authentication succeeds for new "
 "users. Recommended for enterprise environments."
 msgstr ""
+"Skapa automatiskt användarkonton när LDAP-autentiseringen lyckas för nya "
+"användare. Rekommenderas för företagsmiljöer."
 
 #: cps/templates/config_edit.html:404
 msgid "Following Settings are Needed For User Import"
@@ -3956,80 +3973,79 @@ msgstr "LDAP-användarfilter för medlemmar"
 
 #: cps/templates/config_edit.html:436
 msgid "Important:"
-msgstr ""
+msgstr "Viktigt:"
 
 #: cps/templates/config_edit.html:436
 msgid ""
 "OAuth authentication requires this server to be accessed via HTTPS. If you "
 "are using HTTP, login will fail."
 msgstr ""
+"Behörighetskontroll av OAuth kräver att servern nås via HTTPS. Om du "
+"använder HTTP kommer inloggningen att misslyckas."
 
 #: cps/templates/config_edit.html:439
 msgid "Generic OAuth Provider"
-msgstr ""
+msgstr "Generisk OAuth Provider"
 
 #: cps/templates/config_edit.html:443
 msgid "OAuth Metadata URL (for auto-discovery)"
-msgstr ""
+msgstr "OAuth Metadata URL (för automatisk upptäckt)"
 
 #: cps/templates/config_edit.html:447
-#, fuzzy
 msgid "Test Metadata"
-msgstr "Hämta metadata"
+msgstr "Testmetadata"
 
 #: cps/templates/config_edit.html:450
 msgid "Leave empty to use manual configuration below"
-msgstr ""
+msgstr "Lämna tom för att använda manuell konfiguration nedan"
 
 #: cps/templates/config_edit.html:456
 msgid "Use Manual Endpoint URLs (override auto-discovery)"
-msgstr ""
+msgstr "Använd manuella slutpunktswebbadresser (överskrid automatisk upptäckt)"
 
 #: cps/templates/config_edit.html:457
 msgid ""
 "Check this to manually configure individual OAuth endpoints instead of using "
 "auto-discovery"
 msgstr ""
+"Markera det här för att manuellt konfigurera individuella OAuth- endpoints "
+"istället för att använda automatisk upptäckt"
 
 #: cps/templates/config_edit.html:462
-#, fuzzy
 msgid "Manual Endpoint Configuration"
-msgstr "Redigera UI-konfiguration"
+msgstr "Manuell slutpunktsinställning"
 
 #: cps/templates/config_edit.html:465
 msgid "OAuth Base URL"
-msgstr ""
+msgstr "Webbadress för OAuth- bas"
 
 #: cps/templates/config_edit.html:470
 msgid "Authorization Endpoint"
-msgstr ""
+msgstr "Slutpunkt för behörighet"
 
 #: cps/templates/config_edit.html:475
-#, fuzzy
 msgid "Token Endpoint"
-msgstr "Token hittades inte"
+msgstr "Tokens slutpunkt"
 
 #: cps/templates/config_edit.html:480
 msgid "UserInfo Endpoint"
-msgstr ""
+msgstr "Slutpunkt för användarinformation"
 
 #: cps/templates/config_edit.html:488
-#, fuzzy
 msgid "Test Connection"
-msgstr "Anslutningsfel"
+msgstr "Provningsanslutning"
 
 #: cps/templates/config_edit.html:497
-#, fuzzy
 msgid "OAuth Scopes"
-msgstr "OAuth-inställningar"
+msgstr "Oauth- tillämpningsområde"
 
 #: cps/templates/config_edit.html:499
 msgid "Space-separated list of OAuth scopes"
-msgstr ""
+msgstr "Rymdseparerad lista över OAuth-omfång"
 
 #: cps/templates/config_edit.html:504
 msgid "OAuth Redirect Host"
-msgstr ""
+msgstr "Omdirigering av OAuth- värddator"
 
 #: cps/templates/config_edit.html:507
 msgid ""
@@ -4037,49 +4053,49 @@ msgid ""
 "URI\" errors. Include protocol (https://). Leave empty to use automatic "
 "detection."
 msgstr ""
+"Ange ett konsekvent värdnamn för OAuth omdirigering för att förhindra "
+"\"invalid omdirigera URI\" fel. Inkludera protokoll ( https://). Lämna tom "
+"för att använda automatisk detektering."
 
 #: cps/templates/config_edit.html:509
 msgid ""
 "Required if: accessing via multiple hostnames, behind reverse proxy, or "
 "getting \"invalid redirect URI\" errors."
 msgstr ""
+"Krävs om: åtkomst via flera värdnamn, bakom omvänd proxy, eller få \"invalid "
+"omdirigera URI\" fel."
 
 #: cps/templates/config_edit.html:514
-#, fuzzy
 msgid "OAuth Client Id"
-msgstr "%(provider)s OAuth-klient-id"
+msgstr "OAuth- klientens ID"
 
 #: cps/templates/config_edit.html:518
-#, fuzzy
 msgid "OAuth Client Secret"
-msgstr "%(provider)s OAuth-klient-hemlighet"
+msgstr "Hemlighet för oauth-klienten"
 
 #: cps/templates/config_edit.html:523
-#, fuzzy
 msgid "Field Mapping Configuration"
-msgstr "Visa konfiguration"
+msgstr "Inställning av fältkartor"
 
 #: cps/templates/config_edit.html:525
-#, fuzzy
 msgid "Username Field"
-msgstr "Smeknamn"
+msgstr "Användarnamnfält"
 
 #: cps/templates/config_edit.html:527
 msgid "JWT field to extract username from"
-msgstr ""
+msgstr "JWT- fält för att extrahera användarnamn från"
 
 #: cps/templates/config_edit.html:530
-#, fuzzy
 msgid "Email Field"
-msgstr "E-posttjänst"
+msgstr "E- postfält"
 
 #: cps/templates/config_edit.html:532
 msgid "JWT field to extract email from"
-msgstr ""
+msgstr "JWT fält för att extrahera e- post från"
 
 #: cps/templates/config_edit.html:535
 msgid "OAuth group for Admin"
-msgstr ""
+msgstr "OAuth grupp för Admin"
 
 #: cps/templates/config_edit.html:537
 msgid ""
@@ -4087,10 +4103,13 @@ msgid ""
 "group-based admin management, or use the global setting in Security Settings "
 "for more control."
 msgstr ""
+"Namn på OAuth- gruppen som beviljar administratörsprivilegier. Lämna tomt "
+"för att inaktivera gruppbaserad administration, eller använd den globala "
+"inställningen i säkerhetsinställningar för mer kontroll."
 
 #: cps/templates/config_edit.html:540
 msgid "Login Button Text"
-msgstr ""
+msgstr "Inloggningsknapptext"
 
 #: cps/templates/config_edit.html:546
 #, python-format
@@ -4112,42 +4131,41 @@ msgid "External binaries"
 msgstr "Externa binärer"
 
 #: cps/templates/config_edit.html:565
-#, fuzzy
 msgid "Path to Calibre Binaries"
-msgstr "Sökväg till calibre e-bokkonverterare"
+msgstr "Sökväg till Kalibreringsbinar"
 
 #: cps/templates/config_edit.html:573
-#, fuzzy
 msgid "Calibre E-Book Converter Settings"
-msgstr "Inställningar för calibre e-bokkonverterare"
+msgstr "Inställningar för Calibre E-boksomvandlare"
 
 #: cps/templates/config_edit.html:576
 msgid "Path to Kepubify E-Book Converter"
 msgstr "Sökväg till Kepubify calibre e-bokkonverterare"
 
 #: cps/templates/config_edit.html:584
-#, fuzzy
 msgid "Location of Unar binary"
-msgstr "Plats för UnRar-binär"
+msgstr "Plats för unar binär"
 
 #: cps/templates/config_edit.html:595
-#, fuzzy
 msgid "Security Settings"
-msgstr "OAuth-inställningar"
+msgstr "Säkerhetsinställningar"
 
 #: cps/templates/config_edit.html:598
 msgid "Disable Standard Login (Username/Password)"
-msgstr ""
+msgstr "Inaktivera standardinloggning (användarnamn/lösenord)"
 
 #: cps/templates/config_edit.html:599
 msgid ""
 "Hides the standard login form. Users must log in via OAuth or LDAP. Ensure "
 "you have a working alternative login method before enabling."
 msgstr ""
+"Döljer standardinloggningsformuläret. Användare måste logga in via OAuth "
+"eller LDAP. Se till att du har en fungerande alternativ inloggningsmetod "
+"innan du aktiverar."
 
 #: cps/templates/config_edit.html:603
 msgid "Enable OAuth Group-Based Admin Role Management"
-msgstr ""
+msgstr "Aktivera OAuth gruppbaserad administrationsrollhantering"
 
 #: cps/templates/config_edit.html:604
 msgid ""
@@ -4156,64 +4174,66 @@ msgid ""
 "user management panel, preventing OAuth logins from overriding local role "
 "assignments."
 msgstr ""
+"När aktiverad, beviljas eller återkallas administratörsprivilegier "
+"automatiskt baserat på OAuth- gruppmedlemskap. Inaktivera detta för att "
+"manuellt hantera administratörsroller i användarhanteringspanelen, vilket "
+"förhindrar OAuth- inloggningar från att ta över lokala rolltilldelningar."
 
 #: cps/templates/config_edit.html:608
 msgid "Limit failed login attempts"
-msgstr ""
+msgstr "Begränsa misslyckade inloggningsförsök"
 
 #: cps/templates/config_edit.html:612
 msgid "Configure Backend for Limiter"
-msgstr ""
+msgstr "Anpassa gränssnitt för begränsning"
 
 #: cps/templates/config_edit.html:616
 msgid "Options for Limiter Backend"
-msgstr ""
+msgstr "Alternativ för Gränssnittsgränssnitt"
 
 #: cps/templates/config_edit.html:622
 msgid "Check if file extensions matches file content on upload"
-msgstr ""
+msgstr "Kontrollera om filändelser matchar filinnehåll vid uppladdning"
 
 #: cps/templates/config_edit.html:625
-#, fuzzy
 msgid "Session protection"
-msgstr "välj ett alternativ"
+msgstr "Sessionsskydd"
 
 #: cps/templates/config_edit.html:627
 msgid "Basic"
-msgstr ""
+msgstr "Grundläggande"
 
 #: cps/templates/config_edit.html:628
 msgid "Strong"
-msgstr ""
+msgstr "Stark"
 
 #: cps/templates/config_edit.html:633
-#, fuzzy
 msgid "User Password policy"
-msgstr "Återställ användarlösenordet"
+msgstr "Policy för användarlösenord"
 
 #: cps/templates/config_edit.html:637
 msgid "Minimum password length"
-msgstr ""
+msgstr "Minsta lösenordslängd"
 
 #: cps/templates/config_edit.html:642
 msgid "Enforce number"
-msgstr ""
+msgstr "Verkställ nummer"
 
 #: cps/templates/config_edit.html:646
 msgid "Enforce lowercase characters"
-msgstr ""
+msgstr "Verkställ små bokstäver"
 
 #: cps/templates/config_edit.html:650
 msgid "Enforce uppercase characters"
-msgstr ""
+msgstr "Tvinga stora bokstäver"
 
 #: cps/templates/config_edit.html:654
 msgid "Enforce characters (needed For Chinese/Japanese/Korean Characters)"
-msgstr ""
+msgstr "Verkställ tecken (behövs för kinesiska/japanska/koreanska tecken)"
 
 #: cps/templates/config_edit.html:658
 msgid "Enforce special characters"
-msgstr ""
+msgstr "Tvinga specialtecken"
 
 #: cps/templates/config_view_edit.html:36
 msgid "View Configuration"
@@ -4221,11 +4241,11 @@ msgstr "Visa konfiguration"
 
 #: cps/templates/config_view_edit.html:41
 msgid "The title displayed in the browser tab and navbar."
-msgstr ""
+msgstr "Titeln som visas i webbläsarens flik och navbar."
 
 #: cps/templates/config_view_edit.html:47
 msgid "Number of books to display per page in list views (1-200)."
-msgstr ""
+msgstr "Antal böcker att visa per sida i listvyer (1-200)."
 
 #: cps/templates/config_view_edit.html:51
 msgid "No. of Random Books to Display"
@@ -4233,7 +4253,7 @@ msgstr "Antal slumpmässiga böcker att visa"
 
 #: cps/templates/config_view_edit.html:53
 msgid "Number of random books shown on the home page (1-30)."
-msgstr ""
+msgstr "Antal slumpmässiga böcker som visas på hemsidan (1-30)."
 
 #: cps/templates/config_view_edit.html:57
 msgid "No. of Authors to Display Before Hiding (0=Disable Hiding)"
@@ -4244,11 +4264,12 @@ msgid ""
 "Maximum number of authors to show in book details before truncating. Set to "
 "0 to disable."
 msgstr ""
+"Maximalt antal författare att visa i bokdetaljer innan trunkering. Ställ in "
+"till 0 för att inaktivera."
 
 #: cps/templates/config_view_edit.html:63
-#, fuzzy
 msgid "Default Theme"
-msgstr "Ta bort"
+msgstr "Förvalt tema"
 
 #: cps/templates/config_view_edit.html:65
 msgid "caliBlur! Dark Theme"
@@ -4259,6 +4280,8 @@ msgid ""
 "Default theme for new users and anonymous browsing. Users can select their "
 "own preferred theme in their profile."
 msgstr ""
+"Förvalt tema för nya användare och anonym surfning. Användare kan välja sitt "
+"eget föredragna tema i sin profil."
 
 #: cps/templates/config_view_edit.html:71
 msgid "Regular Expression for Ignoring Columns"
@@ -4266,20 +4289,19 @@ msgstr "Reguljärt uttryck för att ignorera kolumner"
 
 #: cps/templates/config_view_edit.html:73
 msgid "Regex pattern to hide custom columns from being displayed in the UI."
-msgstr ""
+msgstr "Regex mönster för att dölja anpassade kolumner från visas i UI."
 
 #: cps/templates/config_view_edit.html:77
 msgid "Link Read/Unread Status to Calibre Column"
 msgstr "Länka läst/oläst-status till Calibre-kolumn"
 
 #: cps/templates/config_view_edit.html:84
-#, fuzzy
 msgid "Sync read/unread status with a Calibre boolean custom column."
-msgstr "Länka läst/oläst-status till Calibre-kolumn"
+msgstr "Synkronisera läs-/oläst-status med en egen kolumn från Calibre boolean."
 
 #: cps/templates/config_view_edit.html:88
 msgid "Display subtitle from column"
-msgstr ""
+msgstr "Visa textning från kolumn"
 
 #: cps/templates/config_view_edit.html:98
 msgid "View Restrictions based on Calibre column"
@@ -4289,6 +4311,7 @@ msgstr "Visa begränsningar baserade på calibre-kolumnen"
 msgid ""
 "Restrict book visibility based on values in a Calibre text custom column."
 msgstr ""
+"Begränsa boksynlighet baserat på värden i en Kaliber text anpassad kolumn."
 
 #: cps/templates/config_view_edit.html:109
 msgid "Regular Expression for Title Sorting"
@@ -4299,6 +4322,8 @@ msgid ""
 "Regex to strip prefixes from titles for proper sorting (e.g., \"The\", "
 "\"A\", \"An\")."
 msgstr ""
+"Regex att ta bort prefix från titlar för korrekt sortering (t.ex., \"The\", "
+"\"A\", \"An\")."
 
 #: cps/templates/config_view_edit.html:117
 msgid "Default Settings for New Users"
@@ -4307,11 +4332,11 @@ msgstr "Standardinställningar för nya användare"
 #: cps/templates/config_view_edit.html:118
 msgid "These settings will be applied to all newly created user accounts."
 msgstr ""
+"Dessa inställningar kommer att tillämpas på alla nyskapade användarkonton."
 
 #: cps/templates/config_view_edit.html:120
-#, fuzzy
 msgid "Permissions"
-msgstr "Version"
+msgstr "Behörigheter"
 
 #: cps/templates/config_view_edit.html:124 cps/templates/user_edit.html:405
 msgid "Admin User"
@@ -4346,29 +4371,24 @@ msgid "Allow Editing Public Shelves"
 msgstr "Tillåt Redigering av offentliga hyllor"
 
 #: cps/templates/config_view_edit.html:165
-#, fuzzy
 msgid "Language & Display"
-msgstr "Administrationssida"
+msgstr "&Språkvisning"
 
 #: cps/templates/config_view_edit.html:167
-#, fuzzy
 msgid "Default Language"
-msgstr "Uteslut språk"
+msgstr "Förvalt språk"
 
 #: cps/templates/config_view_edit.html:173
-#, fuzzy
 msgid "Default interface language for new users."
-msgstr "Standardinställningar för nya användare"
+msgstr "Standardspråk för gränssnitt för nya användare."
 
 #: cps/templates/config_view_edit.html:177
-#, fuzzy
 msgid "Default Visible Language of Books"
-msgstr "Visa böcker med språk"
+msgstr "Förvalt synligt språk för böcker"
 
 #: cps/templates/config_view_edit.html:184
-#, fuzzy
 msgid "Default book language filter for new users."
-msgstr "Standardvisibiliteter för nya användare"
+msgstr "Förvalt bokspråksfilter för nya användare."
 
 #: cps/templates/config_view_edit.html:190
 msgid "Default Visibilities for New Users"
@@ -4376,7 +4396,7 @@ msgstr "Standardvisibiliteter för nya användare"
 
 #: cps/templates/config_view_edit.html:191
 msgid "Choose which sidebar sections are visible by default for new users."
-msgstr ""
+msgstr "Välj vilka sidofältssektioner som normalt är synliga för nya användare."
 
 #: cps/templates/config_view_edit.html:204 cps/templates/user_edit.html:365
 #: cps/templates/user_table.html:155
@@ -4393,15 +4413,13 @@ msgstr "Lägg till tillåtna/avvisade anpassade kolumnvärden"
 
 #: cps/templates/cwa_convert_library.html:10
 #: cps/templates/cwa_epub_fixer.html:34
-#, fuzzy
 msgid "Run Archive"
-msgstr "Arkiverad"
+msgstr "Kör arkiv"
 
 #: cps/templates/cwa_convert_library.html:11
 #: cps/templates/cwa_epub_fixer.html:35 cps/templates/cwa_read_log.html:9
-#, fuzzy
 msgid "Download Log"
-msgstr "Hämta"
+msgstr "Ladda ner logg"
 
 #: cps/templates/cwa_convert_library.html:24
 #: cps/templates/cwa_epub_fixer.html:39 cps/templates/index.xml:7
@@ -4411,64 +4429,56 @@ msgstr "Starta"
 #: cps/templates/cwa_convert_library.html:27
 #: cps/templates/cwa_epub_fixer.html:44
 msgid "Schedule 5m"
-msgstr ""
+msgstr "Schema 5m"
 
 #: cps/templates/cwa_convert_library.html:28
 #: cps/templates/cwa_epub_fixer.html:45
 msgid "Schedule 15m"
-msgstr ""
+msgstr "Schema 15m"
 
 #: cps/templates/cwa_epub_fixer.html:22
 msgid "Run on a single book"
-msgstr ""
+msgstr "Kör på en enda bok"
 
 #: cps/templates/cwa_epub_fixer.html:24
 msgid "Search by title/author"
-msgstr ""
+msgstr "Sök efter titel/författare"
 
 #: cps/templates/cwa_epub_fixer.html:29
-#, fuzzy
 msgid "Run on selected book"
-msgstr "Slå ihop utvalda böcker"
+msgstr "Kör på markerad bok"
 
 #: cps/templates/cwa_epub_fixer.html:111
-#, fuzzy
 msgid "No matches found"
-msgstr "Inga resultat hittades"
+msgstr "Inga träffar hittades"
 
 #: cps/templates/cwa_epub_fixer.html:146
-#, fuzzy
 msgid "Enter a search term"
-msgstr "Ange användarnamn"
+msgstr "Skriv in ett sökord"
 
 #: cps/templates/cwa_epub_fixer.html:154
-#, fuzzy
 msgid "Failed to search library"
-msgstr "Sök i bibliotek"
+msgstr "Misslyckades söka i biblioteket"
 
 #: cps/templates/cwa_epub_fixer.html:161
-#, fuzzy
 msgid "Select a book first"
-msgstr "Skapa en hylla"
+msgstr "Välj en bok först"
 
 #: cps/templates/cwa_epub_fixer.html:174
-#, fuzzy
 msgid "EPUB Fixer started for selected book"
-msgstr "Slå ihop utvalda böcker"
+msgstr "EPUB Fixer började för vald bok"
 
 #: cps/templates/cwa_epub_fixer.html:179
-#, fuzzy
 msgid "Error starting EPUB Fixer"
-msgstr "Fel vid hämtning av omslaget"
+msgstr "Fel vid start av EPUB Fixer"
 
 #: cps/templates/cwa_settings.html:136
-#, fuzzy
 msgid "Enable/Disable Calibre-Web Automated Services"
-msgstr "Visa åtkomstlogg: "
+msgstr "Aktivera/inaktivera Calibre-Web Automatiserade tjänster"
 
 #: cps/templates/cwa_settings.html:143
 msgid "Enable CWA Auto-Convert"
-msgstr ""
+msgstr "Aktivera automatisk CWA- konvertering"
 
 #: cps/templates/cwa_settings.html:145
 msgid ""
@@ -4476,10 +4486,14 @@ msgid ""
 "converted to the target format specified below (epub by default) \n"
 "        <em>EXCEPT</em> those you have specifically told CWA to ignore below."
 msgstr ""
+"Som standard, när aktiv alla förtärda böcker automatiskt kommer att "
+"konverteras till det målformat som\n"
+"        anges nedan (epub som standard) <em> EXCEPT </em> de som du särskilt "
+"har sagt CWA att ignorera nedan."
 
 #: cps/templates/cwa_settings.html:154
 msgid "Enable CWA Automatic Cover & Metadata Enforcement Service"
-msgstr ""
+msgstr "&Aktivera automatisk CWA- cover- och metadatahanteringstjänst"
 
 #: cps/templates/cwa_settings.html:156
 msgid ""
@@ -4491,10 +4505,18 @@ msgid ""
 "themselves. This feature currently only supports files in EPUB \n"
 "        or AZW3 format."
 msgstr ""
+"Som standard, när den är aktiv, när metadata och/eller Cover Image redigeras "
+"i webbgränssnittet, kommer CWA Metadata Enforcement-tjänsten att tillämpa "
+"dessa ändringar själva i e-boksfilerna.\n"
+"Normalt i Stock CW eller\n"
+"        när inställningen är inaktiverad, tillämpas ändringarna bara på det "
+"du ser i webbgränssnittet, inte e-boksfilerna själva.\n"
+"        Den här funktionen stöder för närvarande bara filer i EPUB- eller "
+"AZW3-format."
 
 #: cps/templates/cwa_settings.html:167
 msgid "Enable CWA Kindle EPUB Fixer"
-msgstr ""
+msgstr "Aktivera CWA Kindle EPUB Fixer"
 
 #: cps/templates/cwa_settings.html:169
 msgid ""
@@ -4505,6 +4527,13 @@ msgid ""
 "devices and have experienced issues with \n"
 "        file rejections or formatting problems."
 msgstr ""
+"När den är aktiv, kommer kodning bland andra attribut för alla EPUB-filer "
+"som behandlas av CWA att kontrolleras och fixas för att säkerställa maximal "
+"kompatibilitet med Amazons Send-to-Kindle\n"
+"        Service.\n"
+"Denna funktion är särskilt användbar för användare som ofta skickar EPUB-"
+"filer till sina Kindle-enheter och har upplevt problem med filavvisning "
+"eller formateringsproblem."
 
 #: cps/templates/cwa_settings.html:174
 msgid ""
@@ -4512,10 +4541,13 @@ msgid ""
 "\">kindle-epub-fix.netlify.app</a> tool made by <a href=\"https://github.com/"
 "innocenat\">innocenat</a>."
 msgstr ""
+"Detta verktyg anpassades från <a href=\"https://kindle-epub-fix.netlify.app/"
+"\"> kindle-epub-fix.netlify.app </a> verktyg gjort av <a href=\"https://"
+"github.com/innocenat\"> innocenat </a>."
 
 #: cps/templates/cwa_settings.html:181
 msgid "Enable KOReader Sync (CWA Plugin)"
-msgstr ""
+msgstr "Aktivera KOReader Sync (CWA- insticksmoduler)"
 
 #: cps/templates/cwa_settings.html:183
 msgid ""
@@ -4523,6 +4555,9 @@ msgid ""
 "compatible checksums in metadata.db for progress syncing. Requires the "
 "KOReader plugin on your device."
 msgstr ""
+"När aktiverad, exponerar CWA /kosync-slutpunkter och lagrar KOReader-"
+"kompatibla kontrollsummor i metadata.db för framstegssynkronisering. Kräver "
+"KOReader-insticksmodulermet på enheten."
 
 #: cps/templates/cwa_settings.html:185
 msgid ""
@@ -4530,136 +4565,145 @@ msgid ""
 "temporarily lock metadata.db. To stop a running backfill, restart the "
 "container after disabling."
 msgstr ""
+"Obs: Aktiverar detta startar en checksum-backfill-tjänst vid start som "
+"tillfälligt kan låsa metadata.db. För att stoppa en körd backfill, starta om "
+"behållaren efter inaktivering."
 
 #: cps/templates/cwa_settings.html:192
 msgid "Enable Aggressive EPUB Fixer Mode (riskier)"
 msgstr ""
+"Denna förordning träder i kraft dagen efter det att den har offentliggjorts "
+"i Europeiska unionens officiella tidning."
 
 #: cps/templates/cwa_settings.html:194
 msgid ""
 "Aggressive mode applies more invasive fixes and will attempt lower-"
 "confidence encoding conversions. Safe mode is recommended for most libraries."
 msgstr ""
+"Aggressivt läge tillämpar mer invasiva korrigeringar och kommer att försöka "
+"lägre självförtroende kodning konverteringar. Säkert läge rekommenderas för "
+"de flesta bibliotek."
 
 #: cps/templates/cwa_settings.html:202
-#, fuzzy
 msgid "Enable Archived Book Cleanup"
-msgstr "Arkiverade böcker"
+msgstr "Aktivera arkiverad bokrensning"
 
 #: cps/templates/cwa_settings.html:204
 msgid ""
 "Removes stale archived book references in app.db when the book no longer "
 "exists in the Calibre library. Helps keep archived counts accurate."
 msgstr ""
+"Tar bort gamla arkiverade bokreferenser i app.db när boken inte längre finns "
+"i biblioteket Calibre. Hjälper till att hålla arkiverade räkningar korrekta."
 
 #: cps/templates/cwa_settings.html:208
 msgid "Cleanup Schedule:"
-msgstr ""
+msgstr "Upprensningsschema:"
 
 #: cps/templates/cwa_settings.html:213 cps/templates/cwa_settings.html:612
 msgid "Frequent Intervals"
-msgstr ""
+msgstr "Ofta förekommande intervall"
 
 #: cps/templates/cwa_settings.html:214 cps/templates/cwa_settings.html:613
 msgid "Every 15 Minutes"
-msgstr ""
+msgstr "Var 15:e minut"
 
 #: cps/templates/cwa_settings.html:215 cps/templates/cwa_settings.html:614
 msgid "Every 30 Minutes"
-msgstr ""
+msgstr "Var 30:e minut"
 
 #: cps/templates/cwa_settings.html:216 cps/templates/cwa_settings.html:615
 msgid "Every Hour"
-msgstr ""
+msgstr "Varje timme"
 
 #: cps/templates/cwa_settings.html:217 cps/templates/cwa_settings.html:616
 msgid "Every 2 Hours"
-msgstr ""
+msgstr "Varannan timme"
 
 #: cps/templates/cwa_settings.html:218 cps/templates/cwa_settings.html:617
 msgid "Every 4 Hours"
-msgstr ""
+msgstr "Var fjärde timme"
 
 #: cps/templates/cwa_settings.html:219 cps/templates/cwa_settings.html:618
 msgid "Every 6 Hours"
-msgstr ""
+msgstr "Var sjätte timme"
 
 #: cps/templates/cwa_settings.html:220 cps/templates/cwa_settings.html:619
 msgid "Every 12 Hours"
-msgstr ""
+msgstr "Var 12: e timme"
 
 #: cps/templates/cwa_settings.html:222 cps/templates/cwa_settings.html:621
 msgid "Daily/Weekly/Monthly"
-msgstr ""
+msgstr "Daglig/Vecklig/Månadlig"
 
 #: cps/templates/cwa_settings.html:223 cps/templates/cwa_settings.html:622
 msgid "Daily at Specific Time"
-msgstr ""
+msgstr "Varje dag vid en viss tidpunkt"
 
 #: cps/templates/cwa_settings.html:224 cps/templates/cwa_settings.html:623
 msgid "Weekly on Specific Day"
-msgstr ""
+msgstr "Veckovis på särskild dag"
 
 #: cps/templates/cwa_settings.html:225 cps/templates/cwa_settings.html:624
 msgid "Monthly on Specific Day"
-msgstr ""
+msgstr "Varje månad på en specifik dag"
 
 #: cps/templates/cwa_settings.html:228
 msgid "Default: daily at 03:00"
-msgstr ""
+msgstr "Förval: dagligen klockan 03:00"
 
 #: cps/templates/cwa_settings.html:231 cps/templates/cwa_settings.html:631
 msgid "Day of Week:"
-msgstr ""
+msgstr "Veckodag:"
 
 #: cps/templates/cwa_settings.html:235 cps/templates/cwa_settings.html:636
 msgid "Monday"
-msgstr ""
+msgstr "Måndag"
 
 #: cps/templates/cwa_settings.html:236 cps/templates/cwa_settings.html:637
 msgid "Tuesday"
-msgstr ""
+msgstr "Tisdag"
 
 #: cps/templates/cwa_settings.html:237 cps/templates/cwa_settings.html:638
 msgid "Wednesday"
-msgstr ""
+msgstr "Onsdag"
 
 #: cps/templates/cwa_settings.html:238 cps/templates/cwa_settings.html:639
 msgid "Thursday"
-msgstr ""
+msgstr "Torsdag"
 
 #: cps/templates/cwa_settings.html:239 cps/templates/cwa_settings.html:640
 msgid "Friday"
-msgstr ""
+msgstr "Fredag"
 
 #: cps/templates/cwa_settings.html:240 cps/templates/cwa_settings.html:641
 msgid "Saturday"
-msgstr ""
+msgstr "Lördag"
 
 #: cps/templates/cwa_settings.html:241 cps/templates/cwa_settings.html:642
 msgid "Sunday"
-msgstr ""
+msgstr "Söndag"
 
 #: cps/templates/cwa_settings.html:246 cps/templates/cwa_settings.html:648
 msgid "Day of Month:"
-msgstr ""
+msgstr "Månadens dag:"
 
 #: cps/templates/cwa_settings.html:254 cps/templates/cwa_settings.html:657
 msgid "(1-28)"
-msgstr ""
+msgstr "1–28)"
 
 #: cps/templates/cwa_settings.html:258 cps/templates/cwa_settings.html:662
 msgid "Time of Day:"
-msgstr ""
+msgstr "Tidpunkt på dagen:"
 
 #: cps/templates/cwa_settings.html:266 cps/templates/cwa_settings.html:671
 #, python-format
 msgid "(Server timezone: %(tz)s)"
-msgstr ""
+msgstr "(Server tidszon: %(tz)s)"
 
 #: cps/templates/cwa_settings.html:302
 msgid "Enable Automatic Metadata Fetching for New Books"
-msgstr ""
+msgstr "Aktivera automatisk metadatahämtning för nya böcker"
 
 #: cps/templates/cwa_settings.html:304
 msgid ""
@@ -4668,10 +4712,15 @@ msgid ""
 "configured metadata provider hierarchy. This helps improve the quality of "
 "book information, especially for books with poor or missing metadata."
 msgstr ""
+"När den är aktiv kommer CWA automatiskt att försöka hämta och tillämpa "
+"metadata (titel, författare, beskrivning, omslag, etc.) för böcker som "
+"nyligen intagits med hjälp av den konfigurerade "
+"metadataleverantörshierarkin. Detta bidrar till att förbättra kvaliteten på "
+"bokinformation, särskilt för böcker med dålig eller saknade metadata."
 
 #: cps/templates/cwa_settings.html:312
 msgid "Enable Smart Metadata Application"
-msgstr ""
+msgstr "Aktivera programmet Smart Metadata"
 
 #: cps/templates/cwa_settings.html:314
 msgid ""
@@ -4680,14 +4729,18 @@ msgid ""
 "When disabled, fetched metadata will replace existing data as-is from the "
 "preferred provider."
 msgstr ""
+"När det är aktiverat, ersätter hämtad metadata bara befintlig data om det "
+"verkar vara bättre kvalitet (t.ex. längre beskrivningar, högre upplösning "
+"omslag). När det är inaktiverat, kommer hämtad metadata att ersätta "
+"befintlig data som är från den föredragna leverantören."
 
 #: cps/templates/cwa_settings.html:318
 msgid "Auto-Metadata Ignore Sentinel"
-msgstr ""
+msgstr "Autometadata Ignorera SentinelName"
 
 #: cps/templates/cwa_settings.html:319
 msgid "e.g. [no-metadata-fetch]"
-msgstr ""
+msgstr "t.ex. [icke-metadatabaserad]"
 
 #: cps/templates/cwa_settings.html:321
 msgid ""
@@ -4696,11 +4749,14 @@ msgid ""
 "on specific items (e.g. web articles converted to EPUB). Leave empty to "
 "disable."
 msgstr ""
+"Om en boks beskrivning innehåller den här strängen, kommer automatisk "
+"metadatahämtning att hoppas över för den boken. Användbar för att bevara "
+"handkurerade metadata på specifika objekt (t.ex. webbartiklar konverterade "
+"till EPUB). Lämna tom för att inaktivera."
 
 #: cps/templates/cwa_settings.html:327
-#, fuzzy
 msgid "Metadata Fields to Update"
-msgstr "Metadata uppdaterades"
+msgstr "Metadatafält att uppdatera"
 
 #: cps/templates/cwa_settings.html:329
 msgid ""
@@ -4708,32 +4764,32 @@ msgid ""
 "fields will never be modified during automatic metadata fetching, preserving "
 "your existing data."
 msgstr ""
+"Välj vilka metadatafält som ska uppdateras när du hämtar automatiskt. "
+"Avmarkerade fält kommer aldrig att ändras under automatisk metadatahämtning, "
+"vilket bevarar dina befintliga data."
 
 #: cps/templates/cwa_settings.html:363 cps/templates/cwa_settings.html:365
 msgid "Tags/Genres"
-msgstr ""
+msgstr "Taggar/Generaler"
 
 #: cps/templates/cwa_settings.html:384 cps/templates/cwa_settings.html:386
-#, fuzzy
 msgid "Publication Date"
-msgstr "Publiceringsdatum"
+msgstr "Datum för offentliggörande"
 
 #: cps/templates/cwa_settings.html:391 cps/templates/cwa_settings.html:393
-#, fuzzy
 msgid "Identifiers (ISBN, etc.)"
-msgstr "Identifierare"
+msgstr "Identifieringskod (ISBN, etc.)"
 
 #: cps/templates/cwa_settings.html:398 cps/templates/cwa_settings.html:400
-#, fuzzy
 msgid "Cover Image"
-msgstr "Upptäck"
+msgstr "Omslagsbild"
 
 #: cps/templates/cwa_settings.html:406 cps/templates/cwa_settings.html:427
 #: cps/templates/cwa_settings.html:534 cps/templates/cwa_settings.html:573
 #: cps/templates/cwa_settings.html:761 cps/templates/user_edit.html:389
 #: cps/templates/user_edit.html:480
 msgid "Tip"
-msgstr ""
+msgstr "Tips"
 
 #: cps/templates/cwa_settings.html:406
 msgid ""
@@ -4741,24 +4797,30 @@ msgid ""
 "Smart mode will additionally apply quality criteria to selected fields, "
 "while Direct mode will replace all selected fields with provider data."
 msgstr ""
+"Dessa fältval gäller både smarta och direkta ersättningslägen. Smart mode "
+"kommer dessutom att tillämpa kvalitetskriterier för valda fält, medan Direct-"
+"läge kommer att ersätta alla valda fält med leverantörsdata."
 
 #: cps/templates/cwa_settings.html:411
 msgid "Cover File Max Size (MB):"
-msgstr ""
+msgstr "Täckfil Max storlek (MB):"
 
 #: cps/templates/cwa_settings.html:424
 msgid "Range: 1-200 MB (default: 15)"
-msgstr ""
+msgstr "Avstånd: 1-200 MB (standard: 15)"
 
 #: cps/templates/cwa_settings.html:427
 msgid ""
 "Limits the maximum size of cover images downloaded from metadata providers "
 "or URLs to prevent slow or stalled saves."
 msgstr ""
+"Begränsar den maximala storleken på omslagsbilder som laddas ner från "
+"metadataleverantörer eller webbadresser för att förhindra långsamma eller "
+"fördröjda räddningar."
 
 #: cps/templates/cwa_settings.html:436
 msgid "Ingest Processing Timeout"
-msgstr ""
+msgstr "Intag av handläggningstid"
 
 #: cps/templates/cwa_settings.html:438
 msgid ""
@@ -4766,18 +4828,21 @@ msgid ""
 "timing out. Files that timeout are moved to the failed backup folder for "
 "investigation."
 msgstr ""
+"Maximal tid (i minuter) för att tillåta behandling av en enda bok innan "
+"tajming. Filer som timeout flyttas till den misslyckade "
+"säkerhetskopieringsmappen för utredning."
 
 #: cps/templates/cwa_settings.html:440
 msgid "Timeout (minutes):"
-msgstr ""
+msgstr "Tidsgräns (minuter):"
 
 #: cps/templates/cwa_settings.html:452
 msgid "Range: 5-120 minutes (default: 15)"
-msgstr ""
+msgstr "Avstånd: 5-120 minuter (standard: 15)"
 
 #: cps/templates/cwa_settings.html:456
 msgid "Stale temp cleanup"
-msgstr ""
+msgstr "Rengöring av Stale temp"
 
 #: cps/templates/cwa_settings.html:457
 msgid ""
@@ -4785,26 +4850,29 @@ msgid ""
 "after a set age. Setting either value to 0 disables cleanup. Changes apply "
 "on the next cleanup cycle."
 msgstr ""
+"Ignorerade temporära uppladdningsfiler (. uploading,. part, etc.) kan "
+"rengöras efter en bestämd ålder. Att ställa in antingen värde till 0 "
+"inaktiverar upprensning. Ändringar gäller för nästa upprensningscykel."
 
 #: cps/templates/cwa_settings.html:462
 msgid "Stale temp age (minutes):"
-msgstr ""
+msgstr "Tidsålder (minuter):"
 
 #: cps/templates/cwa_settings.html:475
 msgid "Range: 0-10080 minutes (default: 120)"
-msgstr ""
+msgstr "Avstånd: 0-10080 minuter (standard: 120)"
 
 #: cps/templates/cwa_settings.html:479
 msgid "Stale temp cleanup interval (seconds):"
-msgstr ""
+msgstr "Upprensningsintervall för stalig temp (sekunder):"
 
 #: cps/templates/cwa_settings.html:492
 msgid "Range: 0-86400 seconds (default: 600)"
-msgstr ""
+msgstr "Avstånd: 0-86400 sekunder (standard: 600)"
 
 #: cps/templates/cwa_settings.html:498
 msgid "Auto-Send Delay for New Books"
-msgstr ""
+msgstr "Skicka fördröjning automatiskt för nya böcker"
 
 #: cps/templates/cwa_settings.html:500
 msgid ""
@@ -4813,18 +4881,22 @@ msgid ""
 "complete before sending. Only applies to users who have enabled auto-send in "
 "their profile."
 msgstr ""
+"Fördröj (i minuter) innan du automatiskt skickar nyligen förtärda böcker "
+"till e-läsare. Det ger tid för metadatahämtning och annan bearbetning att "
+"slutföra innan du skickar. Gäller endast användare som har aktiverat "
+"automatiskt skicka i sin profil."
 
 #: cps/templates/cwa_settings.html:502
 msgid "Delay (minutes):"
-msgstr ""
+msgstr "Försening (minuter):"
 
 #: cps/templates/cwa_settings.html:514
 msgid "Range: 1-60 minutes (default: 5)"
-msgstr ""
+msgstr "Avstånd: 1-60 minuter (standard: 5)"
 
 #: cps/templates/cwa_settings.html:519
 msgid "Auto Metadata Fetch Provider Hierarchy"
-msgstr ""
+msgstr "Automatisk metadata Hämta leverantör Hierarki"
 
 #: cps/templates/cwa_settings.html:521
 msgid ""
@@ -4832,22 +4904,26 @@ msgid ""
 "automatically fetching metadata for new books. Drag and drop to reorder "
 "providers. Only enabled providers will be used."
 msgstr ""
+"Anpassa ordningen i vilken metadataleverantörer söks när de automatiskt "
+"hämtar metadata för nya böcker. Dra och släpp för att beställa om "
+"leverantörer. Endast aktiverade leverantörer kommer att användas."
 
 #: cps/templates/cwa_settings.html:534
 msgid "Providers are tried in order from top to bottom. Drag to reorder."
 msgstr ""
+"Leverantörer prövas i ordning från topp till botten. Dra för att beställa om."
 
 #: cps/templates/cwa_settings.html:543
 msgid "Enabled Metadata Providers"
-msgstr ""
+msgstr "Aktiverade metadataleverantörer"
 
 #: cps/templates/cwa_settings.html:545
 msgid "Unchecked providers are disabled globally."
-msgstr ""
+msgstr "Okontrollerade leverantörer är funktionshindrade globalt."
 
 #: cps/templates/cwa_settings.html:557
 msgid "Amazon Store"
-msgstr ""
+msgstr "Amazon-förråd"
 
 #: cps/templates/cwa_settings.html:559
 msgid ""
@@ -4855,19 +4931,21 @@ msgid ""
 "titles and descriptions of local editions, like the region setting of "
 "Calibre desktop."
 msgstr ""
+"Amazon butik som används av Amazon metadata leverantör. Välj ditt land för "
+"att få titlar och beskrivningar av lokala utgåvor, som region inställning av "
+"Calibre skrivbord."
 
 #: cps/templates/cwa_settings.html:566
 msgid "Store:"
-msgstr ""
+msgstr "Förvaras:"
 
 #: cps/templates/cwa_settings.html:573
 msgid "Amazon Japan has its own provider (AmazonJp)."
-msgstr ""
+msgstr "Amazon Japan har en egen leverantör (AmazonJp)."
 
 #: cps/templates/cwa_settings.html:580
-#, fuzzy
 msgid "Hardcover Auto-Fetch Settings"
-msgstr "OAuth-inställningar"
+msgstr "Inställningar för automatisk inmatning av hårddisk"
 
 #: cps/templates/cwa_settings.html:582
 msgid ""
@@ -4875,10 +4953,13 @@ msgid ""
 "Hardcover IDs enable reading progress sync and annotation sync with "
 "Hardcover.app when using compatible eReaders."
 msgstr ""
+"Hämta och tilldela Hardcover-ID automatiskt till böcker i ditt bibliotek. "
+"Hardcover-ID gör det möjligt att läsa förloppssynkronisering och "
+"anteckningssynkronisering med Hardcover.app när kompatibla e-läsare används."
 
 #: cps/templates/cwa_settings.html:587
 msgid "Hardcover Token Required"
-msgstr ""
+msgstr "Inbunden token krävs"
 
 #: cps/templates/cwa_settings.html:588
 msgid ""
@@ -4886,11 +4967,14 @@ msgid ""
 "docker-compose environment variables or configure a global token in Basic "
 "Configuration. Without a valid token, this feature will remain disabled."
 msgstr ""
+"För att aktivera Hardcover auto-fetch, måste du ställa in en giltig "
+"HARDCVER_TOKEN i dina Docker-compose miljövariabler eller konfigurera en "
+"global token i grundläggande konfiguration. Utan en giltig token, kommer "
+"denna funktion att förbli inaktiverad."
 
 #: cps/templates/cwa_settings.html:599
-#, fuzzy
 msgid "Enable Hardcover Auto-Fetch"
-msgstr "Aktivera Kobo sync"
+msgstr "Aktivera automatisk åtkomst av hårddisk"
 
 #: cps/templates/cwa_settings.html:601
 msgid ""
@@ -4898,22 +4982,25 @@ msgid ""
 "confidence matches are applied automatically; low-confidence matches are "
 "queued for manual review."
 msgstr ""
+"Sök automatiskt i Hardcover efter böcker utan Hardcover-ID. Högt "
+"självförtroende tillämpas automatiskt; lågsäkerhetsmatcher köas för manuell "
+"granskning."
 
 #: cps/templates/cwa_settings.html:606
 msgid "Run Schedule:"
-msgstr ""
+msgstr "Kör schema:"
 
 #: cps/templates/cwa_settings.html:627
 msgid "How often to automatically run the Hardcover ID fetch task"
-msgstr ""
+msgstr "Hur ofta du automatiskt kör uppgiften Hardcover ID hämtar"
 
 #: cps/templates/cwa_settings.html:707
 msgid "Minimum Confidence Threshold:"
-msgstr ""
+msgstr "Lägsta förtroendetröskel:"
 
 #: cps/templates/cwa_settings.html:717
 msgid "Range: 0.50-1.00 (default: 0.85)"
-msgstr ""
+msgstr "Avstånd: 0,50–1,00 (standard: 0,85)"
 
 #: cps/templates/cwa_settings.html:719
 msgid ""
@@ -4921,34 +5008,42 @@ msgid ""
 "applied. Lower scores are queued for manual review. Higher values = fewer "
 "auto-matches but higher accuracy."
 msgstr ""
+"Matchar med konfidenspoäng över denna tröskel tillämpas automatiskt. Lägre "
+"poäng köas för manuell granskning. Högre värden = färre auto-matchningar men "
+"högre noggrannhet."
 
 #: cps/templates/cwa_settings.html:725
 msgid "Batch Size:"
-msgstr ""
+msgstr "Partistorlek:"
 
 #: cps/templates/cwa_settings.html:735
 msgid "Range: 10-200 books per run (default: 50)"
-msgstr ""
+msgstr "Range: 10-200 böcker per körning (standard: 50)"
 
 #: cps/templates/cwa_settings.html:737
 msgid ""
 "Number of books to process in each scheduled run. Smaller batches reduce API "
 "load; larger batches process your library faster."
 msgstr ""
+"Antal böcker att bearbeta i varje schemalagd körning. Mindre partier minskar "
+"API-belastningen; större partier bearbetar ditt bibliotek snabbare."
 
 #: cps/templates/cwa_settings.html:743
 msgid "Rate Limit Delay (seconds):"
-msgstr ""
+msgstr "Försening av skattesatsen (sekunder):"
 
 #: cps/templates/cwa_settings.html:753
 msgid "Range: 0-60 seconds (default: 5.0)"
-msgstr ""
+msgstr "Avstånd: 0-60 sekunder (standard: 5.0)"
 
 #: cps/templates/cwa_settings.html:755
 msgid ""
 "Delay between API requests to Hardcover. Prevents rate limiting and protects "
 "your API key. Uses exponential backoff on errors."
 msgstr ""
+"Försening mellan API-förfrågningar till Hardcover. Förhindrar "
+"hastighetsbegränsning och skyddar din API-nyckel. Använder exponentiell "
+"backoff på fel."
 
 #: cps/templates/cwa_settings.html:761
 msgid ""
@@ -4956,25 +5051,29 @@ msgid ""
 "at any time. Check the CWA Stats page to see progress and review queued "
 "matches that need manual approval."
 msgstr ""
+"Du kan när som helst manuellt starta uppgiften Hardcover auto-fetch från "
+"administratörspanelen. Kontrollera sidan CWA Stats för att se framsteg och "
+"granska köade matcher som behöver manuellt godkännande."
 
 #: cps/templates/cwa_settings.html:768
-#, fuzzy
 msgid "Web UI Settings"
-msgstr "Inställningar"
+msgstr "Inställningar av webbgränssnitt"
 
 #: cps/templates/cwa_settings.html:775
 msgid "Enable CWA Update Notifications"
-msgstr ""
+msgstr "Aktivera CWA Update-meddelanden"
 
 #: cps/templates/cwa_settings.html:777
 msgid ""
 "When active, you will receive notifications in the Web UI when a new version "
 "of CWA is released"
 msgstr ""
+"När du är aktiv får du meddelanden i webbgränssnittet när en ny version av "
+"CWA släpps."
 
 #: cps/templates/cwa_settings.html:785
 msgid "Enable Contribute Translations Notifications"
-msgstr ""
+msgstr "Aktivera meddelanden om bidragsöversättningar"
 
 #: cps/templates/cwa_settings.html:787
 msgid ""
@@ -4982,65 +5081,80 @@ msgid ""
 "using a language other than English if the translations for your chosen "
 "language are not complete."
 msgstr ""
+"När du är inaktiverad får du inte längre meddelanden i webbgränssnittet när "
+"du använder ett annat språk än engelska om översättningarna för ditt valda "
+"språk inte är fullständiga."
 
 #: cps/templates/cwa_settings.html:795
 msgid "Sync Magic Shelves to Kobo"
-msgstr ""
+msgstr "Synkronisera magiska hyllor till Kobo"
 
 #: cps/templates/cwa_settings.html:797
 msgid ""
 "When active, your Magic Shelves will be synced to your Kobo device as "
 "collections. Note: You must also enable Kobo Sync in Basic Configuration."
 msgstr ""
+"När du är aktiv synkroniseras dina magiska hyllor till din Kobo-enhet som "
+"samlingar. Observera: Du måste också aktivera Kobo Sync i grundläggande "
+"inställning."
 
 #: cps/templates/cwa_settings.html:805
 msgid "Enable Blurred Backgrounds on Mobile (&lt;768px)"
-msgstr ""
+msgstr "Aktivera suddiga bakgrunder på mobilen (&lt;768px)"
 
 #: cps/templates/cwa_settings.html:807
 msgid ""
 "When active, the blurred cover background effect is also rendered on small "
 "screens. Disable if you notice scrolling or animation lag."
 msgstr ""
+"När den är aktiv återges också dimskärmens bakgrundseffekt på små skärmar. "
+"Inaktiveras om du märker att rullning eller animering är försenad."
 
 #: cps/templates/cwa_settings.html:812
-#, fuzzy
 msgid "Automatic Backup Settings"
-msgstr "OAuth-inställningar"
+msgstr "Automatiska säkerhetskopieringsinställningar"
 
 #: cps/templates/cwa_settings.html:819
 msgid "Enable CWA Import Auto-Backup"
-msgstr ""
+msgstr "Aktivera automatisk säkerhetskopiering av CWA- import"
 
 #: cps/templates/cwa_settings.html:821
 msgid ""
 "When active, a copy of all imported files will be stored in <i>/config/"
 "processed_books/imported</i>"
 msgstr ""
+"När den är aktiv lagras en kopia av alla importerade filer i <i> /config/"
+"processed_books/imported </i>"
 
 #: cps/templates/cwa_settings.html:829
 msgid "Enable CWA Conversion Auto-Backup"
-msgstr ""
+msgstr "Aktivera automatisk CWA-konvertering"
 
 #: cps/templates/cwa_settings.html:831
 msgid ""
 "When active, the originals of ingested files that undergo conversion will be "
 "stored in /config/processed_books/converted"
 msgstr ""
+"När den är aktiv lagras originalen av intagna filer som genomgår "
+"konvertering i /config/processed_books/converted"
 
 #: cps/templates/cwa_settings.html:839
 msgid "Enable CWA EPUB Fixer Auto-Backup"
 msgstr ""
+"Denna förordning är till alla delar bindande och direkt tillämplig i alla "
+"medlemsstater."
 
 #: cps/templates/cwa_settings.html:841
 msgid ""
 "When active, the originals of EPUBs processed by the CWA Kindle EPUB Fixer "
 "service will be stored in /config/processed_books/fixed_originals"
 msgstr ""
+"När de är aktiva kommer originalen av EPUB som behandlas av CWA Kindle EPUB "
+"Fixer att lagras i /config/processed_books/fixed_originals"
 
 #: cps/templates/cwa_settings.html:851
 msgid "Enable CWA Auto-Zip Backups"
-msgstr ""
+msgstr "Aktivera automatisk Zip- säkerhetskopiering av CWA"
 
 #: cps/templates/cwa_settings.html:853
 msgid ""
@@ -5049,10 +5163,15 @@ msgid ""
 "from that day. This is to help keep the subdirectories of /config/"
 "processed_books organised and to minimise disk space usage."
 msgstr ""
+"När den är aktiv, strax före midnatt varje dag, gör cwa- auto- zipper- "
+"tjänsten zip- arkiv av alla säkerhetskopierade konverterade, importerade och "
+"misslyckade filer från den dagen. Det är för att hjälpa till att hålla "
+"underkatalogerna för /config/ processed_ books organiserade och för att "
+"minimera diskutrymmesanvändning."
 
 #: cps/templates/cwa_settings.html:858
 msgid "CWA Auto-Conversion Target Format - EPUB by Default"
-msgstr ""
+msgstr "CWA-målformat för automatisk konvertering - EPUB enligt standard"
 
 #: cps/templates/cwa_settings.html:861
 msgid ""
@@ -5060,11 +5179,13 @@ msgid ""
 "automatically converted to the format chosen here (except those formats "
 "selected in the ignore list below)"
 msgstr ""
+"När funktionen Auto-Convert är aktiv konverteras alla intagna böcker "
+"automatiskt till det format som valts här (utom de format som valts i listan "
+"nedan)"
 
 #: cps/templates/cwa_settings.html:863
-#, fuzzy
 msgid "Choose a target format:"
-msgstr "Konvertera bokformat:"
+msgstr "Välj ett målformat:"
 
 #: cps/templates/cwa_settings.html:875
 msgid ""
@@ -5072,20 +5193,26 @@ msgid ""
 "either EPUB and AZW3 format. Files in other formats will simply be ignored "
 "by the service"
 msgstr ""
+"Observera: CWA: s Metadata Enforcement service kan för närvarande bara "
+"stödja fil i antingen EPUB- och AZW3-format. Filer i andra format kommer "
+"helt enkelt ignoreras av tjänsten"
 
 #: cps/templates/cwa_settings.html:881
 msgid "CWA Auto-Convert - Ignored Formats"
-msgstr ""
+msgstr "CWA Automatisk konvertering - Ignorerade format"
 
 #: cps/templates/cwa_settings.html:883
 msgid ""
 "The formats selected here will be ignored by CWA's Auto-Conversion feature "
 "when it's active, meaning they will be imported as is."
 msgstr ""
+"De format som valts här kommer att ignoreras av CWA:s Auto-Conversion-"
+"funktion när den är aktiv, vilket innebär att de kommer att importeras som "
+"är."
 
 #: cps/templates/cwa_settings.html:908
 msgid "CWA Auto-Convert - Retained Formats"
-msgstr ""
+msgstr "CWA Auto-Convert - Behållda format"
 
 #: cps/templates/cwa_settings.html:910
 msgid ""
@@ -5094,40 +5221,46 @@ msgid ""
 "the \"CWA Auto-Ingest - Ignored Formats\" list, it will not be imported. "
 "Note that the target format is always retained."
 msgstr ""
+"De format som markeras här läggs alltid till i biblioteket, även efter att "
+"de har konverterats till målformatet. Om formatet dock finns i listan \"CWA "
+"Auto- Ingest - Ignorated Formats\", kommer det inte att importeras. "
+"Observera att målformatet alltid behålls."
 
 #: cps/templates/cwa_settings.html:937
 msgid "CWA Auto-Ingest Automerge"
-msgstr ""
+msgstr "CWA Auto-intag Automerge"
 
 #: cps/templates/cwa_settings.html:940
 msgid "Calibre can detect Duplicate Book Titles on Import and depending on the"
-msgstr ""
+msgstr "Calibre kan upptäcka Dubbla boktitlar vid import och beroende på"
 
 #: cps/templates/cwa_settings.html:940
 msgid "automerge"
-msgstr ""
+msgstr "automatisk sammanfogning"
 
 #: cps/templates/cwa_settings.html:941
 msgid ""
 "setting. It can be set to delete either instance of a duplicated book or "
 "keep both (default)."
 msgstr ""
+"inställning. Det kan ställas in för att ta bort någon instans av en "
+"duplicerad bok eller behålla båda (standard)."
 
 #: cps/templates/cwa_settings.html:959
 msgid "Discards duplicate import, keeps library copy"
-msgstr ""
+msgstr "Kasserar dubblettimport, behåller bibliotekskopia"
 
 #: cps/templates/cwa_settings.html:963
 msgid "Overwrites library copy with newly imported file"
-msgstr ""
+msgstr "Skriver över bibliotekskopia med nyligen importerad fil"
 
 #: cps/templates/cwa_settings.html:967
 msgid "Creates a duplicate record, keeping both copies"
-msgstr ""
+msgstr "Skapar en dubblettskiva, som behåller båda kopiorna"
 
 #: cps/templates/cwa_settings.html:973
 msgid "CWA Auto-Ingest - Ignored Formats"
-msgstr ""
+msgstr "CWA-intag - Ignorerade format"
 
 #: cps/templates/cwa_settings.html:975
 msgid ""
@@ -5135,106 +5268,119 @@ msgid ""
 "meaning files in these formats won't be added to the library by CWA during "
 "the ingest process"
 msgstr ""
+"De format som valts här kommer att ignoreras av CWA:s Auto-Ingest-funktion, "
+"vilket innebär att filer i dessa format inte kommer att läggas till i "
+"biblioteket av CWA under intagsprocessen"
 
 #: cps/templates/cwa_settings.html:1000
 msgid "CWA Duplicate Detection System"
-msgstr ""
+msgstr "CWA Dubbla detektionssystem"
 
 #: cps/templates/cwa_settings.html:1003
 msgid ""
 "Enable or disable the duplicate detection system. When disabled, duplicate "
 "scanning will not run and no notifications will be shown."
 msgstr ""
+"Aktivera eller inaktivera dubblettdetekteringssystemet. Om inaktiverad, kör "
+"inte dubblettavsökning och inga aviseringar visas."
 
 #: cps/templates/cwa_settings.html:1008
-#, fuzzy
 msgid "Enable Duplicate Detection"
-msgstr "Aktivera offentlig registrering"
+msgstr "Aktivera dubblicate- upptäckt"
 
 #: cps/templates/cwa_settings.html:1012
 msgid "When enabled, CWA will scan for duplicate books after each import"
 msgstr ""
+"Om aktiverad, kommer CWA att söka efter dubbla böcker efter varje import"
 
 #: cps/templates/cwa_settings.html:1020
 msgid "Duplicate Detection Method"
-msgstr ""
+msgstr "Duplicera detektionsmetod"
 
 #: cps/templates/cwa_settings.html:1023
 msgid "Hybrid (SQL prefilter + Python validation)"
-msgstr ""
+msgstr "Hybrid (SQL prefilter + Python-validering)"
 
 #: cps/templates/cwa_settings.html:1026
 msgid "Python only (slowest, most robust)"
-msgstr ""
+msgstr "Endast Python (lägsta, mest robust)"
 
 #: cps/templates/cwa_settings.html:1029
 msgid "Legacy SQL only (experimental)"
-msgstr ""
+msgstr "Endast arv SQL (experimentellt)"
 
 #: cps/templates/cwa_settings.html:1035
 msgid ""
 "Hybrid mode uses a fast SQL pre-filter to narrow candidates, then applies "
 "the robust Python logic for final results."
 msgstr ""
+"Hybridläge använder ett snabbt SQL förfilter till smala kandidater, sedan "
+"tillämpar robust Python logik för slutliga resultat."
 
 #: cps/templates/cwa_settings.html:1044
-#, fuzzy
 msgid "Automatic Duplicate Scanning"
-msgstr "OAuth-inställningar"
+msgstr "Automatisk dubblering"
 
 #: cps/templates/cwa_settings.html:1047
 msgid ""
 "Configure background duplicate scans. These run automatically without "
 "blocking the UI."
 msgstr ""
+"Konfigurera bakgrundsavsökningar. Dessa körs automatiskt utan att blockera "
+"användargränssnittet."
 
 #: cps/templates/cwa_settings.html:1052
 msgid "Enable automatic duplicate scans"
-msgstr ""
+msgstr "Aktivera automatisk dubblettavsökning"
 
 #: cps/templates/cwa_settings.html:1056
 msgid "After import scans"
-msgstr ""
+msgstr "Efter import skannar"
 
 #: cps/templates/cwa_settings.html:1059
 msgid "Run after each import (debounced)"
-msgstr ""
+msgstr "Kör efter varje import (debounced)"
 
 #: cps/templates/cwa_settings.html:1062
 msgid "Manual only"
-msgstr ""
+msgstr "Endast manuell"
 
 #: cps/templates/cwa_settings.html:1068
 msgid "After import debounce (seconds)"
-msgstr ""
+msgstr "Efter importdebounce (sekunder)"
 
 #: cps/templates/cwa_settings.html:1076
 msgid ""
 "Wait this many seconds after the last import before starting a background "
 "scan."
 msgstr ""
+"Vänta så här många sekunder efter den sista importen innan du startar en "
+"bakgrundssökning."
 
 #: cps/templates/cwa_settings.html:1081
 msgid "Scheduled scans (cron expression)"
-msgstr ""
+msgstr "Schemalagd avsökning (kronuttryck)"
 
 #: cps/templates/cwa_settings.html:1087
 msgid "Leave blank to disable scheduled scans. Example:"
-msgstr ""
+msgstr "Lämna tomt för att inaktivera schemalagda skanningar. Exempel:"
 
 #: cps/templates/cwa_settings.html:1092
 msgid ""
 "If enabled, after-import scans and cron scans can both run. Use “Manual "
 "only” to disable after-import scans while keeping cron schedules."
 msgstr ""
+"Om aktiverad, kan efter import skannar och cron skannar både köra. Använd "
+"bara Manual för att inaktivera efter import skannar samtidigt som cron "
+"scheman."
 
 #: cps/templates/cwa_settings.html:1099 cps/templates/duplicates.html:522
 msgid "Next scheduled scan:"
-msgstr ""
+msgstr "Nästa schemalagd avsökning:"
 
 #: cps/templates/cwa_settings.html:1106
 msgid "CWA Duplicate Detection Criteria"
-msgstr ""
+msgstr "CWA Duplicerade detektionskriterier"
 
 #: cps/templates/cwa_settings.html:1109
 msgid ""
@@ -5242,49 +5388,53 @@ msgid ""
 "duplicates. Books must match ALL selected criteria to be considered "
 "duplicates."
 msgstr ""
+"Anpassa vilka metadatafält som används för att avgöra om böcker är "
+"dubbletter. Böcker måste matcha ALLA valda kriterier för att betraktas som "
+"dubbletter."
 
 #: cps/templates/cwa_settings.html:1116
 msgid "Consider book titles when detecting duplicates"
-msgstr ""
+msgstr "Tänk på boktitlar när du upptäcker dubbletter"
 
 #: cps/templates/cwa_settings.html:1122
 msgid "Consider book authors when detecting duplicates"
-msgstr ""
+msgstr "Tänk på bokförfattare när du upptäcker dubbletter"
 
 #: cps/templates/cwa_settings.html:1128
 msgid "Consider book language when detecting duplicates"
-msgstr ""
+msgstr "Tänk på bokspråket när du upptäcker dubbletter"
 
 #: cps/templates/cwa_settings.html:1134
 msgid "Consider book series when detecting duplicates"
-msgstr ""
+msgstr "Tänk på bokserien när du upptäcker dubbletter"
 
 #: cps/templates/cwa_settings.html:1140
 msgid "Consider book publisher when detecting duplicates"
-msgstr ""
+msgstr "Tänk på bokförlaget när du upptäcker dubbletter"
 
 #: cps/templates/cwa_settings.html:1145
-#, fuzzy
 msgid "Format"
-msgstr "Ladda upp format"
+msgstr "Format"
 
 #: cps/templates/cwa_settings.html:1146
 msgid "Consider file format when detecting duplicates"
-msgstr ""
+msgstr "Överväg filformat vid upptäckt av dubbletter"
 
 #: cps/templates/cwa_settings.html:1152 cps/templates/cwa_settings.html:1238
 msgid "Note:"
-msgstr ""
+msgstr "Anmärkning:"
 
 #: cps/templates/cwa_settings.html:1152
 msgid ""
 "At least one criterion must be selected. Title and Author are recommended as "
 "core criteria."
 msgstr ""
+"Minst ett kriterium måste väljas. Titel och författare rekommenderas som "
+"kärnkriterier."
 
 #: cps/templates/cwa_settings.html:1158
 msgid "Duplicate Format Priority Ranking"
-msgstr ""
+msgstr "Duplicera format prioritetsrankning"
 
 #: cps/templates/cwa_settings.html:1161
 msgid ""
@@ -5292,10 +5442,13 @@ msgid ""
 "Format\" auto-resolution strategy. Drag and drop to reorder formats by "
 "priority (higher = better)."
 msgstr ""
+"Anpassa vilka filformat som föredras när du använder strategin \"Högsta "
+"kvalitetsformatet\" för automatisk upplösning. Dra och släpp för att ändra "
+"format efter prioritet (högre = bättre)."
 
 #: cps/templates/cwa_settings.html:1174
 msgid "Tip:"
-msgstr ""
+msgstr "Tips:"
 
 #: cps/templates/cwa_settings.html:1174
 msgid ""
@@ -5303,21 +5456,25 @@ msgid ""
 "with higher-ranked formats will be kept. Lower priority formats will be "
 "deleted."
 msgstr ""
+"När du löser dubbletter med \"Högsta kvalitet Format\" strategi, böcker med "
+"högre rankade format kommer att behållas. Lägre prioritet format kommer att "
+"tas bort."
 
 #: cps/templates/cwa_settings.html:1182
 msgid "Duplicate Notifications & Auto-Resolution"
-msgstr ""
+msgstr "&Duplicera underrättelser och automatisk upplösning"
 
 #: cps/templates/cwa_settings.html:1185
 msgid ""
 "Configure how you are notified about duplicate books and optionally enable "
 "automatic resolution."
 msgstr ""
+"Anpassa hur du informeras om dubblettböcker och aktivera automatiskt "
+"upplösning."
 
 #: cps/templates/cwa_settings.html:1190
-#, fuzzy
 msgid "Enable Duplicate Notifications"
-msgstr "Aktivera offentlig registrering"
+msgstr "Aktivera dubblettmeddelanden"
 
 #: cps/templates/cwa_settings.html:1192
 msgid ""
@@ -5325,105 +5482,110 @@ msgid ""
 "users with edit rights will see a badge on the Duplicates sidebar button and "
 "a notification popup when they login."
 msgstr ""
+"Visa popup-aviseringar när olösta dubbletter upptäcks. Administratörer och "
+"användare med redigeringsrättigheter ser en bricka på knappen Duplicates och "
+"en avisering visas när de loggar in."
 
 #: cps/templates/cwa_settings.html:1196
-#, fuzzy
 msgid "Enable Automatic Duplicate Resolution"
-msgstr "Aktivera offentlig registrering"
+msgstr "Aktivera automatisk dubblettupplösning"
 
 #: cps/templates/cwa_settings.html:1199 cps/templates/duplicates.html:593
 msgid "Warning:"
-msgstr ""
+msgstr "Varning:"
 
 #: cps/templates/cwa_settings.html:1199
 msgid ""
 "This will automatically delete books based on the strategy below. Original "
 "files will be backed up to"
 msgstr ""
+"Detta kommer automatiskt att ta bort böcker baserat på strategin nedan. "
+"Originalfiler säkerhetskopieras till"
 
 #: cps/templates/cwa_settings.html:1203
 msgid "Auto-Resolution Strategy"
-msgstr ""
+msgstr "Strategi för automatisk lösning"
 
 #: cps/templates/cwa_settings.html:1206
 msgid "Keep Newest"
-msgstr ""
+msgstr "Behåll det nya"
 
 #: cps/templates/cwa_settings.html:1206
 msgid "Delete older copies, keep the most recently added book"
-msgstr ""
+msgstr "Ta bort äldre exemplar, behåll den senast tillagda boken"
 
 #: cps/templates/cwa_settings.html:1209
 msgid "Keep Oldest"
-msgstr ""
+msgstr "Behåll den äldsta"
 
 #: cps/templates/cwa_settings.html:1209
 msgid "Delete newer copies, keep the earliest added"
-msgstr ""
+msgstr "Ta bort nyare kopior, behåll de tidigaste tillagda"
 
 #: cps/templates/cwa_settings.html:1212
-#, fuzzy
 msgid "Merge Formats"
-msgstr "Ta bort format:"
+msgstr "Sammanfoga format"
 
 #: cps/templates/cwa_settings.html:1212
 msgid "Merge formats into the newest book, delete the rest"
-msgstr ""
+msgstr "Sammanfoga format till den nyaste boken, ta bort resten"
 
 #: cps/templates/cwa_settings.html:1215
 msgid "Keep Highest Quality Format"
-msgstr ""
+msgstr "Behåll format för högsta kvalitet"
 
 #: cps/templates/cwa_settings.html:1215
 msgid "Prefer formats based on your Duplicate Format Priority Ranking"
-msgstr ""
+msgstr "Preferera format baserat på din Duplicate Format Priority Ranking"
 
 #: cps/templates/cwa_settings.html:1218
-#, fuzzy
 msgid "Keep Most Metadata"
-msgstr "Hämta metadata"
+msgstr "Behåll de flesta metadata"
 
 #: cps/templates/cwa_settings.html:1218
 msgid "Keep book with most complete information"
-msgstr ""
+msgstr "Håll boken med mest fullständiga information"
 
 #: cps/templates/cwa_settings.html:1221
 msgid "Keep Largest File Size"
-msgstr ""
+msgstr "Behåll största filstorlek"
 
 #: cps/templates/cwa_settings.html:1221
 msgid "Keep book with largest total file size"
-msgstr ""
+msgstr "Behåll bok med största totala filstorlek"
 
 #: cps/templates/cwa_settings.html:1224
 msgid "Choose which book to keep when duplicates are automatically resolved."
-msgstr ""
+msgstr "Välj vilken bok som ska behållas när dubbletter automatiskt löses upp."
 
 #: cps/templates/cwa_settings.html:1228
-#, fuzzy
 msgid "Rate Limiting"
-msgstr "Betyg"
+msgstr "Begränsning av skattesats"
 
 #: cps/templates/cwa_settings.html:1229
 msgid "Cooldown Period (minutes)"
-msgstr ""
+msgstr "Avkylningsperiod (minuter)"
 
 #: cps/templates/cwa_settings.html:1233
 msgid ""
 "Minimum time between automatic resolutions (0 to disable). Prevents rapid-"
 "fire deletions during batch imports."
 msgstr ""
+"Minsta tid mellan automatiska upplösningar (0 för att inaktivera). "
+"Förhindrar snabbbrand radering vid partiimport."
 
 #: cps/templates/cwa_settings.html:1238
 msgid ""
 "Auto-resolution runs after duplicate scans detect new duplicates. Dismissed "
 "duplicate groups are never auto-resolved."
 msgstr ""
+"Automatisk upplösning körs efter dubblettavsökningar upptäcka nya "
+"dubbletter. Utgivna dubbletter grupper är aldrig automatiskt lösta."
 
 #: cps/templates/cwa_stats.html:66 cps/templates/cwa_stats_system.html:58
 #, python-format
 msgid "Review %(count)s Pending Match(es)"
-msgstr ""
+msgstr "Granska %(count)s väntande matchning(ar)"
 
 #: cps/templates/cwa_stats.html:78 cps/templates/cwa_stats.html:100
 #: cps/templates/cwa_stats.html:122 cps/templates/cwa_stats.html:141
@@ -5435,7 +5597,7 @@ msgstr ""
 #: cps/templates/cwa_stats_system.html:157
 #: cps/templates/cwa_stats_system.html:176
 msgid "Click to See More"
-msgstr ""
+msgstr "Klicka för att se mer"
 
 #: cps/templates/detail.html:530
 msgid "Read in Browser"
@@ -5452,14 +5614,12 @@ msgid "Mark As Read"
 msgstr "Markera som läst"
 
 #: cps/templates/detail.html:539
-#, fuzzy
 msgid "Marked as read"
-msgstr "Markera som oläst"
+msgstr "Märkt som läst"
 
 #: cps/templates/detail.html:540
-#, fuzzy
 msgid "Marked as unread"
-msgstr "Markera som oläst"
+msgstr "Märkt som oläst"
 
 #: cps/templates/detail.html:545 cps/templates/detail.html:546
 #: cps/templates/detail.html:858 cps/templates/listenmp3.html:166
@@ -5476,9 +5636,8 @@ msgid "Archived"
 msgstr "Arkiverad"
 
 #: cps/templates/detail.html:548
-#, fuzzy
 msgid "Restored from archive"
-msgstr "Återställ från arkivet"
+msgstr "Återställt från arkivet"
 
 #: cps/templates/detail.html:579 cps/templates/detail.html:778
 #: cps/templates/detail.html:779 cps/templates/detail.html:1295
@@ -5496,167 +5655,154 @@ msgid "(Public)"
 msgstr "(Publik)"
 
 #: cps/templates/detail.html:602 cps/templates/detail.html:772
-#, fuzzy
 msgid "Remove from shelf"
-msgstr "Återställ från arkivet"
+msgstr "Ta bort från hyllan"
 
 #: cps/templates/detail.html:645
-#, fuzzy
 msgid "Rating updated"
-msgstr "E-postserverinställningar uppdaterade"
+msgstr "Betyg uppdaterat"
 
 #: cps/templates/detail.html:646
-#, fuzzy
 msgid "Rating cleared"
-msgstr "Betyg större än"
+msgstr "Godkända"
 
 #: cps/templates/detail.html:664 cps/templates/listenmp3.html:62
 #, python-format
 msgid "Book %(index)s of %(range)s"
-msgstr ""
+msgstr "Bok %(index)s från %(range)s"
 
 #: cps/templates/detail.html:669
 msgid "ID"
-msgstr ""
+msgstr "Id- kod"
 
 #: cps/templates/detail.html:674
 msgid "UUID"
-msgstr ""
+msgstr "UUID"
 
 #: cps/templates/detail.html:677
 msgid "UUID copied to clipboard"
-msgstr ""
+msgstr "UUID kopierad till klippbordet"
 
 #: cps/templates/detail.html:678
 msgid "Unable to copy UUID"
-msgstr ""
+msgstr "Kan inte kopiera UUID"
 
 #: cps/templates/detail.html:679 cps/templates/detail.html:680
 msgid "Copy UUID"
-msgstr ""
+msgstr "Kopiera UUID"
 
 #: cps/templates/detail.html:685
 msgid "Date added"
-msgstr ""
+msgstr "Datum tillagt"
 
 #: cps/templates/detail.html:689
 msgid "Last modified"
-msgstr ""
+msgstr "Senast ändrad"
 
 #: cps/templates/detail.html:694
 msgid "File sizes"
-msgstr ""
+msgstr "Filstorlekar"
 
 #: cps/templates/detail.html:738
-#, fuzzy
 msgid "Remove tag"
-msgstr "Ta bort"
+msgstr "Ta bort tagg"
 
 #: cps/templates/detail.html:746 cps/templates/detail.html:747
 #: cps/templates/detail.html:1173
 msgid "Add tag"
-msgstr ""
+msgstr "Lägg till etikett"
 
 #: cps/templates/detail.html:792 cps/templates/listenmp3.html:111
 msgid "Published"
 msgstr "Publicerad"
 
 #: cps/templates/detail.html:798
-#, fuzzy
 msgid "KOReader Progress"
-msgstr "Förlopp"
+msgstr "Förlopp för KOreader"
 
 #: cps/templates/detail.html:870 cps/templates/listenmp3.html:177
 msgid "Description:"
 msgstr "Beskrivning:"
 
 #: cps/templates/detail.html:887
-#, fuzzy
 msgid "Select eReader Email Addresses"
-msgstr "Kindle"
+msgstr "Välj e-postadresser för e-läsare"
 
 #: cps/templates/detail.html:900
-#, fuzzy
 msgid "Choose email addresses:"
-msgstr "Kindle"
+msgstr "Välj e-postadresser:"
 
 #: cps/templates/detail.html:905
-#, fuzzy
 msgid "Select All"
-msgstr "Skapa en hylla"
+msgstr "Välj alla"
 
 #: cps/templates/detail.html:924
 msgid "Additional email addresses:"
-msgstr ""
+msgstr "Ytterligare e-postadresser:"
 
 #: cps/templates/detail.html:925
 msgid "Enter additional email addresses (separated by commas):"
-msgstr ""
+msgstr "Ange ytterligare e- postadresser (separata med kommatecken):"
 
 #: cps/templates/detail.html:926
 msgid "example@domain.com, another@domain.com"
-msgstr ""
+msgstr "exempel@domain.com, another@domain.com"
 
 #: cps/templates/detail.html:927
 msgid "Enter one or more email addresses separated by commas"
-msgstr ""
+msgstr "Ange en eller flera e-postadresser åtskilda med kommatecken"
 
 #: cps/templates/detail.html:932
-#, fuzzy
 msgid "Select format:"
-msgstr "Ta bort format:"
+msgstr "Välj format:"
 
 #: cps/templates/detail.html:944
 msgid "Send"
-msgstr ""
+msgstr "Skicka"
 
 #: cps/templates/detail.html:1151
-#, fuzzy
 msgid "Failed to update tags"
-msgstr "Det gick inte att skapa sökväg för omslag"
+msgstr "Misslyckades uppdatera taggar"
 
 #: cps/templates/detail.html:1259
-#, fuzzy
 msgid "Failed to update shelves"
-msgstr "Det gick inte att skapa sökväg för omslag"
+msgstr "Misslyckades uppdatera hyllor"
 
 #: cps/templates/duplicates.html:497
 msgid "CWA Duplicates Manager"
-msgstr ""
+msgstr "CWA Duplicerar Manager"
 
 #: cps/templates/duplicates.html:499
 msgid ""
 "Books with matching titles, authors, and languages. Books in different "
 "languages are not considered duplicates."
 msgstr ""
+"Böcker med motsvarande titlar, författare och språk. Böcker på olika språk "
+"betraktas inte som dubbletter."
 
 #: cps/templates/duplicates.html:507
-#, fuzzy
 msgid "Run Full Duplicate Scan"
-msgstr "Ta bort boken"
+msgstr "Kör full dupliceringssökning"
 
 #: cps/templates/duplicates.html:509
-#, fuzzy
 msgid "Scan for Duplicates Now"
-msgstr "Visa böcker med bästa betyg"
+msgstr "Sök efter dubbletter nu"
 
 #: cps/templates/duplicates.html:513
 msgid "Select Duplicates"
-msgstr ""
+msgstr "Välj Dubbletter"
 
 #: cps/templates/duplicates.html:514
-#, fuzzy
 msgid "Select None"
-msgstr "Välj"
+msgstr "Välj inget"
 
 #: cps/templates/duplicates.html:515
-#, fuzzy
 msgid "Delete Selected"
-msgstr "Slå ihop utvalda böcker"
+msgstr "Ta bort markerade"
 
 #: cps/templates/duplicates.html:529
 msgid "Duplicate scanning needs a one-time full scan."
-msgstr ""
+msgstr "Dubbla skanningar behöver en engångssökning."
 
 #: cps/templates/duplicates.html:531
 msgid ""
@@ -5664,21 +5810,26 @@ msgid ""
 "and metadata changes. Before incremental scans can run, the index needs an "
 "initial baseline."
 msgstr ""
+"CWA använder nu ett dubblettindex för att hålla dubbletter kontroller snabbt "
+"under import och metadata förändringar. Innan inkrementella skanningar kan "
+"köras, indexet behöver en initial baslinje."
 
 #: cps/templates/duplicates.html:534
 msgid ""
 "Click \"Run Full Duplicate Scan\" to build it. This may take several minutes "
 "on large libraries, and you can keep using CWA while it runs."
 msgstr ""
+"Klicka på \"Run Full Duplicate Scan\" för att bygga den. Detta kan ta flera "
+"minuter på stora bibliotek, och du kan fortsätta att använda CWA medan den "
+"körs."
 
 #: cps/templates/duplicates.html:541
-#, fuzzy
 msgid "Duplicate scan is running."
-msgstr "Ta bort boken"
+msgstr "Dubbla skanningen är igång."
 
 #: cps/templates/duplicates.html:542
 msgid "You can keep using CWA while it runs."
-msgstr ""
+msgstr "Du kan fortsätta använda CWA medan den kör."
 
 #: cps/templates/duplicates.html:545 cps/templates/tasks.html:17
 msgid "Progress"
@@ -5686,181 +5837,177 @@ msgstr "Förlopp"
 
 #: cps/templates/duplicates.html:554
 msgid "View Background Tasks"
-msgstr ""
+msgstr "Visa bakgrundsuppgifter"
 
 #: cps/templates/duplicates.html:565
 msgid "Auto-Resolve Duplicates"
-msgstr ""
+msgstr "Automatiskt lösa dubbletter"
 
 #: cps/templates/duplicates.html:569
 msgid ""
 "Automatically resolve all duplicate groups by keeping one book and deleting "
 "others based on a strategy."
 msgstr ""
+"Lös automatiskt alla duplicerade grupper genom att behålla en bok och radera "
+"andra baserat på en strategi."
 
 #: cps/templates/duplicates.html:573
 msgid "Strategy:"
-msgstr ""
+msgstr "Strategi:"
 
 #: cps/templates/duplicates.html:575
 msgid "Keep Newest - Delete older copies, keep the most recently added"
-msgstr ""
+msgstr "Behåll Newest - Ta bort äldre kopior, behåll den senast tillagda"
 
 #: cps/templates/duplicates.html:576
 msgid "Keep Oldest - Delete newer copies, keep the earliest added"
-msgstr ""
+msgstr "Behåll Oldest - Ta bort nyare kopior, behåll de tidigaste tillagda"
 
 #: cps/templates/duplicates.html:577
 msgid "Merge Formats - Merge formats into the newest book, delete the rest"
 msgstr ""
+"Sammanfoga format - Sammanfoga format till den nyaste boken, ta bort resten"
 
 #: cps/templates/duplicates.html:578
 msgid ""
 "Keep Highest Quality Format - Prefer formats based on your Duplicate Format "
 "Priority Ranking"
 msgstr ""
+"Håll högsta kvalitet Format - Föredra format baserat på din Duplicera Format "
+"Priority Ranking"
 
 #: cps/templates/duplicates.html:579
 msgid "Keep Most Metadata - Keep book with most complete information"
-msgstr ""
+msgstr "Behåll Most Metadata - Håll bok med mest fullständiga information"
 
 #: cps/templates/duplicates.html:580
 msgid "Keep Largest File Size - Keep book with largest total file size"
-msgstr ""
+msgstr "Behåll största filstorlek - Håll bok med största totala filstorlek"
 
 #: cps/templates/duplicates.html:584
-#, fuzzy
 msgid "Preview"
-msgstr "Föregående"
+msgstr "Förhandsvisning"
 
 #: cps/templates/duplicates.html:588 cps/templates/duplicates.html:695
 msgid "Execute Resolution"
-msgstr ""
+msgstr "Kör upplösning"
 
 #: cps/templates/duplicates.html:594
 msgid "This will permanently delete books. Original files will be backed up to"
-msgstr ""
+msgstr "Det här tar permanent bort böcker. Originalfiler säkerhetskopieras till"
 
 #: cps/templates/duplicates.html:612
-#, fuzzy
 msgid "Merge Selected"
-msgstr "Slå ihop utvalda böcker"
+msgstr "Sammanfoga markerad"
 
 #: cps/templates/duplicates.html:616
 msgid "Dismiss this duplicate group"
-msgstr ""
+msgstr "Utgå från denna duplikatgrupp"
 
 #: cps/templates/duplicates.html:618
 msgid "Dismiss"
-msgstr ""
+msgstr "Utgå"
 
 #: cps/templates/duplicates.html:629
-#, fuzzy
 msgid "View book details"
-msgstr "Bokdetaljer"
+msgstr "Visa bokdetaljer"
 
 #: cps/templates/duplicates.html:656
-#, fuzzy
 msgid "Edit book metadata"
-msgstr "redigera metadata"
+msgstr "Redigera bokmetadata"
 
 #: cps/templates/duplicates.html:659
-#, fuzzy
 msgid "Archive/delete book"
-msgstr "Slå ihop utvalda böcker"
+msgstr "Arkiv/radera bok"
 
 #: cps/templates/duplicates.html:673
-#, fuzzy
 msgid "No Duplicate Books Found"
-msgstr "Inga resultat hittades"
+msgstr "Inga duplicerade böcker hittades"
 
 #: cps/templates/duplicates.html:674
 msgid "Your library has no books with duplicate title and author combinations."
 msgstr ""
+"Ditt bibliotek har inga böcker med dubblett titel och författarkombinationer."
 
 #: cps/templates/duplicates.html:675
 msgid ""
 "This search looks for books with identical titles AND authors to avoid false "
 "positives."
 msgstr ""
+"Denna sökning söker efter böcker med identiska titlar OCH författare för att "
+"undvika falska positiva."
 
 #: cps/templates/duplicates.html:685
 msgid "Execute Auto-Resolution"
-msgstr ""
+msgstr "Kör automatisk upplösning"
 
 #: cps/templates/duplicates.html:688
 msgid ""
 "CWA will resolve duplicate groups using the selected strategy and "
 "permanently delete duplicate books."
 msgstr ""
+"CWA kommer att lösa dubblettgrupper med hjälp av den valda strategin och "
+"permanent ta bort dubblettböcker."
 
 #: cps/templates/duplicates.html:690
-#, fuzzy
 msgid "Selected strategy:"
-msgstr "Ta bort format:"
+msgstr "Utvalda strategier:"
 
 #: cps/templates/duplicates.html:692 cps/templates/duplicates.html:715
 msgid "This action cannot be undone!"
-msgstr ""
+msgstr "Denna handling kan inte göras ogjord!"
 
 #: cps/templates/duplicates.html:711
-#, fuzzy
 msgid "The following books will be permanently deleted:"
-msgstr "Boken kommer att tas bort från Calibre-databasen"
+msgstr "Följande böcker kommer att tas bort permanent:"
 
 #: cps/templates/duplicates.html:730
-#, fuzzy
 msgid "Merge Books"
-msgstr "Olästa böcker"
+msgstr "Sammanfoga böcker"
 
 #: cps/templates/duplicates.html:734
-#, fuzzy
 msgid "The following book will be kept:"
-msgstr "Boken kommer att tas bort från Calibre-databasen"
+msgstr "Följande bok kommer att föras:"
 
 #: cps/templates/duplicates.html:738
-#, fuzzy
 msgid "The following books will be merged into it (and then deleted):"
-msgstr "Boken kommer att tas bort från Calibre-databasen"
+msgstr "Följande böcker kommer att slås samman i den (och sedan raderas):"
 
 #: cps/templates/duplicates.html:742
 msgid "Note: File formats from source books will be added to the target book."
-msgstr ""
+msgstr "Observera: Filformat från källböcker kommer att läggas till i målboken."
 
 #: cps/templates/duplicates.html:759
 msgid "Resolution Preview"
-msgstr ""
+msgstr "Förhandsgranskning av upplösning"
 
 #: cps/templates/duplicates.html:777
 msgid "Success"
-msgstr ""
+msgstr "Framgång"
 
 #: cps/templates/duplicates.html:784
 msgid "Selected duplicate books have been deleted successfully!"
-msgstr ""
+msgstr "Valda dubblettböcker har tagits bort med lyckat resultat!"
 
 #: cps/templates/duplicates.html:806
 msgid "An error occurred while processing your request."
-msgstr ""
+msgstr "Ett fel uppstod under behandlingen av din begäran."
 
 #: cps/templates/email_edit.html:13
 msgid "Email Account Type"
 msgstr "Välj servertyp"
 
 #: cps/templates/email_edit.html:15
-#, fuzzy
 msgid "Standard Email Account"
-msgstr "Använd standard e-postkonto"
+msgstr "Standard e-postkonto"
 
 #: cps/templates/email_edit.html:16
-#, fuzzy
 msgid "Gmail Account"
-msgstr "Välj servertyp"
+msgstr "Gmail-konto"
 
 #: cps/templates/email_edit.html:22
-#, fuzzy
 msgid "Setup Gmail Account"
-msgstr "Välj servertyp"
+msgstr "Ställ in Gmail- konto"
 
 #: cps/templates/email_edit.html:24
 msgid "Revoke Gmail Access"
@@ -5883,9 +6030,8 @@ msgid "Attachment Size Limit"
 msgstr "Gräns för bilagestorlek"
 
 #: cps/templates/email_edit.html:66
-#, fuzzy
 msgid "Save and Send Test Email"
-msgstr "Spara inställningarna och skicka test-e-post"
+msgstr "Spara och skicka testmail"
 
 #: cps/templates/email_edit.html:70 cps/templates/layout.html:94
 #: cps/templates/shelf_order.html:42 cps/templates/user_table.html:175
@@ -5914,7 +6060,7 @@ msgstr "Nästa"
 
 #: cps/templates/feed.xml:88
 msgid "(Magic)"
-msgstr ""
+msgstr "(Magiskt)"
 
 #: cps/templates/generate_kobo_auth_url.html:6
 msgid ""
@@ -5925,35 +6071,36 @@ msgstr ""
 "(eller redigera):"
 
 #: cps/templates/generate_kobo_auth_url.html:11
-#, fuzzy
 msgid "Kobo Token:"
-msgstr "Kobo Sync Token"
+msgstr "Kobo Token:"
 
 #: cps/templates/grid.html:21
 msgid "List"
-msgstr ""
+msgstr "Förteckning"
 
 #: cps/templates/hardcover_review_matches.html:51
 msgid "Hardcover Match Review 🔖"
-msgstr ""
+msgstr "Granskning av hårdgjorda matchningar"
 
 #: cps/templates/hardcover_review_matches.html:58
 msgid "All Caught Up!"
-msgstr ""
+msgstr "Uppryckt!"
 
 #: cps/templates/hardcover_review_matches.html:59
 msgid ""
 "There are no pending Hardcover matches requiring review. New matches will "
 "appear here when the auto-fetch task runs."
 msgstr ""
+"Det finns inga pågående Hardcover-matcher som kräver granskning. Nya matcher "
+"visas här när aktiviteten för automatisk nedladdning körs."
 
 #: cps/templates/hardcover_review_matches.html:61
 msgid "Back to Admin Panel"
-msgstr ""
+msgstr "Tillbaka till adminpanelen"
 
 #: cps/templates/hardcover_review_matches.html:68
 msgid "Review Required"
-msgstr ""
+msgstr "Översyn krävs"
 
 #: cps/templates/hardcover_review_matches.html:69
 #, python-format
@@ -5961,10 +6108,12 @@ msgid ""
 "%(count)s book(s) have ambiguous Hardcover matches. Please review each match "
 "and select the correct result, or skip/reject if no good match exists."
 msgstr ""
+"%(count)s bok(er) har tvetydiga Hardcover matcher. Granska varje match och "
+"välj rätt resultat, eller hoppa över/kasta om ingen bra match finns."
 
 #: cps/templates/hardcover_review_matches.html:73
 msgid "Pending Matches"
-msgstr ""
+msgstr "Väntande tändstickor"
 
 #: cps/templates/hardcover_review_matches.html:76
 msgid ""
@@ -5972,122 +6121,114 @@ msgid ""
 "confidence matches are applied automatically; these require manual "
 "verification."
 msgstr ""
+"Granska och godkänna tvetydiga Hardcover ID-matcher för dina böcker. Högt "
+"självförtroende matcher tillämpas automatiskt; dessa kräver manuell "
+"verifiering."
 
 #: cps/templates/hardcover_review_matches.html:81
-#, fuzzy
 msgid "Reject All Pending"
-msgstr "Skapa en hylla"
+msgstr "Avvisa alla väntande"
 
 #: cps/templates/hardcover_review_matches.html:94
-#, fuzzy
 msgid "Search Query"
-msgstr "Sökterm:"
+msgstr "Sök efter fråga"
 
 #: cps/templates/hardcover_review_matches.html:98
 msgid "Candidate Matches"
-msgstr ""
+msgstr "Kandidatmatcher"
 
 #: cps/templates/hardcover_review_matches.html:98
 #, python-format
 msgid "Top %(count)s"
-msgstr ""
+msgstr "Högst %(count)s"
 
 #: cps/templates/hardcover_review_matches.html:108
 #: cps/templates/hardcover_review_matches.html:110
 #: cps/templates/hardcover_review_matches.html:112
 msgid "Confidence"
-msgstr ""
+msgstr "Förtroende"
 
 #: cps/templates/hardcover_review_matches.html:155
 msgid "Match Reason"
-msgstr ""
+msgstr "Matchningsskäl"
 
 #: cps/templates/hardcover_review_matches.html:160
-#, fuzzy
 msgid "View on Hardcover"
-msgstr "Visa bok vid Spara"
+msgstr "Visa på Inbunden"
 
 #: cps/templates/hardcover_review_matches.html:168
 msgid "Select This Match"
-msgstr ""
+msgstr "Välj den här matchningen"
 
 #: cps/templates/hardcover_review_matches.html:180
-#, fuzzy
 msgid "Reject All"
-msgstr "Skapa en hylla"
+msgstr "Avvisa alla"
 
 #: cps/templates/hardcover_review_matches.html:185
 msgid "Skip for Now"
-msgstr ""
+msgstr "Hoppa för tillfället"
 
 #: cps/templates/hardcover_review_matches.html:258
 #: cps/templates/hardcover_review_matches.html:303
 #: cps/templates/hardcover_review_matches.html:346
 #: cps/templates/hardcover_review_matches.html:380
-#, fuzzy
 msgid "Processing..."
-msgstr "Läser in..."
+msgstr "Bearbetning..."
 
 #: cps/templates/hardcover_review_matches.html:280
 #: cps/templates/hardcover_review_matches.html:289
 msgid "✓ Select This Match"
-msgstr ""
+msgstr "Välj den här matchningen"
 
 #: cps/templates/hardcover_review_matches.html:284
 msgid "Failed to apply match"
-msgstr ""
+msgstr "Misslyckades tillämpa matchning"
 
 #: cps/templates/hardcover_review_matches.html:299
-#, fuzzy
 msgid ""
 "Are you sure you want to reject all matches for this book? This cannot be "
 "undone."
-msgstr ""
-"Är du säker på att du vill ändra den valda rollen för de valda användarna?"
+msgstr "Är du säker på att du vill avvisa alla matcher för den här boken?"
 
 #: cps/templates/hardcover_review_matches.html:324
 #: cps/templates/hardcover_review_matches.html:333
 msgid "✗ Reject All Matches"
-msgstr ""
+msgstr "Avvisa alla tändstickor"
 
 #: cps/templates/hardcover_review_matches.html:328
-#, fuzzy
 msgid "Failed to reject match"
-msgstr "Det gick inte att skapa sökväg för omslag"
+msgstr "Misslyckades avvisa matchning"
 
 #: cps/templates/hardcover_review_matches.html:342
-#, fuzzy
 msgid ""
 "Are you sure you want to reject all pending matches? This cannot be undone."
-msgstr ""
-"Är du säker på att du vill ändra den valda rollen för de valda användarna?"
+msgstr "Är du säker på att du vill avvisa alla pågående matcher?"
 
 #: cps/templates/hardcover_review_matches.html:361
 #: cps/templates/hardcover_review_matches.html:370
-#, fuzzy
 msgid "✗ Reject All Pending"
-msgstr "Skapa en hylla"
+msgstr "Förkasta alla väntande"
 
 #: cps/templates/hardcover_review_matches.html:365
-#, fuzzy
 msgid "Failed to reject all pending matches"
-msgstr "Det gick inte att skapa sökväg för omslag"
+msgstr "Misslyckades avvisa alla pågående matcher"
 
 #: cps/templates/hardcover_review_matches.html:401
 #: cps/templates/hardcover_review_matches.html:410
 msgid "→ Skip for Now"
-msgstr ""
+msgstr "→ Hoppa för tillfället"
 
 #: cps/templates/hardcover_review_matches.html:405
 msgid "Failed to skip match"
-msgstr ""
+msgstr "Misslyckades hoppa över matchning"
 
 #: cps/templates/http_error.html:34
-#, fuzzy
 msgid ""
 "Calibre-Web Automated Instance is unconfigured, please contact your "
 "administrator"
-msgstr "E-postservern är inte konfigurerad, kontakta din administratör!"
+msgstr ""
+"Calibre-Web Automatiserad instans är okonfigurerad, kontakta din "
+"administratör"
 
 #: cps/templates/http_error.html:44
 msgid "Create Issue"
@@ -6098,59 +6239,53 @@ msgid "Return to Home"
 msgstr "Tillbaka till hemmet"
 
 #: cps/templates/http_error.html:53
-#, fuzzy
 msgid "Logout User"
-msgstr "Logga ut"
+msgstr "Utloggning Användare"
 
 #: cps/templates/index.html:119
 msgid "Mobile Notice"
-msgstr ""
+msgstr "Mobilmeddelande"
 
 #: cps/templates/index.html:119
 msgid "Magic shelf editing works best on desktop or tablet devices."
 msgstr ""
+"Magisk hyllkantsredigering fungerar bäst på stationära eller surfplattor."
 
 #: cps/templates/index.html:134
 msgid "Refresh shelf to update with latest changes"
-msgstr ""
+msgstr "Uppdatera hyllan för att uppdatera med senaste ändringarna"
 
 #: cps/templates/index.html:135
-#, fuzzy
 msgid "Refresh"
-msgstr "Sök i bibliotek"
+msgstr "Uppdatera"
 
 #: cps/templates/index.html:145
-#, fuzzy
 msgid "Edit shelf rules"
-msgstr "Redigera en hylla"
+msgstr "Redigera hyllplansregler"
 
 #: cps/templates/index.html:159
 msgid "Hide this shelf from your sidebar"
-msgstr ""
+msgstr "Dölj den här hyllan från sidofältet"
 
 #: cps/templates/index.html:159
 msgid "Show this shelf in your sidebar"
-msgstr ""
+msgstr "Visa den här hyllan i sidofältet"
 
 #: cps/templates/index.html:161
-#, fuzzy
 msgid "Show Shelf"
-msgstr "Visa alla"
+msgstr "Visa hylla"
 
 #: cps/templates/index.html:161
-#, fuzzy
 msgid "Hide Shelf"
-msgstr "Publik hylla"
+msgstr "Dölj hylla"
 
 #: cps/templates/index.html:170
-#, fuzzy
 msgid "Sort ascending according to download count"
-msgstr "Sortera stigande enligt serieindex"
+msgstr "Sortera stigande enligt hämtningsräkning"
 
 #: cps/templates/index.html:171
-#, fuzzy
 msgid "Sort descending according to download count"
-msgstr "Sortera fallande enligt serieindex"
+msgstr "Sortera fallande enligt hämtningsräkning"
 
 #: cps/templates/index.html:177 cps/templates/search.html:35
 #: cps/templates/shelf.html:24
@@ -6172,22 +6307,25 @@ msgstr "Sortera fallande enligt serieindex"
 
 #: cps/templates/kosync_plugin.html:112
 msgid "KOReader Sync is disabled."
-msgstr ""
+msgstr "KOReader Sync är inaktiverad."
 
 #: cps/templates/kosync_plugin.html:113
 msgid ""
 "Enable it in CWA Settings to activate the /kosync endpoints and checksum "
 "generation."
 msgstr ""
+"Aktivera det i CWA-inställningar för att aktivera /kosync-slutpunkter och "
+"kontrollsummor."
 
 #: cps/templates/kosync_plugin.html:115
-#, fuzzy
 msgid "Open CWA Settings"
-msgstr "Inställningar"
+msgstr "Öppna CWA- inställningar"
 
 #: cps/templates/kosync_plugin.html:139
 msgid "Download is available after enabling KOReader Sync in CWA Settings."
 msgstr ""
+"Nedladdning är tillgänglig efter att KOReader Synkronisera i CWA- "
+"inställningar."
 
 #: cps/templates/layout.html:94
 msgid "Home"
@@ -6211,33 +6349,29 @@ msgid "Logout"
 msgstr "Logga ut"
 
 #: cps/templates/layout.html:148
-#, fuzzy
 msgid "Switch Theme"
-msgstr "Standard tema"
+msgstr "Byt tema"
 
 #: cps/templates/layout.html:167 cps/templates/read.html:79
 #: cps/templates/readcbr.html:70 cps/templates/readcbr.html:96
-#, fuzzy
 msgid "Settings"
 msgstr "Inställningar"
 
 #: cps/templates/layout.html:169
-#, fuzzy
 msgid "Refresh Library"
-msgstr "Sök i bibliotek"
+msgstr "Uppdatera bibliotek"
 
 #: cps/templates/layout.html:210
 msgid "See Changelog"
-msgstr ""
+msgstr "Se ändringslogg"
 
 #: cps/templates/layout.html:220
-#, fuzzy
 msgid "Open Duplicates"
-msgstr "Ta bort boken"
+msgstr "Öppna dubbletter"
 
 #: cps/templates/layout.html:242
 msgid "Contribute here!"
-msgstr ""
+msgstr "Bidra här!"
 
 #: cps/templates/layout.html:285
 msgid "Please do not refresh the page"
@@ -6252,13 +6386,12 @@ msgid "Shelves"
 msgstr "Hyllor"
 
 #: cps/templates/layout.html:318
-#, fuzzy
 msgid "Create Shelf"
-msgstr "Skapa en hylla"
+msgstr "Skapa hylla"
 
 #: cps/templates/layout.html:322
 msgid "Magic Shelves ✨"
-msgstr ""
+msgstr "Magiska hyllor"
 
 #: cps/templates/layout.html:331 cps/templates/stats.html:3
 msgid "About"
@@ -6270,55 +6403,51 @@ msgstr "Föregående"
 
 #: cps/templates/layout.html:354
 msgid "Go to page"
-msgstr ""
+msgstr "Gå till sidan"
 
 #: cps/templates/layout.html:377
 msgid "Book Details"
 msgstr "Bokdetaljer"
 
 #: cps/templates/layout.html:447
-#, fuzzy
 msgid "Duplicate Books Detected"
-msgstr "Ta bort boken"
+msgstr "Duplicerade böcker upptäckta"
 
 #: cps/templates/layout.html:448
 msgid "You have unresolved duplicate books in your library"
-msgstr ""
+msgstr "Du har olösta dubblettböcker i ditt bibliotek"
 
 #: cps/templates/layout.html:453
-#, fuzzy
 msgid "Duplicate Groups Found"
-msgstr "Inga resultat hittades"
+msgstr "Duplicerade grupper hittades"
 
 #: cps/templates/layout.html:461
 msgid "Remind Me Later"
-msgstr ""
+msgstr "Påminn mig senare"
 
 #: cps/templates/layout.html:464
 msgid "View & Resolve Duplicates"
-msgstr ""
+msgstr "Visa & Lös dubbletter"
 
 #: cps/templates/list.html:25 cps/templates/list.html:27
 msgid "Filter by initial"
-msgstr ""
+msgstr "Filtrera enligt initial"
 
 #: cps/templates/list.html:43
 msgid "Grid"
-msgstr ""
+msgstr "Rutnät"
 
 #: cps/templates/listenmp3.html:159
 msgid "Read"
 msgstr "Läst"
 
 #: cps/templates/login.html:11
-#, fuzzy
 msgid "Sign in to your library"
-msgstr "Serier i detta bibliotek"
+msgstr "Logga in på ditt bibliotek"
 
 #: cps/templates/login.html:35
-#, fuzzy
 msgid "Show Password"
-msgstr "SMTP-lösenord"
+msgstr "Visa lösenord"
 
 #: cps/templates/login.html:44
 msgid "Remember Me"
@@ -6329,27 +6458,22 @@ msgid "Forgot Password?"
 msgstr "Glömt lösenord?"
 
 #: cps/templates/login.html:57
-#, fuzzy
 msgid "or"
-msgstr "Port"
+msgstr "eller"
 
 #: cps/templates/login.html:64
-#, fuzzy
 msgid "Log in with SSO"
-msgstr "Logga in med magisk länk"
+msgstr "Logga in med SSO"
 
 #: cps/templates/login.html:73
-#, fuzzy
 msgid "Login with GitHub"
-msgstr "Det gick inte att logga in med GitHub."
+msgstr "Logga in med GitHub"
 
 #: cps/templates/login.html:84
-#, fuzzy
 msgid "Login with Google"
-msgstr "Det gick inte att logga in med Google."
+msgstr "Logga in med Google"
 
 #: cps/templates/login.html:91
-#, fuzzy
 msgid "Log in with Magic Link"
 msgstr "Logga in med magisk länk"
 
@@ -6357,19 +6481,20 @@ msgstr "Logga in med magisk länk"
 msgid ""
 "Standard login is disabled. Please use one of the alternative login methods."
 msgstr ""
+"Standardinloggningen är inaktiverad. Använd en av de alternativa "
+"inloggningsmetoderna."
 
 #: cps/templates/login.html:110
 msgid "Continue as guest"
-msgstr ""
+msgstr "Fortsätt som gäst"
 
 #: cps/templates/logviewer.html:6
 msgid "Show Calibre-Web Log: "
 msgstr "Visa Calibre-Web-logg: "
 
 #: cps/templates/logviewer.html:8
-#, fuzzy
 msgid "Calibre-Web Log: "
-msgstr "Visa Calibre-Web-logg: "
+msgstr "Kalibreringswebblogg: "
 
 #: cps/templates/logviewer.html:8
 msgid "Stream output, can't be displayed"
@@ -6389,22 +6514,23 @@ msgstr "Hämta åtkomstlogg"
 
 #: cps/templates/magic_shelf_edit.html:332
 msgid "System Template"
-msgstr ""
+msgstr "Systemmall"
 
 #: cps/templates/magic_shelf_edit.html:332
 msgid "This is a pre-configured template shelf. You can edit it freely."
-msgstr ""
+msgstr "Det här är en förkonfigurerad mallhylla. Du kan redigera den fritt."
 
 #: cps/templates/magic_shelf_edit.html:399
-#, fuzzy
 msgid "Share with Everyone (Public)"
-msgstr "Dela med alla"
+msgstr "Dela med alla (offentligt)"
 
 #: cps/templates/magic_shelf_edit.html:402
 msgid ""
 "Other users can view this shelf. Users with \"Edit Public Shelves\" "
 "permission can edit/delete it."
 msgstr ""
+"Andra användare kan visa den här hyllan. Användare med behörigheten "
+"\"Redigera offentliga hyllor\" kan redigera/radera den."
 
 #: cps/templates/modal_dialogs.html:6
 msgid "Select Allowed/Denied Tags"
@@ -6486,14 +6612,12 @@ msgid "Ok"
 msgstr "Ok"
 
 #: cps/templates/osd.xml:5
-#, fuzzy
 msgid "Calibre-Web Automated eBook Catalog"
-msgstr "Calibre-Web e-bokkatalog"
+msgstr "Calibre-Web Automatiserad e-bok katalog"
 
 #: cps/templates/read.html:7
-#, fuzzy
 msgid "epub Reader"
-msgstr "PDF-läsare"
+msgstr "epub- läsare"
 
 #: cps/templates/read.html:85 cps/templates/readcbr.html:104
 msgid "Light"
@@ -6505,12 +6629,11 @@ msgstr "Mörkt"
 
 #: cps/templates/read.html:89
 msgid "Sepia"
-msgstr ""
+msgstr "Sepia"
 
 #: cps/templates/read.html:91
-#, fuzzy
 msgid "Black"
-msgstr "Tillbaka"
+msgstr "Svart"
 
 #: cps/templates/read.html:96
 msgid "Reflow text when sidebars are open."
@@ -6518,54 +6641,47 @@ msgstr "Fyll i texten igen när sidofält är öppna."
 
 #: cps/templates/read.html:101
 msgid "Font Sizes"
-msgstr ""
+msgstr "Teckenstorlekar"
 
 #: cps/templates/read.html:106
 msgid "Font"
-msgstr ""
+msgstr "Teckensnitt"
 
 #: cps/templates/read.html:107
-#, fuzzy
 msgid "Default"
-msgstr "Ta bort"
+msgstr "Standard"
 
 #: cps/templates/read.html:108
 msgid "Yahei"
-msgstr ""
+msgstr "- Ja, det är jag."
 
 #: cps/templates/read.html:109
 msgid "SimSun"
-msgstr ""
+msgstr "SimSun"
 
 #: cps/templates/read.html:110
-#, fuzzy
 msgid "KaiTi"
-msgstr "Väntar"
+msgstr "Kaiti"
 
 #: cps/templates/read.html:111
-#, fuzzy
 msgid "Arial"
-msgstr "Vertikal"
+msgstr "Arial"
 
 #: cps/templates/read.html:114
-#, fuzzy
 msgid "Spread"
-msgstr "Läst"
+msgstr "Spridning"
 
 #: cps/templates/read.html:115
-#, fuzzy
 msgid "Two columns"
-msgstr "Ogiltig roll"
+msgstr "Två kolumner"
 
 #: cps/templates/read.html:116
-#, fuzzy
 msgid "One column"
-msgstr "Ogiltig roll"
+msgstr "En kolumn"
 
 #: cps/templates/readcbr.html:8
-#, fuzzy
 msgid "Comic Reader"
-msgstr "PDF-läsare"
+msgstr "Serieläsare"
 
 #: cps/templates/readcbr.html:75
 msgid "Keyboard Shortcuts"
@@ -6580,13 +6696,12 @@ msgid "Next Page"
 msgstr "Nästa sida"
 
 #: cps/templates/readcbr.html:80
-#, fuzzy
 msgid "Single Page Display"
-msgstr "Administrationssida"
+msgstr "Visa en enda sida"
 
 #: cps/templates/readcbr.html:81
 msgid "Long Strip Display"
-msgstr ""
+msgstr "Långstripsvisning"
 
 #: cps/templates/readcbr.html:82
 msgid "Scale to Best"
@@ -6622,16 +6737,15 @@ msgstr "Tema"
 
 #: cps/templates/readcbr.html:110
 msgid "Display"
-msgstr ""
+msgstr "Skärm"
 
 #: cps/templates/readcbr.html:113
-#, fuzzy
 msgid "Single Page"
-msgstr "Administrationssida"
+msgstr "En enda sida"
 
 #: cps/templates/readcbr.html:114
 msgid "Long Strip"
-msgstr ""
+msgstr "Långt band"
 
 #: cps/templates/readcbr.html:119
 msgid "Scale"
@@ -6670,9 +6784,8 @@ msgid "Vertical"
 msgstr "Vertikal"
 
 #: cps/templates/readcbr.html:150
-#, fuzzy
 msgid "Direction"
-msgstr "Beskrivning"
+msgstr "Riktning"
 
 #: cps/templates/readcbr.html:153
 msgid "Left to Right"
@@ -6683,42 +6796,36 @@ msgid "Right to Left"
 msgstr "Höger till vänster"
 
 #: cps/templates/readcbr.html:162
-#, fuzzy
 msgid "Reset to Top"
-msgstr "Tillbaka till hemmet"
+msgstr "Återställ till topp"
 
 #: cps/templates/readcbr.html:163
-#, fuzzy
 msgid "Remember Position"
-msgstr "Kom ihåg mig"
+msgstr "Kom ihåg position"
 
 #: cps/templates/readcbr.html:168
 msgid "Scrollbar"
-msgstr ""
+msgstr "Rullningsrad"
 
 #: cps/templates/readcbr.html:171
-#, fuzzy
 msgid "Show"
-msgstr "Visa alla"
+msgstr "Visa"
 
 #: cps/templates/readcbr.html:172
 msgid "Hide"
-msgstr ""
+msgstr "Dölj"
 
 #: cps/templates/readdjvu.html:5
-#, fuzzy
 msgid "DJVU Reader"
-msgstr "PDF-läsare"
+msgstr "DJVU- läsare"
 
 #: cps/templates/readpdf.html:32
-#, fuzzy
 msgid "PDF Reader"
-msgstr "PDF-läsare"
+msgstr "PDF- läsare"
 
 #: cps/templates/readtxt.html:6
-#, fuzzy
 msgid "txt Reader"
-msgstr "PDF-läsare"
+msgstr "txt- läsare"
 
 #: cps/templates/register.html:4
 msgid "Register New Account"
@@ -6753,10 +6860,12 @@ msgid ""
 "Automatically refresh all thumbnails during scheduled maintenance. "
 "Thumbnails are always generated on-demand regardless of this setting."
 msgstr ""
+"Uppdatera automatiskt alla miniatyrbilder under schemalagt underhåll. "
+"Thumbnails genereras alltid på begäran oavsett den här inställningen."
 
 #: cps/templates/schedule_edit.html:34
 msgid "Generate Series Cover Thumbnails"
-msgstr ""
+msgstr "Generera serieomslagstommar"
 
 #: cps/templates/search.html:6
 msgid "No Results Found"
@@ -6784,11 +6893,11 @@ msgstr "Lässtatus"
 
 #: cps/templates/search_form.html:44 cps/templates/search_form.html:165
 msgid "Any"
-msgstr ""
+msgstr "Alla"
 
 #: cps/templates/search_form.html:45 cps/templates/search_form.html:166
 msgid "Empty"
-msgstr ""
+msgstr "Tom"
 
 #: cps/templates/search_form.html:60
 msgid "Exclude Tags"
@@ -6825,12 +6934,12 @@ msgstr "Betyg mindre än"
 #: cps/templates/search_form.html:175 cps/templates/search_form.html:187
 #: cps/templates/search_form.html:201
 msgid "From:"
-msgstr ""
+msgstr "Från:"
 
 #: cps/templates/search_form.html:179 cps/templates/search_form.html:191
 #: cps/templates/search_form.html:211
 msgid "To:"
-msgstr ""
+msgstr "Till:"
 
 #: cps/templates/shelf.html:13
 msgid "Delete this Shelf"
@@ -6853,14 +6962,12 @@ msgid "Enable Change order"
 msgstr "Aktivera ändring av ordning"
 
 #: cps/templates/shelf.html:28
-#, fuzzy
 msgid "Sort according to book added to shelf, newest first"
-msgstr "Sortera efter bokdatum, nyast först"
+msgstr "Sortera enligt boken läggs till hyllan, nyaste först"
 
 #: cps/templates/shelf.html:29
-#, fuzzy
 msgid "Sort according to book added to shelf, oldest first"
-msgstr "Sortera efter bokdatum, äldsta först"
+msgstr "Sortera enligt boken läggs till hyllan, äldsta först"
 
 #: cps/templates/shelf_edit.html:14
 msgid "Share with Everyone"
@@ -6868,7 +6975,7 @@ msgstr "Dela med alla"
 
 #: cps/templates/shelf_edit.html:21
 msgid "Sync this shelf with Kobo device"
-msgstr ""
+msgstr "Synkronisera hyllan med Kobo enhet"
 
 #: cps/templates/shelf_order.html:5
 msgid "Drag to Rearrange Order"
@@ -6903,9 +7010,8 @@ msgid "System Statistics"
 msgstr "Systemstatistik"
 
 #: cps/templates/stats.html:33
-#, fuzzy
 msgid "Program"
-msgstr "Förlopp"
+msgstr "Program"
 
 #: cps/templates/stats.html:34
 msgid "Installed Version"
@@ -6913,7 +7019,7 @@ msgstr "Installerad version"
 
 #: cps/templates/tasks.html:8
 msgid "Background Tasks Overview"
-msgstr ""
+msgstr "Översikt över bakgrundsuppgifter"
 
 #: cps/templates/tasks.html:13 cps/templates/tasks.html:42
 #: cps/templates/tasks.html:65
@@ -6933,118 +7039,122 @@ msgid "Run Time"
 msgstr "Drifttid"
 
 #: cps/templates/tasks.html:20
-#, fuzzy
 msgid "Message"
-msgstr "Slå samman"
+msgstr "Meddelande"
 
 #: cps/templates/tasks.html:22 cps/templates/tasks.html:46
 #: cps/templates/tasks.html:68
 msgid "Actions"
-msgstr ""
+msgstr "Åtgärder"
 
 #: cps/templates/tasks.html:33
 msgid "Upcoming scheduled sends"
-msgstr ""
+msgstr "Kommande schemalagda skickar"
 
 #: cps/templates/tasks.html:44 cps/templates/tasks.html:66
 msgid "Scheduled Time"
-msgstr ""
+msgstr "Schemalagd tid"
 
 #: cps/templates/tasks.html:45 cps/templates/tasks.html:67
-#, fuzzy
 msgid "State"
-msgstr "Rotera"
+msgstr "Tillstånd"
 
 #: cps/templates/tasks.html:50
 msgid ""
 "Upcoming sends are persisted and will enqueue as tasks at the scheduled "
 "time. You can cancel a pending send before it runs."
 msgstr ""
+"Kommande skickar kvarstår och kommer att köa som uppgifter vid den "
+"schemalagda tiden. Du kan avbryta en väntande skicka innan det körs."
 
 #: cps/templates/tasks.html:55
 msgid "Upcoming scheduled operations"
-msgstr ""
+msgstr "Kommande planerade transaktioner"
 
 #: cps/templates/tasks.html:63
 msgid "Type"
-msgstr ""
+msgstr "Typ"
 
 #: cps/templates/tasks.html:72
 msgid ""
 "Convert Library and EPUB Fixer runs scheduled here will persist across "
 "restarts. Cancel to prevent them from triggering."
 msgstr ""
+"Konvertera Library och EPUB Fixer körs schemalagda här kommer att finnas "
+"kvar över omstarter. Avbryt för att förhindra dem från att utlösa."
 
 #: cps/templates/tasks.html:88
 msgid ""
 "This task will be cancelled. Any progress made by this task will be saved."
 msgstr ""
+"Den här uppgiften kommer att ställas in. Alla framsteg som den här "
+"aktiviteten gör kommer att sparas."
 
 #: cps/templates/tasks.html:89
 msgid ""
 "If this is a scheduled task, it will be re-ran during the next scheduled "
 "time."
 msgstr ""
+"Om detta är en schemalagd uppgift, kommer den att återran under nästa "
+"schemalagda tid."
 
 #: cps/templates/tasks.html:192
-#, fuzzy
 msgid "Scheduled item cancelled successfully"
-msgstr "{} användare har tagits bort"
+msgstr "Schemalagd post avbruten med lyckat resultat"
 
 #: cps/templates/tasks.html:197
 msgid "Error cancelling scheduled item"
-msgstr ""
+msgstr "Fel vid avregistrering av schemalagt objekt"
 
 #: cps/templates/user_edit.html:173
-#, fuzzy
 msgid "Your Profile"
-msgstr "Din e-postadress"
+msgstr "Din profil"
 
 #: cps/templates/user_edit.html:173
-#, fuzzy
 msgid "User Settings"
-msgstr "Inställningar"
+msgstr "Användarinställningar"
 
 #: cps/templates/user_edit.html:181
 msgid "Account Information"
-msgstr ""
+msgstr "Kontoinformation"
 
 #: cps/templates/user_edit.html:190
 msgid ""
 "If you need to change your email address or password, you can do so here."
 msgstr ""
+"Om du behöver ändra din e-postadress eller lösenord, kan du göra det här."
 
 #: cps/templates/user_edit.html:200
 msgid "Reset user Password"
 msgstr "Återställ användarlösenordet"
 
 #: cps/templates/user_edit.html:212
-#, fuzzy
 msgid "eReader Configuration"
-msgstr "Serverkonfiguration"
+msgstr "Inställning av e-läsare"
 
 #: cps/templates/user_edit.html:215
-#, fuzzy
 msgid "Send to eReader Email Address"
-msgstr "Kindle"
+msgstr "Skicka e-postadress till e-läsare"
 
 #: cps/templates/user_edit.html:216
 msgid "Use comma to separate multiple addresses"
-msgstr ""
+msgstr "Använd kommatecken för att separera flera adresser"
 
 #: cps/templates/user_edit.html:217
 msgid ""
 "Email address(es) for your eReader devices. Separate multiple addresses with "
 "commas."
 msgstr ""
+"E-postadress(er) för dina eReader-enheter. Separera flera adresser med "
+"kommatecken."
 
 #: cps/templates/user_edit.html:217
 msgid "Optionally add a label in front of an address, e.g."
-msgstr ""
+msgstr "Lägg till en etikett framför en adress, t.ex."
 
 #: cps/templates/user_edit.html:228
 msgid "Enable Send-to-eReader Pop-up Modal"
-msgstr ""
+msgstr "Aktivera popup-modul för Send- to- ereader"
 
 #: cps/templates/user_edit.html:230
 msgid ""
@@ -7052,31 +7162,37 @@ msgid ""
 "enter extra email addresses and only send to a selection of saved addresses "
 "when sending to eReader."
 msgstr ""
+"Aktiverar eller inaktiverar Send-to-eReader Popup Modal som tillåter "
+"användare att ange extra e-postadresser och bara skicka till ett urval "
+"sparade adresser när de skickas till eReader."
 
 #: cps/templates/user_edit.html:232
 msgid ""
 "When disabled, emails will be sent to all configured eReader addresses "
 "without prompting."
 msgstr ""
+"När det är inaktiverat skickas e-post till alla konfigurerade e-"
+"läsaradresser utan att fråga."
 
 #: cps/templates/user_edit.html:240
 msgid "Automatically send new books to my eReader(s)"
-msgstr ""
+msgstr "Skicka automatiskt nya böcker till mina eReader(er)"
 
 #: cps/templates/user_edit.html:241
 msgid ""
 "When enabled, newly ingested books will be automatically sent to all "
 "configured eReader email addresses above."
 msgstr ""
+"När det är aktiverat skickas nyligen intagna böcker automatiskt till alla "
+"konfigurerade e-läsares e-postadresser ovan."
 
 #: cps/templates/user_edit.html:249
 msgid "Language & Theme Preferences"
-msgstr ""
+msgstr "&Inställningar av språk och tema"
 
 #: cps/templates/user_edit.html:252
-#, fuzzy
 msgid "Interface Language"
-msgstr "Ange språk"
+msgstr "Gränssnitt Språk"
 
 #: cps/templates/user_edit.html:261 cps/templates/user_edit.html:283
 msgid "Language of Books"
@@ -7084,16 +7200,15 @@ msgstr "Visa böcker med språk"
 
 #: cps/templates/user_edit.html:268 cps/templates/user_edit.html:290
 msgid "Filter the library to only show books in a specific language."
-msgstr ""
+msgstr "Filtrera biblioteket för att bara visa böcker på ett visst språk."
 
 #: cps/templates/user_edit.html:280
-#, fuzzy
 msgid "Book Language Filter"
-msgstr "Inget giltigt bokspråk anges"
+msgstr "Filter för bokspråk"
 
 #: cps/templates/user_edit.html:298
 msgid "OAuth & API Integrations"
-msgstr ""
+msgstr "&OAuth- och API-integrationer"
 
 #: cps/templates/user_edit.html:303
 msgid "OAuth Settings"
@@ -7109,11 +7224,11 @@ msgstr "Koppla bort"
 
 #: cps/templates/user_edit.html:315
 msgid "Hardcover API Token"
-msgstr ""
+msgstr "Inbunden API- token"
 
 #: cps/templates/user_edit.html:317
 msgid "API token for Hardcover metadata provider integration."
-msgstr ""
+msgstr "API token för Integrering av hårddiskars metadataleverantör."
 
 #: cps/templates/user_edit.html:323
 msgid "Kobo Sync Token"
@@ -7125,20 +7240,19 @@ msgstr "Skapa/Visa"
 
 #: cps/templates/user_edit.html:329
 msgid "Force full kobo sync"
-msgstr ""
+msgstr "Tvinga full kobosynkronisering"
 
 #: cps/templates/user_edit.html:336
 msgid "Sync only books in selected shelves with Kobo"
-msgstr ""
+msgstr "Synkronisera endast böcker i utvalda hyllor med Kobo"
 
 #: cps/templates/user_edit.html:346
-#, fuzzy
 msgid "Sidebar Display Settings"
-msgstr "OAuth-inställningar"
+msgstr "Inställningar av sidorader"
 
 #: cps/templates/user_edit.html:347
 msgid "Choose which sections to display in your sidebar navigation."
-msgstr ""
+msgstr "Välj vilka sektioner som ska visas i sidmenyns navigering."
 
 #: cps/templates/user_edit.html:372
 msgid "Add allowed/Denied Custom Column Values"
@@ -7146,109 +7260,114 @@ msgstr "Lägg till tillåtna/avvisade anpassade kolumnvärden"
 
 #: cps/templates/user_edit.html:380
 msgid "OPDS Catalog Order"
-msgstr ""
+msgstr "Ordning för OPDS-katalog"
 
 #: cps/templates/user_edit.html:381
 msgid ""
 "Reorder the OPDS root catalog by listing entry IDs in the order you want. "
 "Unknown IDs are ignored and missing entries are appended automatically."
 msgstr ""
+"Beställ OPDS rotkatalog genom att lista post-ID i den ordning du vill. "
+"Okända ID ignoreras och saknade poster bifogas automatiskt."
 
 #: cps/templates/user_edit.html:389
 msgid ""
 "Drag to reorder OPDS root entries. Missing entries are appended "
 "automatically."
 msgstr ""
+"Dra för att ändra ordning på OPDS- rotposter. Saknade poster bifogas "
+"automatiskt."
 
 #: cps/templates/user_edit.html:398
 msgid "User Permissions"
-msgstr ""
+msgstr "Användarbehörigheter"
 
 #: cps/templates/user_edit.html:399
 msgid "Configure what actions this user is allowed to perform."
-msgstr ""
+msgstr "Anpassa vilka åtgärder som användaren tillåts utföra."
 
 #: cps/templates/user_edit.html:454
 msgid "Magic Shelves Order"
-msgstr ""
+msgstr "Ordning för magiska hyllor"
 
 #: cps/templates/user_edit.html:455
 msgid "Choose how your magic shelves are ordered in the sidebar."
-msgstr ""
+msgstr "Välj hur dina magiska hyllor beställs i sidofältet."
 
 #: cps/templates/user_edit.html:459
 msgid "Order Mode"
-msgstr ""
+msgstr "Ordningsläge"
 
 #: cps/templates/user_edit.html:461
 msgid "Manual (drag to reorder)"
-msgstr ""
+msgstr "Manuell (dra för att ändra ordning)"
 
 #: cps/templates/user_edit.html:462
 msgid "Name (A-Z)"
-msgstr ""
+msgstr "Namn (A–Z)"
 
 #: cps/templates/user_edit.html:463
 msgid "Name (Z-A)"
-msgstr ""
+msgstr "Namn (Z-A)"
 
 #: cps/templates/user_edit.html:464
 msgid "Book count (high to low)"
-msgstr ""
+msgstr "Bokräkning (högt till lågt)"
 
 #: cps/templates/user_edit.html:465
 msgid "Book count (low to high)"
-msgstr ""
+msgstr "Bokräkning (lågt till högt)"
 
 #: cps/templates/user_edit.html:466
 msgid "Created (newest first)"
-msgstr ""
+msgstr "Skapad (nyaste först)"
 
 #: cps/templates/user_edit.html:467
 msgid "Created (oldest first)"
-msgstr ""
+msgstr "Skapad (gammal först)"
 
 #: cps/templates/user_edit.html:468
-#, fuzzy
 msgid "Recently modified"
-msgstr "Senaste tillagda böcker"
+msgstr "Nyligen ändrad"
 
 #: cps/templates/user_edit.html:469
 msgid "Least recently modified"
-msgstr ""
+msgstr "Minst nyligen ändrad"
 
 #: cps/templates/user_edit.html:480
 msgid "Manual order is used only when the order mode is set to Manual."
-msgstr ""
+msgstr "Manuell ordning används endast när orderläget är inställt på Manuell."
 
 #: cps/templates/user_edit.html:486
 msgid "Magic Shelves Visibility"
-msgstr ""
+msgstr "Magiska hyllor för synbarhet"
 
 #: cps/templates/user_edit.html:487
 msgid ""
 "Uncheck shelves you want to hide from your sidebar. System shelves cannot be "
 "deleted, only hidden. Public shelves from other users can also be hidden."
 msgstr ""
+"Avmarkera hyllor som du vill gömma dig från sidofältet. System hyllor kan "
+"inte tas bort, bara dolda. Offentliga hyllor från andra användare kan också "
+"döljas."
 
 #: cps/templates/user_edit.html:491
 msgid "Default System Shelves:"
-msgstr ""
+msgstr "Förvalda systemhyllor:"
 
 #: cps/templates/user_edit.html:515
-#, fuzzy
 msgid "Public Shelves:"
-msgstr "Redigera publika hyllor"
+msgstr "Offentliga hyllor:"
 
 #: cps/templates/user_edit.html:540
 #, python-format
 msgid "%(visible)s of %(total)s default shelves visible"
-msgstr ""
+msgstr "%(visible)s för %(total)s förvalda hyllor synliga"
 
 #: cps/templates/user_edit.html:544
 #, python-format
 msgid "%(visible)s of %(total)s public shelves visible"
-msgstr ""
+msgstr "%(visible)s av %(total)s offentliga hyllor synliga"
 
 #: cps/templates/user_edit.html:558 cps/templates/user_table.html:170
 msgid "Delete User"
@@ -7260,7 +7379,7 @@ msgstr "Skapa Kobo Auth URL"
 
 #: cps/templates/user_edit.html:631
 msgid "Visible"
-msgstr ""
+msgstr "Synligt"
 
 #: cps/templates/user_table.html:80 cps/templates/user_table.html:103
 msgid "Select..."
@@ -7279,29 +7398,24 @@ msgid "Enter Username"
 msgstr "Ange användarnamn"
 
 #: cps/templates/user_table.html:135
-#, fuzzy
 msgid "Enter Email"
-msgstr "Test e-post"
+msgstr "Ange e- post"
 
 #: cps/templates/user_table.html:136
-#, fuzzy
 msgid "Enter eReader Email"
-msgstr "Kindle"
+msgstr "Ange e- post i e-läsaren"
 
 #: cps/templates/user_table.html:136
-#, fuzzy
 msgid "eReader Email"
-msgstr "Test e-post"
+msgstr "E- post till läsaren"
 
 #: cps/templates/user_table.html:137
-#, fuzzy
 msgid "Enter eReader Email Subject"
-msgstr "Kindle"
+msgstr "Ange e-postobjekt för e-läsare"
 
 #: cps/templates/user_table.html:137
-#, fuzzy
 msgid "eReader Email Subject"
-msgstr "Test e-post"
+msgstr "E-postobjekt för e-läsare"
 
 #: cps/templates/user_table.html:138
 msgid "Locale"
@@ -7340,9 +7454,8 @@ msgid "Edit Denied Column Values"
 msgstr "Redigera avvisade kolumnvärden"
 
 #: cps/templates/user_table.html:143
-#, fuzzy
 msgid "Denied Column Values"
-msgstr "Avvisade kolumnvärden"
+msgstr "Förnekade kolumnvärden"
 
 #: cps/templates/user_table.html:145
 msgid "Change Password"
@@ -7353,18 +7466,16 @@ msgid "View"
 msgstr "Visa"
 
 #: cps/templates/user_table.html:151
-#, fuzzy
 msgid "Edit Public Shelves"
-msgstr "Redigera publika hyllor"
+msgstr "Redigera offentliga hyllor"
 
 #: cps/templates/user_table.html:153
 msgid "Sync selected Shelves with Kobo"
-msgstr ""
+msgstr "Synkronisera utvalda hyllor med Kobo"
 
 #: cps/templates/user_table.html:157
-#, fuzzy
 msgid "Show Read/Unread Section"
-msgstr "Visa läst/oläst val"
+msgstr "Visa läs/oläst sektion"
 
 #, fuzzy
 #~ msgid "title"

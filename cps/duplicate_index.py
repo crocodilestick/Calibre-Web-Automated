@@ -194,8 +194,21 @@ def _current_max_book_id():
     return int(max_book_id or 0)
 
 
+def _current_library_book_count():
+    count = calibre_db.session.query(func.count(db.Books.id)).scalar()
+    return int(count or 0)
+
+
 def library_has_books():
     return _current_max_book_id() > 0
+
+
+_MANUAL_FULL_SCAN_CACHE = {"key": None, "result": None}
+
+
+def invalidate_manual_full_scan_cache():
+    _MANUAL_FULL_SCAN_CACHE["key"] = None
+    _MANUAL_FULL_SCAN_CACHE["result"] = None
 
 
 def _current_library_book_ids():
@@ -220,6 +233,7 @@ def _chunks(values, size):
 
 
 def upsert_book_keys(book_ids: Iterable[int], settings):
+    invalidate_manual_full_scan_cache()
     book_ids = {int(book_id) for book_id in book_ids if book_id is not None}
     if len(book_ids) > MAX_INCREMENTAL_BOOK_IDS:
         raise ValueError(f"Incremental duplicate index update exceeds {MAX_INCREMENTAL_BOOK_IDS} books")
@@ -261,6 +275,7 @@ def upsert_book_keys(book_ids: Iterable[int], settings):
 
 
 def delete_book_keys(book_ids: Iterable[int]):
+    invalidate_manual_full_scan_cache()
     book_ids = {int(book_id) for book_id in book_ids if book_id is not None}
     if not book_ids:
         return 0
@@ -273,6 +288,7 @@ def delete_book_keys(book_ids: Iterable[int]):
 
 
 def rebuild_duplicate_index(settings, progress_callback=None):
+    invalidate_manual_full_scan_cache()
     fingerprint = get_criteria_fingerprint(settings)
     book_ids = sorted(_current_library_book_ids())
     total_books = len(book_ids)
@@ -487,6 +503,7 @@ def merge_affected_groups_into_cache(candidate_book_ids, settings):
 
 
 def mark_duplicate_index_pending(reason=None):
+    invalidate_manual_full_scan_cache()
     cwa_db = CWA_DB()
     cwa_db.cur.execute("UPDATE cwa_duplicate_cache SET scan_pending = 1 WHERE id = 1")
     cwa_db.con.commit()
@@ -553,41 +570,80 @@ def ingest_batch_follow_up_pending():
     )
 
 
-def duplicate_index_needs_manual_full_scan(settings):
+def duplicate_index_needs_manual_full_scan(settings, cwa_db=None):
     """Return True only when UI should ask for a manual full scan.
 
     During active imports, the debounced after-import scan is responsible for
     indexing books newer than the last full baseline. Do not turn that temporary
     lag into a manual full-scan requirement.
+
+    Caches the full-library set-difference result keyed by O(1) library and
+    index watermarks so repeated page renders do not pull every book ID into
+    memory when neither the library nor the duplicate index has changed.
     """
-    cwa_db = CWA_DB()
-    cache_data = cwa_db.get_duplicate_cache()
-    if not cache_data:
-        return library_has_books()
+    owns_db = cwa_db is None
+    if owns_db:
+        cwa_db = CWA_DB()
+    try:
+        cache_data = cwa_db.get_duplicate_cache()
+        if not cache_data:
+            return library_has_books()
 
-    library_book_ids = _current_library_book_ids()
-    if not library_book_ids:
-        return False
+        max_book_id = _current_max_book_id()
+        if max_book_id <= 0:
+            return False
 
-    last_scanned_book_id = int(cache_data.get("last_scanned_book_id") or 0)
-    if last_scanned_book_id <= 0:
-        return not ingest_batch_follow_up_pending()
+        ingest_pending = ingest_batch_follow_up_pending()
+        last_scanned_book_id = int(cache_data.get("last_scanned_book_id") or 0)
+        if last_scanned_book_id <= 0:
+            return not ingest_pending
 
-    fingerprint = get_criteria_fingerprint(settings)
-    cwa_db.cur.execute(
-        "SELECT book_id FROM cwa_duplicate_book_keys WHERE criteria_fingerprint = ?",
-        (fingerprint,),
-    )
-    indexed_book_ids = {int(row[0]) for row in cwa_db.cur.fetchall()}
-    missing_book_ids = library_book_ids - indexed_book_ids
-    if not missing_book_ids:
-        return False
+        fingerprint = get_criteria_fingerprint(settings)
+        book_count = _current_library_book_count()
+        if book_count <= 0:
+            return False
 
-    missing_existing_books = {book_id for book_id in missing_book_ids if book_id <= last_scanned_book_id}
-    if missing_existing_books:
-        return True
+        row = cwa_db.cur.execute(
+            "SELECT COUNT(*), COALESCE(MAX(book_id), 0) FROM cwa_duplicate_book_keys WHERE criteria_fingerprint = ?",
+            (fingerprint,),
+        ).fetchone()
+        indexed_count = int(row[0] or 0) if row else 0
+        indexed_max_id = int(row[1] or 0) if row else 0
 
-    if ingest_batch_follow_up_pending():
-        return False
+        cache_key = (
+            fingerprint,
+            last_scanned_book_id,
+            bool(cache_data.get("scan_pending")),
+            cache_data.get("scan_timestamp"),
+            max_book_id,
+            book_count,
+            indexed_count,
+            indexed_max_id,
+            ingest_pending,
+        )
+        if _MANUAL_FULL_SCAN_CACHE["key"] == cache_key and _MANUAL_FULL_SCAN_CACHE["result"] is not None:
+            return _MANUAL_FULL_SCAN_CACHE["result"]
 
-    return True
+        library_book_ids = _current_library_book_ids()
+        if not library_book_ids:
+            result = False
+        else:
+            cwa_db.cur.execute(
+                "SELECT book_id FROM cwa_duplicate_book_keys WHERE criteria_fingerprint = ?",
+                (fingerprint,),
+            )
+            indexed_book_ids = {int(r[0]) for r in cwa_db.cur.fetchall()}
+            missing_book_ids = library_book_ids - indexed_book_ids
+            if not missing_book_ids:
+                result = False
+            elif any(book_id <= last_scanned_book_id for book_id in missing_book_ids):
+                result = True
+            else:
+                result = not ingest_pending
+
+        _MANUAL_FULL_SCAN_CACHE["key"] = cache_key
+        _MANUAL_FULL_SCAN_CACHE["result"] = result
+        return result
+    finally:
+        if owns_db and hasattr(cwa_db, "close"):
+            cwa_db.close()

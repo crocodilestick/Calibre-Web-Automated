@@ -686,3 +686,32 @@ def test_duplicate_index_is_empty_only_for_a_library_with_books_and_no_keys(dupl
 
     duplicate_index.upsert_book_keys({1}, settings)
     assert duplicate_index.duplicate_index_is_empty() is False   # built (even partly): incremental rules apply
+
+
+def test_manual_full_scan_check_caches_repeated_renders_without_full_id_scan(duplicate_index, monkeypatch):
+    books = [
+        _book(1, "Dune", "Frank Herbert"),
+        _book(2, "Dune Messiah", "Frank Herbert"),
+    ]
+    settings = {"duplicate_detection_title": 1, "duplicate_detection_author": 1, "duplicate_detection_language": 0}
+    duplicate_index.calibre_db.session = _Session(books)
+    duplicate_index.upsert_book_keys({1, 2}, settings)
+    _seed_cache(scan_pending=False, last_scanned_book_id=2)
+
+    # First call populates the watermark-keyed cache
+    assert duplicate_index.duplicate_index_needs_manual_full_scan(settings) is False
+
+    # Second render with unchanged watermarks must NOT fetch all library book IDs
+    real_full_scan = duplicate_index._current_library_book_ids
+
+    def _forbid_full_scan():
+        raise AssertionError("_current_library_book_ids must not run on repeated unchanged page renders")
+
+    monkeypatch.setattr(duplicate_index, "_current_library_book_ids", _forbid_full_scan)
+    assert duplicate_index.duplicate_index_needs_manual_full_scan(settings) is False
+
+    # Adding a new book changes max_book_id / book_count -> invalidates cache immediately
+    monkeypatch.setattr(duplicate_index, "_current_library_book_ids", real_full_scan)
+    books.append(_book(3, "Children of Dune", "Frank Herbert"))
+    duplicate_index.calibre_db.session = _Session(books)
+    assert duplicate_index.duplicate_index_needs_manual_full_scan(settings) is True

@@ -43,7 +43,7 @@ def duplicate_index_setup_notification(settings, cwa_db=None):
 
         if not library_has_books():
             return False
-        if not duplicate_index_needs_manual_full_scan(settings):
+        if not duplicate_index_needs_manual_full_scan(settings, cwa_db=cwa_db):
             return False
     except Exception as e:
         log.debug("[cwa-duplicates] Failed to check duplicate setup notification state: %s", str(e))

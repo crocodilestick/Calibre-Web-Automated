@@ -196,4 +196,28 @@ if [ "$(wc -l < "$processor_log" | tr -d ' ')" != "2" ]; then
 fi
 rm -rf "$sweep_dir"
 
+# Watch-mode selection and polling-interval validation:
+# - Default under NETWORK_SHARE_MODE=true stays poll
+# - Explicit CWA_WATCH_MODE=inotify overrides NETWORK_SHARE_MODE=true for local ingest folders
+# - Explicit CWA_WATCH_MODE=poll forces poll regardless of NETWORK_SHARE_MODE
+# - CWA_POLL_INTERVAL accepts positive numbers and falls back to 5 on invalid values
+assert_eq() {
+        local actual="$1"
+        local expected="$2"
+        local label="$3"
+        if [ "$actual" != "$expected" ]; then
+                printf 'Assertion failed (%s): expected "%s", got "%s"\n' "$label" "$expected" "$actual" >&2
+                exit 1
+        fi
+}
+
+assert_eq "$(NETWORK_SHARE_MODE=true CWA_WATCH_MODE= select_watch_mode)" "poll" "network share default"
+assert_eq "$(NETWORK_SHARE_MODE=true CWA_WATCH_MODE=inotify select_watch_mode)" "inotify" "explicit inotify override"
+assert_eq "$(NETWORK_SHARE_MODE=false CWA_WATCH_MODE=poll select_watch_mode)" "poll" "explicit poll override"
+assert_eq "$(CWA_POLL_INTERVAL= get_poll_interval)" "5" "default poll interval"
+assert_eq "$(CWA_POLL_INTERVAL=1.5 get_poll_interval)" "1.5" "custom fractional poll interval"
+assert_eq "$(CWA_POLL_INTERVAL=0 get_poll_interval)" "5" "zero poll interval falls back"
+assert_eq "$(CWA_POLL_INTERVAL=-2 get_poll_interval)" "5" "negative poll interval falls back"
+assert_eq "$(CWA_POLL_INTERVAL=abc get_poll_interval)" "5" "non-numeric poll interval falls back"
+
 echo "ingest service shell tests passed"

@@ -123,9 +123,20 @@ wait_for_stable_file() {
         return 0
 }
 
+get_poll_interval() {
+        local val="${CWA_POLL_INTERVAL:-5}"
+        if [[ "$val" =~ ^[0-9]+([.][0-9]+)?$ ]] && awk -v v="$val" 'BEGIN { exit !(v > 0) }'; then
+                echo "$val"
+        else
+                echo "5"
+        fi
+}
+
 run_fallback() {
-        echo "[cwa-ingest-service] Falling back to polling watcher" >&2
-        python3 /app/calibre-web-automated/scripts/watch_fallback.py --path "$WATCH_FOLDER" --interval 5 |
+        local poll_interval
+        poll_interval=$(get_poll_interval)
+        echo "[cwa-ingest-service] Falling back to polling watcher (interval=${poll_interval}s)" >&2
+        python3 /app/calibre-web-automated/scripts/watch_fallback.py --path "$WATCH_FOLDER" --interval "$poll_interval" |
         while read -r events filepath; do
                 handle_event "$filepath"
         done
@@ -531,6 +542,33 @@ handle_event() {
         echo "idle" > "$STATUS_FILE"
 }
 
+select_watch_mode() {
+        local watch_mode="${CWA_WATCH_MODE:-}"
+        watch_mode="${watch_mode,,}"
+
+        if [ "$watch_mode" = "poll" ]; then
+                echo "poll"
+                return
+        fi
+
+        if [ "$watch_mode" = "inotify" ]; then
+                echo "inotify"
+                return
+        fi
+
+        if [ "${NETWORK_SHARE_MODE,,}" = "true" ] || [ "${NETWORK_SHARE_MODE}" = "1" ] || [ "${NETWORK_SHARE_MODE,,}" = "yes" ] || [ "${NETWORK_SHARE_MODE,,}" = "on" ]; then
+                echo "poll"
+                return
+        fi
+
+        if is_docker_desktop; then
+                echo "poll"
+                return
+        fi
+
+        echo "inotify"
+}
+
 if [ "${CWA_INGEST_SERVICE_TEST_MODE:-0}" = "1" ]; then
         return 0 2>/dev/null || exit 0
 fi
@@ -541,17 +579,10 @@ trap cleanup_background_jobs EXIT
 trap terminate_service TERM HUP INT
 
 run_watcher() {
-        if [ "${NETWORK_SHARE_MODE,,}" = "true" ] || [ "${NETWORK_SHARE_MODE}" = "1" ] || [ "${NETWORK_SHARE_MODE,,}" = "yes" ] || [ "${NETWORK_SHARE_MODE,,}" = "on" ]; then
-                echo "[cwa-ingest-service] NETWORK_SHARE_MODE=true -> using fallback watcher"
-                run_fallback; return
-        fi
-
-        if [ "${CWA_WATCH_MODE:-inotify}" = "poll" ]; then
-                run_fallback; return
-        fi
-
-        if is_docker_desktop; then
-                echo "[cwa-ingest-service] Docker Desktop detected -> using fallback watcher"
+        local selected_mode
+        selected_mode=$(select_watch_mode)
+        if [ "$selected_mode" = "poll" ]; then
+                echo "[cwa-ingest-service] Using fallback polling watcher (NETWORK_SHARE_MODE=${NETWORK_SHARE_MODE:-false}, CWA_WATCH_MODE=${CWA_WATCH_MODE:-auto})"
                 run_fallback; return
         fi
 

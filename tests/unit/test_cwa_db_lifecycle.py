@@ -77,3 +77,17 @@ def test_cwa_db_close_is_idempotent(tmp_path, monkeypatch):
     db.close()  # second close must not raise
     with pytest.raises(sqlite3.ProgrammingError):
         con.execute("SELECT 1")
+
+
+def test_dropped_table_invalidates_schema_version_cache(tmp_path, monkeypatch):
+    monkeypatch.setenv("CWA_DB_PATH", str(tmp_path))
+    with CWA_DB() as first:
+        first.cur.execute("DROP TABLE hardcover_auto_fetch_stats")
+        first.con.commit()
+
+    # PRAGMA schema_version changed -> CWA_DB must automatically restore the missing table
+    with CWA_DB() as reopened:
+        row = reopened.cur.execute(
+            "SELECT name FROM sqlite_master WHERE type='table' AND name='hardcover_auto_fetch_stats'"
+        ).fetchone()
+        assert row is not None

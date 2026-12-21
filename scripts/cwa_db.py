@@ -17,7 +17,7 @@ from tabulate import tabulate
 
 class CWA_DB:
     _init_lock = threading.Lock()
-    _initialized_dbs: dict[tuple[str, int, int], tuple[list[str], list[str], dict]] = {}
+    _initialized_dbs: dict[tuple[str, int, int], tuple[int, list[str], list[str], dict]] = {}
 
     def __init__(self, verbose=False, force_init=False):
         self.verbose = verbose
@@ -49,8 +49,8 @@ class CWA_DB:
             with CWA_DB._init_lock:
                 cached = CWA_DB._initialized_dbs.get(cache_key)
 
-        if cached is not None:
-            tables, schema, default_settings = cached
+        if cached is not None and self._schema_version() == cached[0]:
+            _schema_ver, tables, schema, default_settings = cached
             self.tables = list(tables)
             self.schema = list(schema)
             self.cwa_default_settings = dict(default_settings)
@@ -58,15 +58,14 @@ class CWA_DB:
                 self.cwa_settings = self.get_cwa_settings()
                 return
             except sqlError:
-                # DB file was emptied/replaced while reusing the same inode; run full init below
                 pass
 
         with CWA_DB._init_lock:
             # Re-check inside lock in case another thread just initialized this DB
             cache_key = self._db_cache_key(full_db_path)
             cached = None if force_init or cache_key is None else CWA_DB._initialized_dbs.get(cache_key)
-            if cached is not None:
-                tables, schema, default_settings = cached
+            if cached is not None and self._schema_version() == cached[0]:
+                _schema_ver, tables, schema, default_settings = cached
                 self.tables = list(tables)
                 self.schema = list(schema)
                 self.cwa_default_settings = dict(default_settings)
@@ -86,14 +85,23 @@ class CWA_DB:
             self.ensure_scheduled_jobs_schema()
             self.set_default_settings()
             new_key = self._db_cache_key(full_db_path)
-            if new_key is not None:
+            schema_ver = self._schema_version()
+            if new_key is not None and schema_ver is not None:
                 CWA_DB._initialized_dbs[new_key] = (
+                    schema_ver,
                     list(self.tables),
                     list(self.schema),
                     dict(self.cwa_default_settings),
                 )
 
         self.cwa_settings = self.get_cwa_settings()
+
+    def _schema_version(self) -> int | None:
+        try:
+            row = self.cur.execute("PRAGMA schema_version;").fetchone()
+            return int(row[0]) if row is not None else None
+        except sqlError:
+            return None
 
     @staticmethod
     def _db_cache_key(full_db_path: str) -> tuple[str, int, int] | None:

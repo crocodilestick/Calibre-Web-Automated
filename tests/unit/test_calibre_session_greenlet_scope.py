@@ -13,6 +13,7 @@ import pytest
 from sqlalchemy import Column, Integer, String, create_engine
 from sqlalchemy.orm import declarative_base, scoped_session, sessionmaker
 from sqlalchemy.pool import QueuePool
+from sqlalchemy.util import ThreadLocalRegistry
 
 pytestmark = pytest.mark.unit
 
@@ -115,7 +116,6 @@ def test_real_greenlet_isolation_if_installed():
 
 
 def test_thread_local_registry_used_when_greenlet_absent():
-    from sqlalchemy.util import ThreadLocalRegistry
     engine = create_engine("sqlite:///:memory:", poolclass=QueuePool, connect_args={"check_same_thread": False})
     factory = scoped_session(sessionmaker(bind=engine, future=True), scopefunc=None)
     assert isinstance(factory.registry, ThreadLocalRegistry)

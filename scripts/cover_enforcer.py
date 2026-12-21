@@ -156,7 +156,7 @@ class Book:
 
 
     def get_new_metadata_path(self) -> str:
-        """Uses the export function of the calibredb utility to export any new metadata for the given book to metadata_temp, and returns the path to the new metadata.opf"""
+        """Uses calibredb show_metadata --as-opf to write fresh metadata.opf into metadata_temp without copying book files."""
         # Add retry logic with exponential backoff to handle database locks
         max_retries = 3
         for attempt in range(max_retries):
@@ -164,26 +164,29 @@ class Book:
                 # Add small delay before first attempt to allow other operations to complete
                 if attempt > 0:
                     delay = 2 ** attempt  # Exponential backoff: 2s, 4s
-                    print(f"[cover-metadata-enforcer] Retrying calibredb export (attempt {attempt + 1}/{max_retries}) after {delay}s delay...", flush=True)
+                    print(f"[cover-metadata-enforcer] Retrying calibredb show_metadata (attempt {attempt + 1}/{max_retries}) after {delay}s delay...", flush=True)
                     time.sleep(delay)
                 else:
                     # Small initial delay to ensure database writes are flushed
                     time.sleep(0.5)
-                
+
                 result = subprocess.run(
-                    ["calibredb", "export", "--with-library", self.calibre_library, "--to-dir", metadata_temp_dir, self.book_id],
-                    env=self.calibre_env, check=False, capture_output=True, text=True, timeout=60
+                    ["calibredb", "show_metadata", "--as-opf", "--with-library", self.calibre_library, str(self.book_id)],
+                    env=self.calibre_env, check=False, capture_output=True, text=True, encoding="utf-8", timeout=60
                 )
-                
+
                 if result.returncode == 0:
-                    temp_files = [os.path.join(dirpath,f) for (dirpath, dirnames, filenames) in os.walk(metadata_temp_dir) for f in filenames]
-                    opf_files = [f for f in temp_files if f.endswith('.opf')]
-                    if opf_files:
-                        return opf_files[0]
+                    opf_content = (result.stdout or "").strip()
+                    if opf_content and "<package" in opf_content:
+                        os.makedirs(metadata_temp_dir, exist_ok=True)
+                        opf_path = os.path.join(metadata_temp_dir, f"metadata-{self.book_id}.opf")
+                        with open(opf_path, "w", encoding="utf-8") as f:
+                            f.write(result.stdout)
+                        return opf_path
                     else:
-                        raise FileNotFoundError("No .opf file found after calibredb export")
+                        raise FileNotFoundError("No valid OPF metadata returned by calibredb show_metadata")
                 else:
-                    if attempt < max_retries - 1 and "database is locked" in result.stderr.lower():
+                    if attempt < max_retries - 1 and "database is locked" in (result.stderr or "").lower():
                         continue  # Retry on database lock
                     else:
                         raise subprocess.CalledProcessError(result.returncode, result.args, result.stdout, result.stderr)
@@ -192,7 +195,7 @@ class Book:
                     continue
                 else:
                     raise
-        
+
         # If all retries failed
         raise RuntimeError(f"Failed to export metadata for book {self.book_id} after {max_retries} attempts")
 

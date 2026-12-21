@@ -177,26 +177,31 @@ def get_cwa_last_notification() -> str:
 
 # Displays a notification to the user that an update for CWA is available, no matter which page they're on
 # Currently set to only display once per calender day
-def cwa_update_notification() -> None:
-    db = CWA_DB()
-    if db.cwa_settings['cwa_update_notifications']:
-        current_date = datetime.now().strftime("%Y-%m-%d")
-        cwa_last_notification = get_cwa_last_notification()
-        
-        if cwa_last_notification == current_date:
+def cwa_update_notification(cwa_db=None) -> None:
+    owns_db = cwa_db is None
+    db = CWA_DB() if owns_db else cwa_db
+    try:
+        if db.cwa_settings['cwa_update_notifications']:
+            current_date = datetime.now().strftime("%Y-%m-%d")
+            cwa_last_notification = get_cwa_last_notification()
+            
+            if cwa_last_notification == current_date:
+                return
+
+            update_available, current_version, tag_name = cwa_update_available()
+            if update_available:
+                message = _(f"⚡🚨 CWA UPDATE AVAILABLE! 🚨⚡ Current - {current_version} | Newest - {tag_name} | To update, just re-pull the image! This message will only display once per day |")
+                flash(_(message), category="cwa_update")
+                print(f"[cwa-update-notification-service] {message}", flush=True)
+
+            with open('/app/cwa_update_notice', 'w') as f:
+                f.write(current_date)
             return
-
-        update_available, current_version, tag_name = cwa_update_available()
-        if update_available:
-            message = _(f"⚡🚨 CWA UPDATE AVAILABLE! 🚨⚡ Current - {current_version} | Newest - {tag_name} | To update, just re-pull the image! This message will only display once per day |")
-            flash(_(message), category="cwa_update")
-            print(f"[cwa-update-notification-service] {message}", flush=True)
-
-        with open('/app/cwa_update_notice', 'w') as f:
-            f.write(current_date)
-        return
-    else:
-        return
+        else:
+            return
+    finally:
+        if owns_db:
+            db.close()
 
 # Notify users once about theme migration to caliBlur
 def theme_migration_notification() -> None:
@@ -226,40 +231,45 @@ def theme_migration_notification() -> None:
 
 
 # Checks if translations are missing for the current language
-def translations_missing_notification() -> None:
-    db = CWA_DB()
-    if db.cwa_settings['contribute_translations_notifications']:
-        lang = str(get_locale())
-        # Skip English as it is the default language
-        if lang == 'en':
+def translations_missing_notification(cwa_db=None) -> None:
+    owns_db = cwa_db is None
+    db = CWA_DB() if owns_db else cwa_db
+    try:
+        if db.cwa_settings['contribute_translations_notifications']:
+            lang = str(get_locale())
+            # Skip English as it is the default language
+            if lang == 'en':
+                return
+            po_path = f"cps/translations/{lang}/LC_MESSAGES/messages.po"
+            current_date = datetime.now().strftime("%Y-%m-%d")
+            notice_file = f"/app/cwa_translation_notice_{lang}"
+            missing_count = 0
+            if os.path.isfile(po_path):
+                try:
+                    po = polib.pofile(po_path)
+                    missing_count = sum(1 for entry in po if not entry.msgstr.strip())
+                except Exception as e:
+                    print(f"[translation-notification-service] Error reading {po_path}: {e}", flush=True)
+            if missing_count > 0:
+                if not os.path.isfile(notice_file):
+                    with open(notice_file, 'w') as f:
+                        f.write(current_date)
+                    last_notification = "0001-01-01"
+                else:
+                    with open(notice_file, 'r') as f:
+                        last_notification = f.read().strip()
+                if last_notification != current_date:
+                    message = _(f"🌐 Help improve CWA's {constants.LANGUAGE_NAMES.get(lang, lang)} translations! {missing_count} strings in your language need translation. ")
+                    flash(message, category="translation_missing")
+                    print(f"[translation-notification-service] {message}", flush=True)
+                    with open(notice_file, 'w') as f:
+                        f.write(current_date)
             return
-        po_path = f"cps/translations/{lang}/LC_MESSAGES/messages.po"
-        current_date = datetime.now().strftime("%Y-%m-%d")
-        notice_file = f"/app/cwa_translation_notice_{lang}"
-        missing_count = 0
-        if os.path.isfile(po_path):
-            try:
-                po = polib.pofile(po_path)
-                missing_count = sum(1 for entry in po if not entry.msgstr.strip())
-            except Exception as e:
-                print(f"[translation-notification-service] Error reading {po_path}: {e}", flush=True)
-        if missing_count > 0:
-            if not os.path.isfile(notice_file):
-                with open(notice_file, 'w') as f:
-                    f.write(current_date)
-                last_notification = "0001-01-01"
-            else:
-                with open(notice_file, 'r') as f:
-                    last_notification = f.read().strip()
-            if last_notification != current_date:
-                message = _(f"🌐 Help improve CWA's {constants.LANGUAGE_NAMES.get(lang, lang)} translations! {missing_count} strings in your language need translation. ")
-                flash(message, category="translation_missing")
-                print(f"[translation-notification-service] {message}", flush=True)
-                with open(notice_file, 'w') as f:
-                    f.write(current_date)
-        return
-    else:
-        return
+        else:
+            return
+    finally:
+        if owns_db:
+            db.close()
 
 # Returns the template for rendering and includes the instance name
 def render_title_template(*args, **kwargs):
@@ -271,21 +281,6 @@ def render_title_template(*args, **kwargs):
         }
     except Exception:
         magic_shelf_routes = {"render": False, "create": False}
-    if current_user.role_admin():
-        try:
-            cwa_update_notification()
-        except Exception as e:
-            print(f"[cwa-update-notification-service] The following error occurred when checking for available updates:\n{e}", flush=True)
-    # Notify users about theme migration (once per day)
-    try:
-        theme_migration_notification()
-    except Exception as e:
-        print(f"[theme-migration-notification] Error showing theme migration notification: {e}", flush=True)
-    # Notify any user if translations are missing for their language
-    try:
-        translations_missing_notification()
-    except Exception as e:
-        print(f"[translation-notification-service] The following error occurred when checking for missing translations:\n{e}", flush=True)
     duplicate_notification = {
         "enabled": False,
         "count": 0,
@@ -293,67 +288,82 @@ def render_title_template(*args, **kwargs):
         "cached": False,
         "stale": False,
     }
-    try:
-        if current_user.is_authenticated and (current_user.role_admin() or current_user.role_edit()):
-            cwa_db = CWA_DB()
-            detection_enabled = cwa_db.cwa_settings.get('duplicate_detection_enabled', 1)
-            notifications_enabled = bool(cwa_db.cwa_settings.get('duplicate_notifications_enabled', 1))
-            if detection_enabled:
-                cache_data = cwa_db.get_duplicate_cache()
-                duplicate_setup_notice_dismissed = _duplicate_setup_notice_dismissed()
-                duplicate_setup_notice_shown = False
-                if not duplicate_setup_notice_dismissed:
-                    duplicate_setup_notice_shown = duplicate_index_setup_notification(cwa_db.cwa_settings, cwa_db=cwa_db)
+    with CWA_DB() as cwa_db:
+        if current_user.role_admin():
+            try:
+                cwa_update_notification(cwa_db=cwa_db)
+            except Exception as e:
+                print(f"[cwa-update-notification-service] The following error occurred when checking for available updates:\n{e}", flush=True)
+        # Notify users about theme migration (once per day)
+        try:
+            theme_migration_notification()
+        except Exception as e:
+            print(f"[theme-migration-notification] Error showing theme migration notification: {e}", flush=True)
+        # Notify any user if translations are missing for their language
+        try:
+            translations_missing_notification(cwa_db=cwa_db)
+        except Exception as e:
+            print(f"[translation-notification-service] The following error occurred when checking for missing translations:\n{e}", flush=True)
+        try:
+            if current_user.is_authenticated and (current_user.role_admin() or current_user.role_edit()):
+                detection_enabled = cwa_db.cwa_settings.get('duplicate_detection_enabled', 1)
+                notifications_enabled = bool(cwa_db.cwa_settings.get('duplicate_notifications_enabled', 1))
+                if detection_enabled:
+                    cache_data = cwa_db.get_duplicate_cache()
+                    duplicate_setup_notice_dismissed = _duplicate_setup_notice_dismissed()
+                    duplicate_setup_notice_shown = False
+                    if not duplicate_setup_notice_dismissed:
+                        duplicate_setup_notice_shown = duplicate_index_setup_notification(cwa_db.cwa_settings, cwa_db=cwa_db)
 
-                if duplicate_setup_notice_shown:
-                    duplicate_notification = {
-                        "enabled": notifications_enabled,
-                        "count": 0,
-                        "preview": [],
-                        "cached": False,
-                        "stale": True,
-                    }
-                elif cache_data and cache_data.get('duplicate_groups') is not None:
-                    duplicate_groups = cache_data.get('duplicate_groups') or []
-                    try:
-                        dismissed_groups = ub.session.query(ub.DismissedDuplicateGroup.group_hash)\
-                            .filter(ub.DismissedDuplicateGroup.user_id == current_user.id)\
-                            .all()
-                        dismissed_hashes = {row[0] for row in dismissed_groups}
-                        if dismissed_hashes:
-                            duplicate_groups = [
-                                group for group in duplicate_groups
-                                if group.get('group_hash') not in dismissed_hashes
-                            ]
-                    except Exception:
-                        pass
+                    if duplicate_setup_notice_shown:
+                        duplicate_notification = {
+                            "enabled": notifications_enabled,
+                            "count": 0,
+                            "preview": [],
+                            "cached": False,
+                            "stale": True,
+                        }
+                    elif cache_data and cache_data.get('duplicate_groups') is not None:
+                        duplicate_groups = cache_data.get('duplicate_groups') or []
+                        try:
+                            dismissed_groups = ub.session.query(ub.DismissedDuplicateGroup.group_hash)\
+                                .filter(ub.DismissedDuplicateGroup.user_id == current_user.id)\
+                                .all()
+                            dismissed_hashes = {row[0] for row in dismissed_groups}
+                            if dismissed_hashes:
+                                duplicate_groups = [
+                                    group for group in duplicate_groups
+                                    if group.get('group_hash') not in dismissed_hashes
+                                ]
+                        except Exception:
+                            pass
 
-                    preview = []
-                    for group in duplicate_groups[:3]:
-                        preview.append({
-                            'title': group.get('title', ''),
-                            'author': group.get('author', ''),
-                            'count': group.get('count', 0),
-                            'hash': group.get('group_hash', '')
-                        })
+                        preview = []
+                        for group in duplicate_groups[:3]:
+                            preview.append({
+                                'title': group.get('title', ''),
+                                'author': group.get('author', ''),
+                                'count': group.get('count', 0),
+                                'hash': group.get('group_hash', '')
+                            })
 
-                    duplicate_notification = {
-                        "enabled": notifications_enabled,
-                        "count": len(duplicate_groups),
-                        "preview": preview,
-                        "cached": True,
-                        "stale": bool(cache_data.get('scan_pending')),
-                    }
-                else:
-                    duplicate_notification = {
-                        "enabled": notifications_enabled,
-                        "count": 0,
-                        "preview": [],
-                        "cached": False,
-                        "stale": True,
-                    }
-    except Exception as e:
-        log.debug("[cwa-duplicates] Failed to build duplicate notification context: %s", str(e))
+                        duplicate_notification = {
+                            "enabled": notifications_enabled,
+                            "count": len(duplicate_groups),
+                            "preview": preview,
+                            "cached": True,
+                            "stale": bool(cache_data.get('scan_pending')),
+                        }
+                    else:
+                        duplicate_notification = {
+                            "enabled": notifications_enabled,
+                            "count": 0,
+                            "preview": [],
+                            "cached": False,
+                            "stale": True,
+                        }
+        except Exception as e:
+            log.debug("[cwa-duplicates] Failed to build duplicate notification context: %s", str(e))
     try:
         return render_template(instance=config.config_calibre_web_title, sidebar=sidebar, simple=simple,
                        accept=config.config_upload_formats.split(','),

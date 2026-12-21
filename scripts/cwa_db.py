@@ -7,6 +7,7 @@
 import sqlite3
 import sys
 import os
+import threading
 from sqlite3 import Error as sqlError
 import re
 from datetime import datetime
@@ -15,7 +16,10 @@ from tabulate import tabulate
 
 
 class CWA_DB:
-    def __init__(self, verbose=False):
+    _init_lock = threading.Lock()
+    _initialized_dbs: dict[tuple[str, int, int], tuple[list[str], list[str], dict]] = {}
+
+    def __init__(self, verbose=False, force_init=False):
         self.verbose = verbose
 
         self.db_file = "cwa.db"
@@ -36,14 +40,90 @@ class CWA_DB:
             "cwa_duplicate_book_keys",
             "cwa_duplicate_resolutions",
         ]
-        self.tables, self.schema = self.make_tables()
 
-        self.cwa_default_settings = self.get_cwa_default_settings()
-        self.ensure_settings_schema_match()
-        self.match_stat_table_columns_with_schema()
-        self.ensure_scheduled_jobs_schema()
-        self.set_default_settings()
+        full_db_path = os.path.abspath(self.db_path + self.db_file)
+        cache_key = self._db_cache_key(full_db_path)
+
+        cached = None
+        if not force_init and cache_key is not None:
+            with CWA_DB._init_lock:
+                cached = CWA_DB._initialized_dbs.get(cache_key)
+
+        if cached is not None:
+            tables, schema, default_settings = cached
+            self.tables = list(tables)
+            self.schema = list(schema)
+            self.cwa_default_settings = dict(default_settings)
+            try:
+                self.cwa_settings = self.get_cwa_settings()
+                return
+            except sqlError:
+                # DB file was emptied/replaced while reusing the same inode; run full init below
+                pass
+
+        with CWA_DB._init_lock:
+            # Re-check inside lock in case another thread just initialized this DB
+            cache_key = self._db_cache_key(full_db_path)
+            cached = None if force_init or cache_key is None else CWA_DB._initialized_dbs.get(cache_key)
+            if cached is not None:
+                tables, schema, default_settings = cached
+                self.tables = list(tables)
+                self.schema = list(schema)
+                self.cwa_default_settings = dict(default_settings)
+                try:
+                    self.cwa_settings = self.get_cwa_settings()
+                    return
+                except sqlError:
+                    pass
+            try:
+                self.cur.execute("PRAGMA journal_mode=WAL;")
+            except sqlError:
+                pass
+            self.tables, self.schema = self.make_tables()
+            self.cwa_default_settings = self.get_cwa_default_settings()
+            self.ensure_settings_schema_match()
+            self.match_stat_table_columns_with_schema()
+            self.ensure_scheduled_jobs_schema()
+            self.set_default_settings()
+            new_key = self._db_cache_key(full_db_path)
+            if new_key is not None:
+                CWA_DB._initialized_dbs[new_key] = (
+                    list(self.tables),
+                    list(self.schema),
+                    dict(self.cwa_default_settings),
+                )
+
         self.cwa_settings = self.get_cwa_settings()
+
+    @staticmethod
+    def _db_cache_key(full_db_path: str) -> tuple[str, int, int] | None:
+        try:
+            st = os.stat(full_db_path)
+            return (full_db_path, st.st_dev, st.st_ino)
+        except OSError:
+            return None
+
+    def close(self) -> None:
+        """Close cursor and SQLite connection cleanly."""
+        if getattr(self, "cur", None) is not None:
+            try:
+                self.cur.close()
+            except Exception:
+                pass
+            self.cur = None
+        if getattr(self, "con", None) is not None:
+            try:
+                self.con.close()
+            except Exception:
+                pass
+            self.con = None
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, exc_type, exc_val, exc_tb):
+        self.close()
+        return False
 
 
     def connect_to_db(self) -> tuple[sqlite3.Connection, sqlite3.Cursor] | None:

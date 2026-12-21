@@ -2988,8 +2988,8 @@ def show_book(book_id):
             except Exception as e:
                 log.debug(f"Failed to load KOReader progress for book {book_id}: {e}")
 
-        cwa_db = CWA_DB()
-        cwa_settings = cwa_db.cwa_settings
+        with CWA_DB() as cwa_db:
+            cwa_settings = cwa_db.cwa_settings
 
         return render_title_template('detail.html',
                                      entry=entry,

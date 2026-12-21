@@ -9,7 +9,7 @@ Unit tests for sorting books by rating and by numeric custom columns.
 The sort has to be done by the database over the whole library (not per page),
 books without a value are listed last in both directions, books with the same
 value keep a stable order, and sort parameters are only accepted if they refer
-to an existing custom column of datatype int or float.
+to an existing custom column of datatype int, float or rating.
 """
 
 from types import SimpleNamespace
@@ -26,7 +26,7 @@ from cps import db, web
 
 pytestmark = pytest.mark.unit
 
-FLOAT_CC, INT_CC, TEXT_CC, SECOND_FLOAT_CC = 9001, 9002, 9003, 9004
+FLOAT_CC, INT_CC, TEXT_CC, SECOND_FLOAT_CC, RATING_CC = 9001, 9002, 9003, 9004, 9005
 
 # id: (title, rating 0-10 or None, float column, int column)
 BOOKS = {
@@ -47,6 +47,11 @@ FLOAT_ASC = [8, 4, 6, 1, 3, 2, 5, 7]
 INT_DESC = [8, 1, 3, 6, 5, 2, 4, 7]
 INT_ASC = [2, 5, 3, 6, 1, 8, 4, 7]
 
+# values of the rating custom column (0-10), 10 has to be sorted above 8 and 2
+CC_RATINGS = {1: 2, 2: 10, 3: 8, 4: 0, 6: 8}
+CC_RATING_DESC = [2, 3, 6, 1, 4, 5, 7, 8]
+CC_RATING_ASC = [1, 3, 6, 2, 4, 5, 7, 8]
+
 
 def _remove_cc_classes():
     """Same cleanup as CalibreDB.dispose(), custom column classes are module globals"""
@@ -64,7 +69,8 @@ def _remove_cc_classes():
 @pytest.fixture(scope="module")
 def library():
     columns = [SimpleNamespace(id=FLOAT_CC, datatype="float"), SimpleNamespace(id=INT_CC, datatype="int"),
-               SimpleNamespace(id=TEXT_CC, datatype="text"), SimpleNamespace(id=SECOND_FLOAT_CC, datatype="float")]
+               SimpleNamespace(id=TEXT_CC, datatype="text"), SimpleNamespace(id=SECOND_FLOAT_CC, datatype="float"),
+               SimpleNamespace(id=RATING_CC, datatype="rating")]
     db.CalibreDB.setup_db_cc_classes(columns)
     engine = create_engine("sqlite://", connect_args={"check_same_thread": False}, poolclass=StaticPool)
     with engine.begin() as connection:
@@ -74,16 +80,21 @@ def library():
     session = sessionmaker(bind=engine)()
 
     for label, name, datatype in ((FLOAT_CC, "Community Score", "float"), (INT_CC, "Pages", "int"),
-                                  (TEXT_CC, "Notes", "text"), (SECOND_FLOAT_CC, "Second Score", "float")):
+                                  (TEXT_CC, "Notes", "text"), (SECOND_FLOAT_CC, "Second Score", "float"),
+                                  (RATING_CC, "My Rating", "rating")):
         session.add(db.CustomColumns(id=label, label="cc%d" % label, name=name, datatype=datatype, display="{}",
                                      is_multiple=False, normalized=False, editable=True, mark_for_delete=False))
     ratings = {value: db.Ratings(value) for value in (0, 2, 8, 10)}
     session.add_all(ratings.values())
+    cc_ratings = {value: db.cc_classes[RATING_CC](value=value) for value in set(CC_RATINGS.values())}
+    session.add_all(cc_ratings.values())
     for book_id, (title, rating, score, pages) in BOOKS.items():
         book = db.Books(title, title, "", None, None, "1.0", None, title, None, [], [])
         book.id = book_id
         if rating is not None:
             book.ratings.append(ratings[rating])
+        if book_id in CC_RATINGS:
+            getattr(book, "custom_column_%d" % RATING_CC).append(cc_ratings[CC_RATINGS[book_id]])
         session.add(book)
         if score is not None:
             session.add(db.cc_classes[FLOAT_CC](book=book_id, value=score))
@@ -148,6 +159,8 @@ def page_ids(calibre_db, page, order, db_filter=true(), pagesize=3, join=()):
     (INT_CC, True, INT_DESC),
     (INT_CC, False, INT_ASC),
     (str(FLOAT_CC), True, FLOAT_DESC),
+    (RATING_CC, True, CC_RATING_DESC),
+    (RATING_CC, False, CC_RATING_ASC),
 ])
 def test_numeric_sort_order(calibre_db, config, field, descending, expected):
     order = calibre_db.get_numeric_sort_order(field, descending, config)
@@ -176,13 +189,13 @@ def test_unknown_or_not_numeric_columns_are_rejected(calibre_db, config, field):
 
 def test_numeric_columns_are_read_from_library(calibre_db, config):
     assert [col.name for col in calibre_db.get_numeric_cc_columns(config)] == \
-        ["Community Score", "Pages", "Second Score"]
+        ["Community Score", "Pages", "Second Score", "My Rating"]
 
 
 def test_ignored_and_read_columns_are_not_sortable(calibre_db, config):
     config.config_columns_to_ignore = "^Community"
     config.config_read_column = INT_CC
-    assert [col.id for col in calibre_db.get_numeric_cc_columns(config)] == [SECOND_FLOAT_CC]
+    assert [col.id for col in calibre_db.get_numeric_cc_columns(config)] == [SECOND_FLOAT_CC, RATING_CC]
     assert calibre_db.get_numeric_sort_order(FLOAT_CC, True, config) is None
     assert calibre_db.get_numeric_sort_order(INT_CC, True, config) is None
 
@@ -332,6 +345,8 @@ def list_books_order(calibre_db, monkeypatch, query_string):
     ("custom_column_%d" % FLOAT_CC, "asc", FLOAT_ASC),
     ("custom_column_%d" % INT_CC, "desc", INT_DESC),
     ("custom_column_%d" % INT_CC, "asc", INT_ASC),
+    ("custom_column_%d" % RATING_CC, "desc", CC_RATING_DESC),
+    ("custom_column_%d" % RATING_CC, "asc", CC_RATING_ASC),
     ("custom_column_%d" % FLOAT_CC, "desc; DROP TABLE books", FLOAT_DESC),
 ])
 def test_list_books_sort(user, calibre_db, monkeypatch, sort, direction, expected):

@@ -18,7 +18,7 @@ from uuid import uuid4
 
 from sqlite3 import OperationalError as sqliteOperationalError
 import sqlite3
-from sqlalchemy import create_engine, event, select
+from sqlalchemy import create_engine, event, select, cast
 from sqlalchemy import Table, Column, ForeignKey, CheckConstraint
 from sqlalchemy import String, Integer, Boolean, TIMESTAMP, Float
 from sqlalchemy.orm import relationship, sessionmaker, scoped_session, joinedload, selectinload, object_session
@@ -47,7 +47,7 @@ log = logger.create()
 cc_exceptions = ['composite', 'series']
 cc_classes = {}
 # Custom column datatypes books can be sorted by
-cc_numeric_datatypes = ['int', 'float']
+cc_numeric_datatypes = ['int', 'float', 'rating']
 
 Base = declarative_base()
 
@@ -491,6 +491,14 @@ def rating_sort_value():
 def custom_column_sort_value(cc_id):
     """Value of a numeric custom column as correlated scalar subquery, NULL if the book has no value."""
     cc_class = cc_classes[cc_id]
+    if not hasattr(cc_class, "book"):
+        # rating columns are stored like the Calibre rating: values linked to books, 0 means "not rated"
+        link = getattr(Books, "custom_column_" + str(cc_id)).property.secondary
+        return (select(func.nullif(func.max(cast(cc_class.value, Integer)), 0))
+                .select_from(link.join(cc_class, link.c.value == cc_class.id))
+                .where(link.c.book == Books.id)
+                .correlate(Books)
+                .scalar_subquery())
     return (select(func.max(cc_class.value))
             .where(cc_class.book == Books.id)
             .correlate(Books)
@@ -1296,7 +1304,7 @@ class CalibreDB:
         return cc
 
     def get_numeric_cc_columns(self, config):
-        """Custom columns books can be sorted by (datatype int or float)"""
+        """Custom columns books can be sorted by (datatype int, float or rating)"""
         return [col for col in self.get_cc_columns(config, filter_config_custom_read=True)
                 if col.datatype in cc_numeric_datatypes and col.id in cc_classes]
 

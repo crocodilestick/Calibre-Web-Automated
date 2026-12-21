@@ -2949,20 +2949,24 @@ def show_book(book_id):
         for sh in shelves:
             book_in_shelves.append(sh.shelf)
 
-        entry.tags = sort(entry.tags, key=lambda tag: tag.name)
-        
-        # Filter tags based on user's allowed/denied tags (Issue #906)
+        ordered_tags = sort(list(entry.tags), key=lambda tag: tag.name)
+
+        # Filter tags for display based on user's allowed/denied tags (Issue #906)
+        # without mutating the mapped ORM relationship entry.tags, which would cause
+        # SQLAlchemy autoflush to emit DELETE statements on books_tags_link during GET.
         if current_user.is_authenticated:
             allowed_tags = current_user.list_allowed_tags()
             denied_tags = current_user.list_denied_tags()
-            
+
             # If allowed tags are configured (not empty), filter to only show allowed tags
             if allowed_tags and allowed_tags != ['']:
-                entry.tags = [tag for tag in entry.tags if tag.name in allowed_tags]
-            
+                ordered_tags = [tag for tag in ordered_tags if tag.name in allowed_tags]
+
             # Remove denied tags
             if denied_tags and denied_tags != ['']:
-                entry.tags = [tag for tag in entry.tags if tag.name not in denied_tags]
+                ordered_tags = [tag for tag in ordered_tags if tag.name not in denied_tags]
+
+        entry.ordered_tags = ordered_tags
 
         entry.ordered_authors = calibre_db.order_authors([entry])
 

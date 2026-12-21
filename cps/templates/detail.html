@@ -725,12 +725,13 @@
                                     {% endfor %}
                                 </div>
                             {% endif %}
-                            {% if entry.tags|length > 0 or (current_user.role_edit() and not current_user.is_anonymous) %}
+                            {% set visible_tags = entry.ordered_tags if entry.ordered_tags is defined else entry.tags %}
+                            {% if visible_tags|length > 0 or (current_user.role_edit() and not current_user.is_anonymous) %}
                                 <div class="tags meta-chip" id="detail-tags"
                                      data-book-id="{{ entry.id }}"
                                      data-update-url="{{ url_for('edit-book.edit_list_book', param='tags') }}">
                                     <span class="glyphicon glyphicon-tags"></span>
-                                    {% for tag in entry.tags %}
+                                    {% for tag in visible_tags %}
                                         {% if current_user.role_edit() and not current_user.is_anonymous %}
                                             <a href="{{ url_for('web.books_list', data='category', sort_param='stored', book_id=tag.id) }}"
                                                class="meta-pill meta-link tag-pill" role="button" data-tag="{{ tag.name }}">

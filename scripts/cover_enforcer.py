@@ -833,8 +833,8 @@ def main():
                 print(f"[cover-metadata-enforcer] Skipping processing due to missing or invalid log file. This is normal if the file was already processed.")
                 sys.exit(0)
         
-        book_dir = enforcer.get_book_dir_from_log(log_info)
         if enforcer.enforcer_on:
+            book_dir = enforcer.get_book_dir_from_log(log_info)
             try:
                 book_objects = enforcer.enforce_cover(book_dir)
                 if not book_objects:
@@ -853,7 +853,8 @@ def main():
                 enforcer.delete_log()
                 sys.exit(1)
         else: # Enforcer has been disabled in the CWA Settings
-            print(f"[cover-metadata-enforcer] The CWA Automatic Metadata enforcement service is currently disabled in the settings. Therefore the metadata changes for {log_info['title'].replace(':', '_')} won't be enforced.\n\nThis means that the changes made will appear in the Web UI, but not be stored in the ebook files themselves.")
+            title = str(log_info.get('title', 'Unknown')).replace(':', '_')
+            print(f"[cover-metadata-enforcer] The CWA Automatic Metadata enforcement service is currently disabled in the settings. Therefore the metadata changes for {title} won't be enforced.\n\nThis means that the changes made will appear in the Web UI, but not be stored in the ebook files themselves.")
             enforcer.delete_log()
     else:
         parser.print_usage()

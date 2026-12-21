@@ -1632,7 +1632,11 @@ def edit_book_series_index(series_index, book):
         if not series_index.replace('.', '', 1).isdigit():
             flash(_("Seriesindex: %(seriesindex)s is not a valid number, skipping", seriesindex=series_index), category="warning")
             return False
-        if str(book.series_index) != series_index:
+        try:
+            series_changed = book.series_index is None or float(book.series_index) != float(series_index)
+        except (TypeError, ValueError):
+            series_changed = str(book.series_index) != series_index
+        if series_changed:
             book.series_index = series_index
             modify_date = True
         return modify_date
@@ -1713,6 +1717,16 @@ def edit_cc_data_value(book_id, book, c, to_save, cc_db_value, cc_string):
             to_save[cc_string] = datetime.strptime(to_save[cc_string], "%Y-%m-%d")
         except ValueError:
             to_save[cc_string] = db.Books.DEFAULT_PUBDATE
+    elif c.datatype == 'int' and to_save[cc_string] is not None:
+        try:
+            to_save[cc_string] = int(to_save[cc_string])
+        except (TypeError, ValueError):
+            pass
+    elif c.datatype == 'float' and to_save[cc_string] is not None:
+        try:
+            to_save[cc_string] = float(to_save[cc_string])
+        except (TypeError, ValueError):
+            pass
 
     if to_save[cc_string] != cc_db_value:
         if cc_db_value is not None:
@@ -1738,7 +1752,10 @@ def edit_cc_data_string(book, c, to_save, cc_db_value, cc_string):
     changed = False
     if c.datatype == 'rating':
         to_save[cc_string] = str(int(float(to_save[cc_string]) * 2))
-    if strip_whitespaces(to_save[cc_string]) != cc_db_value:
+        comparable_db_value = str(cc_db_value) if cc_db_value is not None else None
+    else:
+        comparable_db_value = cc_db_value
+    if strip_whitespaces(to_save[cc_string]) != comparable_db_value:
         if cc_db_value is not None:
             # remove old cc_val
             del_cc = getattr(book, cc_string)[0]
@@ -2129,9 +2146,11 @@ def modify_database_object(input_elements, db_book_object, db_object, db_session
         if db_type == "custom":
             if rec_a.value.casefold() == rec_b.casefold() and rec_a.value != rec_b:
                 create_objects_for_addition(rec_a, rec_b, db_type)
+                changed = True
         else:
             if rec_a.get().casefold() == rec_b.casefold() and rec_a.get() != rec_b:
                 create_objects_for_addition(rec_a, rec_b, db_type)
+                changed = True
         # we have all input element (authors, series, tags) names now
     # 1. search for elements to remove
     del_elements = search_objects_remove(db_book_object, db_type, input_elements)
@@ -2173,8 +2192,10 @@ def modify_identifiers(input_identifiers, db_identifiers, db_session):
             changed = True
         else:
             input_identifier = input_dict[identifier_type]
-            identifier.type = input_identifier.type
-            identifier.val = input_identifier.val
+            if identifier.type != input_identifier.type or identifier.val != input_identifier.val:
+                identifier.type = input_identifier.type
+                identifier.val = input_identifier.val
+                changed = True
     # add input identifiers not present in db
     for identifier_type, identifier in input_dict.items():
         if identifier_type not in db_dict.keys():

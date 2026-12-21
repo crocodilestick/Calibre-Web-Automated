@@ -91,3 +91,47 @@ def test_dropped_table_invalidates_schema_version_cache(tmp_path, monkeypatch):
             "SELECT name FROM sqlite_master WHERE type='table' AND name='hardcover_auto_fetch_stats'"
         ).fetchone()
         assert row is not None
+
+
+def test_network_share_mode_skips_wal_unless_explicitly_opted_in(tmp_path, monkeypatch):
+    monkeypatch.setenv("CWA_DB_PATH", str(tmp_path))
+    monkeypatch.setenv("NETWORK_SHARE_MODE", "true")
+    monkeypatch.delenv("CWA_LOCAL_CONFIG_WAL", raising=False)
+
+    with CWA_DB() as db:
+        mode = db.cur.execute("PRAGMA journal_mode;").fetchone()[0]
+        assert mode.lower() != "wal"
+
+    monkeypatch.setenv("CWA_LOCAL_CONFIG_WAL", "true")
+    with CWA_DB(force_init=True) as db_wal:
+        mode = db_wal.cur.execute("PRAGMA journal_mode;").fetchone()[0]
+        assert mode.lower() == "wal"
+
+
+def test_failed_init_closes_partially_opened_connection(tmp_path, monkeypatch):
+    monkeypatch.setenv("CWA_DB_PATH", str(tmp_path))
+    opened_cons = []
+    real_connect = CWA_DB.connect_to_db
+
+    def tracking_connect(self):
+        con, cur = real_connect(self)
+        opened_cons.append(con)
+        return con, cur
+
+    monkeypatch.setattr(CWA_DB, "connect_to_db", tracking_connect)
+    monkeypatch.setattr(CWA_DB, "make_tables", lambda self: (_ for _ in ()).throw(sqlite3.OperationalError("database is locked")))
+
+    with pytest.raises(sqlite3.OperationalError):
+        CWA_DB(force_init=True)
+
+    assert len(opened_cons) == 1
+    with pytest.raises(sqlite3.ProgrammingError):
+        opened_cons[0].execute("SELECT 1")
+
+
+def test_render_title_template_guards_cwa_db_creation():
+    src = (Path(__file__).resolve().parents[2] / "cps" / "render_template.py").read_text(encoding="utf-8")
+    fn = src[src.index("def render_title_template"):]
+    assert "cwa_db = None\n    try:\n        cwa_db = CWA_DB()" in fn
+    assert "if cwa_db is not None:" in fn
+    assert "finally:\n            cwa_db.close()" in fn

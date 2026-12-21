@@ -19,14 +19,27 @@ class CWA_DB:
     _init_lock = threading.Lock()
     _initialized_dbs: dict[tuple[str, int, int], tuple[int, list[str], list[str], dict]] = {}
 
+    @staticmethod
+    def _env_truthy(name: str) -> bool:
+        return os.environ.get(name, "").strip().lower() in ("1", "true", "yes", "on")
+
     def __init__(self, verbose=False, force_init=False):
         self.verbose = verbose
 
         self.db_file = "cwa.db"
         # CWA_DB_PATH lets tests point at an isolated directory; production always uses /config/
         self.db_path = os.path.join(os.environ.get("CWA_DB_PATH", "/config"), "")
+        self.con = None
+        self.cur = None
         self.con, self.cur = self.connect_to_db() # type: ignore
 
+        try:
+            self._initialize(force_init=force_init)
+        except Exception:
+            self.close()
+            raise
+
+    def _initialize(self, force_init: bool = False) -> None:
         # Support both Docker and CI environments for schema path
         script_dir = os.path.dirname(os.path.abspath(__file__))
         self.schema_path = os.path.join(script_dir, "cwa_schema.sql")
@@ -74,10 +87,16 @@ class CWA_DB:
                     return
                 except sqlError:
                     pass
-            try:
-                self.cur.execute("PRAGMA journal_mode=WAL;")
-            except sqlError:
-                pass
+            # Respect NETWORK_SHARE_MODE unless CWA_LOCAL_CONFIG_WAL explicitly opts in
+            # (some deployments store /config on SMB/NFS where WAL shared-memory files fail).
+            if not self._env_truthy("NETWORK_SHARE_MODE") or self._env_truthy("CWA_LOCAL_CONFIG_WAL"):
+                try:
+                    row = self.cur.execute("PRAGMA journal_mode=WAL;").fetchone()
+                    if row and str(row[0]).lower() != "wal" and self.verbose:
+                        print(f"[cwa-db] Requested WAL mode for {self.db_file}, got {row[0]}", flush=True)
+                except sqlError as e:
+                    if self.verbose:
+                        print(f"[cwa-db] Could not enable WAL mode for {self.db_file}: {e}", flush=True)
             self.tables, self.schema = self.make_tables()
             self.cwa_default_settings = self.get_cwa_default_settings()
             self.ensure_settings_schema_match()

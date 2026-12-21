@@ -951,16 +951,6 @@ class NewBookProcessor:
                     print(f"[ingest-processor] An error occurred while checking the fixed EPUB path on {book_path}:\n{e}", flush=True)
                     raise
 
-        # Capture the current max(timestamp) in Calibre DB so we can detect rows whose last_modified was bumped by an overwrite
-        pre_import_max_timestamp = None
-        if self.cwa_settings.get('auto_ingest_automerge') == 'overwrite':
-            try:
-                with sqlite3.connect(self.metadata_db, timeout=30) as con:
-                    cur = con.cursor()
-                    pre_import_max_timestamp = cur.execute('SELECT MAX(timestamp) FROM books').fetchone()[0]
-            except Exception as e:
-                print(f"[ingest-processor] WARN: Could not read pre-import max timestamp: {e}", flush=True)
-
         print("[ingest-processor]: Importing new book to CWA...")
         source_path = Path(book_path)
         if not source_path.exists() or source_path.stat().st_size == 0:
@@ -1073,11 +1063,19 @@ class NewBookProcessor:
             else:
                 self.generate_book_checksums(staged_path.stem)
 
-            # Ensure newly imported books have their timestamp set to the current time
-            # so they appear at the top of "Recently Added" views.
-            # calibredb sets timestamp from EPUB metadata (publication date), which can be
-            # years in the past, making new imports invisible in recently-added sorting.
-            if self.last_added_book_id is not None:
+            # Ensure newly imported or overwritten books have their timestamp set to the
+            # current UTC time so they appear at the top of "Recently Added" views.
+            # Scope strictly to confirmed imported/merged book IDs so unrelated books
+            # edited concurrently (or historical rows when pre-import reads fail) are
+            # never modified.
+            target_book_ids = list(dict.fromkeys(
+                int(bid) for bid in (
+                    self.last_added_book_ids
+                    or ([self.last_added_book_id] if self.last_added_book_id is not None else [])
+                )
+                if bid is not None
+            ))
+            if target_book_ids:
                 try:
                     with sqlite3.connect(self.metadata_db, timeout=30) as con:
                         if not self._register_title_sort_function(con):
@@ -1087,30 +1085,14 @@ class NewBookProcessor:
                             # UTC, like calibre's own timestamps: naive local time labelled
                             # +00:00 put new books hours off in non-UTC containers (#1563)
                             now = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M:%S+00:00")
-                            cur.execute('UPDATE books SET timestamp = ? WHERE id = ?', (now, self.last_added_book_id))
-                            print(f"[ingest-processor] INFO: Set timestamp to {now} for newly imported book id={self.last_added_book_id}.", flush=True)
+                            placeholders = ", ".join("?" for _ in target_book_ids)
+                            cur.execute(
+                                f"UPDATE books SET timestamp = ? WHERE id IN ({placeholders})",
+                                [now, *target_book_ids],
+                            )
+                            print(f"[ingest-processor] INFO: Set timestamp to {now} for imported book id(s)={target_book_ids}.", flush=True)
                 except Exception as e:
                     print(f"[ingest-processor] WARN: Failed to set timestamp for new book: {e}", flush=True)
-
-            # If we overwrote an existing book, Calibre does not bump books.timestamp, only last_modified.
-            # Update timestamp to last_modified for any rows changed by this import so sorting by 'new' reflects overwrites.
-            if self.cwa_settings.get('auto_ingest_automerge') == 'overwrite':
-                try:
-                    with sqlite3.connect(self.metadata_db, timeout=30) as con:
-                        cur = con.cursor()
-                        if not self._register_title_sort_function(con):
-                            print("[ingest-processor] INFO: Skipping timestamp adjust (title_sort SQL function unavailable).", flush=True)
-                            return
-                        # pre_import_max_timestamp may be None (empty library) -> update all rows where timestamp < last_modified
-                        if pre_import_max_timestamp is None:
-                            cur.execute('UPDATE books SET timestamp = last_modified WHERE timestamp < last_modified')
-                        else:
-                            cur.execute('UPDATE books SET timestamp = last_modified WHERE last_modified > ? AND timestamp < last_modified', (pre_import_max_timestamp,))
-                        affected = cur.rowcount
-                        if affected:
-                            print(f"[ingest-processor] INFO: Updated timestamp for {affected} overwritten book(s) to reflect latest import.", flush=True)
-                except Exception as e:
-                    print(f"[ingest-processor] WARN: Failed to adjust timestamps after overwrite import: {e}", flush=True)
 
         except subprocess.CalledProcessError as e:
             print(f"[ingest-processor] {staged_path.stem} was not able to be added to the Calibre Library due to the following error:\nCALIBREDB EXIT/ERROR CODE: {e.returncode}\n{e.stderr}", flush=True)

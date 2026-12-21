@@ -9,7 +9,14 @@ fi
 
 echo "========== STARTING CWA-INGEST SERVICE =========="
 
-WATCH_FOLDER=${WATCH_FOLDER:-$(grep -o '"ingest_folder": "[^"]*' /app/calibre-web-automated/dirs.json | grep -o '[^"]*$')}
+read_ingest_folder_from_dirs_json() {
+    local dirs_file="${1:-/app/calibre-web-automated/dirs.json}"
+    [ -f "$dirs_file" ] || return 0
+    grep -oE '"ingest_folder"[[:space:]]*:[[:space:]]*"[^"]*' "$dirs_file" | sed 's/.*"//'
+}
+
+WATCH_FOLDER="${WATCH_FOLDER:-$(read_ingest_folder_from_dirs_json "${CWA_DIRS_JSON:-/app/calibre-web-automated/dirs.json}")}"
+WATCH_FOLDER="${WATCH_FOLDER:-/cwa-book-ingest}"
 echo "[cwa-ingest-service] Watching folder: $WATCH_FOLDER"
 
 # Create queue file for retry processing (persistent across restarts)

@@ -824,10 +824,12 @@ def main():
 
         # If multiple logs exist for the same book, prefer the newest one
         current_log_path = os.path.join(change_logs_dir, args.log)
+        active_log_path = current_log_path
         latest_log_path = enforcer.select_latest_log_for_book(log_info.get('book_id'), current_log_path=current_log_path)
         if latest_log_path and os.path.abspath(latest_log_path) != os.path.abspath(current_log_path):
             # Switch to the latest log and delete the older one
             enforcer.delete_log(auto=False, log_path=current_log_path)
+            active_log_path = latest_log_path
             log_info = enforcer.read_log(auto=False, log_path=latest_log_path)
             if log_info is None:
                 print(f"[cover-metadata-enforcer] Skipping processing due to missing or invalid log file. This is normal if the file was already processed.")
@@ -840,22 +842,22 @@ def main():
                 if not book_objects:
                     print(f"[cover-metadata-enforcer] Metadata for '{log_info['title']}' not successfully enforced")
                     enforcer.record_failed_enforcement(log_info, "No supported files or enforcement failed")
-                    enforcer.delete_log()
+                    enforcer.delete_log(auto=False, log_path=active_log_path)
                     sys.exit(1)
                 for book in book_objects:
                     book.log_info = log_info
                     book.log_info['file_path'] = book.file_path
                     enforcer.db.enforce_add_entry_from_log(book.log_info)
-                enforcer.delete_log()
+                enforcer.delete_log(auto=False, log_path=active_log_path)
                 enforcer.check_for_other_logs(processed_book_ids={str(log_info.get('book_id', '')).strip()})
             except Exception as e:
                 enforcer.record_failed_enforcement(log_info, e)
-                enforcer.delete_log()
+                enforcer.delete_log(auto=False, log_path=active_log_path)
                 sys.exit(1)
         else: # Enforcer has been disabled in the CWA Settings
             title = str(log_info.get('title', 'Unknown')).replace(':', '_')
             print(f"[cover-metadata-enforcer] The CWA Automatic Metadata enforcement service is currently disabled in the settings. Therefore the metadata changes for {title} won't be enforced.\n\nThis means that the changes made will appear in the Web UI, but not be stored in the ebook files themselves.")
-            enforcer.delete_log()
+            enforcer.delete_log(auto=False, log_path=active_log_path)
     else:
         parser.print_usage()
 

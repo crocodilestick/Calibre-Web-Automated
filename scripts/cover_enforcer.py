@@ -406,6 +406,7 @@ class Enforcer:
         book_id = str(log_info['book_id']).strip()
 
         candidate_dirs: list[str] = []
+        registered_formats: set[str] | None = None
 
         # 1) DB-based resolution (split-library aware)
         try:
@@ -417,6 +418,11 @@ class Enforcer:
             try:
                 cur = con.cursor()
                 row = cur.execute('SELECT path FROM books WHERE id = ?', (book_id,)).fetchone()
+                try:
+                    fmt_rows = cur.execute('SELECT format FROM data WHERE book = ?', (book_id,)).fetchall()
+                    registered_formats = {str(r[0]).strip().lower() for r in fmt_rows if r and r[0]}
+                except sqlite3.Error:
+                    registered_formats = None
             finally:
                 con.close()
             if row and row[0]:
@@ -462,10 +468,39 @@ class Enforcer:
         recon_order = [reconstructed_ascii, reconstructed_raw] if self.unicode_filename else [reconstructed_raw, reconstructed_ascii]
         candidate_dirs.extend([(p if p.endswith(os.sep) else p + os.sep) for p in recon_order])
 
-        # 3) Fallback: walk the library for (book_id)-suffix directories ONLY if none of
-        # the direct DB/reconstructed candidates exist on disk. Walking the entire library
-        # on every metadata edit is O(library_size) and stalls network shares.
-        if not any(os.path.isdir(c) for c in candidate_dirs):
+        # 3) Fallback: walk the library for (book_id)-suffix directories ONLY if direct
+        # DB/reconstructed candidates do not already resolve the book's files.
+        # - If any direct candidate contains supported ebook files, skip the walk.
+        # - If a direct candidate exists and the book has no supported formats registered
+        #   (e.g. PDF/CBZ-only) — or contains non-sidecar book files when format metadata
+        #   is unavailable — skip the walk.
+        # - If direct candidates are missing or empty/stale while supported formats are
+        #   expected, fall back to walking the library to recover the real folder.
+        existing_direct = [c for c in candidate_dirs if os.path.isdir(c)]
+        supported_set = {f.lower() for f in self.supported_formats}
+        has_supported_direct = any(self.get_supported_files_from_dir(c) for c in existing_direct)
+        if has_supported_direct:
+            need_library_walk = False
+        elif existing_direct:
+            if registered_formats is not None:
+                # Only walk if DB indicates a supported format that is missing from direct dirs
+                need_library_walk = bool(registered_formats & supported_set)
+            else:
+                # No `data` table available: skip walk if a direct dir holds actual book files
+                # (e.g. PDF-only), otherwise fall back to walk for empty/stale directories.
+                sidecar_names = {"cover.jpg", "metadata.opf"}
+                has_non_sidecar_file = any(
+                    any(
+                        entry.is_file() and entry.name.lower() not in sidecar_names
+                        for entry in os.scandir(c)
+                    )
+                    for c in existing_direct
+                )
+                need_library_walk = not has_non_sidecar_file
+        else:
+            need_library_walk = True
+
+        if need_library_walk:
             target_suffix = f"({book_id})"
             try:
                 for dirpath, dirnames, _ in os.walk(self.calibre_library):

@@ -12,18 +12,23 @@ from cps.services.worker import CalibreTask
 
 
 class TaskReconnectDatabase(CalibreTask):
-    def __init__(self, task_message=N_('Reconnecting Calibre database')):
+    def __init__(self, task_message=N_('Reconnecting Calibre database'), lightweight=False):
         super(TaskReconnectDatabase, self).__init__(task_message)
         self.log = logger.create()
         # Built in run(), on the worker thread. This task is created inside a web request
         # (/cwa-internal/reconnect-db), and opening a session there touches the shared
         # calibre connection while other threads may be querying it (issue #1355).
         self.calibre_db = None
+        self.lightweight = lightweight
 
     def run(self, worker_thread):
         self.calibre_db = db.CalibreDB(expire_on_commit=False, init=True)
-        self.calibre_db.reconnect_db(config, ub.app_DB_path)
-        self.calibre_db.session.close()
+        if self.lightweight:
+            self.calibre_db.refresh_after_external_write(config, ub.app_DB_path)
+        else:
+            self.calibre_db.reconnect_db(config, ub.app_DB_path)
+        if self.calibre_db.session is not None:
+            self.calibre_db.session.close()
         self._handleSuccess()
 
     @property

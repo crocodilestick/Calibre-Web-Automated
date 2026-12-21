@@ -567,6 +567,8 @@ class CalibreDB:
     engine = None
     config = None
     session_factory = None
+    _db_file_identity = None
+    _cc_schema_signature = None
     # This is a WeakSet so that references here don't keep other CalibreDB
     # instances alive once they reach the end of their respective scopes
     instances = WeakSet()
@@ -880,6 +882,8 @@ class CalibreDB:
             ):
                 ensure_calibre_db_tables(conn)
 
+            cls._db_file_identity = cls._stat_db_identity(dbpath)
+            cls._cc_schema_signature = cls._read_cc_schema_signature(conn)
             cls._init = True
         # End of with cls._reconnect_lock
 
@@ -1392,6 +1396,62 @@ class CalibreDB:
             # Rebuild engine/session factory and update config
             self.setup_db(config.config_calibre_dir, app_db_path)
             self.update_config(config)
+
+    @staticmethod
+    def _stat_db_identity(dbpath):
+        try:
+            st = os.stat(dbpath)
+            return (os.path.abspath(dbpath), st.st_dev, st.st_ino)
+        except OSError:
+            return None
+
+    @staticmethod
+    def _read_cc_schema_signature(conn):
+        try:
+            rows = conn.execute(text("SELECT id, datatype FROM custom_columns ORDER BY id")).fetchall()
+            return tuple((int(r[0]), str(r[1])) for r in rows)
+        except Exception:
+            return None
+
+    @classmethod
+    def _needs_full_reconnect(cls, config_calibre_dir):
+        """Return True when the underlying metadata.db file or custom-column schema changed."""
+        if not cls._init or cls.engine is None or cls.session_factory is None:
+            return True
+        if not config_calibre_dir:
+            return True
+        dbpath = os.path.join(config_calibre_dir, "metadata.db")
+        current_identity = cls._stat_db_identity(dbpath)
+        if current_identity is None or current_identity != cls._db_file_identity:
+            return True
+        try:
+            with cls.engine.connect() as conn:
+                current_cc = cls._read_cc_schema_signature(conn)
+        except Exception:
+            return True
+        if current_cc is None or current_cc != cls._cc_schema_signature:
+            return True
+        return False
+
+    def refresh_after_external_write(self, config, app_db_path):
+        """Avoid destructive engine/ORM teardown when external writes only added/updated rows.
+
+        Falls back to a full reconnect_db() whenever metadata.db was replaced
+        externally (new inode, e.g. atomic sync replacement) or custom columns
+        changed. Otherwise simply clears the current thread's scoped session so
+        active web requests and Base.metadata custom-column mappings are not
+        disrupted.
+        """
+        with self._reconnect_lock:
+            if self._needs_full_reconnect(getattr(config, "config_calibre_dir", None)):
+                self.reconnect_db(config, app_db_path)
+                return False
+            if self.session_factory is not None:
+                try:
+                    self.session_factory.remove()
+                except Exception:
+                    pass
+            return True
 
 
 def lcase(s):

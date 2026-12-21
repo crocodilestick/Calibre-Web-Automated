@@ -600,7 +600,7 @@ def cwa_internal_reconnect_db():
     Security: CWA's own processes only (@internal_only).
     """
     try:
-        task = TaskReconnectDatabase()
+        task = TaskReconnectDatabase(lightweight=True)
         WorkerThread.add(None, task, hidden=True)
         return jsonify({"status": "enqueued"}), 200
     except Exception as e:

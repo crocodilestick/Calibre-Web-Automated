@@ -22,13 +22,18 @@ class TaskReconnectDatabase(CalibreTask):
         self.lightweight = lightweight
 
     def run(self, worker_thread):
-        self.calibre_db = db.CalibreDB(expire_on_commit=False, init=True)
-        if self.lightweight:
-            self.calibre_db.refresh_after_external_write(config, ub.app_DB_path)
-        else:
-            self.calibre_db.reconnect_db(config, ub.app_DB_path)
-        if self.calibre_db.session is not None:
-            self.calibre_db.session.close()
+        self.calibre_db = db.CalibreDB(expire_on_commit=False, init=not self.lightweight)
+        try:
+            if self.lightweight:
+                self.calibre_db.refresh_after_external_write(config, ub.app_DB_path)
+            else:
+                self.calibre_db.reconnect_db(config, ub.app_DB_path)
+        finally:
+            if db.CalibreDB.session_factory is not None:
+                try:
+                    db.CalibreDB.session_factory.remove()
+                except Exception:
+                    pass
         self._handleSuccess()
 
     @property

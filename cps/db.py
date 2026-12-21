@@ -1414,38 +1414,49 @@ class CalibreDB:
             return None
 
     @classmethod
-    def _needs_full_reconnect(cls, config_calibre_dir):
-        """Return True when the underlying metadata.db file or custom-column schema changed."""
+    def _probe_reconnect_state(cls, config_calibre_dir):
+        """Classify whether an external write requires full reconnect, lightweight refresh, or hit a transient probe error."""
         if not cls._init or cls.engine is None or cls.session_factory is None:
-            return True
+            return "reconnect"
         if not config_calibre_dir:
-            return True
+            return "reconnect"
         dbpath = os.path.join(config_calibre_dir, "metadata.db")
         current_identity = cls._stat_db_identity(dbpath)
-        if current_identity is None or current_identity != cls._db_file_identity:
-            return True
+        if current_identity is None:
+            return "transient_error"
+        if current_identity != cls._db_file_identity:
+            return "reconnect"
         try:
             with cls.engine.connect() as conn:
                 current_cc = cls._read_cc_schema_signature(conn)
         except Exception:
-            return True
-        if current_cc is None or current_cc != cls._cc_schema_signature:
-            return True
-        return False
+            return "transient_error"
+        if current_cc is None:
+            return "transient_error"
+        if current_cc != cls._cc_schema_signature:
+            return "reconnect"
+        return "lightweight"
+
+    @classmethod
+    def _needs_full_reconnect(cls, config_calibre_dir):
+        """Return True only when the underlying metadata.db file or custom-column schema is confirmed changed."""
+        return cls._probe_reconnect_state(config_calibre_dir) == "reconnect"
 
     def refresh_after_external_write(self, config, app_db_path):
         """Avoid destructive engine/ORM teardown when external writes only added/updated rows.
 
-        Falls back to a full reconnect_db() whenever metadata.db was replaced
-        externally (new inode, e.g. atomic sync replacement) or custom columns
-        changed. Otherwise simply clears the current thread's scoped session so
-        active web requests and Base.metadata custom-column mappings are not
-        disrupted.
+        Falls back to a full reconnect_db() only when metadata.db is confirmed
+        replaced externally (new inode, e.g. atomic sync replacement) or custom
+        columns changed. Transient probe failures (e.g. brief lock or stat error)
+        are logged and deferred without tearing down active web sessions.
         """
         with self._reconnect_lock:
-            if self._needs_full_reconnect(getattr(config, "config_calibre_dir", None)):
+            state = self._probe_reconnect_state(getattr(config, "config_calibre_dir", None))
+            if state == "reconnect":
                 self.reconnect_db(config, app_db_path)
                 return False
+            if state == "transient_error":
+                log.warning("Skipping destructive DB reconnect after transient probe error; refreshing worker session only")
             if self.session_factory is not None:
                 try:
                     self.session_factory.remove()

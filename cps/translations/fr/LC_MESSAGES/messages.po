@@ -27,18 +27,18 @@ msgstr ""
 "Report-Msgid-Bugs-To: https://github.com/crocodilestick/Calibre-Web-"
 "Automated\n"
 "POT-Creation-Date: 2026-12-19 17:48+0000\n"
-"PO-Revision-Date: 2026-02-11 09:17+0000\n"
-"Last-Translator: Tex <tex@grosist.fr>\n"
+"PO-Revision-Date: 2026-12-19 23:54+0000\n"
+"Last-Translator: Thomas <thovi98@users.noreply.hosted.weblate.org>\n"
 "Language-Team: French <https://hosted.weblate.org/projects/calibre-web-"
 "automated/calibre-web-automated/fr/>\n"
 "Language: fr\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"Plural-Forms: nplurals=2; plural=(n > 1);\n"
+"Plural-Forms: nplurals=2; plural=n > 1;\n"
 "X-Loco-Source-Locale: fr_FR\n"
 "Generated-By: Babel 2.13.1\n"
-"X-Generator: Loco https://localise.biz/\n"
+"X-Generator: Weblate 2027.1.0.dev0\n"
 "X-Loco-Parser: loco_parse_po\n"
 
 #: cps/about.py:65
@@ -49,7 +49,7 @@ msgstr "Statistiques"
 msgid "Calibre database unavailable. Please reconfigure the library path."
 msgstr ""
 "Base de données Calibre indisponible. Veuillez reconfigurer le chemin de la "
-"bibliothèque"
+"bibliothèque."
 
 #: cps/admin.py:181
 msgid "Server restarted, please reload page."
@@ -123,7 +123,7 @@ msgstr "Aucune correspondance en attente à rejeter"
 #: cps/admin.py:446
 #, python-format
 msgid "Rejected %(count)s match(es)"
-msgstr "%(count)s Correspondance(s) rejetée(s) "
+msgstr "%(count)s Correspondance(s) rejetée(s)"
 
 #: cps/admin.py:483
 #, python-brace-format
@@ -241,10 +241,8 @@ msgid "Invalid Read Column"
 msgstr "Colonne de lecture non valide"
 
 #: cps/admin.py:913
-#, fuzzy
-#| msgid "Invalid Restricted Column"
 msgid "Invalid Subtitle Column"
-msgstr "Colonne restreinte non valide"
+msgstr "Colonne de sous-titres invalide"
 
 #: cps/admin.py:919
 msgid "Invalid Restricted Column"
@@ -316,7 +314,7 @@ msgstr ""
 #: cps/admin.py:972
 msgid "Are you sure you want to change Calibre library location?"
 msgstr ""
-"Voulez-vous vraiment changer l’emplacement de la  bibliothèque de Calibre ?"
+"Voulez-vous vraiment changer l’emplacement de la bibliothèque de Calibre ?"
 
 #: cps/admin.py:974
 msgid ""
@@ -449,7 +447,7 @@ msgstr "Bravo ! Compte Gmail vérifié."
 #: cps/tasks/convert.py:145 cps/web.py:2714
 #, python-format
 msgid "Oops! Database Error: %(error)s."
-msgstr "Erreur de la base de données: %(error)s."
+msgstr "Erreur de la base de données : %(error)s."
 
 #: cps/admin.py:1786
 #, python-format
@@ -490,7 +488,7 @@ msgstr "Paramètres des tâches planifiées mis à jour"
 
 #: cps/admin.py:1853 cps/admin.py:1997 cps/admin.py:2900 cps/web.py:2145
 msgid "Oops! An unknown error occurred. Please try again later."
-msgstr "Une erreur inconnue est survenue. Veuillez réessayer plus tard."
+msgstr "Oh! Une erreur inconnue est survenue. Veuillez réessayer plus tard."
 
 #: cps/admin.py:1857
 msgid "Settings DB is not Writeable"
@@ -513,6 +511,8 @@ msgid ""
 "Password for user %(user)s was not reset because the user has no email "
 "address"
 msgstr ""
+"Le mot de passe du compte %(user)s n'a pas été réinitialisé car il n'a pas "
+"d'adresse courriel"
 
 #: cps/admin.py:2004
 msgid "Oops! Please configure the SMTP mail settings."
@@ -626,6 +626,8 @@ msgstr "La base de données n'est pas accessible en écriture"
 #: cps/admin.py:2334
 msgid "Cloudflare Access verification needs both a team domain and an AUD tag"
 msgstr ""
+"La vérification Cloudflare Access nécessite tant un domaine d'équipe qu'un "
+"tag AUD"
 
 #: cps/admin.py:2341
 #, python-format
@@ -665,7 +667,7 @@ msgid ""
 "protocol (e.g., https://your-domain.com)"
 msgstr ""
 "Format d'hôte de redirection OAuth non valide. Veuillez inclure l'URL "
-"complète avec le protocole (par exemple, https://your-domain.com)."
+"complète avec le protocole (par exemple, https://votre-domaine.com)."
 
 #: cps/admin.py:2466
 msgid ""
@@ -673,7 +675,7 @@ msgid ""
 "https://your-domain.com)"
 msgstr ""
 "L'hôte de redirection OAuth ne doit pas inclure de chemin d'accès. Utilisez "
-"uniquement l'URL de base (par exemple, https://your-domain.com)."
+"uniquement l'URL de base (par exemple, https://votre-domaine.com)."
 
 #: cps/admin.py:2501
 msgid "Password length has to be between 1 and 40"
@@ -729,7 +731,7 @@ msgstr "L'adresse e-mail ne peut pas être vide et doit être valide"
 #: cps/admin.py:2896
 #, python-format
 msgid "User '%(nick)s' updated"
-msgstr "Utilisateur '%(nick)s'  mis à jour"
+msgstr "Utilisateur '%(nick)s' mis à jour"
 
 #: cps/admin.py:2961
 #, python-format
@@ -750,8 +752,7 @@ msgstr ""
 #: cps/admin.py:2968 cps/admin.py:3025
 #, python-format
 msgid "Connection failed: Server returned status code %(code)s"
-msgstr ""
-"Echec de la connexion: Le serveur a retourné le code de status %(code)s"
+msgstr "Échec de la connexion: Le serveur a retourné le code de status %(code)s"
 
 #: cps/admin.py:2970
 msgid ""
@@ -1646,16 +1647,12 @@ msgid "Cover"
 msgstr "Couverture"
 
 #: cps/helper.py:1356
-#, fuzzy
-#| msgid "UnRar binary file not found"
 msgid "Unar binary file not found"
-msgstr "Fichier binaire UnRar non trouvé"
+msgstr "Fichier binaire Unar non trouvé"
 
 #: cps/helper.py:1367
-#, fuzzy
-#| msgid "Error executing UnRar"
 msgid "Error executing Unar"
-msgstr "Erreur lors de l'exécution d'UnRar"
+msgstr "Erreur lors de l'exécution d'Unar"
 
 #: cps/helper.py:1373
 #, python-format
@@ -1882,7 +1879,7 @@ msgstr "Erreur Oauth Google : {}"
 #: cps/oauth_bb.py:1097 cps/oauth_bb.py:1105
 #, python-brace-format
 msgid "OAuth error: {}"
-msgstr "Erreur OAuth  : {}"
+msgstr "Erreur OAuth : {}"
 
 #: cps/opds.py:483
 #, python-brace-format
@@ -2790,7 +2787,7 @@ msgstr "Adresse de courriel"
 
 #: cps/tasks/metadata_backup.py:23
 msgid "Backing up Metadata"
-msgstr "Sauvegarde  des métadonnées"
+msgstr "Sauvegarde des métadonnées"
 
 #: cps/tasks/ops.py:28
 msgid "Convert Library – full run"
@@ -3454,7 +3451,7 @@ msgstr "Nettoyer tout"
 
 #: cps/templates/book_table.html:84
 msgid "Update Title Sort automatically  "
-msgstr "Mettre à jour le titre Trier automatiquement "
+msgstr "Mettre à jour le titre Trier automatiquement  "
 
 #: cps/templates/book_table.html:88
 msgid "Update Author Sort automatically"
@@ -3759,8 +3756,8 @@ msgstr "Restauration de la base de données Calibre (Dernier Recours)"
 #: cps/templates/config_db.html:137
 msgid "New db location is invalid, please enter valid path"
 msgstr ""
-"Le nouvel emplacement pour la DB est incorrect, veuillez saisir un chemin "
-"valide"
+"Le nouvel emplacement pour la base de données est incorrect, veuillez saisir "
+"un chemin valide"
 
 #: cps/templates/config_edit.html:6 cps/templates/config_edit.html:317
 msgid "Use Standard Authentication"
@@ -4309,10 +4306,8 @@ msgid "Path to Kepubify E-Book Converter"
 msgstr "Chemin vers le convertisseur de livres Kepubify"
 
 #: cps/templates/config_edit.html:584
-#, fuzzy
-#| msgid "Location of Unrar binary"
 msgid "Location of Unar binary"
-msgstr "Chemin d’accès du binaire UnRar"
+msgstr "Chemin d’accès du binaire Unar"
 
 #: cps/templates/config_edit.html:595
 msgid "Security Settings"
@@ -4481,7 +4476,7 @@ msgstr ""
 
 #: cps/templates/config_view_edit.html:88
 msgid "Display subtitle from column"
-msgstr ""
+msgstr "Afficher les sous-titres depuis la colonne"
 
 #: cps/templates/config_view_edit.html:98
 msgid "View Restrictions based on Calibre column"
@@ -4658,7 +4653,7 @@ msgstr "Erreur au démarrage du service de correction d'EPUB"
 
 #: cps/templates/cwa_settings.html:136
 msgid "Enable/Disable Calibre-Web Automated Services"
-msgstr "Activer/Désactiver les services  Calibre-Web Automated"
+msgstr "Activer/Désactiver les services Calibre-Web Automated"
 
 #: cps/templates/cwa_settings.html:143
 msgid "Enable CWA Auto-Convert"
@@ -5119,7 +5114,7 @@ msgstr "Les fournisseurs non vérifiés sont désactivés globalement."
 
 #: cps/templates/cwa_settings.html:557
 msgid "Amazon Store"
-msgstr ""
+msgstr "Magasin d'Amazon"
 
 #: cps/templates/cwa_settings.html:559
 msgid ""
@@ -5130,11 +5125,11 @@ msgstr ""
 
 #: cps/templates/cwa_settings.html:566
 msgid "Store:"
-msgstr ""
+msgstr "Magasin :"
 
 #: cps/templates/cwa_settings.html:573
 msgid "Amazon Japan has its own provider (AmazonJp)."
-msgstr ""
+msgstr "Amazon Japan a son propre fournisseur (AmazonJp)."
 
 #: cps/templates/cwa_settings.html:580
 msgid "Hardcover Auto-Fetch Settings"
@@ -5406,7 +5401,7 @@ msgid ""
 "when it's active, meaning they will be imported as is."
 msgstr ""
 "Les formats sélectionnés ici seront ignorés par la fonction de conversion "
-"automatique de CWA lorsqu'elle est active, c’est-à-dire  qu'ils seront "
+"automatique de CWA lorsqu'elle est active, c’est-à-dire qu'ils seront "
 "importés tel quel."
 
 #: cps/templates/cwa_settings.html:908
@@ -6467,7 +6462,7 @@ msgid ""
 "Calibre-Web Automated Instance is unconfigured, please contact your "
 "administrator"
 msgstr ""
-"L'instance Calibre-Web Automated  n'est pas configurée, veuillez contacter "
+"L'instance Calibre-Web Automated n'est pas configurée, veuillez contacter "
 "votre administrateur"
 
 #: cps/templates/http_error.html:44

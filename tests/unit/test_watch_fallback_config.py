@@ -19,19 +19,15 @@ if str(SCRIPTS_DIR) not in sys.path:
 import watch_fallback
 
 
-def test_watch_fallback_rejects_non_positive_interval(tmp_path, capsys):
-    rc = watch_fallback.main(["--path", str(tmp_path), "--interval", "0"])
+@pytest.mark.parametrize("bad_interval", ["0", "-1", "nan", "inf", "-inf"])
+def test_watch_fallback_rejects_invalid_interval(tmp_path, capsys, bad_interval):
+    rc = watch_fallback.main(["--path", str(tmp_path), f"--interval={bad_interval}"])
     assert rc == 2
-    assert "--interval must be > 0" in capsys.readouterr().err
+    assert "--interval must be finite and > 0" in capsys.readouterr().err
 
 
-def test_watch_fallback_rejects_negative_interval(tmp_path, capsys):
-    rc = watch_fallback.main(["--path", str(tmp_path), "--interval", "-1"])
+@pytest.mark.parametrize("bad_stabilize", ["-0.5", "nan", "inf", "-inf"])
+def test_watch_fallback_rejects_invalid_stabilize(tmp_path, capsys, bad_stabilize):
+    rc = watch_fallback.main(["--path", str(tmp_path), f"--stabilize={bad_stabilize}"])
     assert rc == 2
-    assert "--interval must be > 0" in capsys.readouterr().err
-
-
-def test_watch_fallback_rejects_negative_stabilize(tmp_path, capsys):
-    rc = watch_fallback.main(["--path", str(tmp_path), "--stabilize", "-0.5"])
-    assert rc == 2
-    assert "--stabilize must be >= 0" in capsys.readouterr().err
+    assert "--stabilize must be finite and >= 0" in capsys.readouterr().err

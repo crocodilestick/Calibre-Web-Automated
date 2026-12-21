@@ -28,6 +28,7 @@ Notes:
 from __future__ import annotations
 
 import argparse
+import math
 import os
 import sys
 import time
@@ -101,11 +102,11 @@ def main(argv: Optional[Iterable[str]] = None) -> int:
 
     args = p.parse_args(list(argv) if argv is not None else None)
 
-    if args.interval <= 0:
-        sys.stderr.write(f"[watch-fallback] --interval must be > 0, got: {args.interval}\n")
+    if not math.isfinite(args.interval) or args.interval <= 0:
+        sys.stderr.write(f"[watch-fallback] --interval must be finite and > 0, got: {args.interval}\n")
         return 2
-    if args.stabilize < 0:
-        sys.stderr.write(f"[watch-fallback] --stabilize must be >= 0, got: {args.stabilize}\n")
+    if not math.isfinite(args.stabilize) or args.stabilize < 0:
+        sys.stderr.write(f"[watch-fallback] --stabilize must be finite and >= 0, got: {args.stabilize}\n")
         return 2
 
     root = os.path.abspath(args.path)

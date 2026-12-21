@@ -211,10 +211,30 @@ class _Session:
     def __init__(self, books):
         self.books = list(books)
 
-    def query(self, subject):
-        subject_text = str(subject)
+    def query(self, *subjects):
+        if len(subjects) > 1:
+            ids = [book.id for book in self.books]
+            vals = []
+            for subject in subjects:
+                st = str(subject)
+                if "count" in st:
+                    vals.append(len(ids))
+                elif "min" in st:
+                    vals.append(min(ids, default=0))
+                elif "max" in st:
+                    vals.append(max(ids, default=0))
+                elif "sum" in st:
+                    vals.append(sum(ids))
+                else:
+                    vals.append(0)
+            return SimpleNamespace(first=lambda: tuple(vals))
+        subject_text = str(subjects[0])
         if "max" in subject_text:
             return _Query([], max([book.id for book in self.books], default=0))
+        if "min" in subject_text:
+            return _Query([], min([book.id for book in self.books], default=0))
+        if "sum" in subject_text:
+            return _Query([], sum(book.id for book in self.books))
         if "count" in subject_text:
             return _Query([], len(self.books))
         return _Query(self.books)
@@ -714,4 +734,24 @@ def test_manual_full_scan_check_caches_repeated_renders_without_full_id_scan(dup
     monkeypatch.setattr(duplicate_index, "_current_library_book_ids", real_full_scan)
     books.append(_book(3, "Children of Dune", "Frank Herbert"))
     duplicate_index.calibre_db.session = _Session(books)
+    assert duplicate_index.duplicate_index_needs_manual_full_scan(settings) is True
+
+
+def test_manual_full_scan_cache_detects_membership_swap_with_same_count_and_max(duplicate_index):
+    settings = {"duplicate_detection_title": 1, "duplicate_detection_author": 1, "duplicate_detection_language": 0}
+    books_initial = [
+        _book(1, "Dune", "Frank Herbert"),
+        _book(3, "Children of Dune", "Frank Herbert"),
+    ]
+    duplicate_index.calibre_db.session = _Session(books_initial)
+    duplicate_index.upsert_book_keys({1, 3}, settings)
+    _seed_cache(scan_pending=False, last_scanned_book_id=3)
+    assert duplicate_index.duplicate_index_needs_manual_full_scan(settings) is False
+
+    # Swap book 1 -> book 2: count=2 and max_id=3 are unchanged, but min_id/sum_id change
+    books_swapped = [
+        _book(2, "Dune Messiah", "Frank Herbert"),
+        _book(3, "Children of Dune", "Frank Herbert"),
+    ]
+    duplicate_index.calibre_db.session = _Session(books_swapped)
     assert duplicate_index.duplicate_index_needs_manual_full_scan(settings) is True

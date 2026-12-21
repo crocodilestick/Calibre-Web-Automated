@@ -8,6 +8,7 @@ import hashlib
 import json
 import os
 import sys
+import time
 from dataclasses import dataclass
 from datetime import datetime
 from typing import Iterable
@@ -199,16 +200,43 @@ def _current_library_book_count():
     return int(count or 0)
 
 
+def _current_library_id_watermark():
+    """Return (count, min_id, max_id, sum_id) using primary-key aggregates.
+
+    Including min_id and sum_id alongside count and max_id distinguishes
+    membership swaps like {1, 3} -> {2, 3} that preserve both count and max_id.
+    """
+    try:
+        row = calibre_db.session.query(
+            func.count(db.Books.id),
+            func.min(db.Books.id),
+            func.max(db.Books.id),
+            func.sum(db.Books.id),
+        ).first()
+        if row is not None:
+            return tuple(int(v or 0) for v in row)
+    except (TypeError, AttributeError):
+        pass
+    book_count = _current_library_book_count()
+    max_book_id = _current_max_book_id()
+    min_book_id = int(calibre_db.session.query(func.min(db.Books.id)).scalar() or 0)
+    sum_book_id = int(calibre_db.session.query(func.sum(db.Books.id)).scalar() or 0)
+    return (book_count, min_book_id, max_book_id, sum_book_id)
+
+
 def library_has_books():
     return _current_max_book_id() > 0
 
 
-_MANUAL_FULL_SCAN_CACHE = {"key": None, "result": None}
+# Published atomically as a single immutable (cache_key, result, expires_at) tuple
+# so concurrent readers never observe a torn key/result pair.
+_MANUAL_FULL_SCAN_CACHE_TTL_SECONDS = 60.0
+_MANUAL_FULL_SCAN_CACHE: tuple | None = None
 
 
 def invalidate_manual_full_scan_cache():
-    _MANUAL_FULL_SCAN_CACHE["key"] = None
-    _MANUAL_FULL_SCAN_CACHE["result"] = None
+    global _MANUAL_FULL_SCAN_CACHE
+    _MANUAL_FULL_SCAN_CACHE = None
 
 
 def _current_library_book_ids():
@@ -570,27 +598,30 @@ def ingest_batch_follow_up_pending():
     )
 
 
-def duplicate_index_needs_manual_full_scan(settings, cwa_db=None):
+def duplicate_index_needs_manual_full_scan(settings, cwa_db=None, cache_data=None):
     """Return True only when UI should ask for a manual full scan.
 
     During active imports, the debounced after-import scan is responsible for
     indexing books newer than the last full baseline. Do not turn that temporary
     lag into a manual full-scan requirement.
 
-    Caches the full-library set-difference result keyed by O(1) library and
-    index watermarks so repeated page renders do not pull every book ID into
-    memory when neither the library nor the duplicate index has changed.
+    Caches the full-library set-difference result keyed by library/index ID
+    watermarks and library identity (with a bounded TTL) so repeated page renders
+    do not pull every book ID into memory when neither the library nor the
+    duplicate index has changed.
     """
+    global _MANUAL_FULL_SCAN_CACHE
     owns_db = cwa_db is None
     if owns_db:
         cwa_db = CWA_DB()
     try:
-        cache_data = cwa_db.get_duplicate_cache()
+        if cache_data is None:
+            cache_data = cwa_db.get_duplicate_cache()
         if not cache_data:
             return library_has_books()
 
-        max_book_id = _current_max_book_id()
-        if max_book_id <= 0:
+        book_count, min_book_id, max_book_id, sum_book_id = _current_library_id_watermark()
+        if book_count <= 0 or max_book_id <= 0:
             return False
 
         ingest_pending = ingest_batch_follow_up_pending()
@@ -599,30 +630,43 @@ def duplicate_index_needs_manual_full_scan(settings, cwa_db=None):
             return not ingest_pending
 
         fingerprint = get_criteria_fingerprint(settings)
-        book_count = _current_library_book_count()
-        if book_count <= 0:
-            return False
 
         row = cwa_db.cur.execute(
-            "SELECT COUNT(*), COALESCE(MAX(book_id), 0) FROM cwa_duplicate_book_keys WHERE criteria_fingerprint = ?",
+            "SELECT COUNT(*), COALESCE(MIN(book_id), 0), COALESCE(MAX(book_id), 0), COALESCE(SUM(book_id), 0) "
+            "FROM cwa_duplicate_book_keys WHERE criteria_fingerprint = ?",
             (fingerprint,),
         ).fetchone()
         indexed_count = int(row[0] or 0) if row else 0
-        indexed_max_id = int(row[1] or 0) if row else 0
+        indexed_min_id = int(row[1] or 0) if row else 0
+        indexed_max_id = int(row[2] or 0) if row else 0
+        indexed_sum_id = int(row[3] or 0) if row else 0
 
+        engine = getattr(calibre_db, "engine", None)
+        lib_identity = (
+            getattr(calibre_db, "_db_file_identity", None),
+            id(engine) if engine is not None else None,
+            getattr(cwa_db, "db_path", None),
+        )
         cache_key = (
+            lib_identity,
             fingerprint,
             last_scanned_book_id,
             bool(cache_data.get("scan_pending")),
             cache_data.get("scan_timestamp"),
-            max_book_id,
             book_count,
+            min_book_id,
+            max_book_id,
+            sum_book_id,
             indexed_count,
+            indexed_min_id,
             indexed_max_id,
+            indexed_sum_id,
             ingest_pending,
         )
-        if _MANUAL_FULL_SCAN_CACHE["key"] == cache_key and _MANUAL_FULL_SCAN_CACHE["result"] is not None:
-            return _MANUAL_FULL_SCAN_CACHE["result"]
+        now = time.monotonic()
+        cached_entry = _MANUAL_FULL_SCAN_CACHE
+        if cached_entry is not None and cached_entry[0] == cache_key and now < cached_entry[2]:
+            return cached_entry[1]
 
         library_book_ids = _current_library_book_ids()
         if not library_book_ids:
@@ -641,8 +685,7 @@ def duplicate_index_needs_manual_full_scan(settings, cwa_db=None):
             else:
                 result = not ingest_pending
 
-        _MANUAL_FULL_SCAN_CACHE["key"] = cache_key
-        _MANUAL_FULL_SCAN_CACHE["result"] = result
+        _MANUAL_FULL_SCAN_CACHE = (cache_key, result, now + _MANUAL_FULL_SCAN_CACHE_TTL_SECONDS)
         return result
     finally:
         if owns_db and hasattr(cwa_db, "close"):

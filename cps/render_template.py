@@ -33,7 +33,7 @@ def _duplicate_setup_notice_dismissed():
     return os.path.isfile(notice_file)
 
 
-def duplicate_index_setup_notification(settings, cwa_db=None):
+def duplicate_index_setup_notification(settings, cwa_db=None, cache_data=None):
     notice_file = f"/config/cwa_duplicate_index_setup_notice_{getattr(current_user, 'id', 'unknown')}"
     if os.path.isfile(notice_file):
         return False
@@ -43,7 +43,7 @@ def duplicate_index_setup_notification(settings, cwa_db=None):
 
         if not library_has_books():
             return False
-        if not duplicate_index_needs_manual_full_scan(settings, cwa_db=cwa_db):
+        if not duplicate_index_needs_manual_full_scan(settings, cwa_db=cwa_db, cache_data=cache_data):
             return False
     except Exception as e:
         log.debug("[cwa-duplicates] Failed to check duplicate setup notification state: %s", str(e))
@@ -303,7 +303,9 @@ def render_title_template(*args, **kwargs):
                 duplicate_setup_notice_dismissed = _duplicate_setup_notice_dismissed()
                 duplicate_setup_notice_shown = False
                 if not duplicate_setup_notice_dismissed:
-                    duplicate_setup_notice_shown = duplicate_index_setup_notification(cwa_db.cwa_settings, cwa_db=cwa_db)
+                    duplicate_setup_notice_shown = duplicate_index_setup_notification(
+                        cwa_db.cwa_settings, cwa_db=cwa_db, cache_data=cache_data
+                    )
 
                 if duplicate_setup_notice_shown:
                     duplicate_notification = {

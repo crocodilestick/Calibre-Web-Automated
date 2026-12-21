@@ -399,9 +399,10 @@ class Enforcer:
 
     def get_book_dir_from_log(self, log_info: dict) -> str:
         """Resolve the on-disk book directory prioritizing ones that contain supported files.
-        Order of preference: DB path -> any (id)-suffix dirs -> reconstructed ASCII/raw (based on config).
-        Within each, prefer the one that actually contains EPUB/AZW3. When config_unicode_filename is True,
-        prefer the ASCII path over a diacritic sibling if both exist."""
+        Order of preference: DB path -> reconstructed ASCII/raw (O(1) checks) -> full-library
+        (id)-suffix scan only when no direct candidate exists on disk.
+        Within each, prefer the one that actually contains EPUB/AZW3. When config_unicode_filename
+        is True, prefer the ASCII path over a diacritic sibling if both exist."""
         book_id = str(log_info['book_id']).strip()
 
         candidate_dirs: list[str] = []
@@ -429,23 +430,7 @@ class Enforcer:
             if self.args and getattr(self.args, 'verbose', False):
                 print(f"[cover-metadata-enforcer] WARN: DB lookup failed for id={book_id}: {e}", flush=True)
 
-        # 2) All directories that end with (book_id)
-        target_suffix = f"({book_id})"
-        try:
-            for dirpath, dirnames, _ in os.walk(self.calibre_library):
-                for d in dirnames:
-                    if d.endswith(target_suffix):
-                        p = os.path.join(dirpath, d)
-                        p = p if p.endswith(os.sep) else p + os.sep
-                        if os.path.isdir(p):
-                            candidate_dirs.append(p)
-            if self.args and getattr(self.args, 'verbose', False):
-                if candidate_dirs:
-                    print(f"[cover-metadata-enforcer] Found {len(candidate_dirs)} candidate(s) including DB/ID-search", flush=True)
-        except Exception:
-            pass
-
-        # 3) Reconstruct from log names using EXACT CW sanitization
+        # 2) Reconstruct from log names using EXACT CW sanitization (O(1) stat checks)
         raw_title = str(log_info.get('title', '')).strip()
         # CW uses only the first author to build the folder
         raw_author_full = str(log_info.get('authors', '')).strip().replace(' & ', ', ')
@@ -476,6 +461,25 @@ class Enforcer:
         # Prefer ASCII first when config demands transliteration
         recon_order = [reconstructed_ascii, reconstructed_raw] if self.unicode_filename else [reconstructed_raw, reconstructed_ascii]
         candidate_dirs.extend([(p if p.endswith(os.sep) else p + os.sep) for p in recon_order])
+
+        # 3) Fallback: walk the library for (book_id)-suffix directories ONLY if none of
+        # the direct DB/reconstructed candidates exist on disk. Walking the entire library
+        # on every metadata edit is O(library_size) and stalls network shares.
+        if not any(os.path.isdir(c) for c in candidate_dirs):
+            target_suffix = f"({book_id})"
+            try:
+                for dirpath, dirnames, _ in os.walk(self.calibre_library):
+                    for d in dirnames:
+                        if d.endswith(target_suffix):
+                            p = os.path.join(dirpath, d)
+                            p = p if p.endswith(os.sep) else p + os.sep
+                            if os.path.isdir(p):
+                                candidate_dirs.append(p)
+                if self.args and getattr(self.args, 'verbose', False):
+                    if candidate_dirs:
+                        print(f"[cover-metadata-enforcer] Found {len(candidate_dirs)} candidate(s) via library walk fallback", flush=True)
+            except Exception:
+                pass
 
         # Deduplicate while preserving order
         seen = set()

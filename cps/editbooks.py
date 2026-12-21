@@ -950,6 +950,8 @@ def do_edit_book(book_id, upload_formats=None):
                 edit_error = True
                 flash(_("User has no rights to upload cover"), category="error")
             elif to_save["cover_url"].endswith('/static/generic_cover.svg'):
+                if book.has_cover:
+                    modify_date = True
                 book.has_cover = 0
             else:
                 cover_start = time.monotonic()
@@ -994,6 +996,7 @@ def do_edit_book(book_id, upload_formats=None):
         if config.config_kobo_sync and config.config_hardcover_sync:
             modify_date |= edit_hardcover_blacklist(book_id, to_save)
 
+        old_pubdate = book.pubdate
         if to_save.get("pubdate"):
             try:
                 book.pubdate = datetime.strptime(to_save["pubdate"], "%Y-%m-%d")
@@ -1003,6 +1006,8 @@ def do_edit_book(book_id, upload_formats=None):
                 edit_error = True
         else:
             book.pubdate = db.Books.DEFAULT_PUBDATE
+        if book.pubdate != old_pubdate:
+            modify_date = True
 
         # Stage 3: Commit all changes to the database.
         if modify_date:
@@ -1061,10 +1066,10 @@ def do_edit_book(book_id, upload_formats=None):
                                    if k.startswith('custom_column_') and v is not None}
             meaningful_changes.update(custom_column_changes)
 
-            # Create log if we have actual database changes (modify_date=True)
-            # OR if this appears to be a metadata fetch with content (non-empty meaningful_changes)
-            should_create_log = (modify_date or
-                               (meaningful_changes and any(v != '' for v in meaningful_changes.values())))
+            # Create log only when the save actually modified persisted metadata or cover.
+            # Form submissions always include populated fields like title/authors even on
+            # no-op saves, so checking non-empty to_save values would emit redundant logs.
+            should_create_log = bool(modify_date)
 
             if should_create_log:
                 payload = dict(meaningful_changes)
@@ -1754,6 +1759,7 @@ def edit_cc_data_string(book, c, to_save, cc_db_value, cc_string):
                 cc_class.value == strip_whitespaces(to_save[cc_string])).first()
         # add cc value to book
         getattr(book, cc_string).append(new_cc)
+        changed = True
     return changed, to_save
 
 
@@ -1788,6 +1794,7 @@ def edit_cc_data(book_id, book, to_save, cc):
                     changed |= change
                 else:
                     if cc_db_value is not None:
+                        changed = True
                         # remove old cc_val
                         del_cc = getattr(book, cc_string)[0]
                         getattr(book, cc_string).remove(del_cc)

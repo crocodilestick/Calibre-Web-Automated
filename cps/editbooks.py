@@ -1386,7 +1386,7 @@ def delete_whole_book(book_id, book):
                 elif c.datatype == 'rating':
                     del_cc = getattr(book, cc_string)[0]
                     getattr(book, cc_string).remove(del_cc)
-                    if len(del_cc.books) == 0:
+                    if _no_other_books_linked(calibre_db.session, del_cc, book.id):
                         log.debug('remove ' + str(c.id))
                         calibre_db.session.delete(del_cc)
                         calibre_db.session.commit()
@@ -1394,7 +1394,7 @@ def delete_whole_book(book_id, book):
                     del_cc = getattr(book, cc_string)[0]
                     getattr(book, cc_string).remove(del_cc)
                     # text/enumeration values are shared between books: only drop an orphaned row
-                    if c.datatype in ('int', 'datetime', 'comments') or len(del_cc.books) == 0:
+                    if c.datatype in _PER_BOOK_CC_DATATYPES or _no_other_books_linked(calibre_db.session, del_cc, book.id):
                         log.debug('remove ' + str(c.id))
                         calibre_db.session.delete(del_cc)
                     calibre_db.session.commit()
@@ -1729,6 +1729,31 @@ def edit_cc_data_value(book_id, book, c, to_save, cc_db_value, cc_string):
     return changed, to_save
 
 
+_PER_BOOK_CC_DATATYPES = frozenset({'bool', 'int', 'integer', 'float', 'datetime', 'comments'})
+
+
+def _no_other_books_linked(db_session, element, exclude_book_id=None):
+    """Return True when no book other than ``exclude_book_id`` links to ``element``.
+
+    Runs a ``LIMIT 1`` existence query inside ``no_autoflush`` instead of
+    evaluating ``len(element.books) == 0``. Loading ``element.books`` hydrates
+    every book referencing a shared custom-column value (plus all of its eager
+    relationships), while allowing SQLAlchemy to autoflush mid-edit can flush a
+    partially cleared per-book custom-column row and trip Calibre's SQLite
+    foreign-key triggers ("Foreign key violation: book not in books").
+    """
+    if getattr(element, 'id', None) is None:
+        return True
+    with db_session.no_autoflush:
+        query = (
+            db_session.query(db.Books.id)
+            .with_parent(element, type(element).books)
+        )
+        if exclude_book_id is not None:
+            query = query.filter(db.Books.id != exclude_book_id)
+        return query.limit(1).first() is None
+
+
 def edit_cc_data_string(book, c, to_save, cc_db_value, cc_string):
     changed = False
     if c.datatype == 'rating':
@@ -1738,7 +1763,7 @@ def edit_cc_data_string(book, c, to_save, cc_db_value, cc_string):
             # remove old cc_val
             del_cc = getattr(book, cc_string)[0]
             getattr(book, cc_string).remove(del_cc)
-            if len(del_cc.books) == 0:
+            if _no_other_books_linked(calibre_db.session, del_cc, book.id):
                 calibre_db.session.delete(del_cc)
                 changed = True
         cc_class = db.cc_classes[c.id]
@@ -1791,7 +1816,7 @@ def edit_cc_data(book_id, book, to_save, cc):
                         # remove old cc_val
                         del_cc = getattr(book, cc_string)[0]
                         getattr(book, cc_string).remove(del_cc)
-                        if not del_cc.books or len(del_cc.books) == 0:
+                        if c.datatype in _PER_BOOK_CC_DATATYPES or _no_other_books_linked(calibre_db.session, del_cc, book.id):
                             calibre_db.session.delete(del_cc)
                             changed = True
             else:

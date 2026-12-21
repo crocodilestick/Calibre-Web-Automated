@@ -885,7 +885,7 @@ class CalibreDB:
 
             cls.session_factory = scoped_session(
                 sessionmaker(autocommit=False, autoflush=True, bind=cls.engine, future=True),
-                scopefunc=_session_scope_ident,
+                scopefunc=_session_scope_ident if _greenlet_getcurrent is not None else None,
             )
             for inst in cls.instances:
                 inst.init_session()

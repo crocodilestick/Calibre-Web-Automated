@@ -34,7 +34,9 @@ def _load_scope_ident(greenlet_getcurrent=None):
 
 def test_setup_db_passes_session_scope_ident_to_scoped_session():
     source = DB_PATH.read_text(encoding="utf-8")
-    assert "scopefunc=_session_scope_ident" in source
+    assert "scopefunc=_session_scope_ident if _greenlet_getcurrent is not None else None" in source
+    worker_src = (REPO_ROOT / "cps" / "services" / "worker.py").read_text(encoding="utf-8")
+    assert "session_factory.remove()" in worker_src
 
 
 def test_interleaved_greenlets_on_same_thread_get_isolated_sessions():
@@ -108,6 +110,15 @@ def test_real_greenlet_isolation_if_installed():
     assert sessions["g1"] is not sessions["g2"]
     g1.switch()  # removes g1's session
     g2.switch()  # g2's session must still be its own
+    assert len(factory.registry.registry) == 0
+    engine.dispose()
+
+
+def test_thread_local_registry_used_when_greenlet_absent():
+    from sqlalchemy.util import ThreadLocalRegistry
+    engine = create_engine("sqlite:///:memory:", poolclass=QueuePool, connect_args={"check_same_thread": False})
+    factory = scoped_session(sessionmaker(bind=engine, future=True), scopefunc=None)
+    assert isinstance(factory.registry, ThreadLocalRegistry)
     engine.dispose()
 
 

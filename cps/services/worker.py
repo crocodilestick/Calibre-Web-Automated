@@ -138,7 +138,15 @@ class WorkerThread(threading.Thread):
             # sometimes tasks (like Upload) don't actually have work to do and are created as already finished
             if item.task.stat is STAT_WAITING:
                 # CalibreTask.start() should wrap all exceptions in its own error handling
-                item.task.start(self)
+                try:
+                    item.task.start(self)
+                finally:
+                    try:
+                        from .. import db as _cps_db
+                        if _cps_db.CalibreDB.session_factory is not None:
+                            _cps_db.CalibreDB.session_factory.remove()
+                    except Exception:
+                        pass
 
             # remove self_cleanup tasks and hidden "System Tasks" from list
             if item.task.self_cleanup or item.hidden:

@@ -12,6 +12,25 @@ echo "========== STARTING CWA-INGEST SERVICE =========="
 read_ingest_folder_from_dirs_json() {
     local dirs_file="${1:-/app/calibre-web-automated/dirs.json}"
     [ -f "$dirs_file" ] || return 0
+    local py=""
+    if command -v python3 >/dev/null 2>&1; then
+        py="python3"
+    elif command -v python >/dev/null 2>&1; then
+        py="python"
+    fi
+    if [ -n "$py" ]; then
+        "$py" - "$dirs_file" <<'PY' 2>/dev/null || true
+import json, sys
+try:
+    with open(sys.argv[1], "r", encoding="utf-8") as f:
+        val = json.load(f).get("ingest_folder", "")
+    if isinstance(val, str):
+        print(val.strip())
+except Exception:
+    pass
+PY
+        return 0
+    fi
     grep -oE '"ingest_folder"[[:space:]]*:[[:space:]]*"[^"]*' "$dirs_file" | sed 's/.*"//'
 }
 

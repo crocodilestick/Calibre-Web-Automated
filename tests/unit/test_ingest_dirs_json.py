@@ -70,3 +70,27 @@ def test_parses_spaced_dirs_json(tmp_path):
 
 def test_missing_dirs_json_returns_empty_for_default_fallback(tmp_path):
     assert _run_parse(None, tmp_path) == ""
+
+
+def test_parses_unicode_escape_and_sets_watch_folder_without_env_override(tmp_path):
+    bash = _bash_exe()
+    if bash is None:
+        pytest.skip("bash not available")
+    dirs_file = tmp_path / "dirs.json"
+    dirs_file.write_text('{"ingest_folder":"/ingest/caf\\u00e9"}\n', encoding="utf-8")
+    run_posix = RUN_SCRIPT.as_posix()
+    dirs_posix = dirs_file.as_posix()
+    script = (
+        f'export CWA_INGEST_SERVICE_TEST_MODE=1\n'
+        f'unset WATCH_FOLDER\n'
+        f'export CWA_DIRS_JSON="{dirs_posix}"\n'
+        f'export CWA_INGEST_PROCESSING_DIR="{(tmp_path / "proc").as_posix()}"\n'
+        f'export CWA_INGEST_RECENT_DIR="{(tmp_path / "recent").as_posix()}"\n'
+        f'export CWA_INGEST_RETRY_QUEUE="{(tmp_path / "retry").as_posix()}"\n'
+        f'export CWA_INGEST_STATUS_FILE="{(tmp_path / "status").as_posix()}"\n'
+        f'source "{run_posix}" >/dev/null\n'
+        f'printf "%s" "$WATCH_FOLDER"\n'
+    )
+    res = subprocess.run([bash, "-c", script], capture_output=True, text=True, encoding="utf-8", timeout=30)
+    assert res.returncode == 0, res.stderr
+    assert res.stdout == "/ingest/café"

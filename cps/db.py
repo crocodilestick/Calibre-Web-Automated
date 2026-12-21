@@ -16,6 +16,25 @@ import unidecode
 from weakref import WeakSet
 from uuid import uuid4
 
+try:
+    from greenlet import getcurrent as _greenlet_getcurrent
+except ImportError:
+    _greenlet_getcurrent = None
+
+
+def _session_scope_ident():
+    """Return a scope key that isolates both OS threads and Gevent greenlets.
+
+    SQLAlchemy's default thread-local registry shares one Session across
+    interleaved greenlets on the same OS thread, so one request's teardown
+    (`session_factory.remove()`) can close another request's active session.
+    `greenlet.getcurrent()` returns a distinct object per greenlet and per OS
+    thread (each thread has its own root greenlet).
+    """
+    if _greenlet_getcurrent is not None:
+        return _greenlet_getcurrent()
+    return threading.get_ident()
+
 from sqlite3 import OperationalError as sqliteOperationalError
 import sqlite3
 from sqlalchemy import create_engine, event
@@ -864,9 +883,10 @@ class CalibreDB:
             except Exception:
                 Books._has_isbn_column = False
 
-            cls.session_factory = scoped_session(sessionmaker(autocommit=False,
-                                                              autoflush=True,
-                                                              bind=cls.engine, future=True))
+            cls.session_factory = scoped_session(
+                sessionmaker(autocommit=False, autoflush=True, bind=cls.engine, future=True),
+                scopefunc=_session_scope_ident,
+            )
             for inst in cls.instances:
                 inst.init_session()
 

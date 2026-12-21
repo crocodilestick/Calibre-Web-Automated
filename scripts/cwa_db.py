@@ -31,9 +31,8 @@ class CWA_DB:
         self.db_path = os.path.join(os.environ.get("CWA_DB_PATH", "/config"), "")
         self.con = None
         self.cur = None
-        self.con, self.cur = self.connect_to_db() # type: ignore
-
         try:
+            self.con, self.cur = self.connect_to_db() # type: ignore
             self._initialize(force_init=force_init)
         except Exception:
             self.close()
@@ -162,7 +161,7 @@ class CWA_DB:
             con = sqlite3.connect(self.db_path + self.db_file, timeout=30)
         except sqlError as e:
             print(f"[cwa-db]: The following error occurred while trying to connect to the CWA Enforcement DB: {e}")
-            sys.exit(0)
+            raise
         if con:
             cur = con.cursor()
             if self.verbose:

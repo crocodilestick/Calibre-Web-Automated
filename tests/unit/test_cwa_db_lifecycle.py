@@ -135,3 +135,16 @@ def test_render_title_template_guards_cwa_db_creation():
     assert "cwa_db = None\n    try:\n        cwa_db = CWA_DB()" in fn
     assert "if cwa_db is not None:" in fn
     assert "finally:\n            cwa_db.close()" in fn
+
+
+def test_connect_failure_raises_sqlite_error_not_system_exit(tmp_path, monkeypatch):
+    monkeypatch.setenv("CWA_DB_PATH", str(tmp_path))
+
+    def fail_connect(*_args, **_kwargs):
+        raise sqlite3.OperationalError("unable to open database file")
+
+    monkeypatch.setattr(sqlite3, "connect", fail_connect)
+
+    # Must propagate as sqlite3.OperationalError (subclass of Exception), NEVER SystemExit
+    with pytest.raises(sqlite3.OperationalError):
+        CWA_DB(force_init=True)

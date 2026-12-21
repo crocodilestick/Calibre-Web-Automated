@@ -1015,9 +1015,11 @@ class NewBookProcessor:
                 result = subprocess.run(add_command, env=self.calibre_env, check=True, capture_output=True, text=True)
             calibredb_output = (result.stdout or '') + '\n' + (result.stderr or '')
             added_ids = self._parse_added_book_ids(calibredb_output)
+            confirmed_added_ids: list[int] = []
             if added_ids:
-                self.last_added_book_ids = added_ids
-                self.last_added_book_id = added_ids[-1]
+                confirmed_added_ids = list(dict.fromkeys(int(bid) for bid in added_ids if bid is not None))
+                self.last_added_book_ids = list(confirmed_added_ids)
+                self.last_added_book_id = confirmed_added_ids[-1]
             elif self._calibredb_ignored_duplicate(calibredb_output):
                 # calibredb imported nothing: the book is already in the
                 # library. End here so no post-import step touches an
@@ -1065,17 +1067,10 @@ class NewBookProcessor:
 
             # Ensure newly imported or overwritten books have their timestamp set to the
             # current UTC time so they appear at the top of "Recently Added" views.
-            # Scope strictly to confirmed imported/merged book IDs so unrelated books
-            # edited concurrently (or historical rows when pre-import reads fail) are
+            # Scope strictly to book IDs explicitly parsed from calibredb output (never
+            # fallback IDs or global queries) so unrelated concurrently-edited books are
             # never modified.
-            target_book_ids = list(dict.fromkeys(
-                int(bid) for bid in (
-                    self.last_added_book_ids
-                    or ([self.last_added_book_id] if self.last_added_book_id is not None else [])
-                )
-                if bid is not None
-            ))
-            if target_book_ids:
+            if confirmed_added_ids:
                 try:
                     with sqlite3.connect(self.metadata_db, timeout=30) as con:
                         if not self._register_title_sort_function(con):
@@ -1085,12 +1080,12 @@ class NewBookProcessor:
                             # UTC, like calibre's own timestamps: naive local time labelled
                             # +00:00 put new books hours off in non-UTC containers (#1563)
                             now = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M:%S+00:00")
-                            placeholders = ", ".join("?" for _ in target_book_ids)
+                            placeholders = ", ".join("?" for _ in confirmed_added_ids)
                             cur.execute(
                                 f"UPDATE books SET timestamp = ? WHERE id IN ({placeholders})",
-                                [now, *target_book_ids],
+                                [now, *confirmed_added_ids],
                             )
-                            print(f"[ingest-processor] INFO: Set timestamp to {now} for imported book id(s)={target_book_ids}.", flush=True)
+                            print(f"[ingest-processor] INFO: Set timestamp to {now} for imported book id(s)={confirmed_added_ids}.", flush=True)
                 except Exception as e:
                     print(f"[ingest-processor] WARN: Failed to set timestamp for new book: {e}", flush=True)
 

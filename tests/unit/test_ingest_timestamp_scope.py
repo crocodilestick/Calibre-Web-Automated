@@ -118,6 +118,23 @@ def test_merged_overwrite_updates_only_merged_book_id(monkeypatch, tmp_path):
     assert rows[11].endswith("+00:00")
 
 
+def test_unparseable_calibredb_output_modifies_zero_timestamps(monkeypatch, tmp_path):
+    processor, ingest_file, metadata_db = _make_processor(
+        monkeypatch, tmp_path, "Localized or unexpected calibredb output\n", automerge="overwrite"
+    )
+    processor.add_book_to_library(str(ingest_file), text=True, format="epub")
+
+    # Fallback still resolves last_added_book_id for existing #1693 contract...
+    assert processor.last_added_book_id == 12
+    # ...but unconfirmed fallback IDs must NEVER have their timestamps overwritten.
+    with sqlite3.connect(metadata_db) as con:
+        rows = dict(con.execute("SELECT id, timestamp FROM books").fetchall())
+
+    assert rows[10] == "2020-01-01 00:00:00+00:00"
+    assert rows[11] == "2019-05-05 00:00:00+00:00"
+    assert rows[12] == "2018-04-04 00:00:00+00:00"
+
+
 def test_no_unscoped_global_timestamp_update_remains():
     src = (Path(__file__).resolve().parents[2] / "scripts" / "ingest_processor.py").read_text(encoding="utf-8")
     assert "UPDATE books SET timestamp = last_modified WHERE timestamp < last_modified" not in src

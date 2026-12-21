@@ -5,9 +5,10 @@
 
 """Unit tests verifying Book.get_new_metadata_path uses calibredb show_metadata --as-opf."""
 
+import atexit
 import importlib
 import os
-import subprocess
+import shutil
 import sys
 import tempfile
 from pathlib import Path
@@ -33,10 +34,20 @@ SAMPLE_OPF = """<?xml version='1.0' encoding='utf-8'?>
 def _import_cover_enforcer():
     if "cover_enforcer" in sys.modules:
         return sys.modules["cover_enforcer"]
-    lock_file = os.path.join(tempfile.gettempdir(), "cover_enforcer.lock")
-    if os.path.exists(lock_file):
-        os.remove(lock_file)
-    return importlib.import_module("cover_enforcer")
+    isolated_tmp = tempfile.mkdtemp(prefix="cwa-ce-test-")
+    orig_gettempdir = tempfile.gettempdir
+    tempfile.gettempdir = lambda: isolated_tmp
+    try:
+        mod = importlib.import_module("cover_enforcer")
+    finally:
+        tempfile.gettempdir = orig_gettempdir
+
+    def _cleanup_isolated_lock():
+        shutil.rmtree(isolated_tmp, ignore_errors=True)
+
+    atexit.unregister(mod.removeLock)
+    atexit.register(_cleanup_isolated_lock)
+    return mod
 
 
 def _make_book(ce, library="/calibre-books", book_id="42", extra_env=None):
@@ -101,7 +112,17 @@ def test_show_metadata_retries_on_database_locked(tmp_path, monkeypatch):
     assert Path(opf_path).is_file()
 
 
-def test_show_metadata_raises_when_output_is_not_opf(tmp_path, monkeypatch):
+@pytest.mark.parametrize(
+    "bad_stdout",
+    [
+        "",
+        "Warning: something happened\n" + SAMPLE_OPF,
+        "<package xmlns='http://www.idpf.org/2007/opf'><metadata><dc:title>Truncated",
+        "<package xmlns='http://www.idpf.org/2007/opf'><guide/></package>",
+        "<html/>",
+    ],
+)
+def test_show_metadata_rejects_malformed_or_noisy_opf(tmp_path, monkeypatch, bad_stdout):
     ce = _import_cover_enforcer()
     temp_dir = tmp_path / "metadata_temp"
     monkeypatch.setattr(ce, "metadata_temp_dir", str(temp_dir))
@@ -110,9 +131,10 @@ def test_show_metadata_raises_when_output_is_not_opf(tmp_path, monkeypatch):
     monkeypatch.setattr(
         ce.subprocess,
         "run",
-        lambda cmd, **kwargs: SimpleNamespace(returncode=0, stdout="", stderr="", args=cmd),
+        lambda cmd, **kwargs: SimpleNamespace(returncode=0, stdout=bad_stdout, stderr="", args=cmd),
     )
 
     book = _make_book(ce)
     with pytest.raises(FileNotFoundError):
         book.get_new_metadata_path()
+    assert not (temp_dir / "metadata-42.opf").exists()

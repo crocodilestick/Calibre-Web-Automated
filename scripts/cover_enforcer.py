@@ -177,11 +177,22 @@ class Book:
 
                 if result.returncode == 0:
                     opf_content = (result.stdout or "").strip()
-                    if opf_content and "<package" in opf_content:
+                    if self._is_valid_opf_xml(opf_content):
                         os.makedirs(metadata_temp_dir, exist_ok=True)
                         opf_path = os.path.join(metadata_temp_dir, f"metadata-{self.book_id}.opf")
-                        with open(opf_path, "w", encoding="utf-8") as f:
-                            f.write(result.stdout)
+                        tmp_fd, tmp_path = tempfile.mkstemp(prefix=f"metadata-{self.book_id}-", suffix=".opf.tmp", dir=metadata_temp_dir)
+                        try:
+                            with os.fdopen(tmp_fd, "w", encoding="utf-8") as f:
+                                f.write(opf_content)
+                                if not opf_content.endswith("\n"):
+                                    f.write("\n")
+                            os.replace(tmp_path, opf_path)
+                        except Exception:
+                            try:
+                                os.unlink(tmp_path)
+                            except OSError:
+                                pass
+                            raise
                         return opf_path
                     else:
                         raise FileNotFoundError("No valid OPF metadata returned by calibredb show_metadata")
@@ -198,6 +209,21 @@ class Book:
 
         # If all retries failed
         raise RuntimeError(f"Failed to export metadata for book {self.book_id} after {max_retries} attempts")
+
+    @staticmethod
+    def _is_valid_opf_xml(content: str) -> bool:
+        """Return True only if content parses cleanly as a complete OPF <package> with <metadata>."""
+        if not content:
+            return False
+        import xml.etree.ElementTree as ET
+        try:
+            root = ET.fromstring(content)
+        except ET.ParseError:
+            return False
+        root_local = root.tag.rsplit("}", 1)[-1].lower()
+        if root_local != "package":
+            return False
+        return any(child.tag.rsplit("}", 1)[-1].lower() == "metadata" for child in root)
 
 
     def export_as_dict(self) -> dict[str,str | None]:

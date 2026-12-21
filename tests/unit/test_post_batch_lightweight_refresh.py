@@ -15,8 +15,8 @@ from pathlib import Path
 from types import SimpleNamespace
 
 import pytest
-from sqlalchemy import create_engine, text
-from sqlalchemy.orm import scoped_session, sessionmaker
+from sqlalchemy import Column, Integer, String, create_engine, text
+from sqlalchemy.orm import declarative_base, scoped_session, sessionmaker
 
 pytestmark = pytest.mark.unit
 
@@ -89,8 +89,6 @@ def test_routine_book_insert_uses_lightweight_refresh_without_reconnect(tmp_path
         inst.reconnect_db = lambda cfg, app: reconnect_called.append((cfg, app))
 
         # Seed a row and prime an open scoped session's identity map BEFORE external edit
-        from sqlalchemy import Column, Integer, String
-        from sqlalchemy.orm import declarative_base
         Base = declarative_base()
 
         class Book(Base):

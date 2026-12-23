@@ -12,16 +12,25 @@ function qFinished(callback){
     )
 }
 
+// null until the book's locations are generated: there is no percentage yet.
 function calculateProgress(){
     if (!reader || !reader.rendition || !reader.rendition.location || !reader.rendition.location.end) {
-        return 0;
+        return null;
     }
     let data=reader.rendition.location.end;
     if (!data || !data.cfi || !epub || !epub.locations) {
-        return 0;
+        return null;
     }
-    return Math.round(epub.locations.percentageFromCfi(data.cfi)*100);
+    let fraction=epub.locations.percentageFromCfi(data.cfi);
+    if (fraction === null || fraction === undefined || isNaN(fraction)) {
+        return null;
+    }
+    return Math.round(fraction*100);
 }
+
+// Set once the saved or synced position has been restored. Before that, the
+// first page's pushState would store a position that was never read.
+let progressRestored=false;
 
 // register new event emitter locationchange that fires on urlchange
 // source: https://stackoverflow.com/a/52809105/21941129
@@ -47,11 +56,14 @@ function calculateProgress(){
 
 window.addEventListener('locationchange',()=>{
     let newPos=calculateProgress();
+    if (newPos === null) {
+        return;
+    }
     if (progressDiv) {
         progressDiv.textContent=newPos+"%";
     }
     // Save progress to localStorage per book
-    if (window.calibre && window.calibre.bookUrl) {
+    if (progressRestored && window.calibre && window.calibre.bookUrl) {
         // Use bookUrl as a unique key, or use bookid if available
         let bookKey = window.calibre.bookUrl;
         localStorage.setItem("calibre.reader.progress." + bookKey, newPos);
@@ -72,7 +84,9 @@ qFinished(()=>{
             let bookKey = window.calibre.bookUrl;
             let savedProgress = localStorage.getItem("calibre.reader.progress." + bookKey);
             let hasBookmark = window.calibre.bookmark && window.calibre.bookmark.length > 0;
-            if (savedProgress) {
+            // "0" may be left from a first open before this fix; it holds no
+            // position, so the synced one can still apply.
+            if (savedProgress && parseInt(savedProgress, 10) > 0) {
                 // Try to jump to the saved progress (percentage)
                 let percentage = parseInt(savedProgress, 10) / 100;
                 let cfi = epub.locations.cfiFromPercentage(percentage);
@@ -90,6 +104,7 @@ qFinished(()=>{
                 }
             }
         }
+        progressRestored=true;
         window.dispatchEvent(new Event('locationchange'))
     });
 })

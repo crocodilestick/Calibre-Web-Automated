@@ -1,0 +1,16 @@
+{
+  "$schema": "https://raw.githubusercontent.com/LuaLS/vscode-lua/master/setting/schema.json",
+  "runtime.version": "LuaJIT",
+  // Assumes that koreader is checked out, including submodules, at the same
+  // location as calibre-web-automated
+  "workspace.library": [
+    "${workspaceFolder}/../../../koreader/frontend",
+    "${workspaceFolder}/../../../koreader/base"
+  ],
+  "workspace.checkThirdParty": "Disable",
+  "diagnostics.libraryFiles": "Disable",
+  "diagnostics.globals": [
+    "G_reader_settings",
+    "G_defaults"
+  ]
+}

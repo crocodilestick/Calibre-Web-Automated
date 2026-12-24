@@ -144,7 +144,7 @@ def _routes(relpath):
 
 
 @pytest.mark.unit
-@pytest.mark.parametrize("relpath", ["cps/cwa_functions.py", "cps/duplicates.py"])
+@pytest.mark.parametrize("relpath", ["cps/cwa_functions.py", "cps/duplicates.py", "cps/cwa_plugins.py"])
 def test_every_route_has_an_auth_decorator(relpath):
     missing = [name for name, decos in _routes(relpath)
                if not decos & AUTH_DECORATORS and (relpath, name) not in PUBLIC_ROUTES]

@@ -1,0 +1,80 @@
+{% extends "layout.html" %}
+
+{% block body %}
+<div class="discover">
+  <h2>{{title}}</h2>
+    <div>
+      <p style="font-size: 11px; max-width: max(50vw, 600px);">
+        {{_('CWA ships no Calibre plugins. You can add your own, such as ACSM or DRM-removal plugins you are entitled to use, and CWA will use them when it imports and converts books. CWA does not show or change plugin settings: configure them (for example keys) in desktop Calibre and copy its config into the folder below.')}}
+      </p>
+      <div class="row">
+        <div class="col-xs-6 col-sm-3">{{_('Calibre config folder')}}</div>
+        <div class="col-xs-6 col-sm-9"><code>{{ config_dir }}</code></div>
+      </div>
+      <div class="row">
+        <div class="col-xs-6 col-sm-3">{{_('Plugin management')}}</div>
+        <div class="col-xs-6 col-sm-9">{% if management_enabled %}{{_('Enabled')}}{% else %}{{_('Disabled')}}{% endif %}</div>
+      </div>
+      {% if not management_enabled %}
+      <p style="font-size: 11px; color: #f0ad4e; margin-top: 10px;">
+        {{_('Installing a plugin runs its code inside CWA, so changes are off by default. To turn them on, set CWA_CALIBRE_PLUGINS=true in the container environment and restart the container.')}}
+      </p>
+      {% endif %}
+      <br>
+      <table class="table table-striped">
+        <tr>
+          <th>{{_('Name')}}</th>
+          <th>{{_('Version')}}</th>
+          <th>{{_('Type')}}</th>
+          <th>{{_('File Types')}}</th>
+          <th>{{_('State')}}</th>
+          <th>{{_('Description')}}</th>
+          {% if management_enabled %}<th></th>{% endif %}
+        </tr>
+        {% for plugin in plugins %}
+        <tr>
+          <td>{{ plugin.name }}</td>
+          <td>{{ plugin.version }}</td>
+          <td>{{ plugin.type }}</td>
+          <td>{{ plugin.file_types|join(', ') }}</td>
+          <td>
+            {% if plugin.load_error %}{{_('Not loaded')}}{% elif plugin.enabled %}{{_('Enabled')}}{% else %}{{_('Disabled')}}{% endif %}
+          </td>
+          <td>{{ plugin.description }}</td>
+          {% if management_enabled %}
+          <td style="white-space: nowrap;">
+            <form method="POST" style="display: inline;" action="{% if plugin.enabled %}{{ url_for('cwa_calibre_plugins.disable_plugin') }}{% else %}{{ url_for('cwa_calibre_plugins.enable_plugin') }}{% endif %}">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+              <input type="hidden" name="name" value="{{ plugin.name }}">
+              <button type="submit" class="btn btn-default">{% if plugin.enabled %}{{_('Disable')}}{% else %}{{_('Enable')}}{% endif %}</button>
+            </form>
+            <form method="POST" style="display: inline;" action="{{ url_for('cwa_calibre_plugins.remove_plugin') }}">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+              <input type="hidden" name="name" value="{{ plugin.name }}">
+              <button type="submit" class="btn btn-danger" data-confirm="{{ _('Remove this plugin? This cannot be undone.') }}" onclick="return confirm(this.dataset.confirm);">{{_('Remove')}}</button>
+            </form>
+          </td>
+          {% endif %}
+        </tr>
+        {% else %}
+        <tr>
+          <td colspan="{% if management_enabled %}7{% else %}6{% endif %}">{{_('No user plugins are installed.')}}</td>
+        </tr>
+        {% endfor %}
+      </table>
+      {% if management_enabled %}
+      <h3>{{_('Install a Plugin')}}</h3>
+      <form method="POST" enctype="multipart/form-data" action="{{ url_for('cwa_calibre_plugins.upload_plugin') }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <div class="form-group">
+          <label for="plugin_file">{{_('Plugin .zip file')}}</label>
+          <input type="file" id="plugin_file" name="plugin_file" accept=".zip" required>
+        </div>
+        <button type="submit" class="btn btn-default">{{_('Install')}}</button>
+      </form>
+      {% endif %}
+      <br>
+      <a class="btn btn-default" href="{{ url_for('admin.admin') }}">{{_('Back')}}</a>
+    </div>
+</div>
+{% endblock %}

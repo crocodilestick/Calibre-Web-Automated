@@ -390,3 +390,128 @@ def test_refused_import_does_not_retain_original_onto_a_guessed_book(ingest_proc
     monkeypatch.setattr(ingest_processor, "NewBookProcessor", Stub)
     assert ingest_processor.main(str(source)) == 0
     assert events == ["add", "delete"]
+
+
+# --- management API and opt-in startup registration --------------------------
+
+class _FakeCalibre:
+    """Stands in for calibre-customize / calibre-debug against a temp config dir."""
+
+    def __init__(self, cfg):
+        self.cfg, self.calls = Path(cfg), []
+
+    def _data(self):
+        p = self.cfg / "customize.py.json"
+        return json.loads(p.read_text()) if p.exists() else {"plugins": {}, "disabled_plugins": {"__value__": []}}
+
+    def _save(self, d):
+        (self.cfg / "customize.py.json").write_text(json.dumps(d))
+
+    def __call__(self, args, env=None, **kw):
+        self.calls.append((args, env))
+        assert env["CALIBRE_CONFIG_DIRECTORY"] == str(self.cfg)
+        d = self._data()
+        if args[:2] == ["calibre-customize", "-a"]:
+            with zipfile.ZipFile(args[2]) as z:
+                src = z.read("__init__.py").decode()
+            name = src.split("name = ", 1)[1].split("\n", 1)[0].strip("'\"")
+            (self.cfg / "plugins" / f"{name}.zip").write_bytes(Path(args[2]).read_bytes())
+            d["plugins"][name] = str(self.cfg / "plugins" / f"{name}.zip")
+            self._save(d)
+            return subprocess.CompletedProcess(args, 0, f"Plugin added: {name} (1, 0, 0)\n", "")
+        if args[:2] == ["calibre-customize", "-r"]:
+            d["plugins"].pop(args[2]); self._save(d)
+        elif args[1] in ("--enable-plugin", "--disable-plugin"):
+            dis = set(d["disabled_plugins"]["__value__"])
+            (dis.discard if args[1] == "--enable-plugin" else dis.add)(args[2])
+            d["disabled_plugins"]["__value__"] = sorted(dis); self._save(d)
+        elif args[0] == "calibre-debug":
+            dis = set(d["disabled_plugins"]["__value__"])
+            out = [dict(name=n, version="1.0.0", type="File type", description="", enabled=n not in dis,
+                        file_types=[]) for n in sorted(d["plugins"])]
+            return subprocess.CompletedProcess(args, 0, "noise\nCWA_PLUGINS_JSON" + json.dumps(out) + "\n", "")
+        return subprocess.CompletedProcess(args, 0, "", "")
+
+
+@pytest.fixture
+def fake_calibre(tmp_path, monkeypatch):
+    cfg = tmp_path / "calibre"
+    (cfg / "plugins").mkdir(parents=True)
+    fake = _FakeCalibre(cfg)
+    monkeypatch.setattr(calibre_plugins.subprocess, "run", fake)
+    monkeypatch.setenv("CALIBRE_CONFIG_DIRECTORY", str(cfg))
+    return fake
+
+
+def test_sync_is_off_without_opt_in(fake_calibre, monkeypatch):
+    monkeypatch.delenv("CWA_CALIBRE_PLUGINS", raising=False)
+    kit.build_probe_plugin(fake_calibre.cfg / "plugins")
+    assert calibre_plugins.sync_dropped_plugins() == []
+    assert fake_calibre.calls == []
+
+
+def test_sync_registers_dropped_zip_once_and_survives_restart(fake_calibre, monkeypatch):
+    monkeypatch.setenv("CWA_CALIBRE_PLUGINS", "true")
+    plugins = fake_calibre.cfg / "plugins"
+    kit.build_plugin_zip(plugins / "probe_v1_download.zip", kit._PROBE_SOURCE)
+    lines = calibre_plugins.sync_dropped_plugins()
+    assert lines == ["[calibre-plugins] Registered CWA Test Probe from probe_v1_download.zip"]
+    # Calibre keeps plugins/<name>.zip; the identical renamed original is gone.
+    assert sorted(os.listdir(plugins)) == ["CWA Test Probe.zip"]
+    assert calibre_plugins.registered_plugin_names() == ["CWA Test Probe"]
+    # Next start ("restart"): nothing new to register.
+    assert calibre_plugins.sync_dropped_plugins() == []
+
+
+def test_sync_keeps_a_bad_zip_and_reports_it(fake_calibre, monkeypatch):
+    monkeypatch.setenv("CWA_CALIBRE_PLUGINS", "1")
+    bad = fake_calibre.cfg / "plugins" / "broken.zip"
+    bad.write_bytes(b"not a zip")
+    (line,) = calibre_plugins.sync_dropped_plugins()
+    assert "Could not register broken.zip" in line and bad.exists()
+
+
+def test_list_enable_disable_remove(fake_calibre, tmp_path):
+    name = calibre_plugins.install_plugin_zip(str(kit.build_probe_plugin(tmp_path)))
+    assert name == "CWA Test Probe"
+    assert [p["enabled"] for p in calibre_plugins.list_user_plugins()] == [True]
+    calibre_plugins.set_plugin_enabled(name, False)
+    assert [p["enabled"] for p in calibre_plugins.list_user_plugins()] == [False]
+    calibre_plugins.set_plugin_enabled(name, True)
+    calibre_plugins.remove_plugin(name)
+    assert calibre_plugins.list_user_plugins() == []
+
+
+def test_actions_only_accept_registered_names(fake_calibre):
+    for action in (lambda: calibre_plugins.set_plugin_enabled("--help", True),
+                   lambda: calibre_plugins.remove_plugin("../../etc")):
+        with pytest.raises(calibre_plugins.PluginError):
+            action()
+    assert fake_calibre.calls == []
+
+
+def test_list_falls_back_when_calibre_cannot_load(fake_calibre, monkeypatch):
+    fake_calibre._save({"plugins": {"Broken": "/x"}, "disabled_plugins": {"__value__": []}})
+    monkeypatch.setattr(calibre_plugins.subprocess, "run",
+                        lambda args, **kw: subprocess.CompletedProcess(args, 1, "", "Traceback"))
+    (p,) = calibre_plugins.list_user_plugins()
+    assert p["name"] == "Broken" and p["load_error"]
+
+
+@pytest.mark.parametrize("entries,message", [
+    ({"readme.txt": "x"}, "no __init__.py"),
+    ({"__init__.py": "x", "../evil.py": "x"}, "unsafe paths"),
+])
+def test_zip_validation(tmp_path, entries, message):
+    path = tmp_path / "p.zip"
+    with zipfile.ZipFile(path, "w") as z:
+        for n, d in entries.items():
+            z.writestr(n, d)
+    with pytest.raises(calibre_plugins.PluginError, match=message):
+        calibre_plugins.validate_plugin_zip(str(path))
+
+
+def test_oversized_zip_is_refused(tmp_path, monkeypatch):
+    monkeypatch.setattr(calibre_plugins, "MAX_PLUGIN_ZIP_BYTES", 10)
+    with pytest.raises(calibre_plugins.PluginError, match="too large"):
+        calibre_plugins.validate_plugin_zip(str(kit.build_probe_plugin(tmp_path)))

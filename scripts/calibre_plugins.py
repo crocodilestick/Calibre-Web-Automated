@@ -33,7 +33,10 @@ _HARMLESS_ALGORITHMS = (
 
 
 def calibre_config_dir() -> str:
-    """The Calibre config dir ingest uses (it runs Calibre with HOME=/config)."""
+    """The Calibre config dir ingest uses (it runs Calibre with HOME=/config).
+
+    Assumes XDG_CONFIG_HOME is unset, as in the CWA image.
+    """
     return os.environ.get("CALIBRE_CONFIG_DIRECTORY") or "/config/.config/calibre"
 
 
@@ -104,12 +107,15 @@ def plugin_registration_report(config_dir: str | None = None) -> list[str]:
     except FileNotFoundError:
         data = None
     except (OSError, ValueError):
+        data = []  # not a dict: reported below
+    if data is not None and not isinstance(data, dict):
         return ["[calibre-plugins] WARN: customize.py.json could not be read; Calibre will load no user plugins."]
     if not zips and not data:
         return []
     data = data or {}
     registered = sorted((data.get("plugins") or {}).keys())
     disabled = set((data.get("disabled_plugins") or {}).get("__value__") or [])
+    disabled -= set((data.get("enabled_plugins") or {}).get("__value__") or [])  # Calibre: enabled wins
     lines = [f"[calibre-plugins] Calibre config dir: {config_dir}"]
     for name in registered:
         on_disk = name in zips
@@ -135,7 +141,8 @@ names = set(config['plugins'])
 out = []
 for p in initialized_plugins():
     if p.name in names:
-        out.append(dict(name=p.name, version='.'.join(map(str, p.version)), type=p.type,
+        v = p.version
+        out.append(dict(name=p.name, version='.'.join(map(str, v)) if isinstance(v, (tuple, list)) else str(v), type=p.type,
                         description=p.description or '', enabled=not is_disabled(p),
                         file_types=sorted(getattr(p, 'file_types', None) or [])))
 print('CWA_PLUGINS_JSON' + json.dumps(out))
@@ -167,9 +174,10 @@ def _read_customize(config_dir: str | None = None) -> dict:
     path = os.path.join(config_dir or calibre_config_dir(), "customize.py.json")
     try:
         with open(path, encoding="utf-8") as f:
-            return json.load(f) or {}
+            data = json.load(f)
     except (OSError, ValueError):
         return {}
+    return data if isinstance(data, dict) else {}
 
 
 def registered_plugin_names(config_dir: str | None = None) -> list[str]:
@@ -216,7 +224,8 @@ def set_plugin_enabled(name: str, enabled: bool, config_dir: str | None = None) 
 
 def remove_plugin(name: str, config_dir: str | None = None) -> None:
     _require_registered(name, config_dir)
-    if _run(["calibre-customize", f"--remove-plugin={name}"], config_dir).returncode != 0:
+    result = _run(["calibre-customize", f"--remove-plugin={name}"], config_dir)
+    if result.returncode != 0 or name in registered_plugin_names(config_dir):
         raise PluginError("Calibre could not remove the plugin.")
 
 
@@ -247,11 +256,16 @@ def install_plugin_zip(path: str, config_dir: str | None = None) -> str:
     Calibre copies it to plugins/<name>.zip, so the source may be anywhere.
     """
     validate_plugin_zip(path)
+    before = set(registered_plugin_names(config_dir))
     result = _run(["calibre-customize", "-a", path], config_dir)
-    match = _ADDED_RE.search(result.stdout or "")
-    if result.returncode != 0 or not match:
-        raise PluginError("Calibre could not install the plugin; check that it suits this Calibre version.")
-    return match.group(1)
+    if result.returncode == 0:
+        new = set(registered_plugin_names(config_dir)) - before
+        if len(new) == 1:
+            return new.pop()
+        match = _ADDED_RE.search(result.stdout or "")  # reinstall / upgrade of a known plugin
+        if match:
+            return match.group(1)
+    raise PluginError("Calibre could not install the plugin; check that it suits this Calibre version.")
 
 
 def _sha256(path: str) -> str:

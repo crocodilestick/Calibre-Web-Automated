@@ -630,3 +630,41 @@ def test_kindle_fixer_skips_encrypted_epub(ingest_processor, tmp_path, monkeypat
     kit.write_epub(nbp.filepath, "Clean")
     nbp.add_book_to_library(nbp.filepath)
     assert fixed == [nbp.filepath]
+
+
+def test_install_name_comes_from_registry_even_for_string_versions(fake_calibre, monkeypatch, tmp_path):
+    real = fake_calibre
+
+    def run(args, **kw):
+        result = real(args, **kw)
+        if args[:2] == ["calibre-customize", "-a"]:
+            result.stdout = "Plugin added: CWA Test Probe 0.0.16\n"  # string version, no tuple
+        return result
+
+    monkeypatch.setattr(calibre_plugins.subprocess, "run", run)
+    assert calibre_plugins.install_plugin_zip(str(kit.build_probe_plugin(tmp_path))) == "CWA Test Probe"
+
+
+def test_remove_that_changed_nothing_is_an_error(fake_calibre, monkeypatch):
+    fake_calibre._save({"plugins": {"Stuck": "/x"}, "disabled_plugins": {"__value__": []}})
+    monkeypatch.setattr(calibre_plugins.subprocess, "run", lambda args, **kw: subprocess.CompletedProcess(
+        args, 0, "No custom plugin named Stuck\n", ""))
+    with pytest.raises(calibre_plugins.PluginError):
+        calibre_plugins.remove_plugin("Stuck")
+
+
+@pytest.mark.parametrize("content", ["[]", "42", '"text"'])
+def test_non_object_customize_json_is_handled(tmp_path, content, fake_calibre):
+    (fake_calibre.cfg / "customize.py.json").write_text(content)
+    assert calibre_plugins.registered_plugin_names() == []
+    assert calibre_plugins.list_user_plugins() == []
+    (line,) = calibre_plugins.plugin_registration_report()
+    assert "could not be read" in line
+
+
+def test_report_honours_enabled_plugins_over_disabled(tmp_path):
+    cfg = _calibre_dir(tmp_path, registered=("DeDRM",), disabled=("DeDRM",), zips=("DeDRM",))
+    data = json.loads((cfg / "customize.py.json").read_text())
+    data["enabled_plugins"] = {"__class__": "set", "__value__": ["DeDRM"]}
+    (cfg / "customize.py.json").write_text(json.dumps(data))
+    assert "DeDRM: enabled" in "\n".join(calibre_plugins.plugin_registration_report(str(cfg)))

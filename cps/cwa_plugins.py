@@ -66,6 +66,10 @@ def show_plugins():
 def upload_plugin():
     if _management_disabled():
         return _back()
+    # Refuse oversized uploads before Flask spools them to disk.
+    if (request.content_length or 0) > calibre_plugins.MAX_PLUGIN_ZIP_BYTES + 1024 * 1024:
+        flash(_("Plugin file is too large."), category="error")
+        return _back()
     upload = request.files.get("plugin_file")
     filename = secure_filename(upload.filename) if upload else ""
     if not filename.lower().endswith(".zip"):

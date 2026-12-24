@@ -192,3 +192,11 @@ class TestUpload:
         client.post("/cwa-calibre-plugins/upload",
                     data={"plugin_file": (io.BytesIO(b"x"), "p.zip")}, content_type="multipart/form-data")
         assert flashes(client) == [("error", "Plugin file is not a zip.")]
+
+    def test_oversized_upload_is_refused_before_saving(self, client, calls, monkeypatch):
+        monkeypatch.setattr(page.calibre_plugins, "MAX_PLUGIN_ZIP_BYTES", 10)
+        client.post("/cwa-calibre-plugins/upload",
+                    data={"plugin_file": (io.BytesIO(b"x" * (2 * 1024 * 1024)), "big.zip")},
+                    content_type="multipart/form-data")
+        assert calls == []
+        assert flashes(client) == [("error", "Plugin file is too large.")]

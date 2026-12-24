@@ -851,6 +851,17 @@ class NewBookProcessor:
             print(f"[ingest-processor]: File in epub format, converting directly to kepub...", flush=True)
             converted_filepath = self.filepath
             convert_successful = True
+            scheme = calibre_plugins.epub_drm_scheme(self.filepath)
+            if scheme:
+                # kepubify skips Calibre, so plugins such as DeDRM would never see this file.
+                print(f"[ingest-processor]: {self.filename} is encrypted ({scheme}); running Calibre's import plugins on it before kepubify...", flush=True)
+                plugin_output = f"{self.tmp_conversion_dir}{Path(self.filepath).stem}.epub"
+                if (calibre_plugins.run_import_plugins(self.filepath, plugin_output, env=self.calibre_env)
+                        and not calibre_plugins.epub_drm_scheme(plugin_output)):
+                    print(f"[ingest-processor]: A Calibre plugin removed the DRM from {self.filename}.", flush=True)
+                    converted_filepath = plugin_output
+                else:
+                    print(f"[ingest-processor]: No Calibre plugin removed the DRM from {self.filename}.", flush=True)
         else:
             print("\n[ingest-processor]: *** NOTICE TO USER: Kepubify is limited in that it can only convert from epubs. To get around this, CWA will automatically convert other"
             "supported formats to epub using the Calibre's conversion tools & then use Kepubify to produce your desired kepubs. Obviously multi-step conversions aren't ideal"

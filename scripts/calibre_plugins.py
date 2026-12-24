@@ -167,6 +167,43 @@ print('CWA_PLUGINS_JSON' + json.dumps(out))
 """
 
 
+_IMPORT_SCRIPT = """
+import os, shutil
+from calibre.customize.ui import run_plugins_on_import
+src, dst = os.environ['CWA_IMPORT_SRC'], os.environ['CWA_IMPORT_DST']
+out = run_plugins_on_import(src)
+if out and os.path.abspath(out) != os.path.abspath(src):
+    shutil.copyfile(out, dst)
+    print('CWA_IMPORT_CHANGED')
+else:
+    print('CWA_IMPORT_UNCHANGED')
+"""
+
+
+def run_import_plugins(src: str, dst: str, env: dict | None = None, timeout: int = 300) -> bool:
+    """Run Calibre's on-import file type plugins (DeDRM and the like) on src.
+
+    calibredb add does this on import, but EPUBs bound for kepubify never pass through
+    Calibre. Returns True if a plugin produced a new file, which is written to dst.
+    Calibre's output goes to stderr so the plugins' own messages reach the log.
+    """
+    env = dict(env if env is not None else calibre_env())
+    env.update(CWA_IMPORT_SRC=src, CWA_IMPORT_DST=dst)
+    try:
+        result = subprocess.run(["calibre-debug", "-c", _IMPORT_SCRIPT], env=env, capture_output=True,
+                                text=True, errors="replace", timeout=timeout)
+    except (OSError, subprocess.TimeoutExpired) as e:
+        print(f"Calibre's import plugins could not run: {type(e).__name__}", file=sys.stderr)
+        return False
+    lines = (result.stdout or "").splitlines()
+    for line in lines:
+        if not line.startswith("CWA_IMPORT_"):
+            print(line, file=sys.stderr)
+    if result.stderr:
+        sys.stderr.write(result.stderr)
+    return result.returncode == 0 and "CWA_IMPORT_CHANGED" in lines and os.path.isfile(dst)
+
+
 class PluginError(Exception):
     """A plugin action failed; the message is safe to show an admin."""
 

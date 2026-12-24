@@ -804,3 +804,75 @@ def test_report_honours_enabled_plugins_over_disabled(tmp_path):
     data["enabled_plugins"] = {"__class__": "set", "__value__": ["DeDRM"]}
     (cfg / "customize.py.json").write_text(json.dumps(data))
     assert "DeDRM: enabled" in "\n".join(calibre_plugins.plugin_registration_report(str(cfg)))
+
+
+# --- kepub target: encrypted EPUBs go through Calibre's import plugins first ----
+
+def _kepub_processor(ingest_processor, tmp_path, locked):
+    nbp = _bare_processor(ingest_processor, tmp_path, "Book.epub")
+    nbp.target_format = "kepub"
+    Path(nbp.filepath).parent.mkdir(parents=True)
+    Path(nbp.tmp_conversion_dir).mkdir()
+    kit.write_epub(nbp.filepath, "Book", locked=locked)
+    nbp.db = type("DB", (), {"conversion_add_entry": lambda self, *a: None})()
+    return nbp
+
+
+def _fake_calibre_and_kepubify(monkeypatch, ingest_processor, plugin_decrypts):
+    calls = []
+
+    def fake_run(cmd, **kwargs):
+        calls.append(cmd)
+        if cmd[0] == "calibre-debug":
+            env = kwargs["env"]
+            if plugin_decrypts:
+                kit.write_epub(env["CWA_IMPORT_DST"], "Book")
+                return subprocess.CompletedProcess(cmd, 0, stdout="DeDRM: Decrypted\nCWA_IMPORT_CHANGED\n", stderr="")
+            return subprocess.CompletedProcess(cmd, 0, stdout="DeDRM: failed\nCWA_IMPORT_UNCHANGED\n", stderr="")
+        assert cmd[0] == "kepubify"
+        return subprocess.CompletedProcess(cmd, 0, stderr="")
+
+    monkeypatch.setattr(ingest_processor.subprocess, "run", fake_run)
+    return calls
+
+
+def test_encrypted_epub_for_kepub_is_decrypted_by_a_plugin_before_kepubify(ingest_processor, tmp_path, monkeypatch, capsys):
+    nbp = _kepub_processor(ingest_processor, tmp_path, locked=True)
+    calls = _fake_calibre_and_kepubify(monkeypatch, ingest_processor, plugin_decrypts=True)
+
+    ok, out = nbp.convert_to_kepub()
+    captured = capsys.readouterr()
+
+    assert ok and out.endswith("Book.kepub")
+    assert [c[0] for c in calls] == ["calibre-debug", "kepubify"]
+    assert str(calls[1][-1]) == nbp.tmp_conversion_dir + "Book.epub"  # the decrypted copy
+    assert "A Calibre plugin removed the DRM" in captured.out
+    assert "DeDRM: Decrypted" in captured.err  # the plugin's own message reaches the log
+    assert calibre_plugins.epub_drm_scheme(nbp.filepath) == "Adobe ADEPT"  # original untouched
+
+
+def test_encrypted_epub_left_locked_by_plugins_still_goes_to_kepubify(ingest_processor, tmp_path, monkeypatch, capsys):
+    nbp = _kepub_processor(ingest_processor, tmp_path, locked=True)
+    calls = _fake_calibre_and_kepubify(monkeypatch, ingest_processor, plugin_decrypts=False)
+
+    ok, _ = nbp.convert_to_kepub()
+
+    assert ok and [c[0] for c in calls] == ["calibre-debug", "kepubify"]
+    assert str(calls[1][-1]) == nbp.filepath  # the post-import DRM check then warns or refuses
+    assert "No Calibre plugin removed the DRM" in capsys.readouterr().out
+
+
+def test_unencrypted_epub_for_kepub_skips_calibre(ingest_processor, tmp_path, monkeypatch):
+    nbp = _kepub_processor(ingest_processor, tmp_path, locked=False)
+    calls = _fake_calibre_and_kepubify(monkeypatch, ingest_processor, plugin_decrypts=True)
+
+    assert nbp.convert_to_kepub()[0]
+    assert [c[0] for c in calls] == ["kepubify"]
+
+
+def test_import_plugins_failing_to_start_is_not_treated_as_success(tmp_path, monkeypatch, capsys):
+    def boom(cmd, **kwargs):
+        raise FileNotFoundError("calibre-debug")
+    monkeypatch.setattr(calibre_plugins.subprocess, "run", boom)
+    assert calibre_plugins.run_import_plugins(str(tmp_path / "a.epub"), str(tmp_path / "b.epub")) is False
+    assert "could not run: FileNotFoundError" in capsys.readouterr().err

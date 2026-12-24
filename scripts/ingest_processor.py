@@ -18,6 +18,9 @@ import threading
 from datetime import datetime, timezone
 from pathlib import Path
 
+# Stdlib-only helpers, safe to import before initialize_runtime().
+import calibre_plugins
+
 # ── Lazy-initialization sentinels ──────────────────────────────────────────
 # Heavy modules (GDrive sync, auto-send, metadata fetch, audiobook support,
 # EPUB fixing) are NOT imported at module level.  All globals below start as
@@ -541,6 +544,7 @@ class NewBookProcessor:
         self.last_added_book_id: int | None = None
         self.last_added_book_ids: list[int] = []
         self.last_import_was_duplicate: bool = False
+        self.last_import_rejected: bool = False
         self._title_sort_regex = self._get_title_sort_regex()
 
     @staticmethod
@@ -806,7 +810,12 @@ class NewBookProcessor:
         target_filepath = f"{self.tmp_conversion_dir}{original_filepath.stem}.{end_format}"
         try:
             t_convert_book_start = time.time()
-            subprocess.run(['ebook-convert', self.filepath, target_filepath], env=self.calibre_env, check=True)
+            result = subprocess.run(['ebook-convert', self.filepath, target_filepath], env=self.calibre_env,
+                                    stderr=subprocess.PIPE, text=True, errors='replace')
+            if result.stderr:
+                print(result.stderr, end='', file=sys.stderr, flush=True)
+            if result.returncode != 0:
+                raise subprocess.CalledProcessError(result.returncode, result.args, stderr=result.stderr)
             t_convert_book_end = time.time()
             time_book_conversion = t_convert_book_end - t_convert_book_start
             print(f"\n[ingest-processor]: END_CON: Conversion of {self.filename} complete in {time_book_conversion:.2f} seconds.\n", flush=True)
@@ -822,8 +831,12 @@ class NewBookProcessor:
             return True, target_filepath
 
         except subprocess.CalledProcessError as e:
-            print(f"\n[ingest-processor]: CON_ERROR: {self.filename} could not be converted to {end_format} due to the following error:\nEXIT/ERROR CODE: {e.returncode}\n{e.stderr}", flush=True)
+            print(f"\n[ingest-processor]: CON_ERROR: {self.filename} could not be converted to {end_format} (exit code {e.returncode}); Calibre's error is above.", flush=True)
+            reason = calibre_plugins.explain_conversion_failure(self.input_format, e.stderr)
+            if reason:
+                print(f"[ingest-processor]: CON_ERROR: {reason}", flush=True)
             self.backup(self.filepath, backup_type="failed")
+            print(f"[ingest-processor]: Kept the original {self.filename} in processed_books/failed.", flush=True)
             return False, ""
 
 
@@ -933,6 +946,7 @@ class NewBookProcessor:
         self.last_added_book_id = None
         self.last_added_book_ids = []
         self.last_import_was_duplicate = False
+        self.last_import_rejected = False
         # If kindle-epub-fixer is on, run it first and import the *fixed* file.
         if self.target_format == "epub" and self.is_kindle_epub_fixer:
             fixed_epub_path = Path(self.tmp_conversion_dir) / os.path.basename(book_path)
@@ -1039,6 +1053,9 @@ class NewBookProcessor:
                 self._fallback_last_added_book_id()
             print(f"[ingest-processor] Added {staged_path.stem} to Calibre database", flush=True)
 
+            if text and self._refuse_drm_locked_import(calibredb_output):
+                return
+
             if self.cwa_settings['auto_backup_imports']:
                 self.backup(str(staged_path), backup_type="imported")
 
@@ -1120,6 +1137,62 @@ class NewBookProcessor:
         finally:
             if staged_path.exists():
                 os.remove(staged_path)
+
+    def _stored_drm_formats(self, book_id: int) -> list[tuple[str, str]]:
+        """(format, DRM scheme) for each stored EPUB/KEPUB of book_id still DRM-protected."""
+        locked = []
+        with sqlite3.connect(self.metadata_db, timeout=30) as con:
+            row = con.execute("SELECT path FROM books WHERE id = ?", (book_id,)).fetchone()
+            if not row:
+                return locked
+            for fmt, name in con.execute(
+                    "SELECT format, name FROM data WHERE book = ? AND format IN ('EPUB', 'KEPUB')", (book_id,)):
+                scheme = calibre_plugins.epub_drm_scheme(
+                    os.path.join(self.library_dir, row[0], f"{name}.{fmt.lower()}"))
+                if scheme:
+                    locked.append((fmt, scheme))
+        return locked
+
+    def _refuse_drm_locked_import(self, calibredb_output: str) -> bool:
+        """Check the file Calibre stored, after its import plugins ran.
+
+        Returns True when the import was refused (CWA_INGEST_REJECT_DRM on).
+        Without the opt-in a locked book is imported as before, with a warning.
+        """
+        book_id = self.last_added_book_id
+        if book_id is None:
+            return False
+        try:
+            locked = self._stored_drm_formats(book_id)
+        except Exception as e:
+            print(f"[ingest-processor] WARN: Could not check book id {book_id} for DRM: {e}", flush=True)
+            return False
+        if not locked:
+            return False
+        what = ", ".join(f"{fmt} ({scheme})" for fmt, scheme in locked)
+        if not calibre_plugins.reject_drm_enabled():
+            print(f"[ingest-processor] WARN: {self.filename} was imported but is still DRM-protected: {what}. "
+                  "Readers such as KOReader cannot open it. Set CWA_INGEST_REJECT_DRM=true to refuse such files.", flush=True)
+            return False
+
+        self.last_import_rejected = True
+        self.backup(self.filepath, backup_type="failed")
+        new_record = "added book id" in calibredb_output.lower()
+        if not new_record:
+            print(f"[ingest-processor] ERROR: {self.filename} is still DRM-protected ({what}) and was merged into "
+                  f"existing book id {book_id}. CWA left that book alone; remove the locked format by hand. "
+                  "The original was kept in processed_books/failed.", flush=True)
+            return True
+        try:
+            subprocess.run(["calibredb", "remove", str(book_id), "--permanent", f"--library-path={self.library_dir}"],
+                           env=self.calibre_env, check=True, capture_output=True, text=True)
+            removed = "removed it from the library"
+        except subprocess.CalledProcessError as e:
+            removed = f"could not remove book id {book_id} (calibredb exit code {e.returncode}); remove it by hand"
+        print(f"[ingest-processor] ERROR: {self.filename} is still DRM-protected ({what}): no registered Calibre plugin "
+              f"removed the DRM. CWA_INGEST_REJECT_DRM is on, so CWA {removed}. "
+              "The original was kept in processed_books/failed.", flush=True)
+        return True
 
     def _validate_book_exists(self, book_id: int) -> bool:
         """Check if a book with the given ID exists in the Calibre library"""
@@ -1591,7 +1664,7 @@ def main(filepath=None):
                     # If the original format should be retained, also add it as an additional format.
                     # Never retain onto a guessed book when calibredb ignored
                     # the converted file as a duplicate (#1693).
-                    if nbp.input_format in nbp.convert_retained_formats and nbp.input_format not in nbp.ingest_ignored_formats and not getattr(nbp, "last_import_was_duplicate", False):
+                    if nbp.input_format in nbp.convert_retained_formats and nbp.input_format not in nbp.ingest_ignored_formats and not getattr(nbp, "last_import_was_duplicate", False) and not getattr(nbp, "last_import_rejected", False):
                         print(f"[ingest-processor]: Retaining original format ({nbp.input_format}) for {nbp.filename}...", flush=True)
                         # Find the book that was just added to get its ID
                         try:

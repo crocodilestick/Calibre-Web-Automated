@@ -1,0 +1,392 @@
+# Calibre-Web Automated – fork of Calibre-Web
+# Copyright (C) 2018-2026 Calibre-Web contributors
+# Copyright (C) 2024-2026 Calibre-Web Automated contributors
+# SPDX-License-Identifier: GPL-3.0-or-later
+# See CONTRIBUTORS for full list of authors.
+
+"""User Calibre plugins during ingest (ACSM / DRM, issues #243 and #1372).
+
+Reproduced on the stock image with the harmless plugins in
+tests/fixtures/calibre_test_plugins.py:
+
+* an EPUB that is still DRM-protected was imported and reported as a success;
+* an .acsm with no loaded ACSM plugin failed with only a Calibre traceback
+  and "None" as the error;
+* plugin zips dropped in the plugins folder without customize.py.json were
+  silently not loaded.
+"""
+
+import importlib
+import json
+import os
+import sqlite3
+import subprocess
+import sys
+import zipfile
+from pathlib import Path
+
+import pytest
+
+pytestmark = pytest.mark.unit
+
+REPO = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(REPO / "scripts"))
+sys.path.insert(0, str(REPO / "tests" / "fixtures"))
+
+import calibre_plugins  # noqa: E402
+import calibre_test_plugins as kit  # noqa: E402
+
+
+@pytest.fixture
+def ingest_processor(monkeypatch):
+    monkeypatch.syspath_prepend(str(REPO / "scripts"))
+    return importlib.import_module("ingest_processor")
+
+
+# --- discovery / registration -------------------------------------------------
+
+def _calibre_dir(tmp_path, registered=(), disabled=(), zips=(), customization=None):
+    cfg = tmp_path / "calibre"
+    plugins = cfg / "plugins"
+    plugins.mkdir(parents=True)
+    for name in zips:
+        kit.build_plugin_zip(plugins / f"{name}.zip", "# test\n")
+    if registered or disabled or customization is not None:
+        (cfg / "customize.py.json").write_text(json.dumps({
+            # Desktop-style paths: Calibre falls back to plugins/<name>.zip.
+            "plugins": {n: f"/Users/someone/Library/Preferences/calibre/plugins/{n}.zip" for n in registered},
+            "disabled_plugins": {"__class__": "set", "__value__": list(disabled)},
+            "plugin_customization": customization or {},
+        }))
+    return cfg
+
+
+def test_report_is_silent_when_no_plugins_are_set_up(tmp_path):
+    assert calibre_plugins.plugin_registration_report(str(_calibre_dir(tmp_path))) == []
+    assert calibre_plugins.plugin_registration_report(str(tmp_path / "missing")) == []
+
+
+def test_report_lists_enabled_disabled_missing_and_unregistered(tmp_path):
+    cfg = _calibre_dir(
+        tmp_path,
+        registered=("ACSM Input", "DeDRM", "Gone"),
+        disabled=("DeDRM",),
+        zips=("ACSM Input", "DeDRM", "Dropped In"),
+    )
+    report = "\n".join(calibre_plugins.plugin_registration_report(str(cfg)))
+    assert "ACSM Input: enabled" in report
+    assert "DeDRM: disabled" in report
+    assert "Gone: MISSING zip" in report
+    assert "not registered, Calibre will not load: Dropped In" in report
+    assert "calibre-customize -a" in report
+
+
+def test_report_never_logs_plugin_settings_or_host_paths(tmp_path):
+    cfg = _calibre_dir(tmp_path, registered=("DeDRM",), zips=("DeDRM",),
+                       customization={"DeDRM": "secret-key-material"})
+    report = "\n".join(calibre_plugins.plugin_registration_report(str(cfg)))
+    assert "secret-key-material" not in report
+    assert "/Users/someone" not in report
+
+
+def test_report_flags_unreadable_customize_json(tmp_path):
+    cfg = _calibre_dir(tmp_path, zips=("DeDRM",))
+    (cfg / "customize.py.json").write_text("{not json")
+    (line,) = calibre_plugins.plugin_registration_report(str(cfg))
+    assert "could not be read" in line
+
+
+def test_report_is_the_same_after_a_restart(tmp_path):
+    # Registration lives in /config, so a restart re-reads the same state.
+    cfg = _calibre_dir(tmp_path, registered=("ACSM Input",), zips=("ACSM Input",))
+    first = calibre_plugins.plugin_registration_report(str(cfg))
+    assert calibre_plugins.plugin_registration_report(str(cfg)) == first
+
+
+def test_config_dir_honours_calibre_variable(monkeypatch):
+    monkeypatch.delenv("CALIBRE_CONFIG_DIRECTORY", raising=False)
+    assert calibre_plugins.calibre_config_dir() == "/config/.config/calibre"
+    monkeypatch.setenv("CALIBRE_CONFIG_DIRECTORY", "/elsewhere")
+    assert calibre_plugins.calibre_config_dir() == "/elsewhere"
+
+
+def test_test_plugins_are_well_formed(tmp_path):
+    for build in (kit.build_probe_plugin, kit.build_fake_acsm_plugin):
+        with zipfile.ZipFile(build(tmp_path)) as z:
+            compile(z.read("__init__.py"), "__init__.py", "exec")
+
+
+# --- DRM detection ------------------------------------------------------------
+
+def test_clean_epub_has_no_drm(tmp_path):
+    path = tmp_path / "clean.epub"
+    kit.write_epub(str(path), "Clean")
+    assert calibre_plugins.epub_drm_scheme(str(path)) is None
+
+
+def test_locked_epub_is_detected(tmp_path):
+    path = tmp_path / "locked.epub"
+    kit.write_epub(str(path), "Locked", locked=True)
+    assert calibre_plugins.epub_drm_scheme(str(path)) == "Adobe ADEPT"
+
+
+def _epub_with(tmp_path, entries):
+    path = tmp_path / "x.epub"
+    kit.write_epub(str(path), "X")
+    with zipfile.ZipFile(path, "a") as z:
+        for name, data in entries.items():
+            z.writestr(name, data)
+    return str(path)
+
+
+def _encryption(algorithm):
+    return (f'<encryption><EncryptedData><EncryptionMethod Algorithm="{algorithm}"/>'
+            '</EncryptedData></encryption>')
+
+
+def test_font_obfuscation_only_is_not_drm(tmp_path):
+    path = _epub_with(tmp_path, {
+        "META-INF/encryption.xml": _encryption("http://www.idpf.org/2008/embedding"),
+    })
+    assert calibre_plugins.epub_drm_scheme(path) is None
+
+
+def test_leftover_rights_xml_without_encryption_is_not_drm(tmp_path):
+    path = _epub_with(tmp_path, {"META-INF/rights.xml": "<rights/>"})
+    assert calibre_plugins.epub_drm_scheme(path) is None
+
+
+def test_unknown_encryption_is_drm(tmp_path):
+    path = _epub_with(tmp_path, {
+        "META-INF/encryption.xml": _encryption("http://www.w3.org/2001/04/xmlenc#aes256-cbc"),
+    })
+    assert calibre_plugins.epub_drm_scheme(path) == "unknown"
+
+
+def test_not_a_zip_is_left_to_calibre(tmp_path):
+    path = tmp_path / "junk.epub"
+    path.write_bytes(b"not a zip")
+    assert calibre_plugins.epub_drm_scheme(str(path)) is None
+
+
+@pytest.mark.parametrize("value,expected", [
+    (None, False), ("", False), ("false", False), ("0", False),
+    ("true", True), ("1", True), ("YES", True), ("on", True),
+])
+def test_reject_drm_is_opt_in(monkeypatch, value, expected):
+    if value is None:
+        monkeypatch.delenv("CWA_INGEST_REJECT_DRM", raising=False)
+    else:
+        monkeypatch.setenv("CWA_INGEST_REJECT_DRM", value)
+    assert calibre_plugins.reject_drm_enabled() is expected
+
+
+# --- error messages -----------------------------------------------------------
+
+def test_acsm_without_plugin_is_explained():
+    msg = calibre_plugins.explain_conversion_failure(
+        "acsm", "ValueError: No plugin to handle input format: acsm")
+    assert "Adobe loan tokens" in msg and "customize.py.json" in msg
+
+
+def test_drm_error_is_explained():
+    msg = calibre_plugins.explain_conversion_failure("acsm", "calibre.ebooks.DRMError: x.epub")
+    assert "DRM-protected" in msg and "KOReader" in msg
+
+
+def test_other_failures_are_not_guessed_at():
+    assert calibre_plugins.explain_conversion_failure("pdf", "some other error") is None
+
+
+# --- invocation: convert_book -------------------------------------------------
+
+def _bare_processor(ingest_processor, tmp_path, filename):
+    """A NewBookProcessor without __init__, wired to tmp_path."""
+    nbp = object.__new__(ingest_processor.NewBookProcessor)
+    nbp.filepath = str(tmp_path / "ingest" / filename)
+    nbp.filename = filename
+    nbp.input_format = Path(filename).suffix[1:].lower()
+    nbp.target_format = "epub"
+    nbp.tmp_conversion_dir = str(tmp_path / "tmp") + "/"
+    nbp.calibre_env = {}
+    nbp.cwa_settings = {"auto_backup_conversions": False}
+    nbp.backups = []
+    nbp.backup = lambda path, backup_type: nbp.backups.append((path, backup_type))
+    nbp.last_added_book_id = None
+    nbp.last_import_rejected = False
+    return nbp
+
+
+def test_convert_failure_without_acsm_plugin_is_explained_and_kept(ingest_processor, tmp_path, monkeypatch, capsys):
+    nbp = _bare_processor(ingest_processor, tmp_path, "Loan.acsm")
+
+    def fake_run(cmd, **kwargs):
+        assert cmd[0] == "ebook-convert"
+        assert kwargs["stderr"] == subprocess.PIPE
+        return subprocess.CompletedProcess(cmd, 1, stderr="ValueError: No plugin to handle input format: acsm\n")
+
+    monkeypatch.setattr(ingest_processor.subprocess, "run", fake_run)
+    ok, out = nbp.convert_book()
+    captured = capsys.readouterr()
+
+    assert (ok, out) == (False, "")
+    assert nbp.backups == [(nbp.filepath, "failed")]
+    assert "No plugin to handle input format" in captured.err  # Calibre's own error still shown
+    assert "Adobe loan tokens" in captured.out
+    assert "kept the original" in captured.out.lower()
+    assert "\nNone\n" not in captured.out
+
+
+def test_convert_success_runs_plugins_through_ebook_convert(ingest_processor, tmp_path, monkeypatch):
+    nbp = _bare_processor(ingest_processor, tmp_path, "Loan.acsm")
+    entries = []
+    nbp.db = type("DB", (), {"conversion_add_entry": lambda self, *a: entries.append(a)})()
+    calls = []
+
+    def fake_run(cmd, **kwargs):
+        calls.append((cmd, kwargs["env"]))
+        return subprocess.CompletedProcess(cmd, 0, stderr="")
+
+    monkeypatch.setattr(ingest_processor.subprocess, "run", fake_run)
+    ok, out = nbp.convert_book()
+    assert ok and out.endswith("Loan.epub")
+    assert calls[0][0][:2] == ["ebook-convert", nbp.filepath]
+    assert calls[0][1] is nbp.calibre_env  # same env (HOME=/config) that loads user plugins
+    assert nbp.backups == []
+
+
+# --- success / failure after import -------------------------------------------
+
+def _library_with_book(tmp_path, locked, fmt="EPUB"):
+    lib = tmp_path / "library"
+    (lib / "Author" / "Book (1)").mkdir(parents=True)
+    kit.write_epub(str(lib / "Author" / "Book (1)" / f"Book - Author.{fmt.lower()}"), "Book", locked=locked)
+    db = lib / "metadata.db"
+    with sqlite3.connect(db) as con:
+        con.execute("CREATE TABLE books (id INTEGER PRIMARY KEY, path TEXT)")
+        con.execute("CREATE TABLE data (book INTEGER, format TEXT, name TEXT)")
+        con.execute("INSERT INTO books VALUES (1, 'Author/Book (1)')")
+        con.execute("INSERT INTO data VALUES (1, ?, 'Book - Author')", (fmt,))
+    return lib
+
+
+def _processor_for_library(ingest_processor, tmp_path, lib, monkeypatch):
+    nbp = _bare_processor(ingest_processor, tmp_path, "Book.epub")
+    nbp.library_dir = str(lib)
+    nbp.metadata_db = str(lib / "metadata.db")
+    nbp.last_added_book_id = 1
+    calls = []
+    monkeypatch.setattr(ingest_processor.subprocess, "run",
+                        lambda cmd, **kw: calls.append(cmd) or subprocess.CompletedProcess(cmd, 0, "", ""))
+    return nbp, calls
+
+
+def test_clean_import_is_not_touched(ingest_processor, tmp_path, monkeypatch):
+    monkeypatch.setenv("CWA_INGEST_REJECT_DRM", "true")
+    lib = _library_with_book(tmp_path, locked=False)
+    nbp, calls = _processor_for_library(ingest_processor, tmp_path, lib, monkeypatch)
+    assert nbp._refuse_drm_locked_import("Added book ids: 1") is False
+    assert calls == [] and nbp.backups == [] and not nbp.last_import_rejected
+
+
+def test_locked_import_only_warns_when_opt_in_is_off(ingest_processor, tmp_path, monkeypatch, capsys):
+    monkeypatch.delenv("CWA_INGEST_REJECT_DRM", raising=False)
+    lib = _library_with_book(tmp_path, locked=True)
+    nbp, calls = _processor_for_library(ingest_processor, tmp_path, lib, monkeypatch)
+    assert nbp._refuse_drm_locked_import("Added book ids: 1") is False
+    assert calls == [] and nbp.backups == []
+    assert "still DRM-protected: EPUB (Adobe ADEPT)" in capsys.readouterr().out
+
+
+@pytest.mark.parametrize("fmt", ["EPUB", "KEPUB"])
+def test_locked_new_import_is_removed_and_original_kept(ingest_processor, tmp_path, monkeypatch, capsys, fmt):
+    monkeypatch.setenv("CWA_INGEST_REJECT_DRM", "true")
+    lib = _library_with_book(tmp_path, locked=True, fmt=fmt)
+    nbp, calls = _processor_for_library(ingest_processor, tmp_path, lib, monkeypatch)
+    assert nbp._refuse_drm_locked_import("Added book ids: 1") is True
+    assert calls == [["calibredb", "remove", "1", "--permanent", f"--library-path={lib}"]]
+    assert nbp.backups == [(nbp.filepath, "failed")]
+    assert nbp.last_import_rejected
+    out = capsys.readouterr().out
+    assert "removed it from the library" in out and "processed_books/failed" in out
+
+
+def test_locked_merge_never_removes_the_existing_book(ingest_processor, tmp_path, monkeypatch, capsys):
+    monkeypatch.setenv("CWA_INGEST_REJECT_DRM", "true")
+    lib = _library_with_book(tmp_path, locked=True)
+    nbp, calls = _processor_for_library(ingest_processor, tmp_path, lib, monkeypatch)
+    assert nbp._refuse_drm_locked_import("Merged book ids: 1") is True
+    assert calls == []
+    assert nbp.backups == [(nbp.filepath, "failed")]
+    assert "left that book alone" in capsys.readouterr().out
+
+
+def test_failed_remove_is_reported(ingest_processor, tmp_path, monkeypatch, capsys):
+    monkeypatch.setenv("CWA_INGEST_REJECT_DRM", "true")
+    lib = _library_with_book(tmp_path, locked=True)
+    nbp, _ = _processor_for_library(ingest_processor, tmp_path, lib, monkeypatch)
+
+    def failing(cmd, **kw):
+        raise subprocess.CalledProcessError(3, cmd)
+
+    monkeypatch.setattr(ingest_processor.subprocess, "run", failing)
+    assert nbp._refuse_drm_locked_import("Added book ids: 1") is True
+    assert "could not remove book id 1" in capsys.readouterr().out
+
+
+def test_unknown_book_id_is_skipped(ingest_processor, tmp_path, monkeypatch):
+    monkeypatch.setenv("CWA_INGEST_REJECT_DRM", "true")
+    lib = _library_with_book(tmp_path, locked=True)
+    nbp, calls = _processor_for_library(ingest_processor, tmp_path, lib, monkeypatch)
+    nbp.last_added_book_id = None
+    assert nbp._refuse_drm_locked_import("") is False
+    assert calls == []
+
+
+# --- main(): a refused import is not followed by retaining the original -------
+
+def test_refused_import_does_not_retain_original_onto_a_guessed_book(ingest_processor, tmp_path, monkeypatch):
+    ingest = tmp_path / "ingest"
+    ingest.mkdir()
+    source = kit.write_fake_acsm(ingest / "Loan.acsm", "Loan", locked=True)
+    events = []
+
+    class Stub:
+        def __init__(self, filepath):
+            self.filepath, self.filename = filepath, os.path.basename(filepath)
+            self.ingest_ignored_formats = []
+            self.is_target_format = False
+            self.auto_convert_on = self.can_convert = True
+            self.input_format, self.target_format = "acsm", "epub"
+            self.convert_ignored_formats, self.convert_retained_formats = [], ["acsm"]
+            self.tmp_conversion_dir = str(tmp_path / "tmp")
+            self.cwa_settings = {}
+            self.last_added_book_id = 7
+            self.last_import_was_duplicate = self.last_import_rejected = False
+
+        def is_file_in_use(self, timeout=None):
+            return True
+
+        def is_supported_audiobook(self):
+            return False
+
+        def convert_book(self, end_format=None):
+            return True, str(tmp_path / "Loan.epub")
+
+        def add_book_to_library(self, path, *a):
+            events.append("add")
+            self.last_import_rejected = True
+
+        def add_format_to_book(self, book_id, path):
+            events.append("retain")
+
+        def set_library_permissions(self):
+            pass
+
+        def delete_current_file(self):
+            events.append("delete")
+
+    monkeypatch.setattr(ingest_processor, "initialize_runtime", lambda: True)
+    monkeypatch.setattr(ingest_processor, "NewBookProcessor", Stub)
+    assert ingest_processor.main(str(source)) == 0
+    assert events == ["add", "delete"]

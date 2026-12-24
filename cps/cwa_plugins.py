@@ -16,7 +16,6 @@ import tempfile
 
 from flask import Blueprint, redirect, flash, url_for, request
 from flask_babel import gettext as _
-from werkzeug.utils import secure_filename
 
 from . import logger
 from .usermanagement import login_required_if_no_ano
@@ -66,19 +65,27 @@ def show_plugins():
 def upload_plugin():
     if _management_disabled():
         return _back()
-    # Refuse oversized uploads before Flask spools them to disk.
-    if (request.content_length or 0) > calibre_plugins.MAX_PLUGIN_ZIP_BYTES + 1024 * 1024:
+    # A cheap early refusal when the client declares its size; the copy below
+    # enforces the limit either way.
+    limit = calibre_plugins.MAX_PLUGIN_ZIP_BYTES
+    if (request.content_length or 0) > limit + 1024 * 1024:
         flash(_("Plugin file is too large."), category="error")
         return _back()
     upload = request.files.get("plugin_file")
-    filename = secure_filename(upload.filename) if upload else ""
-    if not filename.lower().endswith(".zip"):
+    if not upload or not (upload.filename or "").lower().endswith(".zip"):
         flash(_("Please choose a Calibre plugin .zip file."), category="error")
         return _back()
     try:
         with tempfile.TemporaryDirectory() as tmp:
-            path = os.path.join(tmp, filename)
-            upload.save(path)
+            # Fixed name: the client's file name is never used as a path.
+            path = os.path.join(tmp, "plugin.zip")
+            with open(path, "wb") as out:
+                copied = 0
+                for chunk in iter(lambda: upload.stream.read(1024 * 1024), b""):
+                    copied += len(chunk)
+                    if copied > limit:
+                        raise PluginError(_("Plugin file is too large."))
+                    out.write(chunk)
             name = calibre_plugins.install_plugin_zip(path)
         log.info("Calibre plugin installed: %s", name)
         flash(_("Installed Calibre plugin %(name)s.", name=name), category="success")

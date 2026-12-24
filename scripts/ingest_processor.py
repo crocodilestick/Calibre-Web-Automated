@@ -545,6 +545,7 @@ class NewBookProcessor:
         self.last_added_book_ids: list[int] = []
         self.last_import_was_duplicate: bool = False
         self.last_import_rejected: bool = False
+        self.pre_import_max_book_id: int | None = None
         self._title_sort_regex = self._get_title_sort_regex()
 
     @staticmethod
@@ -948,7 +949,12 @@ class NewBookProcessor:
         self.last_import_was_duplicate = False
         self.last_import_rejected = False
         # If kindle-epub-fixer is on, run it first and import the *fixed* file.
-        if self.target_format == "epub" and self.is_kindle_epub_fixer:
+        # Not on a still-encrypted EPUB: rewriting it could break decryption by a
+        # DRM plugin that runs during calibredb add.
+        encrypted = text and calibre_plugins.epub_drm_scheme(book_path)
+        if encrypted and self.target_format == "epub" and self.is_kindle_epub_fixer:
+            print(f"[ingest-processor] Skipping kindle-epub-fixer: {os.path.basename(book_path)} is encrypted ({encrypted}).", flush=True)
+        if self.target_format == "epub" and self.is_kindle_epub_fixer and not encrypted:
             fixed_epub_path = Path(self.tmp_conversion_dir) / os.path.basename(book_path)
             self.run_kindle_epub_fixer(book_path, dest=self.tmp_conversion_dir)
             try:
@@ -964,6 +970,14 @@ class NewBookProcessor:
                 else:
                     print(f"[ingest-processor] An error occurred while checking the fixed EPUB path on {book_path}:\n{e}", flush=True)
                     raise
+
+        # Highest book id before import: Calibre ids are AUTOINCREMENT, so a larger id is a new record.
+        self.pre_import_max_book_id = None
+        try:
+            with sqlite3.connect(self.metadata_db, timeout=30) as con:
+                self.pre_import_max_book_id = con.execute('SELECT MAX(id) FROM books').fetchone()[0] or 0
+        except Exception as e:
+            print(f"[ingest-processor] WARN: Could not read pre-import max book id: {e}", flush=True)
 
         # Capture the current max(timestamp) in Calibre DB so we can detect rows whose last_modified was bumped by an overwrite
         pre_import_max_timestamp = None
@@ -1051,10 +1065,9 @@ class NewBookProcessor:
                 return
             else:
                 self._fallback_last_added_book_id()
-            print(f"[ingest-processor] Added {staged_path.stem} to Calibre database", flush=True)
-
-            if text and self._refuse_drm_locked_import(calibredb_output):
+            if text and self._refuse_drm_locked_import():
                 return
+            print(f"[ingest-processor] Added {staged_path.stem} to Calibre database", flush=True)
 
             if self.cwa_settings['auto_backup_imports']:
                 self.backup(str(staged_path), backup_type="imported")
@@ -1153,11 +1166,13 @@ class NewBookProcessor:
                     locked.append((fmt, scheme))
         return locked
 
-    def _refuse_drm_locked_import(self, calibredb_output: str) -> bool:
+    def _refuse_drm_locked_import(self) -> bool:
         """Check the file Calibre stored, after its import plugins ran.
 
-        Returns True when the import was refused (CWA_INGEST_REJECT_DRM on).
-        Without the opt-in a locked book is imported as before, with a warning.
+        Returns True when the import was refused: CWA_INGEST_REJECT_DRM is on and
+        the book is a new record. A book merged into an existing record is never
+        removed, only reported. Without the opt-in a locked book is imported as
+        before, with a warning.
         """
         book_id = self.last_added_book_id
         if book_id is None:
@@ -1170,19 +1185,18 @@ class NewBookProcessor:
         if not locked:
             return False
         what = ", ".join(f"{fmt} ({scheme})" for fmt, scheme in locked)
-        if not calibre_plugins.reject_drm_enabled():
-            print(f"[ingest-processor] WARN: {self.filename} was imported but is still DRM-protected: {what}. "
-                  "Readers such as KOReader cannot open it. Set CWA_INGEST_REJECT_DRM=true to refuse such files.", flush=True)
+        pre_max = getattr(self, "pre_import_max_book_id", None)
+        new_record = pre_max is not None and book_id > pre_max
+        if not calibre_plugins.reject_drm_enabled() or not new_record:
+            where = "" if new_record else f" (book id {book_id}, which already existed; CWA leaves it as is)"
+            print(f"[ingest-processor] WARN: {self.filename} was imported but is still DRM-protected: {what}{where}. "
+                  "Readers such as KOReader cannot open it."
+                  + ("" if calibre_plugins.reject_drm_enabled() else
+                     " Set CWA_INGEST_REJECT_DRM=true to refuse such files."), flush=True)
             return False
 
         self.last_import_rejected = True
         self.backup(self.filepath, backup_type="failed")
-        new_record = "added book id" in calibredb_output.lower()
-        if not new_record:
-            print(f"[ingest-processor] ERROR: {self.filename} is still DRM-protected ({what}) and was merged into "
-                  f"existing book id {book_id}. CWA left that book alone; remove the locked format by hand. "
-                  "The original was kept in processed_books/failed.", flush=True)
-            return True
         try:
             subprocess.run(["calibredb", "remove", str(book_id), "--permanent", f"--library-path={self.library_dir}"],
                            env=self.calibre_env, check=True, capture_output=True, text=True)
@@ -1698,6 +1712,8 @@ def main(filepath=None):
                 nbp.backup(filepath, backup_type="failed")
                 print(f"[ingest-processor]: Kept a copy of {nbp.filename} in processed_books/failed.", flush=True)
 
+        if getattr(nbp, "last_import_rejected", False):
+            return 1  # refused (still DRM-protected): not reported as a success
         return 0
 
     except Exception as e:

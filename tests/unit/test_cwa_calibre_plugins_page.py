@@ -181,7 +181,7 @@ class TestUpload:
         assert resp.status_code == 302
         (action, path, data), = calls
         assert action == "install" and data == b"PK zip bytes"
-        assert os.path.basename(path) == "DeACSM_0.0.16.zip"
+        assert os.path.basename(path) == "plugin.zip"  # client file name never used as a path
         assert not os.path.exists(path)  # temp dir cleaned up
         assert flashes(client) == [("success", "Installed Calibre plugin DeACSM.")]
 
@@ -198,5 +198,21 @@ class TestUpload:
         client.post("/cwa-calibre-plugins/upload",
                     data={"plugin_file": (io.BytesIO(b"x" * (2 * 1024 * 1024)), "big.zip")},
                     content_type="multipart/form-data")
+        assert calls == []
+        assert flashes(client) == [("error", "Plugin file is too large.")]
+
+    @pytest.mark.parametrize("filename", ["插件.zip", "DeACSM.ZIP"])
+    def test_non_ascii_or_upper_case_zip_names_are_accepted(self, client, calls, filename):
+        client.post("/cwa-calibre-plugins/upload",
+                    data={"plugin_file": (io.BytesIO(b"PK"), filename)}, content_type="multipart/form-data")
+        assert [c[0] for c in calls] == ["install"]
+
+    def test_oversized_stream_without_declared_size_is_cut_off(self, client, calls, monkeypatch):
+        monkeypatch.setattr(page.calibre_plugins, "MAX_PLUGIN_ZIP_BYTES", 10)
+        # Bypass the Content-Length pre-check to exercise the streaming cap.
+        import flask
+        monkeypatch.setattr(flask.Request, "content_length", property(lambda self: None))
+        client.post("/cwa-calibre-plugins/upload",
+                    data={"plugin_file": (io.BytesIO(b"x" * 100), "p.zip")}, content_type="multipart/form-data")
         assert calls == []
         assert flashes(client) == [("error", "Plugin file is too large.")]

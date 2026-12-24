@@ -22,6 +22,7 @@
       {% endif %}
       <br>
       <table class="table table-striped">
+        <thead>
         <tr>
           <th>{{_('Name')}}</th>
           <th>{{_('Version')}}</th>
@@ -31,6 +32,8 @@
           <th>{{_('Description')}}</th>
           {% if management_enabled %}<th></th>{% endif %}
         </tr>
+        </thead>
+        <tbody>
         {% for plugin in plugins %}
         <tr>
           <td>{{ plugin.name }}</td>
@@ -61,6 +64,7 @@
           <td colspan="{% if management_enabled %}7{% else %}6{% endif %}">{{_('No user plugins are installed.')}}</td>
         </tr>
         {% endfor %}
+        </tbody>
       </table>
       {% if management_enabled %}
       <h3>{{_('Install a Plugin')}}</h3>

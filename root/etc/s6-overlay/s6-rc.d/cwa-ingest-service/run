@@ -14,7 +14,9 @@ echo "[cwa-ingest-service] Watching folder: $WATCH_FOLDER"
 
 # Register dropped plugin zips (opt-in CWA_CALIBRE_PLUGINS) and say which
 # user Calibre plugins ingest will load (silent when none are set up).
-python3 /app/calibre-web-automated/scripts/calibre_plugins.py --sync 2>/dev/null || true
+if [ "${CWA_INGEST_SERVICE_TEST_MODE:-0}" != "1" ]; then
+    python3 /app/calibre-web-automated/scripts/calibre_plugins.py --sync 2>/dev/null || true
+fi
 
 # Create queue file for retry processing (persistent across restarts)
 QUEUE_FILE="${CWA_INGEST_RETRY_QUEUE:-/config/cwa_ingest_retry_queue}"

@@ -7,6 +7,7 @@
 import atexit
 import json
 import os
+import re
 import subprocess
 import sys
 import tempfile
@@ -949,6 +950,7 @@ class NewBookProcessor:
         self.last_added_book_ids = []
         self.last_import_was_duplicate = False
         self.last_import_rejected = False
+        self.last_calibredb_stdout = ''
         # If kindle-epub-fixer is on, run it first and import the *fixed* file.
         # Not on a still-encrypted EPUB: rewriting it could break decryption by a
         # DRM plugin that runs during calibredb add.
@@ -1053,6 +1055,7 @@ class NewBookProcessor:
 
                 result = subprocess.run(add_command, env=self.calibre_env, check=True, capture_output=True, text=True)
             calibredb_output = (result.stdout or '') + '\n' + (result.stderr or '')
+            self.last_calibredb_stdout = result.stdout or ''
             added_ids = self._parse_added_book_ids(calibredb_output)
             if added_ids:
                 self.last_added_book_ids = added_ids
@@ -1167,37 +1170,78 @@ class NewBookProcessor:
                     locked.append((fmt, scheme))
         return locked
 
-    def _refuse_drm_locked_import(self) -> bool:
-        """Check the file Calibre stored, after its import plugins ran.
+    @staticmethod
+    def _calibredb_ids(stdout: str, kind: str) -> list[int]:
+        """Ids on calibredb's own "<kind> book ids: 1, 2" lines (whole lines only)."""
+        ids = []
+        for m in re.finditer(rf"^{kind} book ids?:[ \t]*([0-9][0-9, \t]*)$", stdout or "", re.MULTILINE):
+            ids += [int(x) for x in m.group(1).replace(" ", "").split(",") if x.isdigit()]
+        return ids
 
-        Returns True when the import was refused: CWA_INGEST_REJECT_DRM is on and
-        the book is a new record. A book merged into an existing record is never
-        removed, only reported. Without the opt-in a locked book is imported as
-        before, with a warning.
+    def _preserve_failed_original(self) -> str | None:
+        """Copy the ingest original to processed_books/failed under a free name.
+
+        Returns the copy's path once its size is verified, else None.
+        """
+        failed_dir = backup_destinations.get("failed")
+        try:
+            if not failed_dir or not os.path.isfile(self.filepath):
+                return None
+            stem, ext = os.path.splitext(os.path.basename(self.filepath))
+            dest, n = os.path.join(failed_dir, stem + ext), 1
+            while os.path.lexists(dest):
+                dest, n = os.path.join(failed_dir, f"{stem} ({n}){ext}"), n + 1
+            shutil.copy2(self.filepath, dest)
+            return dest if os.path.getsize(dest) == os.path.getsize(self.filepath) else None
+        except OSError:
+            return None
+
+    def _refuse_drm_locked_import(self) -> bool:
+        """Check the files Calibre stored, after its import plugins ran.
+
+        Returns True when the import was refused. That needs CWA_INGEST_REJECT_DRM,
+        a book id calibredb itself reported as newly added and above the pre-import
+        maximum id, and a verified copy of the original in processed_books/failed.
+        Anything less (merged into an existing book, an id CWA had to guess,
+        a failed copy) is reported, never removed.
         """
         book_id = self.last_added_book_id
         if book_id is None:
             return False
+        stdout = getattr(self, "last_calibredb_stdout", "")
+        added = self._calibredb_ids(stdout, "Added")
+        merged = self._calibredb_ids(stdout, "Merged")
         try:
             locked = self._stored_drm_formats(book_id)
+            locked_merges = {m: f for m in merged if m != book_id and (f := self._stored_drm_formats(m))}
         except Exception as e:
             print(f"[ingest-processor] WARN: Could not check book id {book_id} for DRM: {e}", flush=True)
             return False
+        for other, formats in locked_merges.items():
+            print(f"[ingest-processor] WARN: Importing {self.filename} added a still DRM-protected format to "
+                  f"existing book id {other} ({', '.join(f'{fmt} ({scheme})' for fmt, scheme in formats)}). "
+                  "CWA leaves existing books as they are; remove that format by hand if you do not want it.", flush=True)
         if not locked:
             return False
         what = ", ".join(f"{fmt} ({scheme})" for fmt, scheme in locked)
         pre_max = getattr(self, "pre_import_max_book_id", None)
-        new_record = pre_max is not None and book_id > pre_max
-        if not calibre_plugins.reject_drm_enabled() or not new_record:
-            where = "" if new_record else f" (book id {book_id}, which already existed; CWA leaves it as is)"
-            print(f"[ingest-processor] WARN: {self.filename} was imported but is still DRM-protected: {what}{where}. "
-                  "Readers such as KOReader cannot open it."
-                  + ("" if calibre_plugins.reject_drm_enabled() else
+        explicit_new = book_id in added and pre_max is not None and book_id > pre_max
+        opt_in = calibre_plugins.reject_drm_enabled()
+        reason = None
+        if opt_in and not explicit_new:
+            reason = ("it may be an existing book" if book_id in merged or (pre_max is not None and book_id <= pre_max)
+                      else "CWA could not confirm from calibredb's output that it is a new book")
+        preserved = self._preserve_failed_original() if opt_in and explicit_new else None
+        if opt_in and explicit_new and not preserved:
+            reason = "CWA could not keep a copy of the original in processed_books/failed"
+        if not (opt_in and explicit_new and preserved):
+            print(f"[ingest-processor] WARN: {self.filename} was imported as book id {book_id} but is still "
+                  f"DRM-protected: {what}. Readers such as KOReader cannot open it."
+                  + (f" CWA left it in the library because {reason}." if reason else
                      " Set CWA_INGEST_REJECT_DRM=true to refuse such files."), flush=True)
             return False
 
         self.last_import_rejected = True
-        self.backup(self.filepath, backup_type="failed")
         try:
             subprocess.run(["calibredb", "remove", str(book_id), "--permanent", f"--library-path={self.library_dir}"],
                            env=self.calibre_env, check=True, capture_output=True, text=True)
@@ -1206,7 +1250,7 @@ class NewBookProcessor:
             removed = f"could not remove book id {book_id} (calibredb exit code {e.returncode}); remove it by hand"
         print(f"[ingest-processor] ERROR: {self.filename} is still DRM-protected ({what}): no registered Calibre plugin "
               f"removed the DRM. CWA_INGEST_REJECT_DRM is on, so CWA {removed}. "
-              "The original was kept in processed_books/failed.", flush=True)
+              f"The original was kept as processed_books/failed/{os.path.basename(preserved)}.", flush=True)
         return True
 
     def _validate_book_exists(self, book_id: int) -> bool:

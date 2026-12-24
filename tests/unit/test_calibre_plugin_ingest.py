@@ -258,25 +258,33 @@ def test_convert_success_runs_plugins_through_ebook_convert(ingest_processor, tm
 
 # --- success / failure after import -------------------------------------------
 
-def _library_with_book(tmp_path, locked, fmt="EPUB"):
+def _library_with_book(tmp_path, locked, fmt="EPUB", book_id=1):
     lib = tmp_path / "library"
-    (lib / "Author" / "Book (1)").mkdir(parents=True)
-    kit.write_epub(str(lib / "Author" / "Book (1)" / f"Book - Author.{fmt.lower()}"), "Book", locked=locked)
     db = lib / "metadata.db"
+    folder = lib / "Author" / f"Book ({book_id})"
+    folder.mkdir(parents=True)
+    kit.write_epub(str(folder / f"Book - Author.{fmt.lower()}"), "Book", locked=locked)
     with sqlite3.connect(db) as con:
-        con.execute("CREATE TABLE books (id INTEGER PRIMARY KEY, path TEXT)")
-        con.execute("CREATE TABLE data (book INTEGER, format TEXT, name TEXT)")
-        con.execute("INSERT INTO books VALUES (1, 'Author/Book (1)')")
-        con.execute("INSERT INTO data VALUES (1, ?, 'Book - Author')", (fmt,))
+        con.execute("CREATE TABLE IF NOT EXISTS books (id INTEGER PRIMARY KEY, path TEXT)")
+        con.execute("CREATE TABLE IF NOT EXISTS data (book INTEGER, format TEXT, name TEXT)")
+        con.execute("INSERT INTO books VALUES (?, ?)", (book_id, f"Author/Book ({book_id})"))
+        con.execute("INSERT INTO data VALUES (?, ?, 'Book - Author')", (book_id, fmt))
     return lib
 
 
 def _processor_for_library(ingest_processor, tmp_path, lib, monkeypatch):
     nbp = _bare_processor(ingest_processor, tmp_path, "Book.epub")
+    Path(nbp.filepath).parent.mkdir(parents=True, exist_ok=True)
+    Path(nbp.filepath).write_bytes(b"the user's original")
+    failed = tmp_path / "failed"
+    failed.mkdir()
+    monkeypatch.setattr(ingest_processor, "backup_destinations", {"failed": str(failed)})
+    nbp.failed_dir = failed
     nbp.library_dir = str(lib)
     nbp.metadata_db = str(lib / "metadata.db")
     nbp.last_added_book_id = 1
     nbp.pre_import_max_book_id = 0  # book 1 is a new record
+    nbp.last_calibredb_stdout = "Added book ids: 1\n"
     calls = []
     monkeypatch.setattr(ingest_processor.subprocess, "run",
                         lambda cmd, **kw: calls.append(cmd) or subprocess.CompletedProcess(cmd, 0, "", ""))
@@ -288,7 +296,7 @@ def test_clean_import_is_not_touched(ingest_processor, tmp_path, monkeypatch):
     lib = _library_with_book(tmp_path, locked=False)
     nbp, calls = _processor_for_library(ingest_processor, tmp_path, lib, monkeypatch)
     assert nbp._refuse_drm_locked_import() is False
-    assert calls == [] and nbp.backups == [] and not nbp.last_import_rejected
+    assert calls == [] and list(nbp.failed_dir.iterdir()) == [] and not nbp.last_import_rejected
 
 
 def test_locked_import_only_warns_when_opt_in_is_off(ingest_processor, tmp_path, monkeypatch, capsys):
@@ -296,8 +304,9 @@ def test_locked_import_only_warns_when_opt_in_is_off(ingest_processor, tmp_path,
     lib = _library_with_book(tmp_path, locked=True)
     nbp, calls = _processor_for_library(ingest_processor, tmp_path, lib, monkeypatch)
     assert nbp._refuse_drm_locked_import() is False
-    assert calls == [] and nbp.backups == []
-    assert "still DRM-protected: EPUB (Adobe ADEPT)" in capsys.readouterr().out
+    assert calls == [] and list(nbp.failed_dir.iterdir()) == []
+    out = capsys.readouterr().out
+    assert "still DRM-protected: EPUB (Adobe ADEPT)" in out and "CWA_INGEST_REJECT_DRM=true" in out
 
 
 @pytest.mark.parametrize("fmt", ["EPUB", "KEPUB"])
@@ -307,24 +316,68 @@ def test_locked_new_import_is_removed_and_original_kept(ingest_processor, tmp_pa
     nbp, calls = _processor_for_library(ingest_processor, tmp_path, lib, monkeypatch)
     assert nbp._refuse_drm_locked_import() is True
     assert calls == [["calibredb", "remove", "1", "--permanent", f"--library-path={lib}"]]
-    assert nbp.backups == [(nbp.filepath, "failed")]
+    assert (nbp.failed_dir / "Book.epub").read_bytes() == b"the user's original"
     assert nbp.last_import_rejected
     out = capsys.readouterr().out
-    assert "removed it from the library" in out and "processed_books/failed" in out
+    assert "removed it from the library" in out and "processed_books/failed/Book.epub" in out
 
 
-@pytest.mark.parametrize("pre_max", [1, 5, None])
-def test_locked_merge_is_only_reported_never_removed(ingest_processor, tmp_path, monkeypatch, capsys, pre_max):
-    # Book 1 already existed (or the pre-import id is unknown): it may hold the
-    # user's other formats, so CWA never removes or refuses it, whatever the
-    # calibredb output says.
+def test_earlier_failed_copy_is_not_overwritten(ingest_processor, tmp_path, monkeypatch, capsys):
+    monkeypatch.setenv("CWA_INGEST_REJECT_DRM", "true")
+    lib = _library_with_book(tmp_path, locked=True)
+    nbp, _ = _processor_for_library(ingest_processor, tmp_path, lib, monkeypatch)
+    (nbp.failed_dir / "Book.epub").write_bytes(b"an earlier book")
+    assert nbp._refuse_drm_locked_import() is True
+    assert (nbp.failed_dir / "Book.epub").read_bytes() == b"an earlier book"
+    assert (nbp.failed_dir / "Book (1).epub").read_bytes() == b"the user's original"
+
+
+@pytest.mark.parametrize("failed_dest", ["missing", "unwritable"])
+def test_nothing_is_removed_when_the_original_cannot_be_kept(ingest_processor, tmp_path, monkeypatch, capsys,
+                                                             failed_dest):
     monkeypatch.setenv("CWA_INGEST_REJECT_DRM", "true")
     lib = _library_with_book(tmp_path, locked=True)
     nbp, calls = _processor_for_library(ingest_processor, tmp_path, lib, monkeypatch)
+    if failed_dest == "missing":
+        monkeypatch.setattr(ingest_processor, "backup_destinations", {})
+    else:
+        def no_space(*a, **kw):
+            raise OSError(28, "No space left on device")
+        monkeypatch.setattr(ingest_processor.shutil, "copy2", no_space)
+    assert nbp._refuse_drm_locked_import() is False
+    assert calls == [] and not nbp.last_import_rejected
+    assert "could not keep a copy of the original" in capsys.readouterr().out
+
+
+@pytest.mark.parametrize("stdout,pre_max", [
+    ("Merged book ids: 1\n", 0),                       # calibredb says merged
+    ("Added book ids: 1\n", 1),                        # id not above the pre-import maximum
+    ("Added book ids: 1\n", None),                     # pre-import maximum unknown
+    ("", 0),                                           # id was guessed (no parseable output)
+    ("path: Added book id: 1.epub\nAdded book ids: 21\n", 0),  # "1" only inside other text
+])
+def test_only_an_explicit_new_record_is_ever_removed(ingest_processor, tmp_path, monkeypatch, capsys,
+                                                     stdout, pre_max):
+    monkeypatch.setenv("CWA_INGEST_REJECT_DRM", "true")
+    lib = _library_with_book(tmp_path, locked=True)
+    nbp, calls = _processor_for_library(ingest_processor, tmp_path, lib, monkeypatch)
+    nbp.last_calibredb_stdout = stdout
     nbp.pre_import_max_book_id = pre_max
     assert nbp._refuse_drm_locked_import() is False
-    assert calls == [] and nbp.backups == [] and not nbp.last_import_rejected
-    assert "already existed" in capsys.readouterr().out
+    assert calls == [] and list(nbp.failed_dir.iterdir()) == [] and not nbp.last_import_rejected
+    assert "CWA left it in the library because" in capsys.readouterr().out
+
+
+def test_locked_format_merged_into_another_book_is_reported(ingest_processor, tmp_path, monkeypatch, capsys):
+    # new_record mode can add a new record (1) and also merge into an existing book (2).
+    monkeypatch.setenv("CWA_INGEST_REJECT_DRM", "true")
+    lib = _library_with_book(tmp_path, locked=True, book_id=1)
+    _library_with_book(tmp_path, locked=True, book_id=2)
+    nbp, calls = _processor_for_library(ingest_processor, tmp_path, lib, monkeypatch)
+    nbp.last_calibredb_stdout = "Added book ids: 1\nMerged book ids: 2\n"
+    assert nbp._refuse_drm_locked_import() is True
+    assert calls == [["calibredb", "remove", "1", "--permanent", f"--library-path={lib}"]]  # never book 2
+    assert "existing book id 2" in capsys.readouterr().out
 
 
 def test_failed_remove_is_reported(ingest_processor, tmp_path, monkeypatch, capsys):
@@ -401,37 +454,46 @@ def test_refused_import_does_not_retain_original_onto_a_guessed_book(ingest_proc
 # --- management API and opt-in startup registration --------------------------
 
 class _FakeCalibre:
-    """Stands in for calibre-customize / calibre-debug against a temp config dir."""
+    """Stands in for calibre-customize / calibre-debug.
+
+    Works on whichever config dir the call pins (the real one, or the
+    throwaway one plugin_name_of() uses), like Calibre does.
+    """
 
     def __init__(self, cfg):
         self.cfg, self.calls = Path(cfg), []
 
-    def _data(self):
-        p = self.cfg / "customize.py.json"
+    def _data(self, cfg=None):
+        p = Path(cfg or self.cfg) / "customize.py.json"
         return json.loads(p.read_text()) if p.exists() else {"plugins": {}, "disabled_plugins": {"__value__": []}}
 
-    def _save(self, d):
-        (self.cfg / "customize.py.json").write_text(json.dumps(d))
+    def _save(self, d, cfg=None):
+        (Path(cfg or self.cfg) / "customize.py.json").write_text(json.dumps(d))
+
+    def real_calls(self):
+        return [(a, e) for a, e in self.calls if e["CALIBRE_CONFIG_DIRECTORY"] == str(self.cfg)]
 
     def __call__(self, args, env=None, **kw):
         self.calls.append((args, env))
-        assert env["CALIBRE_CONFIG_DIRECTORY"] == str(self.cfg)
-        d = self._data()
+        assert env["CALIBRE_OVERRIDE_LANG"] == "en"
+        cfg = Path(env["CALIBRE_CONFIG_DIRECTORY"])
+        d = self._data(cfg)
         if args[:2] == ["calibre-customize", "-a"]:
             with zipfile.ZipFile(args[2]) as z:
                 src = z.read("__init__.py").decode()
             name = src.split("name = ", 1)[1].split("\n", 1)[0].strip("'\"")
-            (self.cfg / "plugins" / f"{name}.zip").write_bytes(Path(args[2]).read_bytes())
-            d["plugins"][name] = str(self.cfg / "plugins" / f"{name}.zip")
-            self._save(d)
+            (cfg / "plugins").mkdir(parents=True, exist_ok=True)
+            (cfg / "plugins" / f"{name}.zip").write_bytes(Path(args[2]).read_bytes())
+            d["plugins"][name] = str(cfg / "plugins" / f"{name}.zip")
+            self._save(d, cfg)
             return subprocess.CompletedProcess(args, 0, f"Plugin added: {name} (1, 0, 0)\n", "")
         opt, _, value = args[1].partition("=")
         if opt == "--remove-plugin":
-            d["plugins"].pop(value); self._save(d)
+            d["plugins"].pop(value); self._save(d, cfg)
         elif opt in ("--enable-plugin", "--disable-plugin"):
             dis = set(d["disabled_plugins"]["__value__"])
             (dis.discard if opt == "--enable-plugin" else dis.add)(value)
-            d["disabled_plugins"]["__value__"] = sorted(dis); self._save(d)
+            d["disabled_plugins"]["__value__"] = sorted(dis); self._save(d, cfg)
         elif args[0] == "calibre-debug":
             dis = set(d["disabled_plugins"]["__value__"])
             out = [dict(name=n, version="1.0.0", type="File type", description="", enabled=n not in dis,
@@ -532,10 +594,84 @@ def test_management_calls_force_english_calibre_output(fake_calibre, tmp_path):
     assert all(env["CALIBRE_OVERRIDE_LANG"] == "en" for _, env in fake_calibre.calls)
 
 
-def test_name_with_parentheses_is_parsed_whole(fake_calibre, monkeypatch, tmp_path):
-    monkeypatch.setattr(calibre_plugins.subprocess, "run", lambda args, **kw: subprocess.CompletedProcess(
-        args, 0, "Plugin added: My Plugin (2nd ed) (1, 0, 3)\n", ""))
-    assert calibre_plugins.install_plugin_zip(str(kit.build_probe_plugin(tmp_path))) == "My Plugin (2nd ed)"
+def test_name_with_parentheses_is_taken_whole(fake_calibre, tmp_path):
+    zip_path = kit.build_plugin_zip(tmp_path / "x.zip", kit._PROBE_SOURCE.replace("CWA Test Probe", "My Plugin (2nd ed)"))
+    assert calibre_plugins.install_plugin_zip(str(zip_path)) == "My Plugin (2nd ed)"
+
+
+def test_reinstall_of_a_known_plugin_succeeds(fake_calibre, tmp_path):
+    zip_path = str(kit.build_probe_plugin(tmp_path))
+    assert calibre_plugins.install_plugin_zip(zip_path) == "CWA Test Probe"
+    assert calibre_plugins.install_plugin_zip(zip_path) == "CWA Test Probe"  # upgrade / reinstall
+
+
+def test_name_probe_never_touches_the_real_config(fake_calibre, tmp_path):
+    calibre_plugins.plugin_name_of(str(kit.build_probe_plugin(tmp_path)))
+    assert fake_calibre.real_calls() == []
+    assert calibre_plugins.registered_plugin_names() == []
+
+
+def test_sync_skips_two_drops_declaring_the_same_plugin(fake_calibre, monkeypatch):
+    monkeypatch.setenv("CWA_CALIBRE_PLUGINS", "true")
+    plugins = fake_calibre.cfg / "plugins"
+    kit.build_plugin_zip(plugins / "probe-a.zip", kit._PROBE_SOURCE)
+    kit.build_plugin_zip(plugins / "probe-b.zip", kit._PROBE_SOURCE + "\n# a different build\n")
+    lines = calibre_plugins.sync_dropped_plugins()
+    assert any("Registered CWA Test Probe from probe-a.zip" in l for l in lines)
+    assert any("Not registering probe-b.zip" in l for l in lines)
+    assert (plugins / "probe-b.zip").exists()  # never overwritten or removed
+
+
+def test_sync_never_replaces_a_different_canonical_zip(fake_calibre, monkeypatch):
+    monkeypatch.setenv("CWA_CALIBRE_PLUGINS", "true")
+    plugins = fake_calibre.cfg / "plugins"
+    kit.build_plugin_zip(plugins / "CWA Test Probe.zip", kit._PROBE_SOURCE)  # unregistered canonical copy
+    original = (plugins / "CWA Test Probe.zip").read_bytes()
+    kit.build_plugin_zip(plugins / "a-newer-probe.zip", kit._PROBE_SOURCE + "\n# newer\n")
+    lines = calibre_plugins.sync_dropped_plugins()
+    assert any("Not registering a-newer-probe.zip" in l for l in lines)
+    assert (plugins / "CWA Test Probe.zip").read_bytes() == original
+
+
+def test_remove_refuses_a_zip_outside_the_plugins_folder(fake_calibre, tmp_path):
+    outside = kit.build_probe_plugin(tmp_path / "desktop")
+    fake_calibre._save({"plugins": {"CWA Test Probe": str(outside)}, "disabled_plugins": {"__value__": []}})
+    with pytest.raises(calibre_plugins.PluginError, match="outside the plugins folder"):
+        calibre_plugins.remove_plugin("CWA Test Probe")
+    assert outside.exists() and fake_calibre.calls == []
+
+
+@pytest.mark.parametrize("registry", [{"plugins": ["a", "b"]}, {"plugins": None},
+                                      {"plugins": {"A": "/x"}, "disabled_plugins": ["A"]}])
+def test_malformed_registry_values_do_not_crash(fake_calibre, registry):
+    (fake_calibre.cfg / "customize.py.json").write_text(json.dumps(registry))
+    calibre_plugins.registered_plugin_names()
+    calibre_plugins.plugin_registration_report()
+
+
+def test_drm_check_never_raises_on_a_broken_deflate_stream(tmp_path):
+    path = tmp_path / "broken.epub"
+    kit.write_epub(str(path), "Broken")
+    with zipfile.ZipFile(path, "a", zipfile.ZIP_DEFLATED) as z:
+        z.writestr("META-INF/encryption.xml", "<encryption>" + "x" * 5000 + "</encryption>")
+    data = bytearray(path.read_bytes())
+    i = data.rfind(b"META-INF/encryption.xml", 0, data.find(b"PK\x01\x02"))
+    data[i + 40:i + 60] = b"\xff" * 20  # corrupt the compressed bytes
+    path.write_bytes(bytes(data))
+    assert calibre_plugins.epub_drm_scheme(str(path)) is None
+
+
+def test_commented_out_algorithm_is_not_drm(tmp_path):
+    path = _epub_with(tmp_path, {"META-INF/encryption.xml":
+        '<encryption><!-- <EncryptionMethod Algorithm="http://www.w3.org/2001/04/xmlenc#aes128-cbc"/> -->'
+        '<EncryptionMethod Algorithm="http://www.idpf.org/2008/embedding"/></encryption>'})
+    assert calibre_plugins.epub_drm_scheme(path) is None
+
+
+def test_utf16_manifest_is_read(tmp_path):
+    xml = _encryption("http://www.w3.org/2001/04/xmlenc#aes128-cbc")
+    path = _epub_with(tmp_path, {"META-INF/encryption.xml": xml.encode("utf-16")})
+    assert calibre_plugins.epub_drm_scheme(path) == "unknown"
 
 
 def test_names_are_passed_as_option_values(fake_calibre, tmp_path):

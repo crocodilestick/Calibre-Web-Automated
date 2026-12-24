@@ -50,22 +50,33 @@ def reject_drm_enabled() -> bool:
     return os.environ.get("CWA_INGEST_REJECT_DRM", "").strip().lower() in ("1", "true", "yes", "on")
 
 
+_MAX_MANIFEST_BYTES = 1024 * 1024
+
+
+def _decode_xml(raw: bytes) -> str:
+    if raw.startswith((b"\xff\xfe", b"\xfe\xff")):
+        return raw.decode("utf-16", "replace")
+    return raw.decode("utf-8", "replace")
+
+
 def epub_drm_scheme(path: str) -> str | None:
     """Name the DRM on an EPUB, or None when it opens without a key.
 
     Only real content encryption counts; font obfuscation and a leftover
-    rights.xml do not. Unreadable or non-zip files return None so Calibre
-    reports its own error.
+    rights.xml do not. Never raises: an unreadable file returns None so
+    Calibre reports its own error.
     """
     try:
         with zipfile.ZipFile(path) as z:
             names = set(z.namelist())
             if "META-INF/encryption.xml" not in names:
                 return None
-            xml = z.read("META-INF/encryption.xml").decode("utf-8", "replace")
-    except (OSError, zipfile.BadZipFile, KeyError, RuntimeError):
+            with z.open("META-INF/encryption.xml") as f:
+                xml = _decode_xml(f.read(_MAX_MANIFEST_BYTES))
+    except Exception:  # bad zip, bad deflate stream, encrypted zip, I/O error...
         return None
-    algorithms = re.findall(r"""Algorithm\s*=\s*["']([^"']+)""", xml)
+    xml = re.sub(r"<!--.*?-->", "", xml, flags=re.DOTALL)
+    algorithms = re.findall(r"""<(?:\w+:)?(?:EncryptionMethod|Encryption)\b[^>]*\bAlgorithm\s*=\s*["']([^"']+)""", xml)
     if not any(not a.startswith(_HARMLESS_ALGORITHMS) for a in algorithms):
         return None
     if "META-INF/rights.xml" in names:
@@ -105,17 +116,15 @@ def plugin_registration_report(config_dir: str | None = None) -> list[str]:
         with open(customize, encoding="utf-8") as f:
             data = json.load(f)
     except FileNotFoundError:
-        data = None
+        data = {}
     except (OSError, ValueError):
-        data = []  # not a dict: reported below
-    if data is not None and not isinstance(data, dict):
+        data = None
+    if not isinstance(data, dict) or not isinstance(data.get("plugins", {}), dict):
         return ["[calibre-plugins] WARN: customize.py.json could not be read; Calibre will load no user plugins."]
     if not zips and not data:
         return []
-    data = data or {}
-    registered = sorted((data.get("plugins") or {}).keys())
-    disabled = set((data.get("disabled_plugins") or {}).get("__value__") or [])
-    disabled -= set((data.get("enabled_plugins") or {}).get("__value__") or [])  # Calibre: enabled wins
+    plugins, disabled = _registry(data)
+    registered = sorted(plugins)
     lines = [f"[calibre-plugins] Calibre config dir: {config_dir}"]
     for name in registered:
         on_disk = name in zips
@@ -133,7 +142,6 @@ def plugin_registration_report(config_dir: str | None = None) -> list[str]:
 # --- plugin management (used by startup sync and the admin page) -------------
 
 MAX_PLUGIN_ZIP_BYTES = 50 * 1024 * 1024
-_ADDED_RE = re.compile(r"^Plugin added:\s*(.+?)\s*\(\d+(?:,\s*\d+)*\)\s*$", re.MULTILINE)
 _LIST_SCRIPT = """
 import json
 from calibre.customize.ui import initialized_plugins, is_disabled, config
@@ -180,8 +188,22 @@ def _read_customize(config_dir: str | None = None) -> dict:
     return data if isinstance(data, dict) else {}
 
 
+def _set_value(data: dict, key: str) -> set:
+    value = data.get(key)
+    items = value.get("__value__") if isinstance(value, dict) else None
+    return {x for x in items if isinstance(x, str)} if isinstance(items, list) else set()
+
+
+def _registry(data: dict) -> tuple[dict, set]:
+    """(name -> stored zip path, effectively disabled names) from customize.py.json data."""
+    plugins = data.get("plugins")
+    plugins = {k: v for k, v in plugins.items() if isinstance(k, str)} if isinstance(plugins, dict) else {}
+    disabled = _set_value(data, "disabled_plugins") - _set_value(data, "enabled_plugins")
+    return plugins, disabled
+
+
 def registered_plugin_names(config_dir: str | None = None) -> list[str]:
-    return sorted((_read_customize(config_dir).get("plugins") or {}).keys())
+    return sorted(_registry(_read_customize(config_dir))[0])
 
 
 def list_user_plugins(config_dir: str | None = None) -> list[dict]:
@@ -189,9 +211,8 @@ def list_user_plugins(config_dir: str | None = None) -> list[dict]:
 
     Registered plugins Calibre could not load are listed with load_error=True.
     """
-    data = _read_customize(config_dir)
-    registered = sorted((data.get("plugins") or {}).keys())
-    if not registered:
+    plugins, disabled = _registry(_read_customize(config_dir))
+    if not plugins:
         return []
     loaded = None
     result = _run(["calibre-debug", "-c", _LIST_SCRIPT], config_dir)
@@ -201,11 +222,10 @@ def list_user_plugins(config_dir: str | None = None) -> list[dict]:
                 loaded = json.loads(line[len("CWA_PLUGINS_JSON"):])
             except ValueError:
                 loaded = None
-    loaded = loaded or []
+    loaded = [p for p in (loaded or []) if isinstance(p, dict) and p.get("name") in plugins]
     seen = {p["name"] for p in loaded}
-    disabled = set((data.get("disabled_plugins") or {}).get("__value__") or [])
     loaded += [dict(name=n, version="", type="", description="", enabled=n not in disabled, file_types=[],
-                    load_error=True) for n in registered if n not in seen]
+                    load_error=True) for n in sorted(plugins) if n not in seen]
     return sorted(loaded, key=lambda p: p["name"].lower())
 
 
@@ -222,8 +242,23 @@ def set_plugin_enabled(name: str, enabled: bool, config_dir: str | None = None) 
         raise PluginError("Calibre could not change the plugin's state.")
 
 
+def _inside(path: str, directory: str) -> bool:
+    path, directory = os.path.realpath(path), os.path.realpath(directory)
+    return os.path.commonpath([path, directory]) == directory
+
+
 def remove_plugin(name: str, config_dir: str | None = None) -> None:
-    _require_registered(name, config_dir)
+    """Unregister a plugin. Calibre also deletes plugins/<name>.zip and the zip path
+    stored in the registry, so refuse when that path is outside the plugins folder."""
+    config_dir = config_dir or calibre_config_dir()
+    plugins, _ = _registry(_read_customize(config_dir))
+    if name not in plugins:
+        raise PluginError("No user plugin with that name is installed.")
+    stored = plugins[name]
+    if isinstance(stored, str) and os.path.lexists(stored) and \
+            not _inside(stored, os.path.join(config_dir, "plugins")):
+        raise PluginError("This plugin's file is outside the plugins folder, so CWA will not delete it. "
+                          "Remove it with desktop Calibre or edit customize.py.json.")
     result = _run(["calibre-customize", f"--remove-plugin={name}"], config_dir)
     if result.returncode != 0 or name in registered_plugin_names(config_dir):
         raise PluginError("Calibre could not remove the plugin.")
@@ -250,22 +285,28 @@ def validate_plugin_zip(path: str) -> None:
         raise PluginError("Plugin file is not a readable zip.") from e
 
 
+def plugin_name_of(path: str) -> str:
+    """The name a plugin zip declares, learnt by installing it into a throwaway
+    Calibre config, so the real config is untouched and no output is parsed."""
+    validate_plugin_zip(path)
+    with tempfile.TemporaryDirectory() as scratch:
+        _run(["calibre-customize", "-a", path], scratch)
+        names = registered_plugin_names(scratch)
+    if len(names) != 1:
+        raise PluginError("Calibre could not load the plugin; check that it suits this Calibre version.")
+    return names[0]
+
+
 def install_plugin_zip(path: str, config_dir: str | None = None) -> str:
-    """Register a plugin zip with Calibre; returns the plugin's name.
+    """Register a plugin zip with Calibre (new or upgrade); returns the plugin's name.
 
     Calibre copies it to plugins/<name>.zip, so the source may be anywhere.
     """
-    validate_plugin_zip(path)
-    before = set(registered_plugin_names(config_dir))
+    name = plugin_name_of(path)
     result = _run(["calibre-customize", "-a", path], config_dir)
-    if result.returncode == 0:
-        new = set(registered_plugin_names(config_dir)) - before
-        if len(new) == 1:
-            return new.pop()
-        match = _ADDED_RE.search(result.stdout or "")  # reinstall / upgrade of a known plugin
-        if match:
-            return match.group(1)
-    raise PluginError("Calibre could not install the plugin; check that it suits this Calibre version.")
+    if result.returncode != 0 or name not in registered_plugin_names(config_dir):
+        raise PluginError("Calibre could not install the plugin; check that it suits this Calibre version.")
+    return name
 
 
 def _sha256(path: str) -> str:
@@ -281,7 +322,8 @@ def sync_dropped_plugins(config_dir: str | None = None) -> list[str]:
 
     Opt-in (CWA_CALIBRE_PLUGINS). Calibre stores each plugin as plugins/<name>.zip;
     when a dropped file had another name, the identical original is removed so it
-    is not registered again on the next start. Returns log lines.
+    is not registered again on the next start. A drop that would replace a
+    different plugins/<name>.zip is skipped, never installed over it. Returns log lines.
     """
     if not plugins_feature_enabled():
         return []
@@ -293,23 +335,37 @@ def sync_dropped_plugins(config_dir: str | None = None) -> list[str]:
                          if f.lower().endswith(".zip") and f[:-4] not in registered)
     except OSError:
         return []
-    lines = []
+    lines, claimed = [], {}
     for filename in dropped:
         src = os.path.join(plugins_dir, filename)
         try:
-            validate_plugin_zip(src)  # before copying anything
-            # Install from a temp copy: Calibre writes plugins/<name>.zip, possibly over src.
+            name = plugin_name_of(src)
+            canonical = os.path.join(plugins_dir, f"{name}.zip")
+            is_canonical = os.path.lexists(canonical) and os.path.samefile(canonical, src)
+            if name in claimed or (os.path.lexists(canonical) and not is_canonical
+                                   and _sha256(canonical) != _sha256(src)):
+                lines.append(f"[calibre-plugins] WARN: Not registering {filename}: it is the plugin {name}, "
+                             f"which another file in the plugins folder also provides. Keep one and restart.")
+                continue
+            claimed[name] = filename
+            # Install from a temp copy (Calibre may write over src); restore src if that fails.
             with tempfile.TemporaryDirectory() as tmp:
-                staged = os.path.join(tmp, filename)
+                staged = os.path.join(tmp, "plugin.zip")
                 shutil.copyfile(src, staged)
-                name = install_plugin_zip(staged, config_dir)
-            installed = os.path.join(plugins_dir, f"{name}.zip")
-            if os.path.exists(installed) and not os.path.samefile(installed, src) \
-                    and not os.path.islink(src) and _sha256(installed) == _sha256(src):
+                try:
+                    install_plugin_zip(staged, config_dir)
+                except PluginError:
+                    if is_canonical and _sha256(src) != _sha256(staged):
+                        shutil.copyfile(staged, src)
+                    raise
+            if not is_canonical and not os.path.islink(src) and os.path.exists(canonical) \
+                    and _sha256(canonical) == _sha256(src):
                 os.remove(src)
             lines.append(f"[calibre-plugins] Registered {name} from {filename}")
-        except (PluginError, OSError) as e:
+        except PluginError as e:
             lines.append(f"[calibre-plugins] WARN: Could not register {filename}: {e}")
+        except OSError as e:
+            lines.append(f"[calibre-plugins] WARN: Could not register {filename}: {type(e).__name__}")
     return lines
 
 

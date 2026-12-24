@@ -346,6 +346,8 @@ def _apply_metadata_to_book(book, metadata, calibre_db_instance) -> bool:
                 pass
         
         if updated:
+            # Like a web edit: without this, metadata.opf keeps the values from the import
+            calibre_db_instance.set_metadata_dirty(book.id)
             calibre_db_instance.session.commit()
             
         return updated

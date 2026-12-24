@@ -44,8 +44,29 @@ export PROCESSOR_LOG="$processor_log"
 export POST_BATCH_LOG="$post_batch_log"
 export PROCESSOR_EXIT_CODE=0
 
+# Record python3 calls made while the run script is sourced: in test mode it must
+# not run the Calibre plugin sync (which would touch the real /config).
+python_log="$tmpdir/python3-calls.log"
+mkdir -p "$tmpdir/python-stub"
+real_python3=$(command -v python3 || true)
+cat > "$tmpdir/python-stub/python3" <<STUB
+#!/usr/bin/env bash
+printf '%s\n' "\$*" >> "$python_log"
+if [ -n "$real_python3" ]; then exec "$real_python3" "\$@"; fi
+STUB
+chmod +x "$tmpdir/python-stub/python3"
+saved_path="$PATH"
+export PATH="$tmpdir/python-stub:$PATH"
+
 # shellcheck disable=SC1091
 source "$REPO_ROOT/root/etc/s6-overlay/s6-rc.d/cwa-ingest-service/run" >/dev/null
+
+export PATH="$saved_path"
+if [ -f "$python_log" ] && grep -q "calibre_plugins.py" "$python_log"; then
+        printf 'Sourcing the run script in test mode ran the Calibre plugin sync:\n' >&2
+        cat "$python_log" >&2
+        exit 1
+fi
 
 assert_contains() {
         local haystack="$1"

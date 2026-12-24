@@ -102,6 +102,28 @@ def test_acsm_explanation_ignores_extension_case_and_names_the_config_dir(monkey
     assert "Adobe loan tokens" in msg and "/config/.config/calibre" in msg
 
 
+def _registry_with(tmp_path, monkeypatch, disabled=()):
+    (tmp_path / "customize.py.json").write_text(json.dumps({
+        "plugins": {"ACSM Input": str(tmp_path / "plugins" / "ACSM Input.zip")},
+        "disabled_plugins": {"__class__": "set", "__value__": list(disabled)},
+    }))
+    monkeypatch.setenv("CALIBRE_CONFIG_DIRECTORY", str(tmp_path))
+
+
+def test_acsm_failure_with_a_loaded_acsm_plugin_does_not_claim_it_is_missing(tmp_path, monkeypatch):
+    # Seen with ACSM Input 0.1.1 and no authorization: Calibre still says "No plugin".
+    _registry_with(tmp_path, monkeypatch)
+    msg = calibre_plugins.explain_conversion_failure("acsm", "No plugin to handle input format: acsm")
+    assert "ACSM Input did not turn this one into a book" in msg
+    assert "authorization" in msg and "no loaded plugin" not in msg
+
+
+def test_acsm_failure_with_the_acsm_plugin_disabled_says_none_is_loaded(tmp_path, monkeypatch):
+    _registry_with(tmp_path, monkeypatch, disabled=["ACSM Input"])
+    msg = calibre_plugins.explain_conversion_failure("acsm", "No plugin to handle input format: acsm")
+    assert "no loaded plugin" in msg
+
+
 @pytest.mark.parametrize("stderr", [None, ""])
 def test_no_stderr_gives_no_explanation(stderr):
     assert calibre_plugins.explain_conversion_failure("acsm", stderr) is None

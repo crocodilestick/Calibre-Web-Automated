@@ -93,6 +93,16 @@ def explain_conversion_failure(input_format: str, stderr: str | None) -> str | N
     stderr = stderr or ""
     fmt = (input_format or "").lower()
     if "No plugin to handle input format" in stderr and fmt == "acsm":
+        plugins, disabled = _registry(_read_customize())
+        acsm = sorted(n for n in plugins if "acsm" in n.lower() and n not in disabled)
+        if acsm:
+            # Calibre reports the same error when an ACSM plugin is loaded but could not
+            # fulfil the file, so don't claim it is missing.
+            return (f"ACSM files are Adobe loan tokens, not books. The registered plugin "
+                    f"{', '.join(acsm)} did not turn this one into a book; its own message is "
+                    "above. With ACSM Input (DeACSM) this usually means it has no working "
+                    "ByteBooks/Adobe authorization, or the loan expired or was already "
+                    "downloaded with another authorization.")
         return ("ACSM files are Adobe loan tokens, not books. Calibre found no loaded plugin "
                 "that can fulfil them. Register an ACSM plugin in the Calibre config CWA uses "
                 f"({calibre_config_dir()}, plugins/ plus customize.py.json) and restart; "

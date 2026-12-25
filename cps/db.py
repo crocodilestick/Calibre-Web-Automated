@@ -31,7 +31,7 @@ try:
 except ImportError:
     from sqlalchemy.ext.declarative import declarative_base
 from sqlalchemy.pool import StaticPool, QueuePool
-from sqlalchemy.sql.expression import and_, true, false, text, func, or_
+from sqlalchemy.sql.expression import and_, true, false, text, func, or_, select
 from sqlalchemy.ext.associationproxy import association_proxy
 from .cw_login import current_user
 from flask_babel import gettext as _
@@ -1211,7 +1211,7 @@ class CalibreDB:
         q = list()
         author_terms = re.split("[, ]+", term)
         for author_term in author_terms:
-            q.append(Books.authors.any(func.lower(Authors.name).ilike("%" + author_term + "%")))
+            q.append(func.lower(Authors.name).ilike("%" + author_term + "%"))
         query = self.generate_linked_query(config.config_read_column, Books)
         if len(join) == 6:
             query = query.outerjoin(join[0], join[1]).outerjoin(join[2]).outerjoin(join[3], join[4]).outerjoin(join[5])
@@ -1223,10 +1223,19 @@ class CalibreDB:
             query = query.outerjoin(join[0])
 
         cc = self.get_cc_columns(config, filter_config_custom_read=True)
-        filter_expression = [Books.tags.any(func.lower(Tags.name).ilike("%" + term + "%")),
-                             Books.series.any(func.lower(Series.name).ilike("%" + term + "%")),
-                             Books.authors.any(and_(*q)),
-                             Books.publishers.any(func.lower(Publishers.name).ilike("%" + term + "%")),
+
+        # Look up the matching names once and then their books. A correlated EXISTS (Books.tags.any())
+        # runs the Python lower() again for every tag, series, author and publisher of every book.
+        def linked(link_column, table, condition):
+            return Books.id.in_(select(link_column.table.c.book)
+                                .where(link_column.in_(select(table.id).where(condition))))
+
+        filter_expression = [linked(books_tags_link.c.tag, Tags, func.lower(Tags.name).ilike("%" + term + "%")),
+                             linked(books_series_link.c.series, Series,
+                                    func.lower(Series.name).ilike("%" + term + "%")),
+                             and_(*[linked(books_authors_link.c.author, Authors, name) for name in q]),
+                             linked(books_publishers_link.c.publisher, Publishers,
+                                    func.lower(Publishers.name).ilike("%" + term + "%")),
                              func.lower(Books.title).ilike("%" + term + "%")]
         for c in cc:
             if c.datatype not in ["datetime", "rating", "bool", "int", "float"]:
@@ -1260,8 +1269,10 @@ class CalibreDB:
         self.ensure_session()
         order = order[0] if order else [Books.sort]
         pagination = None
-        result = self.search_query(term, config, *join).order_by(*order).all()
-        result_count = len(result)
+        # Counting, ordering and remembering the result only takes the ids; load the books of one page
+        query = self.search_query(term, config, *join)
+        ids = list(dict.fromkeys(row[0] for row in query.with_entities(Books.id).order_by(*order)))
+        result_count = len(ids)
         if offset is not None and limit is not None:
             offset = int(offset)
             limit_all = offset + int(limit)
@@ -1270,8 +1281,13 @@ class CalibreDB:
             offset = 0
             limit_all = result_count
 
-        ub.store_combo_ids(result)
-        entries = self.order_authors(result[offset:limit_all], list_return=True, combined=True)
+        ub.searched_ids[current_user.id] = ids
+        page = ids[offset:limit_all]
+        query = self.search_query(term, config)
+        if len(page) <= 500:  # stay well below SQLite's limit of bound variables
+            query = query.filter(Books.id.in_(page))
+        books = {row[0].id: row for row in query.all()}
+        entries = self.order_authors([books[i] for i in page if i in books], list_return=True, combined=True)
 
         return entries, result_count, pagination
 

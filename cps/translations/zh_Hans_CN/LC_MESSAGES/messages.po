@@ -8,7 +8,7 @@ msgstr ""
 "Project-Id-Version: Calibre-Web Automated\n"
 "Report-Msgid-Bugs-To: https://github.com/crocodilestick/Calibre-Web-"
 "Automated\n"
-"POT-Creation-Date: 2026-12-19 17:48+0000\n"
+"POT-Creation-Date: 2026-12-19 23:55+0000\n"
 "PO-Revision-Date: 2026-02-10 18:28+0800\n"
 "Last-Translator: xlivevil <xlivevil@aliyun.com>\n"
 "Language-Team: Chinese (Simplified Han script) <https://hosted.weblate.org/"
@@ -383,7 +383,7 @@ msgstr "Gmail 账户验证成功。"
 #: cps/admin.py:2633 cps/admin.py:2904 cps/editbooks.py:1112
 #: cps/editbooks.py:1912 cps/shelf.py:93 cps/shelf.py:167 cps/shelf.py:228
 #: cps/shelf.py:278 cps/shelf.py:315 cps/shelf.py:389 cps/shelf.py:511
-#: cps/tasks/convert.py:145 cps/web.py:2714
+#: cps/tasks/convert.py:145 cps/web.py:2717
 #, python-format
 msgid "Oops! Database Error: %(error)s."
 msgstr "数据库错误：%(error)s 。"
@@ -641,7 +641,7 @@ msgstr "无法删除游客用户"
 msgid "No admin user remaining, can't delete user"
 msgstr "管理员账户不存在，无法删除用户"
 
-#: cps/admin.py:2855 cps/web.py:2449
+#: cps/admin.py:2855 cps/web.py:2452
 msgid "Email can't be empty and has to be a valid Email"
 msgstr "电子邮件地址不能为空，并且必须是有效的电子邮件"
 
@@ -1193,8 +1193,8 @@ msgstr "不能上传文件扩展名为“%(ext)s”的文件到此服务器"
 msgid "File to be uploaded must have an extension"
 msgstr "要上传的文件必须具有扩展名"
 
-#: cps/editbooks.py:911 cps/editbooks.py:1535 cps/web.py:614 cps/web.py:2826
-#: cps/web.py:2918 cps/web.py:3004
+#: cps/editbooks.py:911 cps/editbooks.py:1535 cps/web.py:614 cps/web.py:2829
+#: cps/web.py:2921 cps/web.py:3007
 msgid ""
 "Oops! Selected book is unavailable. File does not exist or is not accessible"
 msgstr "糟糕！选择书名无法打开。文件不存在或者文件不可访问"
@@ -2376,36 +2376,36 @@ msgstr "后备登录“%(nickname)s”：无法访问 LDAP 服务器，或用户
 msgid "Could not login: %(message)s"
 msgstr "无法登录：%(message)s"
 
-#: cps/web.py:2364 cps/web.py:2365 cps/web.py:2408
+#: cps/web.py:2364 cps/web.py:2365 cps/web.py:2411
 msgid "Wrong Username or Password"
 msgstr "用户名或密码错误"
 
-#: cps/web.py:2373
+#: cps/web.py:2376
 msgid "New Password was sent to your email address"
 msgstr "新密码已发送到您的邮箱"
 
-#: cps/web.py:2377
+#: cps/web.py:2380
 msgid "An unknown error occurred. Please try again later."
 msgstr "出现了一个未知的错误。请稍后再试。"
 
-#: cps/web.py:2379
+#: cps/web.py:2382
 msgid "Please enter valid username to reset password"
 msgstr "请输入有效的用户名进行密码重置"
 
-#: cps/web.py:2387
+#: cps/web.py:2390
 #, python-format
 msgid "You are now logged in as: '%(nickname)s'"
 msgstr "您现在已以“%(nickname)s”身份登录"
 
-#: cps/web.py:2703
+#: cps/web.py:2706
 msgid "Success! Profile Updated"
 msgstr "资料已更新"
 
-#: cps/web.py:2709
+#: cps/web.py:2712
 msgid "Oops! An account already exists for this Email."
 msgstr "哎呀！该电子邮箱已存在相关账户。"
 
-#: cps/web.py:2931
+#: cps/web.py:2934
 msgid "Invalid book ID."
 msgstr "无效的书籍编号。"
 

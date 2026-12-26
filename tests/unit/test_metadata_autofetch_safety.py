@@ -76,6 +76,10 @@ class _FakeSession:
 class _FakeCDB:
     def __init__(self):
         self.session = _FakeSession()
+        self.dirtied = []
+
+    def set_metadata_dirty(self, book_id):
+        self.dirtied.append(book_id)
 
     # smart-mode preserve paths never reach these; provide no-op returns anyway.
     def get_author_by_name(self, name):
@@ -248,6 +252,25 @@ class TestSmartModeKeepsTitleAndDescription:
         book.title = "Old Title"
         m._apply_metadata_to_book(book, _meta(title="New"), _FakeCDB())
         assert book.title == "New"
+
+
+# --- metadata.opf export -----------------------------------------------------
+
+class TestAppliedMetadataMarksBookDirty:
+    """metadata.opf is only rewritten for books in metadata_dirtied, so an applied
+    fetch has to add the book there, like a web edit does."""
+
+    def test_marked_when_something_was_applied(self, monkeypatch):
+        _patch_settings(monkeypatch)
+        cdb = _FakeCDB()
+        assert m._apply_metadata_to_book(_Book(), _meta(title="New"), cdb) is True
+        assert cdb.dirtied == [1]
+
+    def test_not_marked_when_nothing_was_applied(self, monkeypatch):
+        _patch_settings(monkeypatch)
+        cdb = _FakeCDB()
+        assert m._apply_metadata_to_book(_Book(), _meta(), cdb) is False
+        assert cdb.dirtied == []
 
 
 if __name__ == "__main__":

@@ -53,7 +53,8 @@ def apply_rating(monkeypatch, book, existing_ratings, rating):
     monkeypatch.setattr(metadata_helper, "CWA_DB", FakeCwaDb)
     session = FakeSession(existing_ratings)
     metadata = SimpleNamespace(title="", authors=[], description="", publisher="", rating=rating)
-    updated = metadata_helper._apply_metadata_to_book(book, metadata, SimpleNamespace(session=session))
+    calibre_db = SimpleNamespace(session=session, set_metadata_dirty=lambda book_id: None)
+    updated = metadata_helper._apply_metadata_to_book(book, metadata, calibre_db)
     return updated, session
 
 

@@ -8,8 +8,8 @@ msgstr ""
 "Report-Msgid-Bugs-To: https://github.com/crocodilestick/Calibre-Web-"
 "Automated\n"
 "POT-Creation-Date: 2026-12-19 23:55+0000\n"
-"PO-Revision-Date: 2026-07-02 22:04+0200\n"
-"Last-Translator: Demelja <deemmel@gmail.com>\n"
+"PO-Revision-Date: 2026-12-26 12:51+0000\n"
+"Last-Translator: Vitalii <stopchan@users.noreply.hosted.weblate.org>\n"
 "Language-Team: Ukrainian <https://hosted.weblate.org/projects/calibre-web-"
 "automated/calibre-web-automated/uk/>\n"
 "Language: uk\n"
@@ -19,7 +19,7 @@ msgstr ""
 "Plural-Forms: nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && "
 "n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);\n"
 "Generated-By: Babel 2.13.1\n"
-"X-Generator: Poedit 3.6\n"
+"X-Generator: Weblate 2027.1.0.dev0\n"
 
 #: cps/about.py:65
 msgid "Statistics"
@@ -464,9 +464,8 @@ msgid ""
 msgstr ""
 
 #: cps/admin.py:2004
-#, fuzzy
 msgid "Oops! Please configure the SMTP mail settings."
-msgstr "Будь-ласка, спочатку сконфігуруйте параметри SMTP"
+msgstr "Ой! Спершу налаштуйте параметри пошти SMTP."
 
 #: cps/admin.py:2015
 msgid "Logfile viewer"

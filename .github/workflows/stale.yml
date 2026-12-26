@@ -21,7 +21,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Mark stale
-        uses: actions/stale@v10
+        uses: actions/stale@v11
         with:
           debug-only: ${{ vars.MAINTENANCE_BOTS_LIVE != 'true' }}
           operations-per-run: 200
@@ -52,7 +52,7 @@ jobs:
     needs: general
     steps:
       - name: Close unanswered needs-info issues
-        uses: actions/stale@v10
+        uses: actions/stale@v11
         with:
           debug-only: ${{ vars.MAINTENANCE_BOTS_LIVE != 'true' }}
           operations-per-run: 100

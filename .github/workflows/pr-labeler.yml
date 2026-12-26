@@ -37,7 +37,7 @@ jobs:
 
       - name: Label them
         if: steps.prs.outputs.count != '0'
-        uses: actions/labeler@v6
+        uses: actions/labeler@v7
         with:
           configuration-path: .github/labeler.yml
           pr-number: ${{ steps.prs.outputs.list }}

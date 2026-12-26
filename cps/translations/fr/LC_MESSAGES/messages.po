@@ -26,10 +26,11 @@ msgstr ""
 "Project-Id-Version: Calibre-Web Automated\n"
 "Report-Msgid-Bugs-To: https://github.com/crocodilestick/Calibre-Web-"
 "Automated\n"
-"POT-Creation-Date: 2026-12-14 09:44+0000\n"
+"POT-Creation-Date: 2026-12-19 17:48+0000\n"
 "PO-Revision-Date: 2026-02-11 09:17+0000\n"
 "Last-Translator: Tex <tex@grosist.fr>\n"
-"Language-Team: French\n"
+"Language-Team: French <https://hosted.weblate.org/projects/calibre-web-"
+"automated/calibre-web-automated/fr/>\n"
 "Language: fr\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -44,36 +45,36 @@ msgstr ""
 msgid "Statistics"
 msgstr "Statistiques"
 
-#: cps/admin.py:128
+#: cps/admin.py:129
 msgid "Calibre database unavailable. Please reconfigure the library path."
 msgstr ""
-"Base de données Calibre indisponible. Veuillez reconfigurer le chemin de "
-"la bibliothèque"
+"Base de données Calibre indisponible. Veuillez reconfigurer le chemin de la "
+"bibliothèque"
 
-#: cps/admin.py:180
+#: cps/admin.py:181
 msgid "Server restarted, please reload page."
 msgstr "Serveur redémarré, merci de rafraîchir la page."
 
-#: cps/admin.py:182
+#: cps/admin.py:183
 msgid "Performing Server shutdown, please close window."
 msgstr "Arrêt du serveur en cours, merci de fermer la fenêtre."
 
-#: cps/admin.py:190
+#: cps/admin.py:191
 msgid "Success! Database Reconnected"
 msgstr "Bravo ! Base de données reconnectée"
 
-#: cps/admin.py:193
+#: cps/admin.py:194
 msgid "Unknown command"
 msgstr "Commande inconnue"
 
-#: cps/admin.py:204
+#: cps/admin.py:205
 msgid ""
 "Success! Books queued for Metadata Backup, please check Tasks for result"
 msgstr ""
 "Bravo ! Livres placés en file d'attente pour une sauvegarde des métadonnées, "
 "veuillez vérifier les Tâches pour voir le résultat"
 
-#: cps/admin.py:224
+#: cps/admin.py:225
 msgid ""
 "Error: No Hardcover token available. Set HARDCOVER_TOKEN environment "
 "variable or configure in Basic Configuration."
@@ -82,49 +83,49 @@ msgstr ""
 "d'environnement HARDCOVER_TOKEN ou configurez-la dans la configuration de "
 "base."
 
-#: cps/admin.py:252
+#: cps/admin.py:253
 msgid ""
 "Success! Hardcover auto-fetch task started. Check Tasks panel for progress."
 msgstr ""
 "Réussi ! La tâche de récupération automatique Hardcover a démarré. Vérifiez "
 "la progression dans le panneau Tâches."
 
-#: cps/admin.py:257
+#: cps/admin.py:258
 #, python-format
 msgid "Error starting Hardcover auto-fetch task: %(error)s"
 msgstr ""
 "Erreur lors du démarrage de la tâche de récupération automatique Hardcover : "
 "%(error)s"
 
-#: cps/admin.py:296 cps/templates/admin.html:223
+#: cps/admin.py:297 cps/templates/admin.html:223
 msgid "Review Hardcover Matches"
 msgstr "Vérifier les correspondances Hardcover"
 
-#: cps/admin.py:303
+#: cps/admin.py:304
 #, python-format
 msgid "Error loading review queue: %(error)s"
 msgstr ""
 "Erreur lors du chargement de la file d'attente des vérifications : %(error)s"
 
-#: cps/admin.py:384
+#: cps/admin.py:385
 msgid "Hardcover ID applied successfully"
 msgstr "Identifiant de couverture rigide appliqué avec succès"
 
-#: cps/admin.py:401
+#: cps/admin.py:402
 #, python-format
 msgid "Match %(action)s"
 msgstr "Correspond à %(action)s"
 
-#: cps/admin.py:439
+#: cps/admin.py:440
 msgid "No pending matches to reject"
 msgstr "Aucune correspondance en attente à rejeter"
 
-#: cps/admin.py:445
+#: cps/admin.py:446
 #, python-format
 msgid "Rejected %(count)s match(es)"
 msgstr "%(count)s Correspondance(s) rejetée(s) "
 
-#: cps/admin.py:482
+#: cps/admin.py:483
 #, python-brace-format
 msgid ""
 "Thumbnail cache refresh started for {} book(s). This may take a few minutes."
@@ -132,158 +133,164 @@ msgstr ""
 "Actualisation du cache des vignettes lancée pour {} livre(s). Cela peut "
 "prendre quelques minutes."
 
-#: cps/admin.py:484
+#: cps/admin.py:485
 msgid "No books with covers found to process."
 msgstr "Aucun livre avec couverture trouvé à traiter."
 
-#: cps/admin.py:496
+#: cps/admin.py:497
 #, python-brace-format
 msgid "Failed to start thumbnail refresh: {}"
 msgstr "Échec du démarrage de l'actualisation des miniatures : {}"
 
-#: cps/admin.py:539
+#: cps/admin.py:540
 msgid "Admin page"
 msgstr "Page admin"
 
-#: cps/admin.py:560
+#: cps/admin.py:574
 msgid "Basic Configuration"
 msgstr "Configuration principale"
 
-#: cps/admin.py:598
+#: cps/admin.py:615
 msgid "UI Configuration"
 msgstr "Configuration de l’interface utilisateur"
 
-#: cps/admin.py:622 cps/admin.py:1304 cps/db.py:1015 cps/search.py:153
-#: cps/web.py:832
+#: cps/admin.py:639 cps/admin.py:1335 cps/db.py:1015 cps/search.py:156
+#: cps/web.py:834
 #, python-format
 msgid "Custom Column No.%(column)d does not exist in calibre database"
 msgstr ""
 "La colonne personnalisée No.%(column)d n'existe pas dans la base de données "
 "calibre"
 
-#: cps/admin.py:640 cps/templates/admin.html:55
+#: cps/admin.py:657 cps/templates/admin.html:55
 msgid "Edit Users"
 msgstr "Éditer les utilisateurs"
 
-#: cps/admin.py:684 cps/opds.py:803 cps/templates/grid.html:14
+#: cps/admin.py:701 cps/opds.py:803 cps/templates/grid.html:14
 #: cps/templates/list.html:19
 msgid "All"
 msgstr "Tout"
 
-#: cps/admin.py:711 cps/admin.py:1895
+#: cps/admin.py:728 cps/admin.py:1926
 msgid "User not found"
 msgstr "L'utilisateur n'a pas été trouvé"
 
-#: cps/admin.py:725
+#: cps/admin.py:742
 #, python-brace-format
 msgid "{} users deleted successfully"
 msgstr "{} utilisateurs supprimés avec succès"
 
-#: cps/admin.py:748 cps/templates/config_view_edit.html:169
+#: cps/admin.py:765 cps/templates/config_view_edit.html:179
 #: cps/templates/user_edit.html:263 cps/templates/user_edit.html:285
 #: cps/templates/user_table.html:81
 msgid "Show All"
 msgstr "Montrer tout"
 
-#: cps/admin.py:769 cps/admin.py:775
+#: cps/admin.py:786 cps/admin.py:792
 msgid "Malformed request"
 msgstr "Demande malformée"
 
-#: cps/admin.py:787 cps/admin.py:2791
+#: cps/admin.py:804 cps/admin.py:2861
 msgid "Guest Name can't be changed"
 msgstr "Le nom de l’invité ne peut pas être modifié"
 
-#: cps/admin.py:801
+#: cps/admin.py:818
 msgid "Guest can't have this role"
 msgstr "L’invité ne peut pas avoir ce rôle"
 
-#: cps/admin.py:813 cps/admin.py:2616
+#: cps/admin.py:830 cps/admin.py:2686
 msgid "No admin user remaining, can't remove admin role"
 msgstr "Aucun utilisateur admin restant, impossible de supprimer le rôle admin"
 
-#: cps/admin.py:817 cps/admin.py:831
+#: cps/admin.py:834 cps/admin.py:848
 msgid "Value has to be true or false"
 msgstr "La valeur doit être vraie ou fausse"
 
-#: cps/admin.py:819
+#: cps/admin.py:836
 msgid "Invalid role"
 msgstr "Rôle invalide"
 
-#: cps/admin.py:823
+#: cps/admin.py:840
 msgid "Guest can't have this view"
 msgstr "L’invité ne peut pas avoir cette vue"
 
-#: cps/admin.py:833
+#: cps/admin.py:850
 msgid "Invalid view"
 msgstr "Vue invalide"
 
-#: cps/admin.py:836
+#: cps/admin.py:853
 msgid "Guest's Locale is determined automatically and can't be set"
 msgstr ""
 "Les paramètres régionaux de l’invité sont déterminés automatiquement et ne "
 "peuvent pas être définis"
 
-#: cps/admin.py:840
+#: cps/admin.py:857
 msgid "No Valid Locale Given"
 msgstr "Aucun paramètre régional valide n’est donné"
 
-#: cps/admin.py:851
+#: cps/admin.py:868
 msgid "No Valid Book Language Given"
 msgstr "Aucune langue de livre valide donnée"
 
-#: cps/admin.py:853 cps/editbooks.py:596
+#: cps/admin.py:870 cps/editbooks.py:646
 msgid "Parameter not found"
 msgstr "Paramètre non trouvé"
 
-#: cps/admin.py:890
+#: cps/admin.py:907
 msgid "Invalid Read Column"
 msgstr "Colonne de lecture non valide"
 
-#: cps/admin.py:896
+#: cps/admin.py:913
+#, fuzzy
+#| msgid "Invalid Restricted Column"
+msgid "Invalid Subtitle Column"
+msgstr "Colonne restreinte non valide"
+
+#: cps/admin.py:919
 msgid "Invalid Restricted Column"
 msgstr "Colonne restreinte non valide"
 
-#: cps/admin.py:916 cps/admin.py:2464
+#: cps/admin.py:939 cps/admin.py:2534
 msgid "Calibre-Web Automated configuration updated"
 msgstr "Configuration de Calibre-Web mise à jour"
 
-#: cps/admin.py:928
+#: cps/admin.py:951
 msgid "Do you really want to delete the Kobo Token?"
 msgstr "Voulez-vous vraiment supprimer le jeton Kobo ?"
 
-#: cps/admin.py:930
+#: cps/admin.py:953
 msgid "Do you really want to delete this domain?"
 msgstr "Voulez-vous vraiment supprimer ce domaine ?"
 
-#: cps/admin.py:932
+#: cps/admin.py:955
 msgid "Do you really want to delete this user?"
 msgstr "Voulez-vous vraiment supprimer cet utilisateur ?"
 
-#: cps/admin.py:934
+#: cps/admin.py:957
 msgid "Are you sure you want to delete this shelf?"
 msgstr "Voulez-vous vraiment supprimer l’étagère ?"
 
-#: cps/admin.py:936
+#: cps/admin.py:959
 msgid "Are you sure you want to change locales of selected user(s)?"
 msgstr ""
 "Voulez vous vraiment changer la langue pour le ou les utilisateurs "
 "sélectionnés ?"
 
-#: cps/admin.py:938
+#: cps/admin.py:961
 msgid ""
 "Are you sure you want to change visible book languages for selected user(s)?"
 msgstr ""
 "Voulez-vous vraiment modifier les langues de livre visibles pour le ou les "
 "utilisateurs sélectionnés ?"
 
-#: cps/admin.py:940
+#: cps/admin.py:963
 msgid ""
 "Are you sure you want to change the selected role for the selected user(s)?"
 msgstr ""
 "Voulez-vous vraiment modifier le rôle sélectionné pour le ou les "
 "utilisateurs sélectionnés ?"
 
-#: cps/admin.py:942
+#: cps/admin.py:965
 msgid ""
 "Are you sure you want to change the selected restrictions for the selected "
 "user(s)?"
@@ -291,7 +298,7 @@ msgstr ""
 "Voulez-vous vraiment modifier les restrictions sélectionnées pour le ou les "
 "utilisateurs sélectionnés ?"
 
-#: cps/admin.py:944
+#: cps/admin.py:967
 msgid ""
 "Are you sure you want to change the selected visibility restrictions for the "
 "selected user(s)?"
@@ -299,19 +306,19 @@ msgstr ""
 "Voulez-vous vraiment modifier les restrictions de visibilité sélectionnées "
 "pour le ou les utilisateurs sélectionnés ?"
 
-#: cps/admin.py:947
+#: cps/admin.py:970
 msgid ""
 "Are you sure you want to change shelf sync behavior for the selected user(s)?"
 msgstr ""
 "Voulez-vous vraiment changer le comportement de synchronisation pour le ou "
 "les utilisateurs sélectionnés ?"
 
-#: cps/admin.py:949
+#: cps/admin.py:972
 msgid "Are you sure you want to change Calibre library location?"
 msgstr ""
 "Voulez-vous vraiment changer l’emplacement de la  bibliothèque de Calibre ?"
 
-#: cps/admin.py:951
+#: cps/admin.py:974
 msgid ""
 "Calibre-Web Automated will search for updated Covers and update Cover "
 "Thumbnails, this may take a while?"
@@ -319,7 +326,7 @@ msgstr ""
 "Calibre-Web automated va chercher des changements au niveau des couvertures "
 "de livres et mettre à jour les images, cela peut prendre du temps ?"
 
-#: cps/admin.py:954
+#: cps/admin.py:977
 msgid ""
 "Are you sure you want delete Calibre-Web Automated's sync database to force "
 "a full sync with your Kobo Reader?"
@@ -328,94 +335,94 @@ msgstr ""
 "de Calibre-Web pour forcer une synchronisation complète avec votre liseuse "
 "Kobo ?"
 
-#: cps/admin.py:1193 cps/admin.py:1199 cps/admin.py:1209 cps/admin.py:1219
+#: cps/admin.py:1216 cps/admin.py:1222 cps/admin.py:1232 cps/admin.py:1242
 #: cps/templates/modal_dialogs.html:29 cps/templates/user_table.html:41
 #: cps/templates/user_table.html:58
 msgid "Deny"
 msgstr "Refuser"
 
-#: cps/admin.py:1195 cps/admin.py:1201 cps/admin.py:1211 cps/admin.py:1221
+#: cps/admin.py:1218 cps/admin.py:1224 cps/admin.py:1234 cps/admin.py:1244
 #: cps/templates/modal_dialogs.html:28 cps/templates/user_table.html:44
 #: cps/templates/user_table.html:61
 msgid "Allow"
 msgstr "Autoriser"
 
-#: cps/admin.py:1254
+#: cps/admin.py:1277
 #, python-brace-format
 msgid "{} sync entries deleted"
 msgstr "{} entrées de synchronisation supprimées"
 
-#: cps/admin.py:1295
+#: cps/admin.py:1326
 msgid "Tag not found"
 msgstr "Étiquette introuvable"
 
-#: cps/admin.py:1313
+#: cps/admin.py:1344
 msgid "Invalid Action"
 msgstr "Action invalide"
 
-#: cps/admin.py:1440
+#: cps/admin.py:1471
 msgid "client_secrets.json Is Not Configured For Web Application"
 msgstr "client_secrets.json n'est pas configuré pour l'application Web"
 
-#: cps/admin.py:1579
+#: cps/admin.py:1610
 msgid "Logfile Location is not Valid, Please Enter Correct Path"
 msgstr ""
 "L'emplacement du fichier logfile est incorrect, veuillez saisir un chemin "
 "valide"
 
-#: cps/admin.py:1585
+#: cps/admin.py:1616
 msgid "Access Logfile Location is not Valid, Please Enter Correct Path"
 msgstr ""
 "L'emplacement du fichier Access Logfile est incorrect, veuillez saisir un "
 "chemin valide"
 
-#: cps/admin.py:1620
+#: cps/admin.py:1651
 msgid "Please Enter a LDAP Provider, Port, DN and User Object Identifier"
 msgstr ""
 "Veuillez saisir un fournisseur LDAP, Port, DN et l'identifiant objet de "
 "l'utilisateur"
 
-#: cps/admin.py:1626
+#: cps/admin.py:1657
 msgid "Please Enter a LDAP Service Account and Password"
 msgstr "Veuillez saisir un identifiant et mot de passe de service LDAP"
 
-#: cps/admin.py:1629
+#: cps/admin.py:1660
 msgid "Please Enter a LDAP Service Account"
 msgstr "Veuillez entrer un compte de service LDAP"
 
-#: cps/admin.py:1634
+#: cps/admin.py:1665
 #, python-format
 msgid "LDAP Group Object Filter Needs to Have One \"%s\" Format Identifier"
 msgstr ""
 "Le filtre objet du groupe LDAP a besoin d'un identifiant de format \"%s\""
 
-#: cps/admin.py:1636
+#: cps/admin.py:1667
 msgid "LDAP Group Object Filter Has Unmatched Parenthesis"
 msgstr "Le filtre objet du groupe LDAP a une parenthèse non gérée"
 
-#: cps/admin.py:1640
+#: cps/admin.py:1671
 #, python-format
 msgid "LDAP User Object Filter needs to Have One \"%s\" Format Identifier"
 msgstr ""
 "Le filtre objet de l'utilisateur LDAP a besoin d'un identifiant de format "
 "\"%s\""
 
-#: cps/admin.py:1642
+#: cps/admin.py:1673
 msgid "LDAP User Object Filter Has Unmatched Parenthesis"
 msgstr "Le filtre objet de l'utilisateur LDAP a une parenthèse non gérée"
 
-#: cps/admin.py:1649
+#: cps/admin.py:1680
 #, python-format
 msgid "LDAP Member User Filter needs to Have One \"%s\" Format Identifier"
 msgstr ""
 "Le filtre utilisateur des membres LDAP doit avoir un identificateur de "
 "format \"%s\\ »"
 
-#: cps/admin.py:1651
+#: cps/admin.py:1682
 msgid "LDAP Member User Filter Has Unmatched Parenthesis"
 msgstr "Le filtre utilisateur de membre LDAP a des parenthèses non appariées"
 
-#: cps/admin.py:1658
+#: cps/admin.py:1689
 msgid ""
 "LDAP CACertificate, Certificate or Key Location is not Valid, Please Enter "
 "Correct Path"
@@ -423,28 +430,28 @@ msgstr ""
 "LDAP CACertificat, certificat ou emplacement de clé non valide, veuillez "
 "entrer le chemin correct"
 
-#: cps/admin.py:1691 cps/templates/admin.html:57
+#: cps/admin.py:1722 cps/templates/admin.html:57
 msgid "Add New User"
 msgstr "Ajouter un nouvel utilisateur"
 
-#: cps/admin.py:1706 cps/templates/admin.html:105
+#: cps/admin.py:1737 cps/templates/admin.html:105
 msgid "Edit Email Server Settings"
 msgstr "Modifier les paramètres du serveur de courriels"
 
-#: cps/admin.py:1725
+#: cps/admin.py:1756
 msgid "Success! Gmail Account Verified."
 msgstr "Bravo ! Compte Gmail vérifié."
 
-#: cps/admin.py:1745 cps/admin.py:1748 cps/admin.py:2234 cps/admin.py:2448
-#: cps/admin.py:2563 cps/admin.py:2834 cps/editbooks.py:1062
-#: cps/editbooks.py:1860 cps/shelf.py:93 cps/shelf.py:167 cps/shelf.py:228
+#: cps/admin.py:1776 cps/admin.py:1779 cps/admin.py:2269 cps/admin.py:2518
+#: cps/admin.py:2633 cps/admin.py:2904 cps/editbooks.py:1112
+#: cps/editbooks.py:1912 cps/shelf.py:93 cps/shelf.py:167 cps/shelf.py:228
 #: cps/shelf.py:278 cps/shelf.py:315 cps/shelf.py:389 cps/shelf.py:511
-#: cps/tasks/convert.py:145 cps/web.py:2685
+#: cps/tasks/convert.py:145 cps/web.py:2714
 #, python-format
 msgid "Oops! Database Error: %(error)s."
 msgstr "Erreur de la base de données: %(error)s."
 
-#: cps/admin.py:1755
+#: cps/admin.py:1786
 #, python-format
 msgid ""
 "Test e-mail queued for sending to %(email)s, please check Tasks for result"
@@ -452,176 +459,193 @@ msgstr ""
 "Teste les courriels en file d’attente pour l’envoi à %(email)s, veuillez "
 "vérifier le résultat des tâches"
 
-#: cps/admin.py:1758
+#: cps/admin.py:1789
 #, python-format
 msgid "There was an error sending the Test e-mail: %(res)s"
 msgstr "Il y a eu une erreur pendant l’envoi du courriel de test : %(res)s"
 
-#: cps/admin.py:1760
+#: cps/admin.py:1791
 msgid "Please configure your e-mail address first..."
 msgstr "Veuillez d'abord configurer votre adresse de courriel..."
 
-#: cps/admin.py:1762
+#: cps/admin.py:1793
 msgid "Email Server Settings updated"
 msgstr "Les paramètres du serveur de courriels ont été mis à jour"
 
-#: cps/admin.py:1785 cps/templates/admin.html:201
+#: cps/admin.py:1816 cps/templates/admin.html:201
 msgid "Edit Scheduled Tasks Settings"
 msgstr "Modifier les paramètres des tâches planifiées"
 
-#: cps/admin.py:1797
+#: cps/admin.py:1828
 msgid "Invalid start time for task specified"
 msgstr "Heure de début non valide pour la tâche spécifiée"
 
-#: cps/admin.py:1802
+#: cps/admin.py:1833
 msgid "Invalid duration for task specified"
 msgstr "Durée non valide pour la tâche spécifiée"
 
-#: cps/admin.py:1812
+#: cps/admin.py:1843
 msgid "Scheduled tasks settings updated"
 msgstr "Paramètres des tâches planifiées mis à jour"
 
-#: cps/admin.py:1822 cps/admin.py:1966 cps/admin.py:2830 cps/web.py:2116
+#: cps/admin.py:1853 cps/admin.py:1997 cps/admin.py:2900 cps/web.py:2145
 msgid "Oops! An unknown error occurred. Please try again later."
 msgstr "Une erreur inconnue est survenue. Veuillez réessayer plus tard."
 
-#: cps/admin.py:1826
+#: cps/admin.py:1857
 msgid "Settings DB is not Writeable"
 msgstr "La base de données des paramètres n'est pas accessible en écriture"
 
-#: cps/admin.py:1951 cps/admin.py:2822
+#: cps/admin.py:1982 cps/admin.py:2892
 #, python-format
 msgid "Edit User %(nick)s"
 msgstr "Éditer l'utilisateur %(nick)s"
 
-#: cps/admin.py:1963
+#: cps/admin.py:1994
 #, python-format
 msgid "Success! Password for user %(user)s reset"
 msgstr ""
 "Le mot de passe de l’utilisateur %(user)s a été réinitialisé avec succès"
 
-#: cps/admin.py:1969
+#: cps/admin.py:2000
+#, python-format
+msgid ""
+"Password for user %(user)s was not reset because the user has no email "
+"address"
+msgstr ""
+
+#: cps/admin.py:2004
 msgid "Oops! Please configure the SMTP mail settings."
 msgstr "Oups ! Veuillez configurer les paramètres de messagerie SMTP."
 
-#: cps/admin.py:1980
+#: cps/admin.py:2015
 msgid "Logfile viewer"
 msgstr "Visualiseur de fichier journal"
 
-#: cps/admin.py:2046
+#: cps/admin.py:2081
 msgid "Requesting update package"
 msgstr "Demande de mise à jour"
 
-#: cps/admin.py:2047
+#: cps/admin.py:2082
 msgid "Downloading update package"
 msgstr "Téléchargement de la mise à jour"
 
-#: cps/admin.py:2048
+#: cps/admin.py:2083
 msgid "Unzipping update package"
 msgstr "Décompression de la mise à jour"
 
-#: cps/admin.py:2049
+#: cps/admin.py:2084
 msgid "Replacing files"
 msgstr "Remplacement des fichiers"
 
-#: cps/admin.py:2050
+#: cps/admin.py:2085
 msgid "Database connections are closed"
 msgstr "Les connexions à la base de données ont été fermées"
 
-#: cps/admin.py:2051
+#: cps/admin.py:2086
 msgid "Stopping server"
 msgstr "Arrêt du serveur"
 
-#: cps/admin.py:2052
+#: cps/admin.py:2087
 msgid "Update finished, please press okay and reload page"
 msgstr ""
 "Mise à jour terminée, merci d’appuyer sur okay et de rafraîchir la page"
 
-#: cps/admin.py:2053 cps/admin.py:2054 cps/admin.py:2055 cps/admin.py:2056
-#: cps/admin.py:2057 cps/admin.py:2058
+#: cps/admin.py:2088 cps/admin.py:2089 cps/admin.py:2090 cps/admin.py:2091
+#: cps/admin.py:2092 cps/admin.py:2093
 msgid "Update failed:"
 msgstr "La mise à jour a échoué :"
 
-#: cps/admin.py:2053 cps/updater.py:394 cps/updater.py:629 cps/updater.py:631
+#: cps/admin.py:2088 cps/updater.py:394 cps/updater.py:629 cps/updater.py:631
 msgid "HTTP Error"
 msgstr "Erreur HTTP"
 
-#: cps/admin.py:2054 cps/updater.py:396 cps/updater.py:633
+#: cps/admin.py:2089 cps/updater.py:396 cps/updater.py:633
 msgid "Connection error"
 msgstr "Erreur de connexion"
 
-#: cps/admin.py:2055 cps/updater.py:398 cps/updater.py:635
+#: cps/admin.py:2090 cps/updater.py:398 cps/updater.py:635
 msgid "Timeout while establishing connection"
 msgstr "Délai d'attente dépassé lors de l'établissement de connexion"
 
-#: cps/admin.py:2056 cps/updater.py:400 cps/updater.py:637
+#: cps/admin.py:2091 cps/updater.py:400 cps/updater.py:637
 msgid "General error"
 msgstr "Erreur générale"
 
-#: cps/admin.py:2057
+#: cps/admin.py:2092
 msgid "Update file could not be saved in temp dir"
 msgstr ""
 "Le fichier de mise à jour n'a pas pu être sauvegardé dans le répertoire "
 "temporaire"
 
-#: cps/admin.py:2058
+#: cps/admin.py:2093
 msgid "Files could not be replaced during update"
 msgstr "Les fichiers n’ont pas pu être remplacés pendant la mise à jour"
 
-#: cps/admin.py:2082
+#: cps/admin.py:2117
 msgid "Failed to extract at least One LDAP User"
 msgstr "Impossible d'extraire au moins un utilisateur LDAP"
 
-#: cps/admin.py:2127
+#: cps/admin.py:2162
 msgid "Failed to Create at Least One LDAP User"
 msgstr "Impossible de créer au moins un utilisateur LDAP"
 
-#: cps/admin.py:2140
+#: cps/admin.py:2175
 #, python-format
 msgid "Error: %(ldaperror)s"
 msgstr "Erreur : %(ldaperror)s"
 
-#: cps/admin.py:2144
+#: cps/admin.py:2179
 msgid "Error: No user returned in response of LDAP server"
 msgstr "Erreur : Aucun utilisateur renvoyé dans la réponse LDAP du serveur"
 
-#: cps/admin.py:2180
+#: cps/admin.py:2215
 msgid "At Least One LDAP User Not Found in Database"
 msgstr ""
 "Au moins un utilisateur LDAP n'a pas été trouvé dans la base de données"
 
-#: cps/admin.py:2182
+#: cps/admin.py:2217
 #, python-brace-format
 msgid "{} User Successfully Imported"
 msgstr "{} utilisateur importé avec succès"
 
-#: cps/admin.py:2246
+#: cps/admin.py:2281
 msgid "Books path not valid"
 msgstr "Chemin d'accès aux livres non valide"
 
-#: cps/admin.py:2253
+#: cps/admin.py:2288
 msgid "DB Location is not Valid, Please Enter Correct Path"
 msgstr ""
 "L'emplacement de la base de données est incorrect, veuillez saisir un chemin "
 "valide"
 
-#: cps/admin.py:2281
+#: cps/admin.py:2316
 msgid "DB is not Writeable"
 msgstr "La base de données n'est pas accessible en écriture"
 
-#: cps/admin.py:2294
+#: cps/admin.py:2334
+msgid "Cloudflare Access verification needs both a team domain and an AUD tag"
+msgstr ""
+
+#: cps/admin.py:2341
+#, python-format
+msgid ""
+"Could not get signing keys from that Cloudflare Access team domain: %(error)s"
+msgstr ""
+
+#: cps/admin.py:2352
 msgid "Keyfile Location is not Valid, Please Enter Correct Path"
 msgstr ""
 "L'emplacement du fichier Keyfile est incorrect, veuillez saisir un chemin "
 "valide"
 
-#: cps/admin.py:2298
+#: cps/admin.py:2356
 msgid "Certfile Location is not Valid, Please Enter Correct Path"
 msgstr ""
 "L'emplacement du fichier Certfile est incorrect, veuillez saisir un chemin "
 "valide"
 
-#: cps/admin.py:2370
+#: cps/admin.py:2440
 msgid ""
 "Auto-create users cannot be enabled without enabling reverse proxy "
 "authentication"
@@ -629,13 +653,13 @@ msgstr ""
 "La création automatique d'utilisateurs ne peut pas être activée sans activer "
 "l'authentification par reverse proxy"
 
-#: cps/admin.py:2373
+#: cps/admin.py:2443
 msgid "Auto-create users requires a valid reverse proxy header name"
 msgstr ""
 "La création automatique d'utilisateurs nécessite un nom d'en-tête de reverse "
 "proxy valide"
 
-#: cps/admin.py:2392 cps/admin.py:2399
+#: cps/admin.py:2462 cps/admin.py:2469
 msgid ""
 "Invalid OAuth Redirect Host format. Please include the full URL with "
 "protocol (e.g., https://your-domain.com)"
@@ -643,7 +667,7 @@ msgstr ""
 "Format d'hôte de redirection OAuth non valide. Veuillez inclure l'URL "
 "complète avec le protocole (par exemple, https://your-domain.com)."
 
-#: cps/admin.py:2396
+#: cps/admin.py:2466
 msgid ""
 "OAuth Redirect Host should not include a path. Use only the base URL (e.g., "
 "https://your-domain.com)"
@@ -651,63 +675,63 @@ msgstr ""
 "L'hôte de redirection OAuth ne doit pas inclure de chemin d'accès. Utilisez "
 "uniquement l'URL de base (par exemple, https://your-domain.com)."
 
-#: cps/admin.py:2431
+#: cps/admin.py:2501
 msgid "Password length has to be between 1 and 40"
 msgstr ""
 "La longueur du mot de passe doit être comprise entre 1 et 40 caractères"
 
-#: cps/admin.py:2491
+#: cps/admin.py:2561
 msgid "Database Settings updated"
 msgstr "La configuration de la base de données a été mise à jour"
 
-#: cps/admin.py:2499
+#: cps/admin.py:2569
 msgid "Database Configuration"
 msgstr "Configuration de la base de données"
 
-#: cps/admin.py:2519 cps/web.py:2085
+#: cps/admin.py:2589 cps/web.py:2114
 msgid "Oops! Please complete all fields."
 msgstr "Veuillez compléter tous les champs."
 
-#: cps/admin.py:2528
+#: cps/admin.py:2598
 msgid "E-mail is not from valid domain"
 msgstr "Cette adresse de courriel n’appartient pas à un domaine valide"
 
-#: cps/admin.py:2536
+#: cps/admin.py:2606
 msgid "Add new user"
 msgstr "Ajouter un nouvel utilisateur"
 
-#: cps/admin.py:2553
+#: cps/admin.py:2623
 #, python-format
 msgid "User '%(user)s' created"
 msgstr "Utilisateur '%(user)s' créé"
 
-#: cps/admin.py:2559
+#: cps/admin.py:2629
 msgid "Oops! An account already exists for this Email. or name."
 msgstr "Oups ! Un compte existe déjà pour cette adresse e-mail ou ce nom."
 
-#: cps/admin.py:2589
+#: cps/admin.py:2659
 #, python-format
 msgid "User '%(nick)s' deleted"
 msgstr "Utilisateur '%(nick)s' supprimé"
 
-#: cps/admin.py:2592
+#: cps/admin.py:2662
 msgid "Can't delete Guest User"
 msgstr "Impossible de supprimer l’utilisateur Invité"
 
-#: cps/admin.py:2595
+#: cps/admin.py:2665
 msgid "No admin user remaining, can't delete user"
 msgstr "Aucun utilisateur admin restant, impossible de supprimer l’utilisateur"
 
-#: cps/admin.py:2785 cps/web.py:2420
+#: cps/admin.py:2855 cps/web.py:2449
 msgid "Email can't be empty and has to be a valid Email"
 msgstr "L'adresse e-mail ne peut pas être vide et doit être valide"
 
-#: cps/admin.py:2826
+#: cps/admin.py:2896
 #, python-format
 msgid "User '%(nick)s' updated"
 msgstr "Utilisateur '%(nick)s'  mis à jour"
 
-#: cps/admin.py:2891
+#: cps/admin.py:2961
 #, python-format
 msgid ""
 "Connection successful! OIDC discovery endpoint is accessible.%(endpoints)s"
@@ -715,7 +739,7 @@ msgstr ""
 "Connexion réussie ! Le point de terminaison de découverte OIDC est "
 "accessible.%(endpoints)s"
 
-#: cps/admin.py:2896
+#: cps/admin.py:2966
 msgid ""
 "Connection failed: OIDC discovery endpoint not found (404). Check if the "
 "base URL is correct."
@@ -723,13 +747,13 @@ msgstr ""
 "Échec de la connexion : point de terminaison OIDC introuvable (404). "
 "Vérifiez que l'URL de base est correcte."
 
-#: cps/admin.py:2898 cps/admin.py:2955
+#: cps/admin.py:2968 cps/admin.py:3025
 #, python-format
 msgid "Connection failed: Server returned status code %(code)s"
 msgstr ""
 "Echec de la connexion: Le serveur a retourné le code de status %(code)s"
 
-#: cps/admin.py:2900
+#: cps/admin.py:2970
 msgid ""
 "Connection failed: Could not connect to server. Check the URL and network "
 "connectivity."
@@ -737,14 +761,14 @@ msgstr ""
 "Échec de la connexion : impossible de se connecter au serveur. Vérifiez "
 "l'URL et la connexion réseau."
 
-#: cps/admin.py:2902
+#: cps/admin.py:2972
 msgid ""
 "Connection failed: Request timed out. The server may be slow or unreachable."
 msgstr ""
 "Échec de la connexion : délai d'attente expiré. Le serveur peut être lent ou "
 "inaccessible."
 
-#: cps/admin.py:2904
+#: cps/admin.py:2974
 msgid ""
 "Connection failed: Server returned invalid JSON. This may not be an OIDC "
 "endpoint."
@@ -752,12 +776,12 @@ msgstr ""
 "Échec de la connexion : le serveur a renvoyé un JSON non valide. Il ne "
 "s'agit peut-être pas d'un point de terminaison OIDC."
 
-#: cps/admin.py:2907
+#: cps/admin.py:2977
 #, python-format
 msgid "Connection failed: %(error)s"
 msgstr "Échec de la connexion : %(error)s"
 
-#: cps/admin.py:2933
+#: cps/admin.py:3003
 #, python-format
 msgid ""
 "Metadata is missing required OIDC fields: %(fields)s. This may not be a "
@@ -767,31 +791,31 @@ msgstr ""
 "se peut que ce ne soit pas un point de terminaison de métadonnées OIDC "
 "valide."
 
-#: cps/admin.py:2944
+#: cps/admin.py:3014
 #, python-format
 msgid "Metadata URL is valid! Found %(count)s OAuth endpoints."
 msgstr ""
 "L'URL des métadonnées est valide ! %(count)s points de terminaison OAuth "
 "trouvés."
 
-#: cps/admin.py:2946
+#: cps/admin.py:3016
 msgid " User info endpoint is available."
 msgstr " Le point de terminaison des informations utilisateur est disponible."
 
-#: cps/admin.py:2948
+#: cps/admin.py:3018
 msgid ""
 " Note: User info endpoint not found - this may cause authentication issues."
 msgstr ""
 " Remarque : point de terminaison des informations utilisateur introuvable - "
 "cela peut entraîner des problèmes d'authentification."
 
-#: cps/admin.py:2953
+#: cps/admin.py:3023
 msgid "Metadata URL not found (404). Please check the URL is correct."
 msgstr ""
 "URL des métadonnées introuvable (404). Veuillez vérifier que l'URL est "
 "correcte."
 
-#: cps/admin.py:2957
+#: cps/admin.py:3027
 msgid ""
 "Connection failed: Could not connect to metadata URL. Check the URL and "
 "network connectivity."
@@ -799,49 +823,49 @@ msgstr ""
 "Échec de la connexion : impossible de se connecter à l'URL des métadonnées. "
 "Vérifiez l'URL et la connectivité réseau."
 
-#: cps/admin.py:2959
+#: cps/admin.py:3029
 msgid "Connection failed: Request timed out."
 msgstr "Echec de la connexion: Délai d'attente dépassé."
 
-#: cps/admin.py:2961
+#: cps/admin.py:3031
 msgid "Connection failed: Invalid JSON in response."
 msgstr "Echec de la connexion: Réponse JSON invalide."
 
-#: cps/admin.py:2964
+#: cps/admin.py:3034
 msgid "An unknown error occurred."
 msgstr "Une erreur inconnue est survenue."
 
-#: cps/admin.py:2976
+#: cps/admin.py:3046
 msgid "Restore already in progress."
 msgstr "Restauration déjà en cours."
 
-#: cps/admin.py:2980
+#: cps/admin.py:3050
 msgid "Restore failed: Calibre library path is not configured."
 msgstr ""
 "Restauration échouée : le chemin de bibliothèque Calibre n'est pas configuré."
 
-#: cps/admin.py:2985
+#: cps/admin.py:3055
 #, python-format
 msgid "Restore failed: metadata.db not found at %(path)s"
 msgstr "Restauration échouée : metadata.db introuvable sous %(path)s"
 
-#: cps/admin.py:2990
+#: cps/admin.py:3060
 #, python-format
 msgid "Restore failed: app.db not found at %(path)s"
 msgstr "Restauration échouée : app.db introuvable sous %(path)s"
 
-#: cps/admin.py:3062 cps/admin.py:3102
+#: cps/admin.py:3145 cps/admin.py:3191
 #, python-format
 msgid "Restore failed: %(err)s"
 msgstr "Échec de la restauration : %(err)s"
 
-#: cps/admin.py:3079
+#: cps/admin.py:3162
 msgid "Restore completed but app.db cleanup failed. See logs for details."
 msgstr ""
 "Restauration terminée mais le nettoyage app.db a échoué. Voir les journaux "
 "pour plus de détails."
 
-#: cps/admin.py:3098
+#: cps/admin.py:3187
 #, python-format
 msgid ""
 "Restore complete. Backups and restore log saved to %(dir)s. All book-linked "
@@ -979,228 +1003,229 @@ msgstr ""
 "Actualisation de la bibliothèque 🔄 Recherche des livres qui auraient pu "
 "être oubliés, veuillez patienter..."
 
-#: cps/cwa_functions.py:906
+#: cps/cwa_functions.py:910
 msgid "Invalid cron expression for duplicate scans. Changes were not saved."
 msgstr ""
 "Expression cron non valide pour les analyses en double. Les modifications "
 "n'ont pas été enregistrées."
 
-#: cps/cwa_functions.py:1002
+#: cps/cwa_functions.py:1006
 msgid "Calibre-Web Automated User Settings"
 msgstr "Paramètres Utilisateur de Calibre-Web Automated"
 
-#: cps/cwa_functions.py:1048 cps/cwa_functions.py:1050
-#: cps/cwa_functions.py:1054 cps/cwa_functions.py:1056
-#: cps/cwa_functions.py:1059 cps/cwa_functions.py:1061
+#: cps/cwa_functions.py:1052 cps/cwa_functions.py:1054
+#: cps/cwa_functions.py:1058 cps/cwa_functions.py:1060
+#: cps/cwa_functions.py:1063 cps/cwa_functions.py:1065
 msgid "Timestamp"
 msgstr "Horodatage"
 
-#: cps/cwa_functions.py:1048 cps/cwa_functions.py:1050
+#: cps/cwa_functions.py:1052 cps/cwa_functions.py:1054
 #: cps/templates/tasks.html:43
 msgid "Book ID"
 msgstr "Identifiant du livre"
 
-#: cps/cwa_functions.py:1048 cps/templates/book_edit.html:83
+#: cps/cwa_functions.py:1052 cps/templates/book_edit.html:83
 #: cps/templates/search_form.html:8
 msgid "Book Title"
 msgstr "Titre du livre"
 
-#: cps/cwa_functions.py:1048
+#: cps/cwa_functions.py:1052
 msgid "Book Author"
 msgstr "Auteur du livre"
 
-#: cps/cwa_functions.py:1048
+#: cps/cwa_functions.py:1052
 msgid "Trigger Type"
 msgstr "Type de déclencheur"
 
-#: cps/cwa_functions.py:1050 cps/cwa_functions.py:1056
+#: cps/cwa_functions.py:1054 cps/cwa_functions.py:1060
 msgid "Filepath"
 msgstr "Chemin du fichier"
 
-#: cps/cwa_functions.py:1054 cps/cwa_functions.py:1056
-#: cps/cwa_functions.py:1059 cps/cwa_functions.py:1061
+#: cps/cwa_functions.py:1058 cps/cwa_functions.py:1060
+#: cps/cwa_functions.py:1063 cps/cwa_functions.py:1065
 msgid "Filename"
 msgstr "Nom du fichier"
 
-#: cps/cwa_functions.py:1054
+#: cps/cwa_functions.py:1058
 msgid "Manual?"
 msgstr "Manuel ?"
 
-#: cps/cwa_functions.py:1054
+#: cps/cwa_functions.py:1058
 msgid "No. Fixes"
 msgstr "Nb Corrections"
 
-#: cps/cwa_functions.py:1054 cps/cwa_functions.py:1059
-#: cps/cwa_functions.py:1061
+#: cps/cwa_functions.py:1058 cps/cwa_functions.py:1063
+#: cps/cwa_functions.py:1065
 msgid "Original Backed Up?"
 msgstr "Original sauvegardé ?"
 
-#: cps/cwa_functions.py:1056
+#: cps/cwa_functions.py:1060
 msgid "Fixes Applied"
 msgstr "Corrections appliquées"
 
-#: cps/cwa_functions.py:1061
+#: cps/cwa_functions.py:1065
 msgid "Original Format"
 msgstr "Format original"
 
-#: cps/cwa_functions.py:1061
+#: cps/cwa_functions.py:1065
 msgid "End Format"
 msgstr "Format de fin"
 
-#: cps/cwa_functions.py:1137 cps/cwa_functions.py:1166
+#: cps/cwa_functions.py:1141 cps/cwa_functions.py:1170
 msgid "Unknown User"
 msgstr "Utilisateur inconnu"
 
-#: cps/cwa_functions.py:1274
+#: cps/cwa_functions.py:1278
 msgid "Calibre-Web Automated Stats & Activity"
 msgstr "Statistiques et activité automatisées Calibre-Web"
 
-#: cps/cwa_functions.py:1658
+#: cps/cwa_functions.py:1662
 msgid "Calibre-Web Automated - Full Enforcement History"
 msgstr "Calibre-Web Automated - Historique complet d'exécution"
 
-#: cps/cwa_functions.py:1667
+#: cps/cwa_functions.py:1671
 msgid "Calibre-Web Automated - Full Enforcement History (w/ Paths)"
 msgstr ""
 "Calibre-Web Automated - Historique complet d'exécution (avec les chemins)"
 
-#: cps/cwa_functions.py:1676
+#: cps/cwa_functions.py:1680
 msgid "Calibre-Web Automated - Full Import History"
 msgstr "Calibre-Web Automated - Historique complet des imports"
 
-#: cps/cwa_functions.py:1685
+#: cps/cwa_functions.py:1689
 msgid "Calibre-Web Automated - Full Conversion History"
 msgstr "Calibre-Web Automated - Historique complet des conversions"
 
-#: cps/cwa_functions.py:1694
+#: cps/cwa_functions.py:1698
 msgid "Calibre-Web Automated - Full EPUB Fixer History (w/out Paths & Fixes)"
 msgstr ""
 "Calibre-Web Automated - Historique complet du correcteur EPUB (sans chemins "
 "ni corrections)"
 
-#: cps/cwa_functions.py:1703
+#: cps/cwa_functions.py:1707
 msgid "Calibre-Web Automated - Full EPUB Fixer History (w/ Paths & Fixes)"
 msgstr ""
 "Calibre-Web Automated - Historique complet du correcteur EPUB (avec chemins "
 "et corrections)"
 
-#: cps/cwa_functions.py:1721
+#: cps/cwa_functions.py:1725
 msgid "✅ All Monitoring Services are running as intended! 👍"
 msgstr "✅ Tous les services de surveillance fonctionnent comme prévu ! 👍"
 
-#: cps/cwa_functions.py:1723
+#: cps/cwa_functions.py:1727
 msgid ""
 "🔴 The Ingest Service is running but the Metadata Change Detector is not"
 msgstr ""
 "🔴 Le service d’ingestion est en cours d’exécution, mais le détecteur de "
 "modification des métadonnées ne l’est pas"
 
-#: cps/cwa_functions.py:1725
+#: cps/cwa_functions.py:1729
 msgid ""
 "🔴 The Metadata Change Detector is running but the Ingest Service is not"
 msgstr ""
 "🔴 Le détecteur de modification des métadonnées est en cours d’exécution, "
 "mais le service d’ingestion ne l’est pas"
 
-#: cps/cwa_functions.py:1727
+#: cps/cwa_functions.py:1731
 msgid ""
 "⛔ Neither the Ingest Service or the Metadata Change Detector are running"
 msgstr ""
 "⛔ Ni le service d'ingestion, ni le détecteur de changement de métadonnées "
 "ne sont en cours d'exécution"
 
-#: cps/cwa_functions.py:1729
+#: cps/cwa_functions.py:1733
 msgid "An Error has occurred"
 msgstr "Une erreur s'est produite"
 
-#: cps/cwa_functions.py:1906 cps/cwa_functions.py:1930
+#: cps/cwa_functions.py:1910 cps/cwa_functions.py:1934
 msgid "Calibre-Web Automated - Convert Library"
 msgstr "Calibre-Web Automated - Convertir la bibliothèque"
 
-#: cps/cwa_functions.py:2069 cps/cwa_functions.py:2091
+#: cps/cwa_functions.py:2073 cps/cwa_functions.py:2095
 msgid "Calibre-Web Automated - EPUB Fixer Service"
 msgstr "Calibre-Web Automated - Service de correction EPUB"
 
-#: cps/cwa_functions.py:2171
+#: cps/cwa_functions.py:2175
 msgid "Single-book EPUB Fixer is not supported with Google Drive libraries."
 msgstr ""
 "Le service de correction d'EPUB pour un seul livre n'est pas supporté avec "
 "les librairies Google Drive."
 
-#: cps/cwa_functions.py:2178
+#: cps/cwa_functions.py:2182
 msgid "Invalid book selection."
 msgstr "Sélection de livre invalide"
 
-#: cps/cwa_functions.py:2184
+#: cps/cwa_functions.py:2188
 msgid "Book not found."
 msgstr "Livre non trouvé"
 
-#: cps/cwa_functions.py:2190
+#: cps/cwa_functions.py:2194
 msgid "Selected book has no EPUB format."
 msgstr "Le livre sélectionné n'a pas de format EPUB."
 
-#: cps/cwa_functions.py:2194
+#: cps/cwa_functions.py:2198
 msgid "EPUB file not found on disk."
 msgstr "Fichier EPUB introuvable sur le disque"
 
-#: cps/cwa_functions.py:2209
+#: cps/cwa_functions.py:2213
 msgid "EPUB Fixer started for selected book."
 msgstr "EPUB Fixer démarré pour les livres sélectionnés"
 
-#: cps/cwa_functions.py:2212
+#: cps/cwa_functions.py:2216
 msgid "Failed to start EPUB Fixer for selected book."
 msgstr "Echec de démarrage de EPUB Fixer pour le livre séléctionné."
 
-#: cps/cwa_functions.py:2257
+#: cps/cwa_functions.py:2261
 msgid "You must be an admin to access this page."
 msgstr "Vous devez être un administrateur pour accéder à cette page."
 
-#: cps/cwa_functions.py:2272
+#: cps/cwa_functions.py:2276
 msgid "Both username and image data are required."
 msgstr "Le nom d’utilisateur et les données d’images sont requis."
 
-#: cps/cwa_functions.py:2280
+#: cps/cwa_functions.py:2284
 msgid "Invalid image data format. Must be a valid image."
 msgstr "Format de données d'image non valide. Doit être une image valide."
 
-#: cps/cwa_functions.py:2288
+#: cps/cwa_functions.py:2292
 msgid "Unsupported image type. Only PNG and JPEG are allowed."
 msgstr ""
 "Type d'image non pris en charge. Seuls les formats PNG et JPEG sont "
 "autorisés."
 
-#: cps/cwa_functions.py:2300
+#: cps/cwa_functions.py:2304
 msgid "Image is too large. Please use an image smaller than 500KB."
 msgstr ""
 "L'image est trop volumineuse. Veuillez utiliser une image inférieure à 500 "
 "Ko."
 
-#: cps/cwa_functions.py:2304
+#: cps/cwa_functions.py:2308
 msgid "Invalid Base64 image data."
 msgstr "Données d'image Base64 non valides."
 
-#: cps/cwa_functions.py:2308
+#: cps/cwa_functions.py:2312
 msgid "Invalid image data format."
 msgstr "Format de données d'image non valide."
 
-#: cps/cwa_functions.py:2313
+#: cps/cwa_functions.py:2317
 msgid "Error validating image data."
 msgstr "Erreur lors de la validation des données d'image."
 
-#: cps/cwa_functions.py:2331
+#: cps/cwa_functions.py:2335
 msgid "Profile picture updated successfully."
 msgstr "Image de profil mise à jour."
 
-#: cps/cwa_functions.py:2344
+#: cps/cwa_functions.py:2348
 msgid "CWA Profile Picture Management (WIP)"
 msgstr "Manageur de photo de profil (travail en cours)"
 
-#: cps/db.py:1300 cps/templates/config_edit.html:295
-#: cps/templates/config_view_edit.html:79
-#: cps/templates/config_view_edit.html:90 cps/templates/email_edit.html:41
-#: cps/web.py:645 cps/web.py:679 cps/web.py:724 cps/web.py:764 cps/web.py:793
-#: cps/web.py:1606 cps/web.py:1643 cps/web.py:1694 cps/web.py:1726
-#: cps/web.py:1765
+#: cps/db.py:1300 cps/templates/config_edit.html:218
+#: cps/templates/config_edit.html:227 cps/templates/config_edit.html:236
+#: cps/templates/config_edit.html:339 cps/templates/config_view_edit.html:79
+#: cps/templates/config_view_edit.html:100 cps/templates/email_edit.html:41
+#: cps/web.py:647 cps/web.py:681 cps/web.py:726 cps/web.py:766 cps/web.py:795
+#: cps/web.py:1635 cps/web.py:1672 cps/web.py:1723 cps/web.py:1755
+#: cps/web.py:1794
 msgid "None"
 msgstr "Aucun"
 
@@ -1249,7 +1274,7 @@ msgstr ""
 "Une importation est en cours. Exécutez la résolution des doublons une fois "
 "l'ingestion terminée."
 
-#: cps/editbooks.py:112 cps/editbooks.py:169
+#: cps/editbooks.py:119 cps/editbooks.py:176
 msgid ""
 "Ingest folder is not writable. Check your /cwa-book-ingest volume "
 "permissions."
@@ -1257,95 +1282,95 @@ msgstr ""
 "Le dossier Ingest n'est pas ouvert en écriture. Vérifiez les autorisations "
 "du volume /cwa-book-ingest."
 
-#: cps/editbooks.py:121
+#: cps/editbooks.py:128
 msgid "Missing or invalid book id for format upload"
 msgstr ""
 "Identifiant du livre manquant ou invalide pour le téléchargement du format"
 
-#: cps/editbooks.py:127
+#: cps/editbooks.py:134
 msgid "Cannot upload format: Book no longer exists in library"
 msgstr ""
 "Impossible de télécharger le format : le livre n'existe plus dans la "
 "bibliothèque"
 
-#: cps/editbooks.py:152 cps/editbooks.py:179 cps/templates/book_edit.html:52
+#: cps/editbooks.py:159 cps/editbooks.py:186 cps/templates/book_edit.html:52
 #: cps/templates/layout.html:153
 msgid "Upload done, processing, please wait..."
 msgstr "Téléversement terminé, traitement en cours, veuillez patienter…."
 
-#: cps/editbooks.py:157 cps/editbooks.py:183
+#: cps/editbooks.py:164 cps/editbooks.py:190
 msgid "Failed to queue upload for processing"
 msgstr "Echec de mise en file d'attente du téléversement pour traitement"
 
-#: cps/editbooks.py:199
+#: cps/editbooks.py:206
 msgid "Source or destination format for conversion missing"
 msgstr "Le format de conversion de la source ou de la destination est manquant"
 
-#: cps/editbooks.py:207
+#: cps/editbooks.py:214
 #, python-format
 msgid "Book successfully queued for converting to %(book_format)s"
 msgstr ""
 "Le livre a été mis avec succès en file de traitement pour conversion vers "
 "%(book_format)s"
 
-#: cps/editbooks.py:211
+#: cps/editbooks.py:218
 #, python-format
 msgid "There was an error converting this book: %(res)s"
 msgstr "Une erreur est survenue au cours de la conversion du livre : %(res)s"
 
-#: cps/editbooks.py:367 cps/editbooks.py:1265 cps/editbooks.py:1806
+#: cps/editbooks.py:374 cps/editbooks.py:1315 cps/editbooks.py:1858
 msgid "File type isn't allowed to be uploaded to this server"
 msgstr "Ce type de fichier n’est pas autorisé à être déposé sur ce serveur"
 
-#: cps/editbooks.py:372 cps/editbooks.py:1271 cps/editbooks.py:1817
+#: cps/editbooks.py:379 cps/editbooks.py:1321 cps/editbooks.py:1869
 #, python-format
 msgid "File extension '%(ext)s' is not allowed to be uploaded to this server"
 msgstr ""
 "L’extension de fichier '%(ext)s' n’est pas autorisée pour être déposée sur "
 "ce serveur"
 
-#: cps/editbooks.py:376 cps/editbooks.py:1275 cps/editbooks.py:1822
+#: cps/editbooks.py:383 cps/editbooks.py:1325 cps/editbooks.py:1874
 msgid "File to be uploaded must have an extension"
 msgstr "Pour être déposé le fichier doit avoir une extension"
 
-#: cps/editbooks.py:861 cps/editbooks.py:1483 cps/web.py:612 cps/web.py:2797
-#: cps/web.py:2889 cps/web.py:2974
+#: cps/editbooks.py:911 cps/editbooks.py:1535 cps/web.py:614 cps/web.py:2826
+#: cps/web.py:2918 cps/web.py:3004
 msgid ""
 "Oops! Selected book is unavailable. File does not exist or is not accessible"
 msgstr ""
 "Erreur d'ouverture du livre numérique. Le fichier n'existe pas ou n'est pas "
 "accessible"
 
-#: cps/editbooks.py:901 cps/editbooks.py:1890
+#: cps/editbooks.py:951 cps/editbooks.py:1942
 msgid "User has no rights to upload cover"
 msgstr "L’utilisateur n’a pas les droits pour envoyer une couverture de livre"
 
-#: cps/editbooks.py:924 cps/editbooks.py:1253
+#: cps/editbooks.py:974 cps/editbooks.py:1303
 msgid "Identifiers are not Case Sensitive, Overwriting Old Identifier"
 msgstr ""
 "Les identificateurs ne sont pas sensibles à la casse, écrasant l’ancien "
 "identificateur"
 
-#: cps/editbooks.py:936 cps/editbooks.py:1227 cps/editbooks.py:1617
+#: cps/editbooks.py:986 cps/editbooks.py:1277 cps/editbooks.py:1669
 #, python-format
 msgid "'%(langname)s' is not a valid language"
 msgstr "%(langname)s n'est pas une langue valide"
 
-#: cps/editbooks.py:1047
+#: cps/editbooks.py:1097
 msgid "Metadata successfully updated"
 msgstr "Les métadonnées ont bien été mises à jour"
 
-#: cps/editbooks.py:1067
+#: cps/editbooks.py:1117
 #, python-brace-format
 msgid "Error editing book: {}"
 msgstr "Erreur d'édition du livre: {}"
 
-#: cps/editbooks.py:1122 cps/editbooks.py:1167 cps/editbooks.py:1908
+#: cps/editbooks.py:1172 cps/editbooks.py:1217 cps/editbooks.py:1960
 #: cps/updater.py:618 cps/uploader.py:97 cps/uploader.py:106
 msgid "Unknown"
 msgstr "Inconnu"
 
-#: cps/editbooks.py:1171
+#: cps/editbooks.py:1221
 msgid ""
 "Uploaded book probably exists in the library, consider to change before "
 "upload new: "
@@ -1353,56 +1378,56 @@ msgstr ""
 "Le fichier téléchargé existe probablement dans la librairie, veuillez le "
 "modifier avant de le télécharger de nouveau: "
 
-#: cps/editbooks.py:1283
+#: cps/editbooks.py:1333
 #, python-format
 msgid "File %(filename)s could not saved to temp dir"
 msgstr ""
 "Le fichier %(filename)s ne peut pas être sauvegardé dans le répertoire "
 "temporaire"
 
-#: cps/editbooks.py:1303
+#: cps/editbooks.py:1353
 #, python-format
 msgid "Failed to Move Cover File %(file)s: %(error)s"
 msgstr "Impossible de déplacer le fichier de couverture %(file)s: %(error)s"
 
-#: cps/editbooks.py:1361 cps/editbooks.py:1363
+#: cps/editbooks.py:1413 cps/editbooks.py:1415
 msgid "Book Format Successfully Deleted"
 msgstr "Le format du livre a été supprimé avec succès"
 
-#: cps/editbooks.py:1370 cps/editbooks.py:1372
+#: cps/editbooks.py:1422 cps/editbooks.py:1424
 msgid "Book Successfully Deleted"
 msgstr "Le livre a été supprimé avec succès"
 
-#: cps/editbooks.py:1468
+#: cps/editbooks.py:1520
 msgid "You are missing permissions to delete books"
 msgstr "Vous n’avez par les permissions pour supprimer les livres"
 
-#: cps/editbooks.py:1522
+#: cps/editbooks.py:1574
 msgid "edit metadata"
 msgstr "modifier les métadonnées"
 
-#: cps/editbooks.py:1576
+#: cps/editbooks.py:1628
 #, python-format
 msgid "Seriesindex: %(seriesindex)s is not a valid number, skipping"
 msgstr "Index de série : %(seriesindex)s n'est pas un nombre valide, ignoré"
 
-#: cps/editbooks.py:1811
+#: cps/editbooks.py:1863
 msgid "User has no rights to upload additional file formats"
 msgstr ""
 "L’utilisateur n’a pas le droit de télécharger des formats de fichiers "
 "supplémentaires"
 
-#: cps/editbooks.py:1835
+#: cps/editbooks.py:1887
 #, python-format
 msgid "Failed to create path %(path)s (Permission denied)."
 msgstr "Impossible de créer le chemin %(path)s (Permission refusée)."
 
-#: cps/editbooks.py:1842
+#: cps/editbooks.py:1894
 #, python-format
 msgid "Failed to store file %(file)s."
 msgstr "Échec de la sauvegarde du fichier %(file)s."
 
-#: cps/editbooks.py:1867
+#: cps/editbooks.py:1919
 #, python-format
 msgid "File format %(ext)s added to %(book)s"
 msgstr "Le format de fichier %(ext)s a été ajouté à %(book)s"
@@ -1424,82 +1449,82 @@ msgstr ""
 "suivre les étapes nécessaires pour vérifier le domaine dans la console de "
 "développement de Google"
 
-#: cps/helper.py:94
+#: cps/helper.py:95
 #, python-format
 msgid "%(format)s format not found for book id: %(book)d"
 msgstr "Format %(format)s introuvable pour le livre : %(book)d"
 
-#: cps/helper.py:100 cps/tasks/convert.py:77
+#: cps/helper.py:101 cps/tasks/convert.py:77
 #, python-format
 msgid "%(format)s not found on Google Drive: %(fn)s"
 msgstr "le %(format)s est introuvable sur Google Drive : %(fn)s"
 
-#: cps/helper.py:105
+#: cps/helper.py:106
 #, python-format
 msgid "%(format)s not found: %(fn)s"
 msgstr "%(format)s introuvable : %(fn)s"
 
-#: cps/helper.py:112 cps/helper.py:243 cps/templates/detail.html:516
+#: cps/helper.py:113 cps/helper.py:244 cps/templates/detail.html:516
 #: cps/templates/detail.html:520
 msgid "Send to eReader"
 msgstr "Envoyer à l'eReader"
 
-#: cps/helper.py:114 cps/helper.py:141 cps/helper.py:254
+#: cps/helper.py:115 cps/helper.py:142 cps/helper.py:255
 msgid "This Email has been sent via Calibre-Web Automated."
 msgstr "Ce courriel a été envoyé depuis Calibre-Web Automated."
 
-#: cps/helper.py:129
+#: cps/helper.py:130
 #, python-format
 msgid "Conversion timed out for book id: %(book)d"
 msgstr "Le temps de conversion est trop long pour le livre : %(book)d"
 
-#: cps/helper.py:131
+#: cps/helper.py:132
 #, python-format
 msgid "Conversion failed for book id: %(book)d"
 msgstr "La conversion a échoué pour le livre : %(book)d"
 
-#: cps/helper.py:139
+#: cps/helper.py:140
 msgid "Calibre-Web Automated Test Email"
 msgstr "Courriel de test de Calibre-Web Automated"
 
-#: cps/helper.py:140
+#: cps/helper.py:141
 msgid "Test Email"
 msgstr "Courriel de test"
 
-#: cps/helper.py:157
+#: cps/helper.py:158
 msgid "Get Started with Calibre-Web Automated"
 msgstr "Bien démarrer avec Calibre-Web Automated"
 
-#: cps/helper.py:162
+#: cps/helper.py:163
 #, python-format
 msgid "Registration Email for user: %(name)s"
 msgstr "Courriel d’inscription pour l’utilisateur : %(name)s"
 
-#: cps/helper.py:173 cps/helper.py:179
+#: cps/helper.py:174 cps/helper.py:180
 #, python-format
 msgid "Convert %(orig)s to %(format)s and send to eReader"
 msgstr "Convertir %(orig)s en %(format)s et envoyer à l'eReader"
 
-#: cps/helper.py:198 cps/helper.py:202 cps/helper.py:206
+#: cps/helper.py:199 cps/helper.py:203 cps/helper.py:207
 #, python-format
 msgid "Send %(format)s to eReader"
 msgstr "Envoyer %(format)s à l'eReader"
 
-#: cps/helper.py:249
+#: cps/helper.py:250
 #, python-format
 msgid "%(book)s send to eReader"
 msgstr "%(book)s envoyé(s) à l'eReader"
 
-#: cps/helper.py:256
+#: cps/helper.py:257
 msgid "The requested file could not be read. Maybe wrong permissions?"
 msgstr "Le fichier demandé n’a pu être lu. Problème de permission d’accès ?"
 
-#: cps/helper.py:402
+#: cps/helper.py:403
 #, python-brace-format
 msgid "Read status could not set: {}"
 msgstr "Impossible de définir le statut de lecture : {}"
 
-#: cps/helper.py:425
+#: cps/helper.py:426
 #, python-format
 msgid ""
 "Deleting bookfolder for book %(id)s failed, path has subfolders: %(path)s"
@@ -1507,12 +1532,12 @@ msgstr ""
 "Échec de la suppression du dossier de livre pour le livre %(id)s, le chemin "
 "d’accès comporte des sous-dossiers : %(path)s"
 
-#: cps/helper.py:437
+#: cps/helper.py:438
 #, python-format
 msgid "Deleting book %(id)s failed: %(message)s"
 msgstr "La suppression du livre %(id)s a échoué: %(message)s"
 
-#: cps/helper.py:448
+#: cps/helper.py:449
 #, python-format
 msgid ""
 "Deleting book %(id)s from database only, book path in database not valid: "
@@ -1521,7 +1546,7 @@ msgstr ""
 "Suppression du livre %(id)s de la base de données uniquement, le chemin du "
 "livre en base de données est invalide : %(path)s"
 
-#: cps/helper.py:537
+#: cps/helper.py:538
 #, python-format
 msgid ""
 "Rename author from: '%(src)s' to '%(dest)s' failed with error: %(error)s"
@@ -1529,62 +1554,62 @@ msgstr ""
 "Renommer l'auteur de : '%(src)s' à '%(dest)s' a échoué avec l’erreur : "
 "%(error)s"
 
-#: cps/helper.py:606 cps/helper.py:615
+#: cps/helper.py:607 cps/helper.py:616
 #, python-format
 msgid "File %(file)s not found on Google Drive"
 msgstr "Le fichier %(file)s n'a pas été trouvé dans Google Drive"
 
-#: cps/helper.py:693
+#: cps/helper.py:694
 #, python-format
 msgid "Rename title from: '%(src)s' to '%(dest)s' failed with error: %(error)s"
 msgstr ""
 "Renommer le titre de : '%(src)s' à '%(dest)s' a échoué avec l’erreur : "
 "%(error)s"
 
-#: cps/helper.py:732
+#: cps/helper.py:733
 #, python-format
 msgid "Book path %(path)s not found on Google Drive"
 msgstr "Le chemin du livre %(path)s n'a pas été trouvé dans Google Drive"
 
-#: cps/helper.py:792
+#: cps/helper.py:795
 msgid "Found an existing account for this Email address"
 msgstr "Un compte existant a été trouvé pour cette adresse mail"
 
-#: cps/helper.py:800
+#: cps/helper.py:803
 msgid "This username is already taken"
 msgstr "Cet utilisateur est déjà pris"
 
-#: cps/helper.py:814
+#: cps/helper.py:819
 msgid "Invalid Email address format"
 msgstr "Format de l’adresse courriel invalide"
 
-#: cps/helper.py:836
+#: cps/helper.py:840
 msgid "Password doesn't comply with password validation rules"
 msgstr ""
 "Le mot de passe saisi ne respecte pas les règles de validation du mot de "
 "passe"
 
-#: cps/helper.py:1071
+#: cps/helper.py:1083
 msgid ""
 "Python module 'advocate' is not installed but is needed for cover uploads"
 msgstr ""
 "Le module Python 'advocate' n'est pas installé mais celui-ci est requis pour "
 "téléverser les couvertures"
 
-#: cps/helper.py:1076 cps/helper.py:1084
+#: cps/helper.py:1088 cps/helper.py:1096
 #, python-format
 msgid "Cover image exceeds maximum size of %(size)s MB"
 msgstr "L'image de couverture dépasse la taille maximale de %(size)s MB"
 
-#: cps/helper.py:1095
+#: cps/helper.py:1107
 msgid "Error Downloading Cover"
 msgstr "Erreur lors du téléchargement de la couverture"
 
-#: cps/helper.py:1098
+#: cps/helper.py:1110
 msgid "Cover Format Error"
 msgstr "Erreur de format de couverture"
 
-#: cps/helper.py:1101
+#: cps/helper.py:1113
 msgid ""
 "You are not allowed to access localhost or the local network for cover "
 "uploads"
@@ -1592,43 +1617,47 @@ msgstr ""
 "Vous n'êtes pas autoriser à accéder localement ou le réseau local pour "
 "téléverser des couvertures"
 
-#: cps/helper.py:1117
+#: cps/helper.py:1129
 msgid "Failed to create path for cover"
 msgstr "Impossible de créer le chemin pour la couverture"
 
-#: cps/helper.py:1133
+#: cps/helper.py:1145
 msgid "Cover-file is not a valid image file, or could not be stored"
 msgstr ""
 "Le fichier couverture n'est pas un fichier image valide, ou ne peut pas être "
 "stocké"
 
-#: cps/helper.py:1150
+#: cps/helper.py:1162
 msgid "Only jpg/jpeg/png/webp/bmp files are supported as coverfile"
 msgstr ""
 "Seuls les fichiers jpg/jpeg/png/webp/bmp sont supportés comme fichier de "
 "couverture"
 
-#: cps/helper.py:1164
+#: cps/helper.py:1176
 msgid "Invalid cover file content"
 msgstr "Contenu du fichier de couverture invalide"
 
-#: cps/helper.py:1168
+#: cps/helper.py:1180
 msgid "Only jpg/jpeg files are supported as coverfile"
 msgstr "Seuls les fichiers jpg/jpeg sont supportés comme fichier de couverture"
 
-#: cps/helper.py:1327 cps/helper.py:1576
+#: cps/helper.py:1339 cps/helper.py:1588
 msgid "Cover"
 msgstr "Couverture"
 
-#: cps/helper.py:1344
-msgid "UnRar binary file not found"
+#: cps/helper.py:1356
+#, fuzzy
+#| msgid "UnRar binary file not found"
+msgid "Unar binary file not found"
 msgstr "Fichier binaire UnRar non trouvé"
 
-#: cps/helper.py:1355
-msgid "Error executing UnRar"
+#: cps/helper.py:1367
+#, fuzzy
+#| msgid "Error executing UnRar"
+msgid "Error executing Unar"
 msgstr "Erreur lors de l'exécution d'UnRar"
 
-#: cps/helper.py:1361
+#: cps/helper.py:1373
 #, python-format
 msgid ""
 "Unsupported architecture detected: %(arch)s. CWA is optimized for x86_64 and "
@@ -1637,33 +1666,33 @@ msgstr ""
 "Architecture non prise en charge détectée : %(arch)s. CWA est optimisé pour "
 "x86_64 et aarch64."
 
-#: cps/helper.py:1370
+#: cps/helper.py:1382
 msgid "Could not find the specified directory"
 msgstr "Impossible de trouver le répertoire spécifié"
 
-#: cps/helper.py:1373
+#: cps/helper.py:1385
 msgid "Please specify a directory, not a file"
 msgstr "Merci de spécifier un répertoire, pas un fichier"
 
-#: cps/helper.py:1387
+#: cps/helper.py:1399
 msgid "Calibre binaries not viable"
 msgstr "Les exécutables Calibre ne sont pas viables"
 
-#: cps/helper.py:1396
+#: cps/helper.py:1408
 #, python-format
 msgid "Missing calibre binaries: %(missing)s"
 msgstr "Exécutables Calibre manquants: %(missing)s"
 
-#: cps/helper.py:1398
+#: cps/helper.py:1410
 #, python-format
 msgid "Missing executable permissions: %(missing)s"
 msgstr "Permissions d'exécutions manquantes: %(missing)s"
 
-#: cps/helper.py:1403
+#: cps/helper.py:1415
 msgid "Error executing Calibre"
 msgstr "Erreur lors de l'exécution de Calibre"
 
-#: cps/helper.py:1578 cps/templates/admin.html:240
+#: cps/helper.py:1590 cps/templates/admin.html:240
 msgid "Queue all books for metadata backup"
 msgstr ""
 "Mettre en file d’attente tous les livres pour la sauvegarde des métadonnées"
@@ -1730,28 +1759,28 @@ msgstr ""
 "champs obligatoires : %(fields)s. Veuillez vérifier votre configuration "
 "OAuth ou contacter votre administrateur."
 
-#: cps/oauth_bb.py:316 cps/oauth_bb.py:560
+#: cps/oauth_bb.py:316 cps/oauth_bb.py:576
 msgid "Failed to link OAuth account. Please try again."
 msgstr "Échec de la connexion au compte OAuth. Veuillez réessayer."
 
-#: cps/oauth_bb.py:531
+#: cps/oauth_bb.py:547
 msgid ""
 "OAuth error: Provider returned invalid user information. Please try again."
 msgstr ""
 "Erreur OAuth : le fournisseur a renvoyé des informations utilisateur non "
 "valides. Veuillez réessayer."
 
-#: cps/oauth_bb.py:544 cps/remotelogin.py:149
+#: cps/oauth_bb.py:560 cps/remotelogin.py:149
 #, python-format
 msgid "Success! You are now logged in as: %(nickname)s"
 msgstr "Vous êtes maintenant connecté en tant que : '%(nickname)s'"
 
-#: cps/oauth_bb.py:554
+#: cps/oauth_bb.py:570
 #, python-format
 msgid "Link to %(oauth)s Succeeded"
 msgstr "Lien vers %(oauth)s effectué avec succès"
 
-#: cps/oauth_bb.py:562
+#: cps/oauth_bb.py:578
 #, python-format
 msgid ""
 "Login failed: No user account is linked to your %(provider)s account. Please "
@@ -1762,59 +1791,59 @@ msgstr ""
 "%(provider)s. Veuillez contacter votre administrateur pour créer un compte "
 "ou associer votre compte existant."
 
-#: cps/oauth_bb.py:570
+#: cps/oauth_bb.py:586
 msgid "OAuth authentication failed. Please try again or contact administrator."
 msgstr ""
 "Échec de l'authentification OAuth. Veuillez réessayer ou contacter "
 "l'administrateur."
 
-#: cps/oauth_bb.py:574
+#: cps/oauth_bb.py:590
 msgid "OAuth system error. Please contact administrator."
 msgstr "Erreur système OAuth. Veuillez contacter l'administrateur."
 
-#: cps/oauth_bb.py:607
+#: cps/oauth_bb.py:623
 #, python-format
 msgid "Unlink to %(oauth)s Succeeded"
 msgstr "Suppression de la liaison vers %(oauth)s effectuée avec succès"
 
-#: cps/oauth_bb.py:612
+#: cps/oauth_bb.py:628
 #, python-format
 msgid "Unlink to %(oauth)s Failed"
 msgstr "Suppression de la liaison vers %(oauth)s a échoué"
 
-#: cps/oauth_bb.py:615
+#: cps/oauth_bb.py:631
 #, python-format
 msgid "Not Linked to %(oauth)s"
 msgstr "Non lié à %(oauth)s"
 
-#: cps/oauth_bb.py:820
+#: cps/oauth_bb.py:836
 msgid "Failed to log in with GitHub."
 msgstr "Échec de la connexion avec GitHub."
 
-#: cps/oauth_bb.py:826
+#: cps/oauth_bb.py:842
 msgid "Failed to fetch user info from GitHub."
 msgstr ""
 "Impossible d’obtenir les informations d’utilisateur à partir de GitHub."
 
-#: cps/oauth_bb.py:847
+#: cps/oauth_bb.py:863
 msgid "Failed to log in with Google."
 msgstr "Échec de la connexion avec Google."
 
-#: cps/oauth_bb.py:856
+#: cps/oauth_bb.py:872
 msgid "Failed to fetch user info from Google."
 msgstr "Impossible d’obtenir les informations d’utilisateur avec Google."
 
-#: cps/oauth_bb.py:881
+#: cps/oauth_bb.py:897
 msgid "Failed to log in with Generic OAuth."
 msgstr "Échec de la connexion l'OAuth générique."
 
-#: cps/oauth_bb.py:897
+#: cps/oauth_bb.py:913
 msgid "OAuth authentication failed: Token validation error. Please try again."
 msgstr ""
 "Échec de l'authentification OAuth : erreur de validation du jeton. Veuillez "
 "réessayer."
 
-#: cps/oauth_bb.py:901
+#: cps/oauth_bb.py:917
 msgid ""
 "OAuth authentication failed due to an unexpected error. Please contact "
 "administrator."
@@ -1822,7 +1851,7 @@ msgstr ""
 "L'authentification OAuth a échoué en raison d'une erreur inattendue. "
 "Veuillez contacter l'administrateur."
 
-#: cps/oauth_bb.py:909 cps/oauth_bb.py:927 cps/oauth_bb.py:945
+#: cps/oauth_bb.py:925 cps/oauth_bb.py:943 cps/oauth_bb.py:961
 msgid ""
 "OAuth error: Invalid redirect URI. If you're experiencing this error "
 "repeatedly, please configure the 'OAuth Redirect Host' setting in Admin > "
@@ -1832,25 +1861,25 @@ msgstr ""
 "manière répétée, veuillez configurer le paramètre « Hôte de redirection "
 "OAuth » dans Admin > Configuration de base > OAuth."
 
-#: cps/oauth_bb.py:981
+#: cps/oauth_bb.py:997
 msgid "GitHub Oauth error, please retry later."
 msgstr "Erreur Oauth GitHub, veuillez réessayer plus tard."
 
-#: cps/oauth_bb.py:988
+#: cps/oauth_bb.py:1004
 #, python-brace-format
 msgid "GitHub Oauth error: {}"
 msgstr "Erreur Oauth Github : {}"
 
-#: cps/oauth_bb.py:1038
+#: cps/oauth_bb.py:1054
 msgid "Google Oauth error, please retry later."
 msgstr "Erreur Oauth Google, veuillez réessayer plus tard."
 
-#: cps/oauth_bb.py:1045
+#: cps/oauth_bb.py:1061
 #, python-brace-format
 msgid "Google Oauth error: {}"
 msgstr "Erreur Oauth Google : {}"
 
-#: cps/oauth_bb.py:1081 cps/oauth_bb.py:1089
+#: cps/oauth_bb.py:1097 cps/oauth_bb.py:1105
 #, python-brace-format
 msgid "OAuth error: {}"
 msgstr "Erreur OAuth  : {}"
@@ -1861,7 +1890,8 @@ msgid "{} Stars"
 msgstr "{} Étoiles"
 
 #: cps/remotelogin.py:76 cps/templates/layout.html:136
-#: cps/templates/layout.html:178 cps/templates/login.html:50 cps/web.py:2194
+#: cps/templates/layout.html:178 cps/templates/login.html:23
+#: cps/templates/login.html:51 cps/web.py:2223
 msgid "Login"
 msgstr "Connexion"
 
@@ -1911,7 +1941,7 @@ msgstr "Livres téléchargés"
 msgid "Show Downloaded Books"
 msgstr "Montrer les livres téléchargés"
 
-#: cps/render_template.py:91 cps/web.py:502
+#: cps/render_template.py:91 cps/web.py:504
 msgid "Top Rated Books"
 msgstr "Livres les mieux notés"
 
@@ -1919,7 +1949,7 @@ msgstr "Livres les mieux notés"
 msgid "Show Top Rated Books"
 msgstr "Montrer les livres les mieux notés"
 
-#: cps/render_template.py:94 cps/web.py:851
+#: cps/render_template.py:94 cps/web.py:853
 msgid "Read Books"
 msgstr "Livres lus"
 
@@ -1927,7 +1957,7 @@ msgstr "Livres lus"
 msgid "Show Read and Unread"
 msgstr "Montrer lus et non-lus"
 
-#: cps/render_template.py:98 cps/web.py:854
+#: cps/render_template.py:98 cps/web.py:856
 msgid "Unread Books"
 msgstr "Livres non-lus"
 
@@ -1944,7 +1974,7 @@ msgstr "Découvrir"
 msgid "Show Random Books"
 msgstr "Montrer des livres au hasard"
 
-#: cps/render_template.py:104 cps/templates/book_table.html:106 cps/web.py:1769
+#: cps/render_template.py:104 cps/templates/book_table.html:106 cps/web.py:1798
 msgid "Categories"
 msgstr "Catégories"
 
@@ -1953,10 +1983,10 @@ msgid "Show Category Section"
 msgstr "Montrer la section Catégories"
 
 #: cps/render_template.py:107 cps/templates/book_edit.html:98
-#: cps/templates/book_table.html:107 cps/templates/cwa_settings.html:362
-#: cps/templates/cwa_settings.html:364 cps/templates/cwa_settings.html:1103
+#: cps/templates/book_table.html:107 cps/templates/cwa_settings.html:370
+#: cps/templates/cwa_settings.html:372 cps/templates/cwa_settings.html:1133
 #: cps/templates/hardcover_review_matches.html:140
-#: cps/templates/search_form.html:70 cps/web.py:1649 cps/web.py:1661
+#: cps/templates/search_form.html:70 cps/web.py:1678 cps/web.py:1690
 msgid "Series"
 msgstr "Séries"
 
@@ -1965,7 +1995,7 @@ msgid "Show Series Section"
 msgstr "Montrer la section Séries"
 
 #: cps/render_template.py:110 cps/templates/book_table.html:105
-#: cps/templates/cwa_settings.html:334 cps/templates/cwa_settings.html:336
+#: cps/templates/cwa_settings.html:342 cps/templates/cwa_settings.html:344
 #: cps/templates/hardcover_review_matches.html:134
 msgid "Authors"
 msgstr "Auteurs"
@@ -1974,7 +2004,7 @@ msgstr "Auteurs"
 msgid "Show Author Section"
 msgstr "Montrer la section Auteurs"
 
-#: cps/render_template.py:114 cps/templates/book_table.html:111 cps/web.py:1617
+#: cps/render_template.py:114 cps/templates/book_table.html:111 cps/web.py:1646
 msgid "Publishers"
 msgstr "Éditeurs"
 
@@ -1983,8 +2013,8 @@ msgid "Show Publisher Section"
 msgstr "Montrer la section Éditeurs"
 
 #: cps/render_template.py:117 cps/templates/book_table.html:109
-#: cps/templates/detail.html:706 cps/templates/search_form.html:108
-#: cps/web.py:1741
+#: cps/templates/detail.html:711 cps/templates/search_form.html:108
+#: cps/web.py:1770
 msgid "Languages"
 msgstr "Langues"
 
@@ -1992,7 +2022,7 @@ msgstr "Langues"
 msgid "Show Language Section"
 msgstr "Montrer la section Langues"
 
-#: cps/render_template.py:121 cps/web.py:1701
+#: cps/render_template.py:121 cps/web.py:1730
 msgid "Ratings"
 msgstr "Notes"
 
@@ -2008,7 +2038,7 @@ msgstr "Formats de fichier"
 msgid "Show File Formats Section"
 msgstr "Afficher la section Formats de fichiers"
 
-#: cps/render_template.py:128 cps/web.py:877
+#: cps/render_template.py:128 cps/web.py:879
 msgid "Archived Books"
 msgstr "Livres archivés"
 
@@ -2016,7 +2046,7 @@ msgstr "Livres archivés"
 msgid "Show Archived Books"
 msgstr "Afficher les livres archivés"
 
-#: cps/render_template.py:133 cps/web.py:1437
+#: cps/render_template.py:133 cps/web.py:1466
 msgid "Books List"
 msgstr "Liste des livres"
 
@@ -2041,43 +2071,43 @@ msgstr ""
 "est temporairement désactivé pendant que nous développons une nouvelle "
 "interface pour la version 5.0.0."
 
-#: cps/search.py:53 cps/search.py:440 cps/templates/book_edit.html:275
+#: cps/search.py:55 cps/search.py:455 cps/templates/book_edit.html:275
 #: cps/templates/cwa_epub_fixer.html:25 cps/templates/feed.xml:34
 #: cps/templates/index.xml:12 cps/templates/layout.html:115
 #: cps/templates/layout.html:118 cps/templates/search_form.html:247
 msgid "Search"
 msgstr "Chercher"
 
-#: cps/search.py:204
+#: cps/search.py:219
 msgid "Published after "
 msgstr "Publié après le "
 
-#: cps/search.py:211
+#: cps/search.py:226
 msgid "Published before "
 msgstr "Publié avant le "
 
-#: cps/search.py:233
+#: cps/search.py:248
 #, python-format
 msgid "Rating <= %(rating)s"
 msgstr "Évaluation <= %(rating)s"
 
-#: cps/search.py:235
+#: cps/search.py:250
 #, python-format
 msgid "Rating >= %(rating)s"
 msgstr "Évaluation >= %(rating)s"
 
-#: cps/search.py:237
+#: cps/search.py:252
 #, python-format
 msgid "Read Status = '%(status)s'"
 msgstr "Statut de lecture = « %(status)s »"
 
-#: cps/search.py:354
+#: cps/search.py:369
 msgid "Error on search for custom columns, please restart Calibre-Web"
 msgstr ""
 "Erreur lors de la recherche de colonnes personnalisées, veuillez redémarrer "
 "Calibre-Web"
 
-#: cps/search.py:384 cps/search.py:416 cps/templates/layout.html:126
+#: cps/search.py:399 cps/search.py:431 cps/templates/layout.html:126
 msgid "Advanced Search"
 msgstr "Recherche avancée"
 
@@ -2269,132 +2299,132 @@ msgstr ""
 msgid "No release information available"
 msgstr "Aucune information concernant cette version n’est disponible"
 
-#: cps/templates/index.html:48 cps/web.py:514
+#: cps/templates/index.html:48 cps/web.py:516
 msgid "Discover (Random Books)"
 msgstr "Découvrir (Livres au hasard)"
 
-#: cps/web.py:564
+#: cps/web.py:566
 msgid "Hot Books (Most Downloaded)"
 msgstr "Livres populaires (les plus téléchargés)"
 
-#: cps/web.py:595
+#: cps/web.py:597
 #, python-format
 msgid "Downloaded books by %(user)s"
 msgstr "Livres téléchargés par %(user)s"
 
-#: cps/web.py:628
+#: cps/web.py:630
 #, python-format
 msgid "Author: %(name)s"
 msgstr "Auteur : %(name)s"
 
-#: cps/web.py:664
+#: cps/web.py:666
 #, python-format
 msgid "Publisher: %(name)s"
 msgstr "Éditeur : '%(name)s'"
 
-#: cps/web.py:692
+#: cps/web.py:694
 #, python-format
 msgid "Series: %(serie)s"
 msgstr "Séries : %(serie)s"
 
-#: cps/web.py:706
+#: cps/web.py:708
 msgid "Rating: None"
 msgstr "Évaluation : Aucune"
 
-#: cps/web.py:715
+#: cps/web.py:717
 #, python-format
 msgid "Rating: %(rating)s stars"
 msgstr "Évaluation : %(rating)s étoiles"
 
-#: cps/web.py:746
+#: cps/web.py:748
 #, python-format
 msgid "File format: %(format)s"
 msgstr "Format de fichier : %(format)s"
 
-#: cps/web.py:783
+#: cps/web.py:785
 #, python-format
 msgid "Category: %(name)s"
 msgstr "Catégorie : %(name)s"
 
-#: cps/web.py:812
+#: cps/web.py:814
 #, python-format
 msgid "Language: %(name)s"
 msgstr "Langue : %(name)s"
 
-#: cps/web.py:940
+#: cps/web.py:942
 msgid "Error loading magic shelf"
 msgstr "Erreur lors du chargement de l'étagère magique"
 
-#: cps/web.py:965
+#: cps/web.py:967
 #, python-format
 msgid "Magic Shelf&nbsp&nbsp&nbsp—&nbsp&nbsp&nbsp%(icon)s %(name)s"
 msgstr "Étagère magique&nbsp&nbsp&nbsp—&nbsp&nbsp&nbsp%(icon)s %(name)s"
 
-#: cps/web.py:1045
+#: cps/web.py:1074
 msgid "No rules provided"
 msgstr "Aucune règle fournie"
 
-#: cps/web.py:1051
+#: cps/web.py:1080
 msgid "Invalid rules format"
 msgstr "Format de règles non valide"
 
-#: cps/web.py:1073
+#: cps/web.py:1102
 msgid "Error processing rules"
 msgstr "Erreur lors du traitement des règles"
 
-#: cps/web.py:1077
+#: cps/web.py:1106
 msgid "Invalid request"
 msgstr "Requête invalide"
 
-#: cps/web.py:1121
+#: cps/web.py:1150
 msgid "Name and rules are required"
 msgstr "Le nom et les règles sont obligatoires"
 
-#: cps/web.py:1124 cps/web.py:1221
+#: cps/web.py:1153 cps/web.py:1250
 msgid "Shelf name too long (max 100 characters)"
 msgstr "Nom de l'étagère trop long (100 caractères maximum)"
 
-#: cps/web.py:1146
+#: cps/web.py:1175
 msgid "Error creating shelf"
 msgstr "Erreur lors de la création de l'étagère"
 
-#: cps/templates/layout.html:327 cps/web.py:1160
+#: cps/templates/layout.html:327 cps/web.py:1189
 msgid "Create Magic Shelf"
 msgstr "Créer une étagère magique"
 
-#: cps/web.py:1214
+#: cps/web.py:1243
 msgid "Permission denied to change public status"
 msgstr "Autorisation refusée pour modifier le statut public"
 
-#: cps/web.py:1218
+#: cps/web.py:1247
 msgid "Shelf name is required"
 msgstr "Le nom de l'étagère est obligatoire"
 
-#: cps/web.py:1252
+#: cps/web.py:1281
 msgid "Error updating shelf"
 msgstr "Erreur lors de la mise à jour de l'étagère"
 
-#: cps/web.py:1267
+#: cps/web.py:1296
 msgid "Edit Magic Shelf"
 msgstr "Modifier l'étagère magique"
 
-#: cps/web.py:1280
+#: cps/web.py:1309
 msgid "Shelf not found"
 msgstr "Étagère introuvable"
 
-#: cps/web.py:1285
+#: cps/web.py:1314
 msgid "Permission denied"
 msgstr "Permission refusée"
 
-#: cps/web.py:1316
+#: cps/web.py:1345
 msgid "Shelf duplicated successfully"
 msgstr "Étagère dupliquée avec succès"
 
-#: cps/web.py:1322
+#: cps/web.py:1351
 msgid "Error duplicating shelf"
 msgstr "Erreur lors de la duplication de l'étagère"
 
-#: cps/templates/magic_shelf_edit.html:450 cps/web.py:1349
+#: cps/templates/magic_shelf_edit.html:450 cps/web.py:1378
 msgid ""
 "System shelves cannot be deleted. You can hide them in your user profile "
 "settings."
@@ -2402,111 +2432,111 @@ msgstr ""
 "Les étagères système ne peuvent pas être supprimées. Vous pouvez les masquer "
 "dans les paramètres de votre profil utilisateur."
 
-#: cps/web.py:1366
+#: cps/web.py:1395
 msgid "Error deleting shelf"
 msgstr "Erreur lors de la suppression de l'étagère"
 
-#: cps/web.py:1382
+#: cps/web.py:1411
 msgid ""
 "You cannot hide your own shelves. Delete them instead if you don't want them."
 msgstr ""
 "Vous ne pouvez pas masquer vos propres étagères. Supprimez-les plutôt si "
 "vous ne les voulez pas."
 
-#: cps/web.py:1392
+#: cps/web.py:1421
 msgid "Shelf already hidden"
 msgstr "Étagère déjà masquée"
 
-#: cps/web.py:1406
+#: cps/web.py:1435
 msgid "Error hiding shelf"
 msgstr "Étagère dissimulatrice d'erreurs"
 
-#: cps/web.py:1420
+#: cps/web.py:1449
 msgid "Shelf was not hidden"
 msgstr "L'étagère n'était pas masquée"
 
-#: cps/web.py:1429
+#: cps/web.py:1458
 msgid "Error unhiding shelf"
 msgstr "Erreur lors de l'affichage de l'étagère"
 
-#: cps/templates/admin.html:18 cps/web.py:1576
+#: cps/templates/admin.html:18 cps/web.py:1605
 msgid "Downloads"
 msgstr "Téléchargements"
 
-#: cps/web.py:1728
+#: cps/web.py:1757
 msgid "File formats list"
 msgstr "Liste de formats de fichiers"
 
-#: cps/web.py:1968 cps/web.py:2006
+#: cps/web.py:1997 cps/web.py:2035
 msgid "Please configure the SMTP mail settings first..."
 msgstr "Veuillez configurer les paramètres SMTP au préalable..."
 
-#: cps/web.py:1972
+#: cps/web.py:2001
 msgid "Oops! Please update your profile with a valid eReader Email."
 msgstr ""
 "Oups ! Veuillez mettre à jour votre profil avec une adresse e-mail valide "
 "pour votre liseuse."
 
-#: cps/web.py:1994
+#: cps/web.py:2023
 #, python-format
 msgid "Success! Book queued for sending to %(eReadermail)s"
 msgstr ""
 "Le livre a été mis en file de traitement avec succès pour un envoi vers "
 "%(eReadermail)s"
 
-#: cps/web.py:1997 cps/web.py:2055
+#: cps/web.py:2026 cps/web.py:2084
 #, python-format
 msgid "Oops! There was an error sending book: %(res)s"
 msgstr "Il y a eu une erreur en envoyant ce livre : %(res)s"
 
-#: cps/web.py:2014 cps/web.py:2024
+#: cps/web.py:2043 cps/web.py:2053
 msgid "No email addresses selected"
 msgstr "Aucune adresse email sélectionnée"
 
-#: cps/web.py:2031
+#: cps/web.py:2060
 msgid "Additional email addresses are disabled for your account."
 msgstr ""
 "Les adresses e-mail supplémentaires sont désactivées pour votre compte."
 
-#: cps/web.py:2053
+#: cps/web.py:2082
 msgid "Success! Book queued for sending to the selected address(es)!"
 msgstr ""
 "Réussite ! Livre mis en attente pour être envoyé à l'adresse ou aux adresses "
 "sélectionnées !"
 
-#: cps/web.py:2072
+#: cps/web.py:2101
 msgid "Please wait one minute to register next user"
 msgstr "Merci de patienter une minute pour enregistrer un nouvel utilisateur"
 
 #: cps/templates/layout.html:137 cps/templates/layout.html:179
-#: cps/templates/login.html:106 cps/templates/register.html:17 cps/web.py:2073
-#: cps/web.py:2077 cps/web.py:2082 cps/web.py:2086 cps/web.py:2092
-#: cps/web.py:2117 cps/web.py:2121 cps/web.py:2134 cps/web.py:2137
+#: cps/templates/login.html:107 cps/templates/register.html:17 cps/web.py:2102
+#: cps/web.py:2106 cps/web.py:2111 cps/web.py:2115 cps/web.py:2121
+#: cps/web.py:2146 cps/web.py:2150 cps/web.py:2163 cps/web.py:2166
 msgid "Register"
 msgstr "Créer un compte"
 
-#: cps/web.py:2076 cps/web.py:2241
+#: cps/web.py:2105 cps/web.py:2270
 msgid "Connection error to limiter backend, please contact your administrator"
 msgstr ""
 "Erreur de connexion au backend du limiteur, veuillez contacter votre "
 "administrateur"
 
-#: cps/web.py:2081 cps/web.py:2133
+#: cps/web.py:2110 cps/web.py:2162
 msgid ""
 "Oops! Email server is not configured, please contact your administrator."
 msgstr ""
 "Le serveur de courriel n'est pas configuré, veuillez contacter votre "
 "administrateur."
 
-#: cps/web.py:2119
+#: cps/web.py:2148
 msgid "Oops! Your Email is not allowed."
 msgstr "Votre adresse de courriel n’est pas autorisée pour une inscription."
 
-#: cps/web.py:2122
+#: cps/web.py:2151
 msgid "Success! Confirmation Email has been sent."
 msgstr "Le courriel de confirmation a été envoyé à votre adresse."
 
-#: cps/web.py:2170
+#: cps/web.py:2199
 msgid ""
 "Authentication loop detected. If you're experiencing login issues, please "
 "contact your administrator."
@@ -2514,7 +2544,7 @@ msgstr ""
 "Boucle d'authentification détectée. Si vous rencontrez des problèmes de "
 "connexion, veuillez contacter votre administrateur."
 
-#: cps/web.py:2215
+#: cps/web.py:2244
 msgid ""
 "OAuth authentication is not properly configured. Please contact "
 "administrator."
@@ -2522,28 +2552,28 @@ msgstr ""
 "L'authentification OAuth n'est pas correctement configurée. Veuillez "
 "contacter l'administrateur."
 
-#: cps/web.py:2220 cps/web.py:2247
+#: cps/web.py:2249 cps/web.py:2276
 msgid "Cannot activate LDAP authentication"
 msgstr "Impossible d’activer l’authentification LDAP"
 
-#: cps/web.py:2229
+#: cps/web.py:2258
 msgid "Standard login is disabled."
 msgstr "La connexion standard est désactivée."
 
-#: cps/web.py:2237
+#: cps/web.py:2266
 msgid "Please wait one minute before next login"
 msgstr "Veuillez patienter une minute avant de vous reconnecter"
 
-#: cps/web.py:2255
+#: cps/web.py:2284
 msgid "Username cannot be empty"
 msgstr "Le nom d'utilisateur ne peut pas être vide"
 
-#: cps/web.py:2267
+#: cps/web.py:2296
 #, python-format
 msgid "you are now logged in as: '%(nickname)s'"
 msgstr "vous êtes maintenant connecté en tant que : '%(nickname)s'"
 
-#: cps/web.py:2286
+#: cps/web.py:2315
 #, python-format
 msgid ""
 "Welcome! Your account has been automatically created. You are now logged in "
@@ -2552,7 +2582,7 @@ msgstr ""
 "Bienvenue ! Votre compte a été créé automatiquement. Vous êtes désormais "
 "connecté sous le nom : « %(nickname)s »."
 
-#: cps/web.py:2291 cps/web.py:2294
+#: cps/web.py:2320 cps/web.py:2323
 msgid ""
 "Authentication successful, but account creation failed. Please contact your "
 "administrator."
@@ -2560,7 +2590,7 @@ msgstr ""
 "Authentification réussie, mais création du compte échouée. Veuillez "
 "contacter votre administrateur."
 
-#: cps/web.py:2298
+#: cps/web.py:2327
 msgid ""
 "Authentication successful, but no local account found. Please contact your "
 "administrator to create your account."
@@ -2568,7 +2598,7 @@ msgstr ""
 "Authentification réussie, mais aucun compte local trouvé. Veuillez contacter "
 "votre administrateur pour créer votre compte."
 
-#: cps/web.py:2306
+#: cps/web.py:2335
 #, python-format
 msgid ""
 "Fallback Login as: '%(nickname)s', LDAP Server not reachable, or user not "
@@ -2577,47 +2607,47 @@ msgstr ""
 "Connexion de secours en tant que: '%(nickname)s', le serveur LDAP est "
 "indisponible, ou l'utilisateur est inconnu"
 
-#: cps/web.py:2312
+#: cps/web.py:2341
 #, python-format
 msgid "Could not login: %(message)s"
 msgstr "Impossible de se connecter: %(message)s"
 
-#: cps/web.py:2335 cps/web.py:2336 cps/web.py:2379
+#: cps/web.py:2364 cps/web.py:2365 cps/web.py:2408
 msgid "Wrong Username or Password"
 msgstr "Mauvais nom d'utilisateur ou mot de passe"
 
-#: cps/web.py:2344
+#: cps/web.py:2373
 msgid "New Password was sent to your email address"
 msgstr "Le nouveau mot de passe a été envoyé vers votre adresse de courriel"
 
-#: cps/web.py:2348
+#: cps/web.py:2377
 msgid "An unknown error occurred. Please try again later."
 msgstr "Une erreur inconnue est survenue. Veuillez réessayer plus tard."
 
-#: cps/web.py:2350
+#: cps/web.py:2379
 msgid "Please enter valid username to reset password"
 msgstr ""
 "Veuillez entrer un nom d'utilisateur valide pour réinitialiser le mot de "
 "passe"
 
-#: cps/web.py:2358
+#: cps/web.py:2387
 #, python-format
 msgid "You are now logged in as: '%(nickname)s'"
 msgstr "Vous êtes maintenant connecté en tant que : '%(nickname)s'"
 
-#: cps/web.py:2674
+#: cps/web.py:2703
 msgid "Success! Profile Updated"
 msgstr "Profil mis à jour avec succès"
 
-#: cps/web.py:2680
+#: cps/web.py:2709
 msgid "Oops! An account already exists for this Email."
 msgstr "Un compte existant a été trouvé pour cette adresse de courriel."
 
-#: cps/web.py:2902
+#: cps/web.py:2931
 msgid "Invalid book ID."
 msgstr "Identifiant du livre invalide."
 
-#: cps/progress_syncing/protocols/kosync.py:485
+#: cps/progress_syncing/protocols/kosync.py:492
 msgid "KOReader Sync Plugin"
 msgstr "Plugin KOReader Sync"
 
@@ -2705,56 +2735,56 @@ msgstr "Reconnexion de la base de données de Calibre"
 msgid "Clean archived book references"
 msgstr "Nettoyer les références bibliographiques archivées"
 
-#: cps/tasks/duplicate_scan.py:36 cps/tasks/duplicate_scan.py:52
+#: cps/tasks/duplicate_scan.py:37 cps/tasks/duplicate_scan.py:53
 msgid "Duplicate scan"
 msgstr "Scan en double"
 
-#: cps/tasks/duplicate_scan.py:82
+#: cps/tasks/duplicate_scan.py:94
 msgid "Duplicate scan skipped: import in progress"
 msgstr "Scan des doublons ignoré : importation en cours"
 
-#: cps/tasks/duplicate_scan.py:90
+#: cps/tasks/duplicate_scan.py:102
 msgid "Building duplicate index"
 msgstr "Construction de l'index des doublons"
 
-#: cps/tasks/duplicate_scan.py:98
+#: cps/tasks/duplicate_scan.py:110
 #, python-format
 msgid "Building duplicate index: %(processed)s/%(total)s books"
 msgstr "Construction de l'index des doublons : %(processed)s/%(total)s livres"
 
-#: cps/tasks/duplicate_scan.py:104
+#: cps/tasks/duplicate_scan.py:116
 msgid "Building duplicate index: no books"
 msgstr "Construction de l'index des doublons : aucun livre"
 
-#: cps/tasks/duplicate_scan.py:108
+#: cps/tasks/duplicate_scan.py:120
 msgid "Finding duplicate groups"
 msgstr "Recherche des groupes de doublons"
 
-#: cps/tasks/duplicate_scan.py:124
+#: cps/tasks/duplicate_scan.py:136
 msgid "Updating duplicate cache"
 msgstr "Mise à jour du cache des doublons"
 
-#: cps/tasks/duplicate_scan.py:153 cps/tasks/duplicate_scan.py:163
-#: cps/tasks/duplicate_scan.py:203 cps/tasks/duplicate_scan.py:212
+#: cps/tasks/duplicate_scan.py:165 cps/tasks/duplicate_scan.py:175
+#: cps/tasks/duplicate_scan.py:215 cps/tasks/duplicate_scan.py:224
 msgid "Duplicate scan pending: manual scan required"
 msgstr "Scan des doublons en attente : un scan manuel est requis"
 
-#: cps/tasks/duplicate_scan.py:231
+#: cps/tasks/duplicate_scan.py:243
 #, python-format
 msgid "Duplicate scan completed: %(count)s groups"
 msgstr "Scan des doublons terminé : %(count)s groupes"
 
-#: cps/tasks/duplicate_scan.py:233
+#: cps/tasks/duplicate_scan.py:245
 #, python-format
 msgid "Duplicate scan completed: %(count)s new groups"
 msgstr "Scan des doublons terminé : %(count)s nouveaux groupes"
 
-#: cps/tasks/duplicate_scan.py:293
+#: cps/tasks/duplicate_scan.py:305
 #, python-format
 msgid "Duplicate scan completed: %(count)s groups auto-resolved"
 msgstr "Scan des doublons terminé : %(count)s groupes résolus automatiquement"
 
-#: cps/tasks/mail.py:295
+#: cps/tasks/mail.py:297
 msgid "E-mail"
 msgstr "Adresse de courriel"
 
@@ -2806,7 +2836,7 @@ msgstr "Téléverser"
 msgid "Users&nbsp;&nbsp;👤"
 msgstr "Utilisateurs&nbsp;&nbsp;👤"
 
-#: cps/templates/admin.html:14 cps/templates/login.html:24
+#: cps/templates/admin.html:14 cps/templates/login.html:25
 #: cps/templates/register.html:9 cps/templates/user_edit.html:185
 #: cps/templates/user_table.html:134
 msgid "Username"
@@ -2830,7 +2860,7 @@ msgstr "Envoyer à l'eReader - Objet"
 msgid "Admin"
 msgstr "Administration"
 
-#: cps/templates/admin.html:20 cps/templates/login.html:30
+#: cps/templates/admin.html:20 cps/templates/login.html:31
 #: cps/templates/user_edit.html:204
 msgid "Password"
 msgstr "Mot de passe"
@@ -2948,7 +2978,7 @@ msgstr "Connexion à distance Magic Link"
 msgid "Reverse Proxy Login"
 msgstr "Compte du Reverse Proxy"
 
-#: cps/templates/admin.html:159 cps/templates/config_edit.html:259
+#: cps/templates/admin.html:159 cps/templates/config_edit.html:294
 msgid "Reverse Proxy Header Name"
 msgstr "Nom de l'en-tête du Reverse Proxy"
 
@@ -3102,9 +3132,9 @@ msgstr "OK"
 #: cps/templates/book_table.html:231 cps/templates/book_table.html:251
 #: cps/templates/book_table.html:271 cps/templates/book_table.html:329
 #: cps/templates/book_table.html:365 cps/templates/config_db.html:111
-#: cps/templates/config_edit.html:621 cps/templates/config_view_edit.html:215
+#: cps/templates/config_edit.html:665 cps/templates/config_view_edit.html:225
 #: cps/templates/cwa_convert_library.html:23
-#: cps/templates/cwa_epub_fixer.html:40 cps/templates/detail.html:938
+#: cps/templates/cwa_epub_fixer.html:40 cps/templates/detail.html:945
 #: cps/templates/duplicates.html:696 cps/templates/duplicates.html:719
 #: cps/templates/duplicates.html:746 cps/templates/modal_dialogs.html:64
 #: cps/templates/modal_dialogs.html:99 cps/templates/modal_dialogs.html:117
@@ -3231,7 +3261,7 @@ msgid "Upload Format"
 msgstr "Format du fichier téléversé"
 
 #: cps/templates/book_edit.html:90 cps/templates/book_edit.html:371
-#: cps/templates/cwa_settings.html:1091 cps/templates/search_form.html:12
+#: cps/templates/cwa_settings.html:1121 cps/templates/search_form.html:12
 msgid "Author"
 msgstr "Auteur"
 
@@ -3248,25 +3278,25 @@ msgid "Published Date"
 msgstr "Date de publication"
 
 #: cps/templates/book_edit.html:114 cps/templates/book_edit.html:372
-#: cps/templates/cwa_settings.html:348 cps/templates/cwa_settings.html:350
-#: cps/templates/cwa_settings.html:1109 cps/templates/detail.html:781
+#: cps/templates/cwa_settings.html:356 cps/templates/cwa_settings.html:358
+#: cps/templates/cwa_settings.html:1139 cps/templates/detail.html:786
 #: cps/templates/hardcover_review_matches.html:148
 #: cps/templates/listenmp3.html:102 cps/templates/search_form.html:16
 msgid "Publisher"
 msgstr "Éditeur"
 
-#: cps/templates/book_edit.html:118 cps/templates/cwa_settings.html:1097
+#: cps/templates/book_edit.html:118 cps/templates/cwa_settings.html:1127
 #: cps/templates/listenmp3.html:69
 msgid "Language"
 msgstr "Langue"
 
-#: cps/templates/book_edit.html:122 cps/templates/cwa_settings.html:369
-#: cps/templates/cwa_settings.html:371
+#: cps/templates/book_edit.html:122 cps/templates/cwa_settings.html:377
+#: cps/templates/cwa_settings.html:379
 msgid "Rating"
 msgstr "Évaluation"
 
 #: cps/templates/book_edit.html:126 cps/templates/book_edit.html:373
-#: cps/templates/cwa_settings.html:341 cps/templates/cwa_settings.html:343
+#: cps/templates/cwa_settings.html:349 cps/templates/cwa_settings.html:351
 #: cps/templates/search_form.html:154
 msgid "Description"
 msgstr "Description"
@@ -3337,7 +3367,7 @@ msgid "Fetch Metadata"
 msgstr "Obtenir les métadonnées"
 
 #: cps/templates/book_edit.html:252 cps/templates/config_db.html:110
-#: cps/templates/config_edit.html:620 cps/templates/config_view_edit.html:214
+#: cps/templates/config_edit.html:664 cps/templates/config_view_edit.html:224
 #: cps/templates/email_edit.html:65 cps/templates/schedule_edit.html:45
 #: cps/templates/shelf_edit.html:25 cps/templates/shelf_order.html:41
 #: cps/templates/user_edit.html:553
@@ -3435,8 +3465,8 @@ msgid "Enter Title"
 msgstr "Insérer le titre"
 
 #: cps/templates/book_table.html:102 cps/templates/config_view_edit.html:39
-#: cps/templates/cwa_settings.html:327 cps/templates/cwa_settings.html:329
-#: cps/templates/cwa_settings.html:1085 cps/templates/shelf_edit.html:8
+#: cps/templates/cwa_settings.html:335 cps/templates/cwa_settings.html:337
+#: cps/templates/cwa_settings.html:1115 cps/templates/shelf_edit.html:8
 #: cps/templates/tasks.html:41 cps/templates/tasks.html:64
 msgid "Title"
 msgstr "Titre"
@@ -3732,11 +3762,11 @@ msgstr ""
 "Le nouvel emplacement pour la DB est incorrect, veuillez saisir un chemin "
 "valide"
 
-#: cps/templates/config_edit.html:6 cps/templates/config_edit.html:273
+#: cps/templates/config_edit.html:6 cps/templates/config_edit.html:317
 msgid "Use Standard Authentication"
 msgstr "Utiliser l’authentification standard"
 
-#: cps/templates/config_edit.html:8 cps/templates/config_edit.html:275
+#: cps/templates/config_edit.html:8 cps/templates/config_edit.html:319
 msgid "Use LDAP Authentication"
 msgstr "Utiliser l’authentification LDAP"
 
@@ -3863,42 +3893,62 @@ msgid ""
 "A reverse proxy was detected. Leave blank unless you need to override the "
 "port for direct access."
 msgstr ""
-"Un reverse proxy a été détecté. Laissez ce champ vide, sauf si vous devez"
-" forcer un override sur le port pour un accès direct."
+"Un reverse proxy a été détecté. Laissez ce champ vide, sauf si vous devez "
+"forcer un override sur le port pour un accès direct."
 
-#: cps/templates/config_edit.html:217
+#: cps/templates/config_edit.html:216
+msgid "Pages Custom Column"
+msgstr ""
+
+#: cps/templates/config_edit.html:225
+msgid "Words Custom Column"
+msgstr ""
+
+#: cps/templates/config_edit.html:234
+msgid "Subtitle Custom Column"
+msgstr ""
+
+#: cps/templates/config_edit.html:243
+msgid "Subtitle Prefix"
+msgstr ""
+
+#: cps/templates/config_edit.html:247
+msgid "Subtitle Suffix"
+msgstr ""
+
+#: cps/templates/config_edit.html:252
 msgid "Sync Kobo read progress to Hardcover (Requires API key per user)"
 msgstr ""
 "Sync de la lecture Kobo vers Hardcover (clé API requise pour chaque "
 "utilisateur)"
 
-#: cps/templates/config_edit.html:221
+#: cps/templates/config_edit.html:256
 msgid "Sync Kobo annotations to Hardcover (Requires API key per user)"
 msgstr ""
 "Synchroniser les annotations Kobo avec Hardcover (nécessite une clé API par "
 "utilisateur)"
 
-#: cps/templates/config_edit.html:228
+#: cps/templates/config_edit.html:263
 msgid "Use Goodreads"
 msgstr "Utiliser Goodreads"
 
-#: cps/templates/config_edit.html:232
+#: cps/templates/config_edit.html:267
 msgid "Goodreads API Key"
 msgstr "Clé de l’API Goodreads"
 
-#: cps/templates/config_edit.html:239
+#: cps/templates/config_edit.html:274
 msgid "Enable Hardcover Sync"
 msgstr "Activer la synchronisation Hardcover"
 
-#: cps/templates/config_edit.html:243
+#: cps/templates/config_edit.html:278
 msgid "Hardcover API Key"
 msgstr "Clef API Harcover"
 
-#: cps/templates/config_edit.html:249
+#: cps/templates/config_edit.html:284
 msgid "Allow Reverse Proxy Authentication"
 msgstr "Autoriser l'authentification Reverse Proxy"
 
-#: cps/templates/config_edit.html:250
+#: cps/templates/config_edit.html:285
 msgid ""
 "Trusts the \"Remote-User\" header from a reverse proxy for authentication. "
 "This is an authentication method, distinct from the HTTPS security setting "
@@ -3908,11 +3958,11 @@ msgstr ""
 "l'authentification. Il s'agit d'une méthode d'authentification distincte du "
 "paramètre de sécurité HTTPS ci-dessous."
 
-#: cps/templates/config_edit.html:254
+#: cps/templates/config_edit.html:289
 msgid "Use via HTTPS"
 msgstr "Utilisation via HTTPS"
 
-#: cps/templates/config_edit.html:255
+#: cps/templates/config_edit.html:290
 msgid ""
 "Enables secure cookie settings (Secure, SameSite=Lax). Enable this ONLY if "
 "you are accessing the server via HTTPS, otherwise you will be locked out."
@@ -3921,11 +3971,11 @@ msgstr ""
 "Activez cette option UNIQUEMENT si vous accédez au serveur via HTTPS, sinon "
 "vous serez bloqué."
 
-#: cps/templates/config_edit.html:264
+#: cps/templates/config_edit.html:299
 msgid "Auto-create users from reverse proxy"
 msgstr "Création automatique d'utilisateurs à partir d'un proxy inverse"
 
-#: cps/templates/config_edit.html:265
+#: cps/templates/config_edit.html:300
 msgid ""
 "Automatically create user accounts when valid reverse proxy headers are "
 "received. Only enable if your reverse proxy authentication is properly "
@@ -3935,95 +3985,115 @@ msgstr ""
 "inverse valides sont reçus. N'activez cette option que si l'authentification "
 "de votre proxy inverse est correctement sécurisée."
 
-#: cps/templates/config_edit.html:271
+#: cps/templates/config_edit.html:303
+msgid "Cloudflare Access Team Domain"
+msgstr ""
+
+#: cps/templates/config_edit.html:307
+msgid "Cloudflare Access Application AUD Tag"
+msgstr ""
+
+#: cps/templates/config_edit.html:309
+msgid ""
+"If you use Cloudflare Access, set both fields to check the signed Cf-Access-"
+"Jwt-Assertion token on every header login. The header must then match the "
+"email in that token. Without this, anyone who can reach this server without "
+"going through Cloudflare can log in as any user by sending the header. Leave "
+"both empty to trust the header as before. The team domain is checked when "
+"you save; the AUD tag can only be checked by a real login, and a wrong one "
+"refuses every header login, so keep an admin account with a local password "
+"to fix it."
+msgstr ""
+
+#: cps/templates/config_edit.html:315
 msgid "Login type"
 msgstr "Type de connexion"
 
-#: cps/templates/config_edit.html:278
+#: cps/templates/config_edit.html:322
 msgid "Use OAuth (requires HTTPS)"
 msgstr "Utiliser OAuth (nécessite HTTPS)"
 
-#: cps/templates/config_edit.html:285
+#: cps/templates/config_edit.html:329
 msgid "LDAP Server Host Name or IP Address"
 msgstr "Nom d'hôte ou Adresse IP du serveur LDAP"
 
-#: cps/templates/config_edit.html:289
+#: cps/templates/config_edit.html:333
 msgid "LDAP Server Port"
 msgstr "Port du serveur LDAP"
 
-#: cps/templates/config_edit.html:293
+#: cps/templates/config_edit.html:337
 msgid "LDAP Encryption"
 msgstr "Chiffrement LDAP"
 
-#: cps/templates/config_edit.html:296
+#: cps/templates/config_edit.html:340
 msgid "TLS"
 msgstr "TLS"
 
-#: cps/templates/config_edit.html:297
+#: cps/templates/config_edit.html:341
 msgid "SSL"
 msgstr "SSL"
 
-#: cps/templates/config_edit.html:301
+#: cps/templates/config_edit.html:345
 msgid ""
 "LDAP CACertificate Path (Only needed for Client Certificate Authentication)"
 msgstr ""
 "Chemin d’accès LDAP CACertificat (uniquement requis pour l’authentification "
 "par certificat client)"
 
-#: cps/templates/config_edit.html:308
+#: cps/templates/config_edit.html:352
 msgid ""
 "LDAP Certificate Path (Only needed for Client Certificate Authentication)"
 msgstr ""
 "Chemin d’accès LDAP CACertificat (requis uniquement pour l’authentification "
 "par certificat client)"
 
-#: cps/templates/config_edit.html:315
+#: cps/templates/config_edit.html:359
 msgid "LDAP Keyfile Path (Only needed for Client Certificate Authentication)"
 msgstr ""
 "Chemin d’accès au fichier de clés LDAP (requis uniquement pour "
 "l’authentification par certificat client)"
 
-#: cps/templates/config_edit.html:324
+#: cps/templates/config_edit.html:368
 msgid "LDAP Authentication"
 msgstr "Authentification LDAP"
 
-#: cps/templates/config_edit.html:326
+#: cps/templates/config_edit.html:370
 msgid "Anonymous"
 msgstr "Anonyme"
 
-#: cps/templates/config_edit.html:327
+#: cps/templates/config_edit.html:371
 msgid "Unauthenticated"
 msgstr "Non authentifié"
 
-#: cps/templates/config_edit.html:328
+#: cps/templates/config_edit.html:372
 msgid "Simple"
 msgstr "Simple"
 
-#: cps/templates/config_edit.html:333
+#: cps/templates/config_edit.html:377
 msgid "LDAP Administrator Username"
 msgstr "Nom d'utilisateur de l'administrateur LDAP"
 
-#: cps/templates/config_edit.html:339
+#: cps/templates/config_edit.html:383
 msgid "LDAP Administrator Password"
 msgstr "Mot de passe de l'administrateur LDAP"
 
-#: cps/templates/config_edit.html:344
+#: cps/templates/config_edit.html:388
 msgid "LDAP Distinguished Name (DN)"
 msgstr "LDAP Distinguished Name (DN)"
 
-#: cps/templates/config_edit.html:348
+#: cps/templates/config_edit.html:392
 msgid "LDAP User Object Filter"
 msgstr "Filtre objet de l'utilisateur LDAP"
 
-#: cps/templates/config_edit.html:353
+#: cps/templates/config_edit.html:397
 msgid "LDAP Server is OpenLDAP?"
 msgstr "Est-ce que le serveur LDAP est OpenLDAP?"
 
-#: cps/templates/config_edit.html:357
+#: cps/templates/config_edit.html:401
 msgid "Auto-create users from LDAP"
 msgstr "Création automatique d'utilisateurs à partir de LDAP"
 
-#: cps/templates/config_edit.html:358
+#: cps/templates/config_edit.html:402
 msgid ""
 "Automatically create user accounts when LDAP authentication succeeds for new "
 "users. Recommended for enterprise environments."
@@ -4032,43 +4102,43 @@ msgstr ""
 "LDAP réussit pour les nouveaux utilisateurs. Recommandé pour les "
 "environnements d'entreprise."
 
-#: cps/templates/config_edit.html:360
+#: cps/templates/config_edit.html:404
 msgid "Following Settings are Needed For User Import"
 msgstr "Les paramètres suivant sont nécessaires pour importer un utilisateur"
 
-#: cps/templates/config_edit.html:362
+#: cps/templates/config_edit.html:406
 msgid "LDAP Group Object Filter"
 msgstr "Filtre objet de groupe LDAP"
 
-#: cps/templates/config_edit.html:366
+#: cps/templates/config_edit.html:410
 msgid "LDAP Group Name"
 msgstr "Nom de groupe LDAP"
 
-#: cps/templates/config_edit.html:370
+#: cps/templates/config_edit.html:414
 msgid "LDAP Group Members Field"
 msgstr "Champ des membres de groupe LDAP"
 
-#: cps/templates/config_edit.html:374
+#: cps/templates/config_edit.html:418
 msgid "LDAP Member User Filter Detection"
 msgstr "Filtre de détection des utilisateurs membres LDAP"
 
-#: cps/templates/config_edit.html:376
+#: cps/templates/config_edit.html:420
 msgid "Autodetect"
 msgstr "Détecter automatiquement"
 
-#: cps/templates/config_edit.html:377
+#: cps/templates/config_edit.html:421
 msgid "Custom Filter"
 msgstr "Filtre personnalisé"
 
-#: cps/templates/config_edit.html:382
+#: cps/templates/config_edit.html:426
 msgid "LDAP Member User Filter"
 msgstr "Filtre utilisateur des membres LDAP"
 
-#: cps/templates/config_edit.html:392
+#: cps/templates/config_edit.html:436
 msgid "Important:"
 msgstr "Important :"
 
-#: cps/templates/config_edit.html:392
+#: cps/templates/config_edit.html:436
 msgid ""
 "OAuth authentication requires this server to be accessed via HTTPS. If you "
 "are using HTTP, login will fail."
@@ -4076,29 +4146,29 @@ msgstr ""
 "L'authentification OAuth nécessite que ce serveur soit accessible via HTTPS. "
 "Si vous utilisez HTTP, la connexion échouera."
 
-#: cps/templates/config_edit.html:395
+#: cps/templates/config_edit.html:439
 msgid "Generic OAuth Provider"
 msgstr "Fournisseur OAuth générique"
 
-#: cps/templates/config_edit.html:399
+#: cps/templates/config_edit.html:443
 msgid "OAuth Metadata URL (for auto-discovery)"
 msgstr "URL de métadonnées OAuth (pour auto-découverte)"
 
-#: cps/templates/config_edit.html:403
+#: cps/templates/config_edit.html:447
 msgid "Test Metadata"
 msgstr "Tester les métadonnées"
 
-#: cps/templates/config_edit.html:406
+#: cps/templates/config_edit.html:450
 msgid "Leave empty to use manual configuration below"
 msgstr "Laisser vide pour utiliser la configuration manuelle ci-dessous"
 
-#: cps/templates/config_edit.html:412
+#: cps/templates/config_edit.html:456
 msgid "Use Manual Endpoint URLs (override auto-discovery)"
 msgstr ""
 "Utiliser les URL manuelles des points de terminaison (remplacer la détection "
 "automatique)"
 
-#: cps/templates/config_edit.html:413
+#: cps/templates/config_edit.html:457
 msgid ""
 "Check this to manually configure individual OAuth endpoints instead of using "
 "auto-discovery"
@@ -4106,43 +4176,43 @@ msgstr ""
 "Cochez cette case pour configurer manuellement les points de terminaison "
 "OAuth individuels au lieu d'utiliser la détection automatique"
 
-#: cps/templates/config_edit.html:418
+#: cps/templates/config_edit.html:462
 msgid "Manual Endpoint Configuration"
 msgstr "Configuration manuelle des terminaux"
 
-#: cps/templates/config_edit.html:421
+#: cps/templates/config_edit.html:465
 msgid "OAuth Base URL"
 msgstr "URL de base OAuth"
 
-#: cps/templates/config_edit.html:426
+#: cps/templates/config_edit.html:470
 msgid "Authorization Endpoint"
 msgstr "Point final d'autorisation"
 
-#: cps/templates/config_edit.html:431
+#: cps/templates/config_edit.html:475
 msgid "Token Endpoint"
 msgstr "Point de terminaison du jeton"
 
-#: cps/templates/config_edit.html:436
+#: cps/templates/config_edit.html:480
 msgid "UserInfo Endpoint"
 msgstr "Point de terminaison UserInfo"
 
-#: cps/templates/config_edit.html:444
+#: cps/templates/config_edit.html:488
 msgid "Test Connection"
 msgstr "Test de connexion"
 
-#: cps/templates/config_edit.html:453
+#: cps/templates/config_edit.html:497
 msgid "OAuth Scopes"
 msgstr "Portées OAuth"
 
-#: cps/templates/config_edit.html:455
+#: cps/templates/config_edit.html:499
 msgid "Space-separated list of OAuth scopes"
 msgstr "Liste d’autorisations OAuth séparées par des espaces"
 
-#: cps/templates/config_edit.html:460
+#: cps/templates/config_edit.html:504
 msgid "OAuth Redirect Host"
 msgstr "Hôte de redirection OAuth"
 
-#: cps/templates/config_edit.html:463
+#: cps/templates/config_edit.html:507
 msgid ""
 "Set a consistent hostname for OAuth redirects to prevent \"invalid redirect "
 "URI\" errors. Include protocol (https://). Leave empty to use automatic "
@@ -4152,7 +4222,7 @@ msgstr ""
 "les erreurs « URI de redirection non valide ». Incluez le protocole "
 "(https://). Laissez ce champ vide pour utiliser la détection automatique."
 
-#: cps/templates/config_edit.html:465
+#: cps/templates/config_edit.html:509
 msgid ""
 "Required if: accessing via multiple hostnames, behind reverse proxy, or "
 "getting \"invalid redirect URI\" errors."
@@ -4160,39 +4230,39 @@ msgstr ""
 "Requis si : accès via plusieurs noms d'hôte, derrière un proxy inverse ou "
 "obtention d'erreurs « URI de redirection non valide »."
 
-#: cps/templates/config_edit.html:470
+#: cps/templates/config_edit.html:514
 msgid "OAuth Client Id"
 msgstr "Client Id OAuth"
 
-#: cps/templates/config_edit.html:474
+#: cps/templates/config_edit.html:518
 msgid "OAuth Client Secret"
 msgstr "Client secret OAuth"
 
-#: cps/templates/config_edit.html:479
+#: cps/templates/config_edit.html:523
 msgid "Field Mapping Configuration"
 msgstr "Configuration du mappage de champs"
 
-#: cps/templates/config_edit.html:481
+#: cps/templates/config_edit.html:525
 msgid "Username Field"
 msgstr "Champs nom d'utilisateur"
 
-#: cps/templates/config_edit.html:483
+#: cps/templates/config_edit.html:527
 msgid "JWT field to extract username from"
 msgstr "Champs JWT d'où extraire le num d'utilisateur"
 
-#: cps/templates/config_edit.html:486
+#: cps/templates/config_edit.html:530
 msgid "Email Field"
 msgstr "Champs courriel"
 
-#: cps/templates/config_edit.html:488
+#: cps/templates/config_edit.html:532
 msgid "JWT field to extract email from"
 msgstr "Champs JWT d'où extraire le courriel"
 
-#: cps/templates/config_edit.html:491
+#: cps/templates/config_edit.html:535
 msgid "OAuth group for Admin"
 msgstr "Groupe OAuth pour les administrateurs"
 
-#: cps/templates/config_edit.html:493
+#: cps/templates/config_edit.html:537
 msgid ""
 "Name of the OAuth group that grants admin privileges. Leave empty to disable "
 "group-based admin management, or use the global setting in Security Settings "
@@ -4203,54 +4273,56 @@ msgstr ""
 "groupes, ou utilisez le paramètre global dans les paramètres de sécurité "
 "pour plus de contrôle."
 
-#: cps/templates/config_edit.html:496
+#: cps/templates/config_edit.html:540
 msgid "Login Button Text"
 msgstr "Texte du bouton d'authentification"
 
-#: cps/templates/config_edit.html:502
+#: cps/templates/config_edit.html:546
 #, python-format
 msgid "Obtain %(provider)s OAuth Credential"
 msgstr "Obtenir les identifiants OAuth %(provider)s"
 
-#: cps/templates/config_edit.html:505
+#: cps/templates/config_edit.html:549
 #, python-format
 msgid "%(provider)s OAuth Client Id"
 msgstr "Client Id OAuth %(provider)s"
 
-#: cps/templates/config_edit.html:509
+#: cps/templates/config_edit.html:553
 #, python-format
 msgid "%(provider)s OAuth Client Secret"
 msgstr "Client secret OAuth %(provider)s"
 
-#: cps/templates/config_edit.html:520
+#: cps/templates/config_edit.html:564
 msgid "External binaries"
 msgstr "Exécutables externes"
 
-#: cps/templates/config_edit.html:521
+#: cps/templates/config_edit.html:565
 msgid "Path to Calibre Binaries"
 msgstr "Chemin vers les exécutables de Calibre"
 
-#: cps/templates/config_edit.html:529
+#: cps/templates/config_edit.html:573
 msgid "Calibre E-Book Converter Settings"
 msgstr "Paramètres du convertisseur E-Book de Calibre"
 
-#: cps/templates/config_edit.html:532
+#: cps/templates/config_edit.html:576
 msgid "Path to Kepubify E-Book Converter"
 msgstr "Chemin vers le convertisseur de livres Kepubify"
 
-#: cps/templates/config_edit.html:540
-msgid "Location of Unrar binary"
+#: cps/templates/config_edit.html:584
+#, fuzzy
+#| msgid "Location of Unrar binary"
+msgid "Location of Unar binary"
 msgstr "Chemin d’accès du binaire UnRar"
 
-#: cps/templates/config_edit.html:551
+#: cps/templates/config_edit.html:595
 msgid "Security Settings"
 msgstr "Réglages de sécurité"
 
-#: cps/templates/config_edit.html:554
+#: cps/templates/config_edit.html:598
 msgid "Disable Standard Login (Username/Password)"
 msgstr "Désactiver la connexion standard (nom d'utilisateur/mot de passe)"
 
-#: cps/templates/config_edit.html:555
+#: cps/templates/config_edit.html:599
 msgid ""
 "Hides the standard login form. Users must log in via OAuth or LDAP. Ensure "
 "you have a working alternative login method before enabling."
@@ -4259,12 +4331,12 @@ msgstr ""
 "connecter via OAuth ou LDAP. Assurez-vous de disposer d'une autre méthode de "
 "connexion fonctionnelle avant d'activer cette option."
 
-#: cps/templates/config_edit.html:559
+#: cps/templates/config_edit.html:603
 msgid "Enable OAuth Group-Based Admin Role Management"
 msgstr ""
 "Activer la gestion des rôles administratifs basée sur les groupes OAuth"
 
-#: cps/templates/config_edit.html:560
+#: cps/templates/config_edit.html:604
 msgid ""
 "When enabled, admin privileges are automatically granted or revoked based on "
 "OAuth group membership. Disable this to manually manage admin roles in the "
@@ -4278,62 +4350,62 @@ msgstr ""
 "d'empêcher les connexions OAuth de remplacer les attributions de rôles "
 "locales."
 
-#: cps/templates/config_edit.html:564
+#: cps/templates/config_edit.html:608
 msgid "Limit failed login attempts"
 msgstr "Limiter le nombre de tentatives de connexion"
 
-#: cps/templates/config_edit.html:568
+#: cps/templates/config_edit.html:612
 msgid "Configure Backend for Limiter"
 msgstr "Configurer le backend pour le limiteur"
 
-#: cps/templates/config_edit.html:572
+#: cps/templates/config_edit.html:616
 msgid "Options for Limiter Backend"
 msgstr "Options pour le backend du limiteur"
 
-#: cps/templates/config_edit.html:578
+#: cps/templates/config_edit.html:622
 msgid "Check if file extensions matches file content on upload"
 msgstr ""
 "Vérifiez si les extensions de fichier correspondent au contenu du fichier "
 "lors du téléversement"
 
-#: cps/templates/config_edit.html:581
+#: cps/templates/config_edit.html:625
 msgid "Session protection"
 msgstr "Protection de la session"
 
-#: cps/templates/config_edit.html:583
+#: cps/templates/config_edit.html:627
 msgid "Basic"
 msgstr "Basique"
 
-#: cps/templates/config_edit.html:584
+#: cps/templates/config_edit.html:628
 msgid "Strong"
 msgstr "Fort"
 
-#: cps/templates/config_edit.html:589
+#: cps/templates/config_edit.html:633
 msgid "User Password policy"
 msgstr "Politique de mot de passe utilisateur"
 
-#: cps/templates/config_edit.html:593
+#: cps/templates/config_edit.html:637
 msgid "Minimum password length"
 msgstr "Longueur minimum du mot de passe"
 
-#: cps/templates/config_edit.html:598
+#: cps/templates/config_edit.html:642
 msgid "Enforce number"
 msgstr "Imposer des chiffres"
 
-#: cps/templates/config_edit.html:602
+#: cps/templates/config_edit.html:646
 msgid "Enforce lowercase characters"
 msgstr "Imposer lettre en minuscule"
 
-#: cps/templates/config_edit.html:606
+#: cps/templates/config_edit.html:650
 msgid "Enforce uppercase characters"
 msgstr "Imposer lettre en majuscule"
 
-#: cps/templates/config_edit.html:610
+#: cps/templates/config_edit.html:654
 msgid "Enforce characters (needed For Chinese/Japanese/Korean Characters)"
 msgstr ""
 "Imposer des caractères (requis pour les caractères Chinois/Japonnais/Coréens)"
 
-#: cps/templates/config_edit.html:614
+#: cps/templates/config_edit.html:658
 msgid "Enforce special characters"
 msgstr "Imposer des caractères spéciaux"
 
@@ -4408,21 +4480,25 @@ msgstr ""
 "Calibre."
 
 #: cps/templates/config_view_edit.html:88
+msgid "Display subtitle from column"
+msgstr ""
+
+#: cps/templates/config_view_edit.html:98
 msgid "View Restrictions based on Calibre column"
 msgstr "Visualiser les restrictions basées sur la colonne Calibre"
 
-#: cps/templates/config_view_edit.html:95
+#: cps/templates/config_view_edit.html:105
 msgid ""
 "Restrict book visibility based on values in a Calibre text custom column."
 msgstr ""
 "Limiter la visibilité des livres en fonction des valeurs d'une colonne "
 "personnalisée de texte Calibre."
 
-#: cps/templates/config_view_edit.html:99
+#: cps/templates/config_view_edit.html:109
 msgid "Regular Expression for Title Sorting"
 msgstr "Expression régulière à utiliser pour trier les titres"
 
-#: cps/templates/config_view_edit.html:101
+#: cps/templates/config_view_edit.html:111
 msgid ""
 "Regex to strip prefixes from titles for proper sorting (e.g., \"The\", "
 "\"A\", \"An\")."
@@ -4430,92 +4506,92 @@ msgstr ""
 "Expression régulière permettant de supprimer les préfixes des titres afin de "
 "les trier correctement (par exemple, « The », « A », « An »)."
 
-#: cps/templates/config_view_edit.html:107
+#: cps/templates/config_view_edit.html:117
 msgid "Default Settings for New Users"
 msgstr "Réglages par défaut pour les nouveaux utilisateurs"
 
-#: cps/templates/config_view_edit.html:108
+#: cps/templates/config_view_edit.html:118
 msgid "These settings will be applied to all newly created user accounts."
 msgstr ""
 "Ces paramètres seront appliqués à tous les nouveaux comptes utilisateurs "
 "créés."
 
-#: cps/templates/config_view_edit.html:110
+#: cps/templates/config_view_edit.html:120
 msgid "Permissions"
 msgstr "Permissions"
 
-#: cps/templates/config_view_edit.html:114 cps/templates/user_edit.html:405
+#: cps/templates/config_view_edit.html:124 cps/templates/user_edit.html:405
 msgid "Admin User"
 msgstr "Utilisateur admin"
 
-#: cps/templates/config_view_edit.html:119 cps/templates/user_edit.html:411
+#: cps/templates/config_view_edit.html:129 cps/templates/user_edit.html:411
 msgid "Allow Downloads"
 msgstr "Permettre les téléchargements"
 
-#: cps/templates/config_view_edit.html:124 cps/templates/user_edit.html:416
+#: cps/templates/config_view_edit.html:134 cps/templates/user_edit.html:416
 msgid "Allow eBook Viewer"
 msgstr "Autoriser le visionneur de livres"
 
-#: cps/templates/config_view_edit.html:130 cps/templates/user_edit.html:422
+#: cps/templates/config_view_edit.html:140 cps/templates/user_edit.html:422
 msgid "Allow Uploads"
 msgstr "Permettre le téléversement de fichiers"
 
-#: cps/templates/config_view_edit.html:136 cps/templates/user_edit.html:428
+#: cps/templates/config_view_edit.html:146 cps/templates/user_edit.html:428
 msgid "Allow Edit"
 msgstr "Permettre l'édition"
 
-#: cps/templates/config_view_edit.html:141 cps/templates/user_edit.html:433
+#: cps/templates/config_view_edit.html:151 cps/templates/user_edit.html:433
 msgid "Allow Delete Books"
 msgstr "Permettre la suppression de livres"
 
-#: cps/templates/config_view_edit.html:146 cps/templates/user_edit.html:439
+#: cps/templates/config_view_edit.html:156 cps/templates/user_edit.html:439
 msgid "Allow Changing Password"
 msgstr "Permettre le changement de mot de passe"
 
-#: cps/templates/config_view_edit.html:151 cps/templates/user_edit.html:444
+#: cps/templates/config_view_edit.html:161 cps/templates/user_edit.html:444
 msgid "Allow Editing Public Shelves"
 msgstr "Autoriser la modification d’étagères publiques"
 
-#: cps/templates/config_view_edit.html:155
+#: cps/templates/config_view_edit.html:165
 msgid "Language & Display"
 msgstr "Langue et affichage"
 
-#: cps/templates/config_view_edit.html:157
+#: cps/templates/config_view_edit.html:167
 msgid "Default Language"
 msgstr "Langue par défaut"
 
-#: cps/templates/config_view_edit.html:163
+#: cps/templates/config_view_edit.html:173
 msgid "Default interface language for new users."
 msgstr "Langue par défaut de l'interface pour les nouveaux utilisateurs."
 
-#: cps/templates/config_view_edit.html:167
+#: cps/templates/config_view_edit.html:177
 msgid "Default Visible Language of Books"
 msgstr "Langue des livres visible par défaut"
 
-#: cps/templates/config_view_edit.html:174
+#: cps/templates/config_view_edit.html:184
 msgid "Default book language filter for new users."
 msgstr "Filtre de langue par défaut pour les nouveaux utilisateurs."
 
-#: cps/templates/config_view_edit.html:180
+#: cps/templates/config_view_edit.html:190
 msgid "Default Visibilities for New Users"
 msgstr "Mode de visualisation par défaut pour les nouveaux utilisateurs"
 
-#: cps/templates/config_view_edit.html:181
+#: cps/templates/config_view_edit.html:191
 msgid "Choose which sidebar sections are visible by default for new users."
 msgstr ""
 "Choisissez les sections de la barre latérale qui seront visibles par défaut "
 "pour les nouveaux utilisateurs."
 
-#: cps/templates/config_view_edit.html:194 cps/templates/user_edit.html:365
+#: cps/templates/config_view_edit.html:204 cps/templates/user_edit.html:365
 #: cps/templates/user_table.html:155
 msgid "Show Random Books in Detail View"
 msgstr "Montrer aléatoirement des livres dans la vue détaillée"
 
-#: cps/templates/config_view_edit.html:200 cps/templates/user_edit.html:371
+#: cps/templates/config_view_edit.html:210 cps/templates/user_edit.html:371
 msgid "Add Allowed/Denied Tags"
 msgstr "Ajouter les étiquettes autorisées/refusées"
 
-#: cps/templates/config_view_edit.html:201
+#: cps/templates/config_view_edit.html:211
 msgid "Add Allowed/Denied custom column values"
 msgstr "Ajouter les valeurs de colonnes autorisées/refusées"
 
@@ -4714,51 +4790,51 @@ msgstr ""
 msgid "Cleanup Schedule:"
 msgstr "Calendrier de nettoyage :"
 
-#: cps/templates/cwa_settings.html:213 cps/templates/cwa_settings.html:582
+#: cps/templates/cwa_settings.html:213 cps/templates/cwa_settings.html:612
 msgid "Frequent Intervals"
 msgstr "Intervalles fréquents"
 
-#: cps/templates/cwa_settings.html:214 cps/templates/cwa_settings.html:583
+#: cps/templates/cwa_settings.html:214 cps/templates/cwa_settings.html:613
 msgid "Every 15 Minutes"
 msgstr "Toutes les 15 minutes"
 
-#: cps/templates/cwa_settings.html:215 cps/templates/cwa_settings.html:584
+#: cps/templates/cwa_settings.html:215 cps/templates/cwa_settings.html:614
 msgid "Every 30 Minutes"
 msgstr "Toutes les 30 minutes"
 
-#: cps/templates/cwa_settings.html:216 cps/templates/cwa_settings.html:585
+#: cps/templates/cwa_settings.html:216 cps/templates/cwa_settings.html:615
 msgid "Every Hour"
 msgstr "Toutes les heures"
 
-#: cps/templates/cwa_settings.html:217 cps/templates/cwa_settings.html:586
+#: cps/templates/cwa_settings.html:217 cps/templates/cwa_settings.html:616
 msgid "Every 2 Hours"
 msgstr "Toutes les 2 heures"
 
-#: cps/templates/cwa_settings.html:218 cps/templates/cwa_settings.html:587
+#: cps/templates/cwa_settings.html:218 cps/templates/cwa_settings.html:617
 msgid "Every 4 Hours"
 msgstr "Toutes les 4 heures"
 
-#: cps/templates/cwa_settings.html:219 cps/templates/cwa_settings.html:588
+#: cps/templates/cwa_settings.html:219 cps/templates/cwa_settings.html:618
 msgid "Every 6 Hours"
 msgstr "Toutes les 6 Heures"
 
-#: cps/templates/cwa_settings.html:220 cps/templates/cwa_settings.html:589
+#: cps/templates/cwa_settings.html:220 cps/templates/cwa_settings.html:619
 msgid "Every 12 Hours"
 msgstr "Toutes les 12 heures"
 
-#: cps/templates/cwa_settings.html:222 cps/templates/cwa_settings.html:591
+#: cps/templates/cwa_settings.html:222 cps/templates/cwa_settings.html:621
 msgid "Daily/Weekly/Monthly"
 msgstr "Quotidien/Hebdomadaire/Mensuel"
 
-#: cps/templates/cwa_settings.html:223 cps/templates/cwa_settings.html:592
+#: cps/templates/cwa_settings.html:223 cps/templates/cwa_settings.html:622
 msgid "Daily at Specific Time"
 msgstr "Tous les jours à une heure précise"
 
-#: cps/templates/cwa_settings.html:224 cps/templates/cwa_settings.html:593
+#: cps/templates/cwa_settings.html:224 cps/templates/cwa_settings.html:623
 msgid "Weekly on Specific Day"
 msgstr "Chaque semaine, un jour précis"
 
-#: cps/templates/cwa_settings.html:225 cps/templates/cwa_settings.html:594
+#: cps/templates/cwa_settings.html:225 cps/templates/cwa_settings.html:624
 msgid "Monthly on Specific Day"
 msgstr "Chaque mois, à une date précise"
 
@@ -4766,51 +4842,51 @@ msgstr "Chaque mois, à une date précise"
 msgid "Default: daily at 03:00"
 msgstr "Par défaut : tous les jours à 3 h"
 
-#: cps/templates/cwa_settings.html:231 cps/templates/cwa_settings.html:601
+#: cps/templates/cwa_settings.html:231 cps/templates/cwa_settings.html:631
 msgid "Day of Week:"
 msgstr "Jour de la semaine :"
 
-#: cps/templates/cwa_settings.html:235 cps/templates/cwa_settings.html:606
+#: cps/templates/cwa_settings.html:235 cps/templates/cwa_settings.html:636
 msgid "Monday"
 msgstr "Lundi"
 
-#: cps/templates/cwa_settings.html:236 cps/templates/cwa_settings.html:607
+#: cps/templates/cwa_settings.html:236 cps/templates/cwa_settings.html:637
 msgid "Tuesday"
 msgstr "Mardi"
 
-#: cps/templates/cwa_settings.html:237 cps/templates/cwa_settings.html:608
+#: cps/templates/cwa_settings.html:237 cps/templates/cwa_settings.html:638
 msgid "Wednesday"
 msgstr "Mercredi"
 
-#: cps/templates/cwa_settings.html:238 cps/templates/cwa_settings.html:609
+#: cps/templates/cwa_settings.html:238 cps/templates/cwa_settings.html:639
 msgid "Thursday"
 msgstr "Jeudi"
 
-#: cps/templates/cwa_settings.html:239 cps/templates/cwa_settings.html:610
+#: cps/templates/cwa_settings.html:239 cps/templates/cwa_settings.html:640
 msgid "Friday"
 msgstr "Vendredi"
 
-#: cps/templates/cwa_settings.html:240 cps/templates/cwa_settings.html:611
+#: cps/templates/cwa_settings.html:240 cps/templates/cwa_settings.html:641
 msgid "Saturday"
 msgstr "Samedi"
 
-#: cps/templates/cwa_settings.html:241 cps/templates/cwa_settings.html:612
+#: cps/templates/cwa_settings.html:241 cps/templates/cwa_settings.html:642
 msgid "Sunday"
 msgstr "Dimanche"
 
-#: cps/templates/cwa_settings.html:246 cps/templates/cwa_settings.html:618
+#: cps/templates/cwa_settings.html:246 cps/templates/cwa_settings.html:648
 msgid "Day of Month:"
 msgstr "Jour du mois :"
 
-#: cps/templates/cwa_settings.html:254 cps/templates/cwa_settings.html:627
+#: cps/templates/cwa_settings.html:254 cps/templates/cwa_settings.html:657
 msgid "(1-28)"
 msgstr "(1-28)"
 
-#: cps/templates/cwa_settings.html:258 cps/templates/cwa_settings.html:632
+#: cps/templates/cwa_settings.html:258 cps/templates/cwa_settings.html:662
 msgid "Time of Day:"
 msgstr "Heure de la journée :"
 
-#: cps/templates/cwa_settings.html:266 cps/templates/cwa_settings.html:641
+#: cps/templates/cwa_settings.html:266 cps/templates/cwa_settings.html:671
 #, python-format
 msgid "(Server timezone: %(tz)s)"
 msgstr "(Fuseau horaire du serveur : %(tz)s)"
@@ -4851,11 +4927,27 @@ msgstr ""
 "Lorsque cette option est désactivée, les métadonnées récupérées remplacent "
 "les données existantes telles quelles à partir du fournisseur préféré."
 
+#: cps/templates/cwa_settings.html:318
+msgid "Auto-Metadata Ignore Sentinel"
+msgstr ""
+
 #: cps/templates/cwa_settings.html:319
+msgid "e.g. [no-metadata-fetch]"
+msgstr ""
+
+#: cps/templates/cwa_settings.html:321
+msgid ""
+"If a book's description contains this string, automatic metadata fetching "
+"will be skipped for that book. Useful for preserving hand-curated metadata "
+"on specific items (e.g. web articles converted to EPUB). Leave empty to "
+"disable."
+msgstr ""
+
+#: cps/templates/cwa_settings.html:327
 msgid "Metadata Fields to Update"
 msgstr "Champs de métadonnées à mettre à jour"
 
-#: cps/templates/cwa_settings.html:321
+#: cps/templates/cwa_settings.html:329
 msgid ""
 "Select which metadata fields should be updated when auto-fetching. Unchecked "
 "fields will never be modified during automatic metadata fetching, preserving "
@@ -4866,29 +4958,30 @@ msgstr ""
 "lors de la récupération automatique des métadonnées, ce qui permet de "
 "conserver vos données existantes."
 
-#: cps/templates/cwa_settings.html:355 cps/templates/cwa_settings.html:357
+#: cps/templates/cwa_settings.html:363 cps/templates/cwa_settings.html:365
 msgid "Tags/Genres"
 msgstr "Tags/Genres"
 
-#: cps/templates/cwa_settings.html:376 cps/templates/cwa_settings.html:378
+#: cps/templates/cwa_settings.html:384 cps/templates/cwa_settings.html:386
 msgid "Publication Date"
 msgstr "Date de publication"
 
-#: cps/templates/cwa_settings.html:383 cps/templates/cwa_settings.html:385
+#: cps/templates/cwa_settings.html:391 cps/templates/cwa_settings.html:393
 msgid "Identifiers (ISBN, etc.)"
 msgstr "Identifiants (ISBN, etc.)"
 
-#: cps/templates/cwa_settings.html:390 cps/templates/cwa_settings.html:392
+#: cps/templates/cwa_settings.html:398 cps/templates/cwa_settings.html:400
 msgid "Cover Image"
 msgstr "Image de couverture"
 
-#: cps/templates/cwa_settings.html:398 cps/templates/cwa_settings.html:419
-#: cps/templates/cwa_settings.html:526 cps/templates/cwa_settings.html:731
-#: cps/templates/user_edit.html:389 cps/templates/user_edit.html:480
+#: cps/templates/cwa_settings.html:406 cps/templates/cwa_settings.html:427
+#: cps/templates/cwa_settings.html:534 cps/templates/cwa_settings.html:573
+#: cps/templates/cwa_settings.html:761 cps/templates/user_edit.html:389
+#: cps/templates/user_edit.html:480
 msgid "Tip"
 msgstr "Astuce"
 
-#: cps/templates/cwa_settings.html:398
+#: cps/templates/cwa_settings.html:406
 msgid ""
 "These field selections apply to both Smart and Direct replacement modes. "
 "Smart mode will additionally apply quality criteria to selected fields, "
@@ -4899,15 +4992,15 @@ msgstr ""
 "aux champs sélectionnés, tandis que le mode Direct remplacera tous les "
 "champs sélectionnés par les données du fournisseur."
 
-#: cps/templates/cwa_settings.html:403
+#: cps/templates/cwa_settings.html:411
 msgid "Cover File Max Size (MB):"
 msgstr "Taille Maximale du fichier de Couverture (MB):"
 
-#: cps/templates/cwa_settings.html:416
+#: cps/templates/cwa_settings.html:424
 msgid "Range: 1-200 MB (default: 15)"
 msgstr "Plage : 1-200 MB (par défaut: 15)"
 
-#: cps/templates/cwa_settings.html:419
+#: cps/templates/cwa_settings.html:427
 msgid ""
 "Limits the maximum size of cover images downloaded from metadata providers "
 "or URLs to prevent slow or stalled saves."
@@ -4916,11 +5009,11 @@ msgstr ""
 "fournisseurs de métadonnées ou d'URL pour éviter les sauvegardes lentes ou "
 "bloquées."
 
-#: cps/templates/cwa_settings.html:428
+#: cps/templates/cwa_settings.html:436
 msgid "Ingest Processing Timeout"
 msgstr "Dépassement du délai de traitement d’ingestion"
 
-#: cps/templates/cwa_settings.html:430
+#: cps/templates/cwa_settings.html:438
 msgid ""
 "Maximum time (in minutes) to allow for processing a single book before "
 "timing out. Files that timeout are moved to the failed backup folder for "
@@ -4930,19 +5023,19 @@ msgstr ""
 "avant expiration du délai. Les fichiers dont le traitement expire sont "
 "déplacés vers le dossier de sauvegarde des échecs pour analyse."
 
-#: cps/templates/cwa_settings.html:432
+#: cps/templates/cwa_settings.html:440
 msgid "Timeout (minutes):"
 msgstr "Délai d'expiration (minutes):"
 
-#: cps/templates/cwa_settings.html:444
+#: cps/templates/cwa_settings.html:452
 msgid "Range: 5-120 minutes (default: 15)"
 msgstr "Plage: 5-120 minutes (par défaut: 15)"
 
-#: cps/templates/cwa_settings.html:448
+#: cps/templates/cwa_settings.html:456
 msgid "Stale temp cleanup"
 msgstr "Nettoyage des temporailles périmées"
 
-#: cps/templates/cwa_settings.html:449
+#: cps/templates/cwa_settings.html:457
 msgid ""
 "Ignored temporary upload files (.uploading, .part, etc.) can be cleaned "
 "after a set age. Setting either value to 0 disables cleanup. Changes apply "
@@ -4953,27 +5046,27 @@ msgstr ""
 "désactive le nettoyage. Les modifications s'appliquent lors du prochain "
 "cycle de nettoyage."
 
-#: cps/templates/cwa_settings.html:454
+#: cps/templates/cwa_settings.html:462
 msgid "Stale temp age (minutes):"
 msgstr "Durée de conservation (minutes) :"
 
-#: cps/templates/cwa_settings.html:467
+#: cps/templates/cwa_settings.html:475
 msgid "Range: 0-10080 minutes (default: 120)"
 msgstr "Plage : 0 à 10080 minutes (valeur par défaut : 120)"
 
-#: cps/templates/cwa_settings.html:471
+#: cps/templates/cwa_settings.html:479
 msgid "Stale temp cleanup interval (seconds):"
 msgstr "Intervalle de nettoyage des données temporaires (en secondes) :"
 
-#: cps/templates/cwa_settings.html:484
+#: cps/templates/cwa_settings.html:492
 msgid "Range: 0-86400 seconds (default: 600)"
 msgstr "Plage : 0 à 86 400 secondes (valeur par défaut : 600)"
 
-#: cps/templates/cwa_settings.html:490
+#: cps/templates/cwa_settings.html:498
 msgid "Auto-Send Delay for New Books"
 msgstr "Délai d'envoi automatique pour les nouveaux livres"
 
-#: cps/templates/cwa_settings.html:492
+#: cps/templates/cwa_settings.html:500
 msgid ""
 "Delay (in minutes) before automatically sending newly ingested books to "
 "eReaders. This allows time for metadata fetching and other processing to "
@@ -4986,20 +5079,20 @@ msgstr ""
 "s'applique qu'aux utilisateurs qui ont activé l'envoi automatique dans leur "
 "profil."
 
-#: cps/templates/cwa_settings.html:494
+#: cps/templates/cwa_settings.html:502
 msgid "Delay (minutes):"
 msgstr "Retard (minutes) :"
 
-#: cps/templates/cwa_settings.html:506
+#: cps/templates/cwa_settings.html:514
 msgid "Range: 1-60 minutes (default: 5)"
 msgstr "Plage : 1 à 60 minutes (valeur par défaut : 5)"
 
-#: cps/templates/cwa_settings.html:511
+#: cps/templates/cwa_settings.html:519
 msgid "Auto Metadata Fetch Provider Hierarchy"
 msgstr ""
 "Hiérarchie des fournisseurs de récupération automatique des métadonnées"
 
-#: cps/templates/cwa_settings.html:513
+#: cps/templates/cwa_settings.html:521
 msgid ""
 "Configure the order in which metadata providers are searched when "
 "automatically fetching metadata for new books. Drag and drop to reorder "
@@ -5010,25 +5103,44 @@ msgstr ""
 "nouveaux livres. Glissez-déposez pour réorganiser les fournisseurs. Seuls "
 "les fournisseurs activés seront utilisés."
 
-#: cps/templates/cwa_settings.html:526
+#: cps/templates/cwa_settings.html:534
 msgid "Providers are tried in order from top to bottom. Drag to reorder."
 msgstr ""
 "Les fournisseurs sont classés par ordre décroissant. Faites glisser pour "
 "réorganiser."
 
-#: cps/templates/cwa_settings.html:535
+#: cps/templates/cwa_settings.html:543
 msgid "Enabled Metadata Providers"
 msgstr "Fournisseurs de métadonnées activés"
 
-#: cps/templates/cwa_settings.html:537
+#: cps/templates/cwa_settings.html:545
 msgid "Unchecked providers are disabled globally."
 msgstr "Les fournisseurs non vérifiés sont désactivés globalement."
 
-#: cps/templates/cwa_settings.html:550
+#: cps/templates/cwa_settings.html:557
+msgid "Amazon Store"
+msgstr ""
+
+#: cps/templates/cwa_settings.html:559
+msgid ""
+"Amazon store used by the Amazon metadata provider. Pick your country to get "
+"titles and descriptions of local editions, like the region setting of "
+"Calibre desktop."
+msgstr ""
+
+#: cps/templates/cwa_settings.html:566
+msgid "Store:"
+msgstr ""
+
+#: cps/templates/cwa_settings.html:573
+msgid "Amazon Japan has its own provider (AmazonJp)."
+msgstr ""
+
+#: cps/templates/cwa_settings.html:580
 msgid "Hardcover Auto-Fetch Settings"
 msgstr "Paramètres de récupération automatique des livres à couverture rigide"
 
-#: cps/templates/cwa_settings.html:552
+#: cps/templates/cwa_settings.html:582
 msgid ""
 "Automatically fetch and assign Hardcover IDs to books in your library. "
 "Hardcover IDs enable reading progress sync and annotation sync with "
@@ -5039,11 +5151,11 @@ msgstr ""
 "synchronisation de la progression de lecture et des annotations avec "
 "Hardcover.app lorsque vous utilisez des liseuses compatibles."
 
-#: cps/templates/cwa_settings.html:557
+#: cps/templates/cwa_settings.html:587
 msgid "Hardcover Token Required"
 msgstr "Jeton relié requis"
 
-#: cps/templates/cwa_settings.html:558
+#: cps/templates/cwa_settings.html:588
 msgid ""
 "To enable Hardcover auto-fetch, you must set a valid HARDCOVER_TOKEN in your "
 "docker-compose environment variables or configure a global token in Basic "
@@ -5054,11 +5166,11 @@ msgstr ""
 "configurer un jeton global dans la configuration de base. Sans jeton valide, "
 "cette fonctionnalité restera désactivée."
 
-#: cps/templates/cwa_settings.html:569
+#: cps/templates/cwa_settings.html:599
 msgid "Enable Hardcover Auto-Fetch"
 msgstr "Activer la récupération automatique des livres reliés"
 
-#: cps/templates/cwa_settings.html:571
+#: cps/templates/cwa_settings.html:601
 msgid ""
 "Automatically search Hardcover for books without Hardcover IDs. High-"
 "confidence matches are applied automatically; low-confidence matches are "
@@ -5069,25 +5181,25 @@ msgstr ""
 "automatiquement ; les correspondances peu fiables sont mises en file "
 "d'attente pour être examinées manuellement."
 
-#: cps/templates/cwa_settings.html:576
+#: cps/templates/cwa_settings.html:606
 msgid "Run Schedule:"
 msgstr "Calendrier des lancements :"
 
-#: cps/templates/cwa_settings.html:597
+#: cps/templates/cwa_settings.html:627
 msgid "How often to automatically run the Hardcover ID fetch task"
 msgstr ""
 "Fréquence d'exécution automatique de la tâche de récupération des "
 "identifiants Hardcover"
 
-#: cps/templates/cwa_settings.html:677
+#: cps/templates/cwa_settings.html:707
 msgid "Minimum Confidence Threshold:"
 msgstr "Seuil de confiance minimum :"
 
-#: cps/templates/cwa_settings.html:687
+#: cps/templates/cwa_settings.html:717
 msgid "Range: 0.50-1.00 (default: 0.85)"
 msgstr "Plage : 0,50-1,00 (valeur par défaut : 0,85)"
 
-#: cps/templates/cwa_settings.html:689
+#: cps/templates/cwa_settings.html:719
 msgid ""
 "Matches with confidence scores above this threshold are automatically "
 "applied. Lower scores are queued for manual review. Higher values = fewer "
@@ -5098,15 +5210,15 @@ msgstr ""
 "être examinés manuellement. Valeurs plus élevées = moins de correspondances "
 "automatiques, mais une plus grande précision."
 
-#: cps/templates/cwa_settings.html:695
+#: cps/templates/cwa_settings.html:725
 msgid "Batch Size:"
 msgstr "Taille du lot :"
 
-#: cps/templates/cwa_settings.html:705
+#: cps/templates/cwa_settings.html:735
 msgid "Range: 10-200 books per run (default: 50)"
 msgstr "Plage : 10 à 200 livres par exécution (valeur par défaut : 50)"
 
-#: cps/templates/cwa_settings.html:707
+#: cps/templates/cwa_settings.html:737
 msgid ""
 "Number of books to process in each scheduled run. Smaller batches reduce API "
 "load; larger batches process your library faster."
@@ -5115,15 +5227,15 @@ msgstr ""
 "petits réduisent la charge de l'API ; les lots plus importants traitent "
 "votre bibliothèque plus rapidement."
 
-#: cps/templates/cwa_settings.html:713
+#: cps/templates/cwa_settings.html:743
 msgid "Rate Limit Delay (seconds):"
 msgstr "Délai de limitation du débit (en secondes) :"
 
-#: cps/templates/cwa_settings.html:723
+#: cps/templates/cwa_settings.html:753
 msgid "Range: 0-60 seconds (default: 5.0)"
 msgstr "Plage : 0 à 60 secondes (valeur par défaut : 5,0)"
 
-#: cps/templates/cwa_settings.html:725
+#: cps/templates/cwa_settings.html:755
 msgid ""
 "Delay between API requests to Hardcover. Prevents rate limiting and protects "
 "your API key. Uses exponential backoff on errors."
@@ -5131,7 +5243,7 @@ msgstr ""
 "Délai entre les requêtes API vers Hardcover. Empêche la limitation du débit "
 "et protège votre clé API. Utilise un délai exponentiel en cas d'erreurs."
 
-#: cps/templates/cwa_settings.html:731
+#: cps/templates/cwa_settings.html:761
 msgid ""
 "You can manually trigger the Hardcover auto-fetch task from the Admin panel "
 "at any time. Check the CWA Stats page to see progress and review queued "
@@ -5142,15 +5254,15 @@ msgstr ""
 "la page Statistiques CWA pour voir la progression et examiner les "
 "correspondances en attente qui nécessitent une approbation manuelle."
 
-#: cps/templates/cwa_settings.html:738
+#: cps/templates/cwa_settings.html:768
 msgid "Web UI Settings"
 msgstr "Paramètres de l'interface web"
 
-#: cps/templates/cwa_settings.html:745
+#: cps/templates/cwa_settings.html:775
 msgid "Enable CWA Update Notifications"
 msgstr "Activer les notifications de mise à jour CWA"
 
-#: cps/templates/cwa_settings.html:747
+#: cps/templates/cwa_settings.html:777
 msgid ""
 "When active, you will receive notifications in the Web UI when a new version "
 "of CWA is released"
@@ -5158,11 +5270,11 @@ msgstr ""
 "Si activé, vous recevrez des notifications dans l'interface web lorsqu'une "
 "nouvelle version de CWA est disponible"
 
-#: cps/templates/cwa_settings.html:755
+#: cps/templates/cwa_settings.html:785
 msgid "Enable Contribute Translations Notifications"
 msgstr "Activer les notifications de contributions aux traductions"
 
-#: cps/templates/cwa_settings.html:757
+#: cps/templates/cwa_settings.html:787
 msgid ""
 "When disabled, you will no longer receive notifications in the Web UI when "
 "using a language other than English if the translations for your chosen "
@@ -5172,11 +5284,11 @@ msgstr ""
 "dans l’interface Web lorsque vous utilisez une langue autre que l’anglais, "
 "si la traduction de la langue choisie n’est pas complète."
 
-#: cps/templates/cwa_settings.html:765
+#: cps/templates/cwa_settings.html:795
 msgid "Sync Magic Shelves to Kobo"
 msgstr "Synchroniser Magic Shelves avec Kobo"
 
-#: cps/templates/cwa_settings.html:767
+#: cps/templates/cwa_settings.html:797
 msgid ""
 "When active, your Magic Shelves will be synced to your Kobo device as "
 "collections. Note: You must also enable Kobo Sync in Basic Configuration."
@@ -5185,11 +5297,11 @@ msgstr ""
 "votre appareil Kobo sous forme de collections. Remarque : vous devez "
 "également activer Kobo Sync dans la configuration de base."
 
-#: cps/templates/cwa_settings.html:775
+#: cps/templates/cwa_settings.html:805
 msgid "Enable Blurred Backgrounds on Mobile (&lt;768px)"
 msgstr "Activer les arrières plan flous sur Mobile (&lt;768px)"
 
-#: cps/templates/cwa_settings.html:777
+#: cps/templates/cwa_settings.html:807
 msgid ""
 "When active, the blurred cover background effect is also rendered on small "
 "screens. Disable if you notice scrolling or animation lag."
@@ -5198,15 +5310,15 @@ msgstr ""
 "également rendu sur les petits écrans. Désactivez cet effet si vous "
 "constatez un décalage dans le défilement ou l'animation."
 
-#: cps/templates/cwa_settings.html:782
+#: cps/templates/cwa_settings.html:812
 msgid "Automatic Backup Settings"
 msgstr "Réglages de sauvegarde automatisée"
 
-#: cps/templates/cwa_settings.html:789
+#: cps/templates/cwa_settings.html:819
 msgid "Enable CWA Import Auto-Backup"
 msgstr "Activer la sauvegarde automatique des importations CWA"
 
-#: cps/templates/cwa_settings.html:791
+#: cps/templates/cwa_settings.html:821
 msgid ""
 "When active, a copy of all imported files will be stored in <i>/config/"
 "processed_books/imported</i>"
@@ -5214,11 +5326,11 @@ msgstr ""
 "Si actif, une copie de tous les fichiers importés sera stockée dans <i>/"
 "config/processed_books/imported</i>"
 
-#: cps/templates/cwa_settings.html:799
+#: cps/templates/cwa_settings.html:829
 msgid "Enable CWA Conversion Auto-Backup"
 msgstr "Activer la sauvegarde automatique de la conversion CWA"
 
-#: cps/templates/cwa_settings.html:801
+#: cps/templates/cwa_settings.html:831
 msgid ""
 "When active, the originals of ingested files that undergo conversion will be "
 "stored in /config/processed_books/converted"
@@ -5226,11 +5338,11 @@ msgstr ""
 "Si actif, les fichiers originaux ingérés et convertis seront stockés dans le "
 "dossier /config/processed_books/converted"
 
-#: cps/templates/cwa_settings.html:809
+#: cps/templates/cwa_settings.html:839
 msgid "Enable CWA EPUB Fixer Auto-Backup"
 msgstr "Activer la sauvegarde automatique de CWA EPUB Fixer"
 
-#: cps/templates/cwa_settings.html:811
+#: cps/templates/cwa_settings.html:841
 msgid ""
 "When active, the originals of EPUBs processed by the CWA Kindle EPUB Fixer "
 "service will be stored in /config/processed_books/fixed_originals"
@@ -5239,11 +5351,11 @@ msgstr ""
 "service de correction EPUB Kindle de CWA stockés dans /config/"
 "processed_books/fixed_originals"
 
-#: cps/templates/cwa_settings.html:821
+#: cps/templates/cwa_settings.html:851
 msgid "Enable CWA Auto-Zip Backups"
 msgstr "Activer les sauvegardes automatiques CWA Auto-Zip"
 
-#: cps/templates/cwa_settings.html:823
+#: cps/templates/cwa_settings.html:853
 msgid ""
 "When active, just before midnight each day, the cwa-auto-zipper service will "
 "make zip archives of all the backed up converted, imported and failed files "
@@ -5256,11 +5368,11 @@ msgstr ""
 "les sous-répertoires de /config/processed_books organisés et de minimiser "
 "l’utilisation de l’espace disque."
 
-#: cps/templates/cwa_settings.html:828
+#: cps/templates/cwa_settings.html:858
 msgid "CWA Auto-Conversion Target Format - EPUB by Default"
 msgstr "Format cible d'Auto-Conversion de CWA - ePub par défaut"
 
-#: cps/templates/cwa_settings.html:831
+#: cps/templates/cwa_settings.html:861
 msgid ""
 "When the Auto-Convert feature is active, all ingested books will be "
 "automatically converted to the format chosen here (except those formats "
@@ -5270,11 +5382,11 @@ msgstr ""
 "automatiquement converti au format choisit ici (sauf pour les formats "
 "sélectionnés dans la liste à ignorer ci-dessous)"
 
-#: cps/templates/cwa_settings.html:833
+#: cps/templates/cwa_settings.html:863
 msgid "Choose a target format:"
 msgstr "Choisissez un format cible :"
 
-#: cps/templates/cwa_settings.html:845
+#: cps/templates/cwa_settings.html:875
 msgid ""
 "Note: CWA's Metadata Enforcement service can currently only support file in "
 "either EPUB and AZW3 format. Files in other formats will simply be ignored "
@@ -5284,11 +5396,11 @@ msgstr ""
 "actuellement en charge que les fichiers au format EPUB et AZW3. Les fichiers "
 "dans d'autres formats seront simplement ignorés par le service."
 
-#: cps/templates/cwa_settings.html:851
+#: cps/templates/cwa_settings.html:881
 msgid "CWA Auto-Convert - Ignored Formats"
 msgstr "CWA Auto-Convert - Formats ignorés"
 
-#: cps/templates/cwa_settings.html:853
+#: cps/templates/cwa_settings.html:883
 msgid ""
 "The formats selected here will be ignored by CWA's Auto-Conversion feature "
 "when it's active, meaning they will be imported as is."
@@ -5297,11 +5409,11 @@ msgstr ""
 "automatique de CWA lorsqu'elle est active, c’est-à-dire  qu'ils seront "
 "importés tel quel."
 
-#: cps/templates/cwa_settings.html:878
+#: cps/templates/cwa_settings.html:908
 msgid "CWA Auto-Convert - Retained Formats"
 msgstr "CWA Auto-Convert - Formats conservés"
 
-#: cps/templates/cwa_settings.html:880
+#: cps/templates/cwa_settings.html:910
 msgid ""
 "The formats selected here will always be added to the library, even after "
 "they have been converted to the target format. However, if the format is in "
@@ -5314,21 +5426,21 @@ msgstr ""
 "Auto-Ingest), il ne sera pas importé. Notez que le format cible est toujours "
 "conservé."
 
-#: cps/templates/cwa_settings.html:907
+#: cps/templates/cwa_settings.html:937
 msgid "CWA Auto-Ingest Automerge"
 msgstr "CWA Auto-Ingest Fusion automatique"
 
-#: cps/templates/cwa_settings.html:910
+#: cps/templates/cwa_settings.html:940
 msgid "Calibre can detect Duplicate Book Titles on Import and depending on the"
 msgstr ""
 "Calibre peut détecter les titres de livre en double lors de l'import et en "
 "fonction du"
 
-#: cps/templates/cwa_settings.html:910
+#: cps/templates/cwa_settings.html:940
 msgid "automerge"
 msgstr "fusion automatique"
 
-#: cps/templates/cwa_settings.html:911
+#: cps/templates/cwa_settings.html:941
 msgid ""
 "setting. It can be set to delete either instance of a duplicated book or "
 "keep both (default)."
@@ -5336,24 +5448,24 @@ msgstr ""
 "paramétrage. Il peut être configuré pour supprimer l'un des doublons ou "
 "conserver les deux (par défaut)."
 
-#: cps/templates/cwa_settings.html:929
+#: cps/templates/cwa_settings.html:959
 msgid "Discards duplicate import, keeps library copy"
 msgstr "Rejeter l'import en double, conserver la copie de librairie"
 
-#: cps/templates/cwa_settings.html:933
+#: cps/templates/cwa_settings.html:963
 msgid "Overwrites library copy with newly imported file"
 msgstr ""
 "Ecrase la copie de la bibliothèque avec le fichier nouvellement importé"
 
-#: cps/templates/cwa_settings.html:937
+#: cps/templates/cwa_settings.html:967
 msgid "Creates a duplicate record, keeping both copies"
 msgstr "Crée un enregistrement en double, en conservant les deux copies."
 
-#: cps/templates/cwa_settings.html:943
+#: cps/templates/cwa_settings.html:973
 msgid "CWA Auto-Ingest - Ignored Formats"
 msgstr "CWA Auto-Ingest - Formats ignorés"
 
-#: cps/templates/cwa_settings.html:945
+#: cps/templates/cwa_settings.html:975
 msgid ""
 "The formats selected here will be ignored by CWA's Auto-Ingest feature, "
 "meaning files in these formats won't be added to the library by CWA during "
@@ -5363,11 +5475,11 @@ msgstr ""
 "automatique de CWA, c’est-à-dire que les fichiers de ces formats ne seront "
 "pas ajoutés à la bibliothèque par CWA lors du processus d’ingestion"
 
-#: cps/templates/cwa_settings.html:970
+#: cps/templates/cwa_settings.html:1000
 msgid "CWA Duplicate Detection System"
 msgstr "Système de détection des doublons CWA"
 
-#: cps/templates/cwa_settings.html:973
+#: cps/templates/cwa_settings.html:1003
 msgid ""
 "Enable or disable the duplicate detection system. When disabled, duplicate "
 "scanning will not run and no notifications will be shown."
@@ -5376,33 +5488,33 @@ msgstr ""
 "désactivé, la recherche des doublons ne s'exécute pas et aucune notification "
 "n'est affichée."
 
-#: cps/templates/cwa_settings.html:978
+#: cps/templates/cwa_settings.html:1008
 msgid "Enable Duplicate Detection"
 msgstr "Activer la détection des doublons"
 
-#: cps/templates/cwa_settings.html:982
+#: cps/templates/cwa_settings.html:1012
 msgid "When enabled, CWA will scan for duplicate books after each import"
 msgstr ""
 "Lorsque cette option est activée, CWA recherche les livres en double après "
 "chaque importation"
 
-#: cps/templates/cwa_settings.html:990
+#: cps/templates/cwa_settings.html:1020
 msgid "Duplicate Detection Method"
 msgstr "Méthode de détection des doublons"
 
-#: cps/templates/cwa_settings.html:993
+#: cps/templates/cwa_settings.html:1023
 msgid "Hybrid (SQL prefilter + Python validation)"
 msgstr "Hybride (préfiltrage SQL + validation Python)"
 
-#: cps/templates/cwa_settings.html:996
+#: cps/templates/cwa_settings.html:1026
 msgid "Python only (slowest, most robust)"
 msgstr "Python uniquement (le plus lent, le plus robuste)"
 
-#: cps/templates/cwa_settings.html:999
+#: cps/templates/cwa_settings.html:1029
 msgid "Legacy SQL only (experimental)"
 msgstr "SQL hérité uniquement (expérimental)"
 
-#: cps/templates/cwa_settings.html:1005
+#: cps/templates/cwa_settings.html:1035
 msgid ""
 "Hybrid mode uses a fast SQL pre-filter to narrow candidates, then applies "
 "the robust Python logic for final results."
@@ -5411,11 +5523,11 @@ msgstr ""
 "candidats, puis applique la logique Python robuste pour obtenir les "
 "résultats finaux."
 
-#: cps/templates/cwa_settings.html:1014
+#: cps/templates/cwa_settings.html:1044
 msgid "Automatic Duplicate Scanning"
 msgstr "Détection automatique des doublons"
 
-#: cps/templates/cwa_settings.html:1017
+#: cps/templates/cwa_settings.html:1047
 msgid ""
 "Configure background duplicate scans. These run automatically without "
 "blocking the UI."
@@ -5423,27 +5535,27 @@ msgstr ""
 "Configurez les analyses en arrière-plan des doublons. Celles-ci s'exécutent "
 "automatiquement sans bloquer l'interface utilisateur."
 
-#: cps/templates/cwa_settings.html:1022
+#: cps/templates/cwa_settings.html:1052
 msgid "Enable automatic duplicate scans"
 msgstr "Activer la recherche automatique des doublons"
 
-#: cps/templates/cwa_settings.html:1026
+#: cps/templates/cwa_settings.html:1056
 msgid "After import scans"
 msgstr "Après les analyses d'importation"
 
-#: cps/templates/cwa_settings.html:1029
+#: cps/templates/cwa_settings.html:1059
 msgid "Run after each import (debounced)"
 msgstr "Exécuter après chaque importation (anti-rebond)"
 
-#: cps/templates/cwa_settings.html:1032
+#: cps/templates/cwa_settings.html:1062
 msgid "Manual only"
 msgstr "Manuel uniquement"
 
-#: cps/templates/cwa_settings.html:1038
+#: cps/templates/cwa_settings.html:1068
 msgid "After import debounce (seconds)"
 msgstr "Après importation, délai anti-rebond (secondes)"
 
-#: cps/templates/cwa_settings.html:1046
+#: cps/templates/cwa_settings.html:1076
 msgid ""
 "Wait this many seconds after the last import before starting a background "
 "scan."
@@ -5451,16 +5563,16 @@ msgstr ""
 "Attendez ce nombre de secondes après la dernière importation avant de lancer "
 "une analyse en arrière-plan."
 
-#: cps/templates/cwa_settings.html:1051
+#: cps/templates/cwa_settings.html:1081
 msgid "Scheduled scans (cron expression)"
 msgstr "Analyses programmées (expression cron)"
 
-#: cps/templates/cwa_settings.html:1057
+#: cps/templates/cwa_settings.html:1087
 msgid "Leave blank to disable scheduled scans. Example:"
 msgstr ""
 "Laissez ce champ vide pour désactiver les analyses planifiées. Exemple :"
 
-#: cps/templates/cwa_settings.html:1062
+#: cps/templates/cwa_settings.html:1092
 msgid ""
 "If enabled, after-import scans and cron scans can both run. Use “Manual "
 "only” to disable after-import scans while keeping cron schedules."
@@ -5470,15 +5582,15 @@ msgstr ""
 "désactiver les analyses après importation tout en conservant les "
 "planifications cron."
 
-#: cps/templates/cwa_settings.html:1069 cps/templates/duplicates.html:522
+#: cps/templates/cwa_settings.html:1099 cps/templates/duplicates.html:522
 msgid "Next scheduled scan:"
 msgstr "Prochaine analyse prévue :"
 
-#: cps/templates/cwa_settings.html:1076
+#: cps/templates/cwa_settings.html:1106
 msgid "CWA Duplicate Detection Criteria"
 msgstr "Critères de détection des doublons CWA"
 
-#: cps/templates/cwa_settings.html:1079
+#: cps/templates/cwa_settings.html:1109
 msgid ""
 "Configure which metadata fields are used to determine if books are "
 "duplicates. Books must match ALL selected criteria to be considered "
@@ -5488,41 +5600,41 @@ msgstr ""
 "sont des doublons. Les livres doivent correspondre à TOUS les critères "
 "sélectionnés pour être considérés comme des doublons."
 
-#: cps/templates/cwa_settings.html:1086
+#: cps/templates/cwa_settings.html:1116
 msgid "Consider book titles when detecting duplicates"
 msgstr "Tenir compte des titres des livres lors de la détection des doublons"
 
-#: cps/templates/cwa_settings.html:1092
+#: cps/templates/cwa_settings.html:1122
 msgid "Consider book authors when detecting duplicates"
 msgstr ""
 "Prendre en compte les auteurs des livres lors de la détection des doublons"
 
-#: cps/templates/cwa_settings.html:1098
+#: cps/templates/cwa_settings.html:1128
 msgid "Consider book language when detecting duplicates"
 msgstr "Tenir compte de la langue du livre lors de la détection des doublons"
 
-#: cps/templates/cwa_settings.html:1104
+#: cps/templates/cwa_settings.html:1134
 msgid "Consider book series when detecting duplicates"
 msgstr ""
 "Prendre en compte les séries de livres lors de la détection des doublons"
 
-#: cps/templates/cwa_settings.html:1110
+#: cps/templates/cwa_settings.html:1140
 msgid "Consider book publisher when detecting duplicates"
 msgstr "Prendre en compte l'éditeur du livre lors de la détection des doublons"
 
-#: cps/templates/cwa_settings.html:1115
+#: cps/templates/cwa_settings.html:1145
 msgid "Format"
 msgstr "Format"
 
-#: cps/templates/cwa_settings.html:1116
+#: cps/templates/cwa_settings.html:1146
 msgid "Consider file format when detecting duplicates"
 msgstr "Tenir compte du format de fichier lors de la détection des doublons"
 
-#: cps/templates/cwa_settings.html:1122 cps/templates/cwa_settings.html:1208
+#: cps/templates/cwa_settings.html:1152 cps/templates/cwa_settings.html:1238
 msgid "Note:"
 msgstr "Note :"
 
-#: cps/templates/cwa_settings.html:1122
+#: cps/templates/cwa_settings.html:1152
 msgid ""
 "At least one criterion must be selected. Title and Author are recommended as "
 "core criteria."
@@ -5530,11 +5642,11 @@ msgstr ""
 "Au moins un critère doit être sélectionné. Le titre et l'auteur sont "
 "recommandés comme critères principaux."
 
-#: cps/templates/cwa_settings.html:1128
+#: cps/templates/cwa_settings.html:1158
 msgid "Duplicate Format Priority Ranking"
 msgstr "Classement des priorités des formats en double"
 
-#: cps/templates/cwa_settings.html:1131
+#: cps/templates/cwa_settings.html:1161
 msgid ""
 "Configure which file formats are preferred when using the \"Highest Quality "
 "Format\" auto-resolution strategy. Drag and drop to reorder formats by "
@@ -5545,11 +5657,11 @@ msgstr ""
 "déposez pour réorganiser les formats par ordre de priorité (plus élevé = "
 "meilleur)."
 
-#: cps/templates/cwa_settings.html:1144
+#: cps/templates/cwa_settings.html:1174
 msgid "Tip:"
 msgstr "Astuce :"
 
-#: cps/templates/cwa_settings.html:1144
+#: cps/templates/cwa_settings.html:1174
 msgid ""
 "When resolving duplicates with \"Highest Quality Format\" strategy, books "
 "with higher-ranked formats will be kept. Lower priority formats will be "
@@ -5559,11 +5671,11 @@ msgstr ""
 "haute qualité », les livres avec les formats les mieux classés seront "
 "conservés. Les formats moins prioritaires seront supprimés."
 
-#: cps/templates/cwa_settings.html:1152
+#: cps/templates/cwa_settings.html:1182
 msgid "Duplicate Notifications & Auto-Resolution"
 msgstr "Notifications en double et résolution automatique"
 
-#: cps/templates/cwa_settings.html:1155
+#: cps/templates/cwa_settings.html:1185
 msgid ""
 "Configure how you are notified about duplicate books and optionally enable "
 "automatic resolution."
@@ -5571,11 +5683,11 @@ msgstr ""
 "Configurez la manière dont vous êtes averti des livres en double et activez "
 "éventuellement la résolution automatique."
 
-#: cps/templates/cwa_settings.html:1160
+#: cps/templates/cwa_settings.html:1190
 msgid "Enable Duplicate Notifications"
 msgstr "Activer les notifications en double"
 
-#: cps/templates/cwa_settings.html:1162
+#: cps/templates/cwa_settings.html:1192
 msgid ""
 "Show popup notifications when unresolved duplicates are detected. Admins and "
 "users with edit rights will see a badge on the Duplicates sidebar button and "
@@ -5586,15 +5698,15 @@ msgstr ""
 "d'édition verront un badge sur le bouton de la barre latérale Doublons et "
 "une notification contextuelle lorsqu'ils se connecteront."
 
-#: cps/templates/cwa_settings.html:1166
+#: cps/templates/cwa_settings.html:1196
 msgid "Enable Automatic Duplicate Resolution"
 msgstr "Activer la résolution automatique des doublons"
 
-#: cps/templates/cwa_settings.html:1169 cps/templates/duplicates.html:593
+#: cps/templates/cwa_settings.html:1199 cps/templates/duplicates.html:593
 msgid "Warning:"
 msgstr "Attention:"
 
-#: cps/templates/cwa_settings.html:1169
+#: cps/templates/cwa_settings.html:1199
 msgid ""
 "This will automatically delete books based on the strategy below. Original "
 "files will be backed up to"
@@ -5602,77 +5714,77 @@ msgstr ""
 "Cela supprimera automatiquement les livres selon la stratégie ci-dessous. "
 "Les fichiers originaux seront sauvegardés dans"
 
-#: cps/templates/cwa_settings.html:1173
+#: cps/templates/cwa_settings.html:1203
 msgid "Auto-Resolution Strategy"
 msgstr "Stratégie de résolution automatique"
 
-#: cps/templates/cwa_settings.html:1176
+#: cps/templates/cwa_settings.html:1206
 msgid "Keep Newest"
 msgstr "Conserver les plus récents"
 
-#: cps/templates/cwa_settings.html:1176
+#: cps/templates/cwa_settings.html:1206
 msgid "Delete older copies, keep the most recently added book"
 msgstr ""
 "Supprimer les anciennes copies, conserver le livre ajouté le plus récemment"
 
-#: cps/templates/cwa_settings.html:1179
+#: cps/templates/cwa_settings.html:1209
 msgid "Keep Oldest"
 msgstr "Conserver le plus ancien"
 
-#: cps/templates/cwa_settings.html:1179
+#: cps/templates/cwa_settings.html:1209
 msgid "Delete newer copies, keep the earliest added"
 msgstr "Supprimer les copies les plus récentes, conserver les plus anciennes"
 
-#: cps/templates/cwa_settings.html:1182
+#: cps/templates/cwa_settings.html:1212
 msgid "Merge Formats"
 msgstr "Fusionner les formats"
 
-#: cps/templates/cwa_settings.html:1182
+#: cps/templates/cwa_settings.html:1212
 msgid "Merge formats into the newest book, delete the rest"
 msgstr "Fusionner les formats dans le dernier livre, supprimer le reste"
 
-#: cps/templates/cwa_settings.html:1185
+#: cps/templates/cwa_settings.html:1215
 msgid "Keep Highest Quality Format"
 msgstr "Conserver le format de la plus haute qualité"
 
-#: cps/templates/cwa_settings.html:1185
+#: cps/templates/cwa_settings.html:1215
 msgid "Prefer formats based on your Duplicate Format Priority Ranking"
 msgstr ""
 "Préférez les formats en fonction de votre classement des priorités de format "
 "de duplication"
 
-#: cps/templates/cwa_settings.html:1188
+#: cps/templates/cwa_settings.html:1218
 msgid "Keep Most Metadata"
 msgstr "Conserver la plupart des métadonnées"
 
-#: cps/templates/cwa_settings.html:1188
+#: cps/templates/cwa_settings.html:1218
 msgid "Keep book with most complete information"
 msgstr "Conserver le registre contenant les informations les plus complètes"
 
-#: cps/templates/cwa_settings.html:1191
+#: cps/templates/cwa_settings.html:1221
 msgid "Keep Largest File Size"
 msgstr "Conserver la taille de fichier la plus grande"
 
-#: cps/templates/cwa_settings.html:1191
+#: cps/templates/cwa_settings.html:1221
 msgid "Keep book with largest total file size"
 msgstr ""
 "Conserver le livre dont la taille totale des fichiers est la plus importante"
 
-#: cps/templates/cwa_settings.html:1194
+#: cps/templates/cwa_settings.html:1224
 msgid "Choose which book to keep when duplicates are automatically resolved."
 msgstr ""
 "Choisissez le livre à conserver lorsque les doublons sont automatiquement "
 "résolus."
 
-#: cps/templates/cwa_settings.html:1198
+#: cps/templates/cwa_settings.html:1228
 msgid "Rate Limiting"
 msgstr "Limitation de débit"
 
-#: cps/templates/cwa_settings.html:1199
+#: cps/templates/cwa_settings.html:1229
 msgid "Cooldown Period (minutes)"
 msgstr "Période de refroidissement (minutes)"
 
-#: cps/templates/cwa_settings.html:1203
+#: cps/templates/cwa_settings.html:1233
 msgid ""
 "Minimum time between automatic resolutions (0 to disable). Prevents rapid-"
 "fire deletions during batch imports."
@@ -5680,7 +5792,7 @@ msgstr ""
 "Délai minimum entre les résolutions automatiques (0 pour désactiver). "
 "Empêche les suppressions rapides lors des importations par lots."
 
-#: cps/templates/cwa_settings.html:1208
+#: cps/templates/cwa_settings.html:1238
 msgid ""
 "Auto-resolution runs after duplicate scans detect new duplicates. Dismissed "
 "duplicate groups are never auto-resolved."
@@ -5711,12 +5823,12 @@ msgid "Read in Browser"
 msgstr "Lire dans le navigateur"
 
 #: cps/templates/detail.html:537 cps/templates/detail.html:538
-#: cps/templates/detail.html:844 cps/templates/listenmp3.html:158
+#: cps/templates/detail.html:851 cps/templates/listenmp3.html:158
 msgid "Mark As Unread"
 msgstr "Marquer comme non lu"
 
 #: cps/templates/detail.html:537 cps/templates/detail.html:538
-#: cps/templates/detail.html:845 cps/templates/listenmp3.html:158
+#: cps/templates/detail.html:852 cps/templates/listenmp3.html:158
 msgid "Mark As Read"
 msgstr "Marquer comme lu"
 
@@ -5729,12 +5841,12 @@ msgid "Marked as unread"
 msgstr "Marquer comme non lu"
 
 #: cps/templates/detail.html:545 cps/templates/detail.html:546
-#: cps/templates/detail.html:851 cps/templates/listenmp3.html:166
+#: cps/templates/detail.html:858 cps/templates/listenmp3.html:166
 msgid "Restore from archive"
 msgstr "Restaurer à partir de l'archive"
 
 #: cps/templates/detail.html:545 cps/templates/detail.html:546
-#: cps/templates/detail.html:852 cps/templates/listenmp3.html:166
+#: cps/templates/detail.html:859 cps/templates/listenmp3.html:166
 msgid "Add to archive"
 msgstr "Ajouter comme archive"
 
@@ -5746,14 +5858,14 @@ msgstr "Archivé"
 msgid "Restored from archive"
 msgstr "Restaurer à partir de l'archive"
 
-#: cps/templates/detail.html:579 cps/templates/detail.html:773
-#: cps/templates/detail.html:774 cps/templates/detail.html:1288
+#: cps/templates/detail.html:579 cps/templates/detail.html:778
+#: cps/templates/detail.html:779 cps/templates/detail.html:1295
 #: cps/templates/listenmp3.html:190 cps/templates/search.html:16
 msgid "Add to shelf"
 msgstr "Ajouter à l'étagère"
 
 #: cps/templates/detail.html:590 cps/templates/detail.html:612
-#: cps/templates/detail.html:765 cps/templates/detail.html:1251
+#: cps/templates/detail.html:770 cps/templates/detail.html:1258
 #: cps/templates/feed.xml:88 cps/templates/feed.xml:90
 #: cps/templates/layout.html:315 cps/templates/layout.html:324
 #: cps/templates/listenmp3.html:201 cps/templates/listenmp3.html:218
@@ -5761,118 +5873,118 @@ msgstr "Ajouter à l'étagère"
 msgid "(Public)"
 msgstr "(Public)"
 
-#: cps/templates/detail.html:602 cps/templates/detail.html:767
+#: cps/templates/detail.html:602 cps/templates/detail.html:772
 msgid "Remove from shelf"
 msgstr "Retirer de l'étagère"
 
-#: cps/templates/detail.html:640
+#: cps/templates/detail.html:645
 msgid "Rating updated"
 msgstr "Évaluation mise à jour"
 
-#: cps/templates/detail.html:641
+#: cps/templates/detail.html:646
 msgid "Rating cleared"
 msgstr "Évaluation supprimée"
 
-#: cps/templates/detail.html:659 cps/templates/listenmp3.html:62
+#: cps/templates/detail.html:664 cps/templates/listenmp3.html:62
 #, python-format
 msgid "Book %(index)s of %(range)s"
 msgstr "Livre %(index)s sur %(range)s"
 
-#: cps/templates/detail.html:664
+#: cps/templates/detail.html:669
 msgid "ID"
 msgstr "ID"
 
-#: cps/templates/detail.html:669
+#: cps/templates/detail.html:674
 msgid "UUID"
 msgstr "UUID"
 
-#: cps/templates/detail.html:672
+#: cps/templates/detail.html:677
 msgid "UUID copied to clipboard"
 msgstr "UUID copié vers le presse-papier"
 
-#: cps/templates/detail.html:673
+#: cps/templates/detail.html:678
 msgid "Unable to copy UUID"
 msgstr "Impossible de copier l'UUID"
 
-#: cps/templates/detail.html:674 cps/templates/detail.html:675
+#: cps/templates/detail.html:679 cps/templates/detail.html:680
 msgid "Copy UUID"
 msgstr "Copiez l'UUID"
 
-#: cps/templates/detail.html:680
+#: cps/templates/detail.html:685
 msgid "Date added"
 msgstr "Date d'ajout"
 
-#: cps/templates/detail.html:684
+#: cps/templates/detail.html:689
 msgid "Last modified"
 msgstr "Dernière modification"
 
-#: cps/templates/detail.html:689
+#: cps/templates/detail.html:694
 msgid "File sizes"
 msgstr "Tailles de Fichiers"
 
-#: cps/templates/detail.html:733
+#: cps/templates/detail.html:738
 msgid "Remove tag"
 msgstr "Supprimer l'étiquette"
 
-#: cps/templates/detail.html:741 cps/templates/detail.html:742
-#: cps/templates/detail.html:1166
+#: cps/templates/detail.html:746 cps/templates/detail.html:747
+#: cps/templates/detail.html:1173
 msgid "Add tag"
 msgstr "Ajouter une étiquette"
 
-#: cps/templates/detail.html:787 cps/templates/listenmp3.html:111
+#: cps/templates/detail.html:792 cps/templates/listenmp3.html:111
 msgid "Published"
 msgstr "Publié"
 
-#: cps/templates/detail.html:793
+#: cps/templates/detail.html:798
 msgid "KOReader Progress"
 msgstr "Avancement de KOReader"
 
-#: cps/templates/detail.html:863 cps/templates/listenmp3.html:177
+#: cps/templates/detail.html:870 cps/templates/listenmp3.html:177
 msgid "Description:"
 msgstr "Description :"
 
-#: cps/templates/detail.html:880
+#: cps/templates/detail.html:887
 msgid "Select eReader Email Addresses"
 msgstr "Sélectionner les adresses email eReader"
 
-#: cps/templates/detail.html:893
+#: cps/templates/detail.html:900
 msgid "Choose email addresses:"
 msgstr "Choisissez l'adresse de courriel:"
 
-#: cps/templates/detail.html:898
+#: cps/templates/detail.html:905
 msgid "Select All"
 msgstr "Sélectionner tout"
 
-#: cps/templates/detail.html:917
+#: cps/templates/detail.html:924
 msgid "Additional email addresses:"
 msgstr "Adresses e-mail supplémentaires"
 
-#: cps/templates/detail.html:918
+#: cps/templates/detail.html:925
 msgid "Enter additional email addresses (separated by commas):"
 msgstr ""
 "Entrez des adresses e-mail supplémentaires (séparées par des virgules):"
 
-#: cps/templates/detail.html:919
+#: cps/templates/detail.html:926
 msgid "example@domain.com, another@domain.com"
 msgstr "example@domain.com, another@domain.com"
 
-#: cps/templates/detail.html:920
+#: cps/templates/detail.html:927
 msgid "Enter one or more email addresses separated by commas"
 msgstr "Ajouter un ou plusieurs adresses email séparé.es par des virgules"
 
-#: cps/templates/detail.html:925
+#: cps/templates/detail.html:932
 msgid "Select format:"
 msgstr "Sélectionner le format:"
 
-#: cps/templates/detail.html:937
+#: cps/templates/detail.html:944
 msgid "Send"
 msgstr "Envoyer"
 
-#: cps/templates/detail.html:1144
+#: cps/templates/detail.html:1151
 msgid "Failed to update tags"
 msgstr "Échec de mise à jour des étiquettes"
 
-#: cps/templates/detail.html:1252
+#: cps/templates/detail.html:1259
 msgid "Failed to update shelves"
 msgstr "Échec de mise à jour des étagères"
 
@@ -6574,46 +6686,46 @@ msgstr "Lu"
 msgid "Sign in to your library"
 msgstr "Se connecter à sa bibliothèque"
 
-#: cps/templates/login.html:34
+#: cps/templates/login.html:35
 msgid "Show Password"
 msgstr "Afficher le mot de passe"
 
-#: cps/templates/login.html:43
+#: cps/templates/login.html:44
 msgid "Remember Me"
 msgstr "Se rappeler de moi"
 
-#: cps/templates/login.html:46
+#: cps/templates/login.html:47
 msgid "Forgot Password?"
 msgstr "Mot de passe oublié ?"
 
-#: cps/templates/login.html:56
+#: cps/templates/login.html:57
 msgid "or"
 msgstr "ou"
 
-#: cps/templates/login.html:63
+#: cps/templates/login.html:64
 msgid "Log in with SSO"
 msgstr "Se connecter avec SSO"
 
-#: cps/templates/login.html:72
+#: cps/templates/login.html:73
 msgid "Login with GitHub"
 msgstr "Se connecter avec GitHub"
 
-#: cps/templates/login.html:83
+#: cps/templates/login.html:84
 msgid "Login with Google"
 msgstr "Se connecter avec Google"
 
-#: cps/templates/login.html:90
+#: cps/templates/login.html:91
 msgid "Log in with Magic Link"
 msgstr "Se connecter avec Magic Link"
 
-#: cps/templates/login.html:98
+#: cps/templates/login.html:99
 msgid ""
 "Standard login is disabled. Please use one of the alternative login methods."
 msgstr ""
 "La connexion standard est désactivée. Veuillez utiliser l'une des autres "
 "méthodes de connexion."
 
-#: cps/templates/login.html:109
+#: cps/templates/login.html:110
 msgid "Continue as guest"
 msgstr "Continuer en tant qu’invité"
 
@@ -7288,6 +7400,10 @@ msgid ""
 msgstr ""
 "Adresse(s) e-mail pour vos appareils eReader. Séparez les adresses multiples "
 "par des virgules."
+
+#: cps/templates/user_edit.html:217
+msgid "Optionally add a label in front of an address, e.g."
+msgstr ""
 
 #: cps/templates/user_edit.html:228
 msgid "Enable Send-to-eReader Pop-up Modal"

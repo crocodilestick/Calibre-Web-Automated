@@ -8,7 +8,7 @@ msgstr ""
 "Project-Id-Version: Calibre-Web Automated\n"
 "Report-Msgid-Bugs-To: https://github.com/crocodilestick/Calibre-Web-"
 "Automated\n"
-"POT-Creation-Date: 2026-12-19 17:48+0000\n"
+"POT-Creation-Date: 2026-12-19 23:55+0000\n"
 "PO-Revision-Date: 2023-01-06 11:00+0000\n"
 "Last-Translator: Vegard Fladby <vegard.fladby@gmail.com>\n"
 "Language-Team: Norwegian Bokmål <https://hosted.weblate.org/projects/calibre-"
@@ -399,7 +399,7 @@ msgstr ""
 #: cps/admin.py:2633 cps/admin.py:2904 cps/editbooks.py:1112
 #: cps/editbooks.py:1912 cps/shelf.py:93 cps/shelf.py:167 cps/shelf.py:228
 #: cps/shelf.py:278 cps/shelf.py:315 cps/shelf.py:389 cps/shelf.py:511
-#: cps/tasks/convert.py:145 cps/web.py:2714
+#: cps/tasks/convert.py:145 cps/web.py:2717
 #, fuzzy, python-format
 msgid "Oops! Database Error: %(error)s."
 msgstr "Databasefeil: %(error)s."
@@ -660,7 +660,7 @@ msgstr "Kan ikke slette gjestebruker"
 msgid "No admin user remaining, can't delete user"
 msgstr "Ingen administratorbruker igjen, kan ikke slette bruker"
 
-#: cps/admin.py:2855 cps/web.py:2449
+#: cps/admin.py:2855 cps/web.py:2452
 #, fuzzy
 msgid "Email can't be empty and has to be a valid Email"
 msgstr "E-postadresse kan ikke være tom og må være en gyldig e-post"
@@ -1237,8 +1237,8 @@ msgstr "Filtypen «%(ext)s» er ikke tillatt å lastes opp til denne serveren"
 msgid "File to be uploaded must have an extension"
 msgstr "Filen som skal lastes opp må ha en utvidelse"
 
-#: cps/editbooks.py:911 cps/editbooks.py:1535 cps/web.py:614 cps/web.py:2826
-#: cps/web.py:2918 cps/web.py:3004
+#: cps/editbooks.py:911 cps/editbooks.py:1535 cps/web.py:614 cps/web.py:2829
+#: cps/web.py:2921 cps/web.py:3007
 #, fuzzy
 msgid ""
 "Oops! Selected book is unavailable. File does not exist or is not accessible"
@@ -2486,41 +2486,41 @@ msgstr ""
 msgid "Could not login: %(message)s"
 msgstr "Kunne ikke logge på: %(message)s"
 
-#: cps/web.py:2364 cps/web.py:2365 cps/web.py:2408
+#: cps/web.py:2364 cps/web.py:2365 cps/web.py:2411
 #, fuzzy
 msgid "Wrong Username or Password"
 msgstr "Vennligst skriv inn gyldig brukernavn for å tilbakestille passordet"
 
-#: cps/web.py:2373
+#: cps/web.py:2376
 #, fuzzy
 msgid "New Password was sent to your email address"
 msgstr "Nytt passord ble sendt til e-postadressen din"
 
-#: cps/web.py:2377
+#: cps/web.py:2380
 #, fuzzy
 msgid "An unknown error occurred. Please try again later."
 msgstr "En ukjent feil oppstod. Prøv igjen senere."
 
-#: cps/web.py:2379
+#: cps/web.py:2382
 #, fuzzy
 msgid "Please enter valid username to reset password"
 msgstr "Vennligst skriv inn gyldig brukernavn for å tilbakestille passordet"
 
-#: cps/web.py:2387
+#: cps/web.py:2390
 #, fuzzy, python-format
 msgid "You are now logged in as: '%(nickname)s'"
 msgstr "du er nå logget på som: '%(nickname)s'"
 
-#: cps/web.py:2703
+#: cps/web.py:2706
 #, fuzzy
 msgid "Success! Profile Updated"
 msgstr "Profil oppdatert"
 
-#: cps/web.py:2709
+#: cps/web.py:2712
 msgid "Oops! An account already exists for this Email."
 msgstr ""
 
-#: cps/web.py:2931
+#: cps/web.py:2934
 #, fuzzy
 msgid "Invalid book ID."
 msgstr "Ugyldig rolle"

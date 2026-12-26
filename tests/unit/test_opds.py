@@ -16,7 +16,7 @@ Tests cover the OPDS cover-image route contract:
   request falls back to reading the raw cover.jpg from disk every time.
 
 Note: calls feed_get_cover.__wrapped__ directly to bypass the
-@requires_basic_auth_if_no_ano decorator, which needs a live Flask request
+@basic_auth_or_anonymous decorator, which needs a live Flask request
 context. This is a unit test of the routing contract, not an auth test.
 """
 

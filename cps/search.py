@@ -18,7 +18,7 @@ from sqlalchemy.sql.functions import coalesce
 
 from . import logger, db, calibre_db, config, ub, limiter
 from .string_helper import strip_whitespaces
-from .usermanagement import login_required_if_no_ano
+from .usermanagement import user_login_or_anonymous
 from .render_template import render_title_template
 from .pagination import Pagination
 
@@ -29,7 +29,7 @@ log = logger.create()
 
 
 @search.route("/search", methods=["GET"])
-@login_required_if_no_ano
+@user_login_or_anonymous
 @limiter.limit("30/minute", key_func=get_remote_address)
 def simple_search():
     term = request.args.get("query")
@@ -57,7 +57,7 @@ def simple_search():
 
 
 @search.route("/advsearch", methods=['POST'])
-@login_required_if_no_ano
+@user_login_or_anonymous
 @limiter.limit("30/minute", key_func=get_remote_address)
 def advanced_search():
     values = dict(request.form)
@@ -70,7 +70,7 @@ def advanced_search():
 
 
 @search.route("/advsearch", methods=['GET'])
-@login_required_if_no_ano
+@user_login_or_anonymous
 def advanced_search_form():
     # Build custom columns names
     cc = calibre_db.get_cc_columns(config, filter_config_custom_read=True)

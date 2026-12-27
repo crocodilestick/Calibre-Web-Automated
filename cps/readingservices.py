@@ -28,6 +28,7 @@ from lxml import etree
 from . import logger, calibre_db, db, config, ub, csrf
 from .cw_login import current_user, login_required
 from .services import hardcover
+from .kobo_reading_services import local_response_body
 
 log = logger.create()
 
@@ -64,6 +65,11 @@ def redact_headers(headers):
 
 def proxy_to_kobo_reading_services():
     """Proxy the request to Kobo's reading services API."""
+    if not config.config_kobo_proxy:
+        # Fully-local mode: the device only has CWA's dummy token, which Kobo's
+        # cloud rejects (and a 401 aborts the device's sync). Answer locally.
+        body = local_response_body(request.path)
+        return make_response(jsonify(body if body is not None else {}))
     try:
         kobo_url = KOBO_READING_SERVICES_URL + request.path
         if request.query_string:

@@ -42,6 +42,7 @@ from . import isoLanguages
 from .epub import get_epub_layout
 from .constants import COVER_THUMBNAIL_SMALL, COVER_THUMBNAIL_MEDIUM, COVER_THUMBNAIL_LARGE, DEFAULT_PORT
 from .kobo_cover_cache import build_cover_image_id, normalize_cover_uuid
+from .kobo_reading_services import should_answer_locally, local_response_body as local_reading_services_body
 from .helper import get_download_link
 from .services import SyncToken as SyncToken, hardcover
 from .web import download_required
@@ -1410,16 +1411,16 @@ def _kobo_reading_services_stub():
     # batch (notebooks -> SyncNotebookCommand), so nothing -- not even shelves --
     # commits. Return benign empty responses so the sync completes. Only the Kobo
     # reading-services paths are matched; every other request falls through.
+    # With Kobo Store proxying on, or for annotation changes when Hardcover
+    # annotation sync is on, readingservices.py must handle the request instead
+    # (see kobo_reading_services.should_answer_locally).
     p = request.path
-    if p == "/api/v3/content/checkforchanges":
-        return make_response(jsonify([]))
-    if p.startswith("/api/v3/content/") and p.endswith("/annotations"):
-        return make_response(jsonify({"data": [], "totalResults": 0}))
-    if p.startswith("/api/UserStorage/"):
-        return make_response(jsonify({}))
-    if p.startswith("/api/internal/notebooks"):
-        return make_response(jsonify({"data": [], "totalResults": 0}))
-    return None
+    if not should_answer_locally(
+            p, request.method,
+            kobo_proxy=bool(config.config_kobo_proxy),
+            annotation_sync=bool(config.config_hardcover_annotations_sync and hardcover)):
+        return None
+    return make_response(jsonify(local_reading_services_body(p)))
 
 
 @kobo.route("/v1/initialization")

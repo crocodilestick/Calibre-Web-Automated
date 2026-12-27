@@ -26,7 +26,7 @@ msgstr ""
 "Project-Id-Version: Calibre-Web Automated\n"
 "Report-Msgid-Bugs-To: https://github.com/crocodilestick/Calibre-Web-"
 "Automated\n"
-"POT-Creation-Date: 2026-12-19 17:48+0000\n"
+"POT-Creation-Date: 2026-12-19 23:55+0000\n"
 "PO-Revision-Date: 2026-12-19 23:54+0000\n"
 "Last-Translator: Thomas <thovi98@users.noreply.hosted.weblate.org>\n"
 "Language-Team: French <https://hosted.weblate.org/projects/calibre-web-"
@@ -444,7 +444,7 @@ msgstr "Bravo ! Compte Gmail vérifié."
 #: cps/admin.py:2633 cps/admin.py:2904 cps/editbooks.py:1112
 #: cps/editbooks.py:1912 cps/shelf.py:93 cps/shelf.py:167 cps/shelf.py:228
 #: cps/shelf.py:278 cps/shelf.py:315 cps/shelf.py:389 cps/shelf.py:511
-#: cps/tasks/convert.py:145 cps/web.py:2714
+#: cps/tasks/convert.py:145 cps/web.py:2717
 #, python-format
 msgid "Oops! Database Error: %(error)s."
 msgstr "Erreur de la base de données : %(error)s."
@@ -724,7 +724,7 @@ msgstr "Impossible de supprimer l’utilisateur Invité"
 msgid "No admin user remaining, can't delete user"
 msgstr "Aucun utilisateur admin restant, impossible de supprimer l’utilisateur"
 
-#: cps/admin.py:2855 cps/web.py:2449
+#: cps/admin.py:2855 cps/web.py:2452
 msgid "Email can't be empty and has to be a valid Email"
 msgstr "L'adresse e-mail ne peut pas être vide et doit être valide"
 
@@ -752,7 +752,8 @@ msgstr ""
 #: cps/admin.py:2968 cps/admin.py:3025
 #, python-format
 msgid "Connection failed: Server returned status code %(code)s"
-msgstr "Échec de la connexion: Le serveur a retourné le code de status %(code)s"
+msgstr ""
+"Échec de la connexion: Le serveur a retourné le code de status %(code)s"
 
 #: cps/admin.py:2970
 msgid ""
@@ -1334,8 +1335,8 @@ msgstr ""
 msgid "File to be uploaded must have an extension"
 msgstr "Pour être déposé le fichier doit avoir une extension"
 
-#: cps/editbooks.py:911 cps/editbooks.py:1535 cps/web.py:614 cps/web.py:2826
-#: cps/web.py:2918 cps/web.py:3004
+#: cps/editbooks.py:911 cps/editbooks.py:1535 cps/web.py:614 cps/web.py:2829
+#: cps/web.py:2921 cps/web.py:3007
 msgid ""
 "Oops! Selected book is unavailable. File does not exist or is not accessible"
 msgstr ""
@@ -2609,38 +2610,38 @@ msgstr ""
 msgid "Could not login: %(message)s"
 msgstr "Impossible de se connecter: %(message)s"
 
-#: cps/web.py:2364 cps/web.py:2365 cps/web.py:2408
+#: cps/web.py:2364 cps/web.py:2365 cps/web.py:2411
 msgid "Wrong Username or Password"
 msgstr "Mauvais nom d'utilisateur ou mot de passe"
 
-#: cps/web.py:2373
+#: cps/web.py:2376
 msgid "New Password was sent to your email address"
 msgstr "Le nouveau mot de passe a été envoyé vers votre adresse de courriel"
 
-#: cps/web.py:2377
+#: cps/web.py:2380
 msgid "An unknown error occurred. Please try again later."
 msgstr "Une erreur inconnue est survenue. Veuillez réessayer plus tard."
 
-#: cps/web.py:2379
+#: cps/web.py:2382
 msgid "Please enter valid username to reset password"
 msgstr ""
 "Veuillez entrer un nom d'utilisateur valide pour réinitialiser le mot de "
 "passe"
 
-#: cps/web.py:2387
+#: cps/web.py:2390
 #, python-format
 msgid "You are now logged in as: '%(nickname)s'"
 msgstr "Vous êtes maintenant connecté en tant que : '%(nickname)s'"
 
-#: cps/web.py:2703
+#: cps/web.py:2706
 msgid "Success! Profile Updated"
 msgstr "Profil mis à jour avec succès"
 
-#: cps/web.py:2709
+#: cps/web.py:2712
 msgid "Oops! An account already exists for this Email."
 msgstr "Un compte existant a été trouvé pour cette adresse de courriel."
 
-#: cps/web.py:2931
+#: cps/web.py:2934
 msgid "Invalid book ID."
 msgstr "Identifiant du livre invalide."
 

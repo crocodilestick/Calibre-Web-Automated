@@ -876,7 +876,7 @@ def get_cover_on_failure():
 
 
 def get_book_cover(book_id, resolution=None):
-    book = calibre_db.get_filtered_book(book_id, allow_show_archived=True)
+    book = calibre_db.get_book_for_cover(book_id, allow_show_archived=True)
     return get_book_cover_internal(book, resolution=resolution)
 
 

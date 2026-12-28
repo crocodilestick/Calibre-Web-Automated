@@ -22,6 +22,7 @@ from sqlalchemy import create_engine, event
 from sqlalchemy import Table, Column, ForeignKey, CheckConstraint
 from sqlalchemy import String, Integer, Boolean, TIMESTAMP, Float
 from sqlalchemy.orm import relationship, sessionmaker, scoped_session, joinedload, selectinload, object_session
+from sqlalchemy.orm import lazyload, load_only
 from sqlalchemy.orm.collections import InstrumentedList
 from sqlalchemy.ext.declarative import DeclarativeMeta
 from sqlalchemy.exc import OperationalError
@@ -903,6 +904,23 @@ class CalibreDB:
         # (authors x tags x formats x identifiers ...) into one large join.
         return (self.session.query(Books)
                 .options(*self._book_load_options())
+                .filter(Books.id == book_id)
+                .filter(self.common_filters(allow_show_archived))
+                .first())
+
+    def get_book_for_cover(self, book_id, allow_show_archived=False):
+        """The book as the cover routes need it: filtered like get_filtered_book(), but
+        loading only id, path and has_cover, in one statement (#1509).
+
+        The relationships on Books are lazy='selectin', so any query that returns a
+        Books row also runs one SELECT per relationship unless lazyload("*") turns that
+        off. A page of covers then costs ten or more statements per cover, and they
+        queue, because sqlite3 does not yield to gevent. Anything outside load_only
+        still loads on access.
+        """
+        self.ensure_session()
+        return (self.session.query(Books)
+                .options(load_only(Books.id, Books.path, Books.has_cover), lazyload("*"))
                 .filter(Books.id == book_id)
                 .filter(self.common_filters(allow_show_archived))
                 .first())

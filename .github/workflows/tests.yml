@@ -35,34 +35,34 @@ jobs:
     runs-on: ubuntu-latest
     env:
       PYTHONDONTWRITEBYTECODE: '1'
-    
+
     steps:
       - name: Checkout code
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Remove Python bytecode and pycache
         run: |
           echo "Removing any leftover .pyc and pycache"
           find . -name '__pycache__' -type d -print -exec rm -rf {} +
           find . -name '*.pyc' -type f -print -delete
-      
+
       - name: Set up Python 3.13
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@v7
         with:
           python-version: '3.13'
           cache: 'pip'
-      
+
       - name: Install system dependencies
         run: |
           sudo apt-get update
-          sudo apt-get install -y libldap2-dev libsasl2-dev libssl-dev
-      
+          sudo apt-get install -y libldap2-dev libsasl2-dev libssl-dev luajit
+
       - name: Install dependencies
         run: |
           python -m pip install --upgrade pip
           pip install -r requirements.txt
           pip install -r requirements-dev.txt
-      
+
       - name: Create test environment structure
         run: |
           sudo mkdir -p /config /books/import /books/ingest /config/processed_books
@@ -70,7 +70,27 @@ jobs:
           touch /config/epub-fixer.log
           touch /config/converter.log
           touch /config/cwa.db
-      
+
+      - name: Run KOReader Lua unit tests
+        run: |
+          shopt -s globstar nullglob
+          tests=(koreader/plugins/**/tests/*_test.lua)
+
+          if [ ${#tests[@]} -eq 0 ]; then
+            echo "No KOReader Lua tests found"
+            exit 0
+          fi
+
+          for test_file in "${tests[@]}"; do
+            echo "Running $test_file"
+            test_dir=$(dirname "$test_file")
+            test_name=$(basename "$test_file")
+            (
+              cd "$test_dir"
+              luajit "$test_name"
+            )
+          done
+
       - name: Run smoke and unit tests
         env:
           PYTHONPATH: ${{ github.workspace }}:${{ github.workspace }}/scripts
@@ -83,9 +103,9 @@ jobs:
             --cov=cps \
             --cov-report=xml \
             --cov-report=term-missing
-      
+
       - name: Upload coverage to Codecov
-        uses: codecov/codecov-action@v5
+        uses: codecov/codecov-action@v7
         if: always()
         with:
           files: ./coverage.xml
@@ -94,9 +114,9 @@ jobs:
           fail_ci_if_error: false
         env:
           CODECOV_TOKEN: ${{ secrets.CODECOV_TOKEN }}
-      
+
       - name: Comment PR with results
-        uses: actions/github-script@v7
+        uses: actions/github-script@v9
         if: github.event_name == 'pull_request' && failure()
         with:
           script: |
@@ -118,28 +138,28 @@ jobs:
     runs-on: ubuntu-latest
     # Only run on merge to main/dev OR manual dispatch with flag
     if: |
-      github.ref == 'refs/heads/main' || 
+      github.ref == 'refs/heads/main' ||
       github.ref == 'refs/heads/dev' ||
       (github.event_name == 'workflow_dispatch' && inputs.run_integration)
-    
+
     steps:
       - name: Checkout code
-        uses: actions/checkout@v4
-      
+        uses: actions/checkout@v7
+
       - name: Set up Python 3.13
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@v7
         with:
           python-version: '3.13'
           cache: 'pip'
-      
+
       - name: Set up Docker Buildx
-        uses: docker/setup-buildx-action@v3
-      
+        uses: docker/setup-buildx-action@v4
+
       - name: Install system dependencies
         run: |
           sudo apt-get update
           sudo apt-get install -y libldap2-dev libsasl2-dev libssl-dev
-      
+
       - name: Install dependencies
         run: |
           python -m pip install --upgrade pip
@@ -148,7 +168,7 @@ jobs:
           pip install --force-reinstall --no-cache-dir docker
 
       - name: Build Docker image
-        uses: docker/build-push-action@v5
+        uses: docker/build-push-action@v7
         with:
           context: .
           push: false
@@ -161,7 +181,7 @@ jobs:
         run: |
           echo "CWA_TEST_PUID=$(id -u)" >> $GITHUB_ENV
           echo "CWA_TEST_PGID=$(id -g)" >> $GITHUB_ENV
-      
+
       - name: Run Docker integration tests
         run: |
           # CRITICAL: No -n flag! Docker tests must run sequentially
@@ -174,9 +194,9 @@ jobs:
           CWA_TEST_PORT: "8083"  # CI uses production default port
           CWA_TEST_IMAGE: "crocodilestick/calibre-web-automated:latest"
         timeout-minutes: 30  # Kill if stuck
-      
+
       - name: Upload test results
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         if: always()
         with:
           name: integration-test-results
@@ -185,7 +205,7 @@ jobs:
             tests/logs/
             tests/tmp/
           retention-days: 7
-      
+
       - name: Notify on failure
         uses: sarisia/actions-status-discord@v1
         if: failure() && env.DISCORD_WEBHOOK != ''
@@ -198,7 +218,7 @@ jobs:
             **Commit**: ${{ github.sha }}
             **Author**: ${{ github.actor }}
             **Branch**: ${{ github.ref_name }}
-            
+
             [View logs](${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }})
           color: 0xFF0000
           username: GitHub Actions
@@ -217,26 +237,26 @@ jobs:
     if: |
       startsWith(github.ref, 'refs/tags/v') ||
       (github.event_name == 'workflow_dispatch' && inputs.run_e2e)
-    
+
     steps:
       - name: Checkout code
-        uses: actions/checkout@v4
-      
+        uses: actions/checkout@v7
+
       - name: Set up Python 3.13
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@v7
         with:
           python-version: '3.13'
           cache: 'pip'
-      
+
       - name: Set up Docker Compose
         run: |
           docker compose version
-      
+
       - name: Install system dependencies
         run: |
           sudo apt-get update
           sudo apt-get install -y libldap2-dev libsasl2-dev libssl-dev
-      
+
       - name: Install dependencies
         run: |
           python -m pip install --upgrade pip
@@ -245,13 +265,13 @@ jobs:
           # E2E dependencies (when implemented)
           # pip install playwright pytest-playwright
           # playwright install chromium firefox
-      
+
       - name: Start Docker Compose stack
         run: |
           docker compose -f docker-compose.yml up -d
           echo "Waiting for services to be healthy..."
           timeout 180 bash -c 'until curl -f http://localhost:8083/health 2>/dev/null; do sleep 5; done'
-      
+
       - name: Run E2E tests
         run: |
           # When tests/e2e/ exists:
@@ -261,14 +281,14 @@ jobs:
           #   --video=on-failure \
           #   --screenshot=on-failure \
           #   --junitxml=e2e-results.xml
-          
+
           # For now, just verify stack is healthy
           curl -f http://localhost:8083/health
           echo "E2E test placeholder - implement tests/e2e/ directory"
         timeout-minutes: 60
-      
+
       - name: Upload E2E artifacts
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         if: always()
         with:
           name: e2e-test-artifacts
@@ -278,21 +298,21 @@ jobs:
             videos/
             screenshots/
           retention-days: 14  # Keep longer for release debugging
-      
+
       - name: Dump container logs
         if: always()
         run: |
           docker compose logs > docker-compose-logs.txt
           docker compose ps
-      
+
       - name: Upload container logs
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         if: always()
         with:
           name: docker-compose-logs
           path: docker-compose-logs.txt
           retention-days: 14
-      
+
       - name: Notify on failure
         uses: sarisia/actions-status-discord@v1
         if: failure() && env.DISCORD_WEBHOOK != ''
@@ -303,16 +323,16 @@ jobs:
           title: "⛔ E2E tests failed for ${{ github.ref_name }}"
           description: |
             **DO NOT RELEASE** until fixed!
-            
+
             **Tag**: ${{ github.ref_name }}
             **Commit**: ${{ github.sha }}
             **Author**: ${{ github.actor }}
-            
+
             Review artifacts and browser recordings.
             [View logs](${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }})
           color: 0xFF0000
           username: GitHub Actions
-      
+
       - name: Cleanup
         if: always()
         run: |
@@ -328,27 +348,27 @@ jobs:
     runs-on: ubuntu-latest
     needs: [fast-tests, integration-tests, e2e-tests]
     if: always()
-    
+
     steps:
       - name: Check test results
         run: |
           echo "Fast Tests: ${{ needs.fast-tests.result }}"
           echo "Integration Tests: ${{ needs.integration-tests.result }}"
           echo "E2E Tests: ${{ needs.e2e-tests.result }}"
-          
+
           if [[ "${{ needs.fast-tests.result }}" == "failure" ]]; then
             echo "❌ Fast tests failed"
             exit 1
           fi
-          
+
           if [[ "${{ needs.integration-tests.result }}" == "failure" ]]; then
             echo "⚠️ Integration tests failed"
             # Don't fail the summary, just warn
           fi
-          
+
           if [[ "${{ needs.e2e-tests.result }}" == "failure" ]]; then
             echo "⛔ E2E tests failed - do not release!"
             # Don't fail the summary, just warn
           fi
-          
+
           echo "✅ Test suite completed"

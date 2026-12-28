@@ -5,13 +5,16 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # See CONTRIBUTORS for full list of authors.
 
+import hashlib
 import os
 import json
 import shutil
+import tempfile
 import chardet
 import ssl
 import sqlite3
 import mimetypes
+from contextlib import closing
 
 from werkzeug.datastructures import Headers
 from flask import Response, stream_with_context
@@ -229,15 +232,15 @@ def getFolderInFolder(parentId, folderName, drive):
     fileList = drive.ListFile({'q': folder}).GetList()
     if fileList.__len__() == 0:
         return None
-    else:
-        return fileList[0]
+    # A search by title ignores upper and lower case
+    return next((f for f in fileList if f['title'] == folderName), fileList[0])
 
 
 # Search for id of root folder in gdrive database, if not found request from gdrive and store in internal database
 def getEbooksFolderId(drive=None):
-    if not session:
-        log.warning("GDrive database session not available")
-        return None
+    if not session:     # a background process: it has no such database, so ask Google every time
+        folder = getEbooksFolder(getDrive(drive or Gdrive.Instance().drive))
+        return folder['id'] if folder else None
     storedPathName = session.query(GdriveId).filter(GdriveId.path == '/').first()
     if storedPathName:
         return storedPathName.gdrive_id
@@ -272,8 +275,11 @@ def getFile(pathId, fileName, drive, nocase):
 
 def getFolderId(path, drive):
     if not session:
-        log.warning("GDrive database session not available")
-        return None
+        folder_id = getEbooksFolderId(drive)
+        for name in filter(None, path.split('/')):
+            folder = getFolderInFolder(folder_id, name, drive) if folder_id else None
+            folder_id = folder['id'] if folder else None
+        return folder_id
     currentFolderId = None
     try:
         currentFolderId = getEbooksFolderId(drive)
@@ -342,36 +348,25 @@ def downloadFile(path, filename, output):
     f.GetContentFile(output)
 
 
-def moveGdriveFolderRemote(origin_file, target_folder, single_book=False):
+def moveGdriveFolderRemote(origin_file, target_folder):
+    """Move a book's folder into this author's folder, and delete the old one once it is empty."""
     drive = getDrive(Gdrive.Instance().drive)
     previous_parents = ",".join([parent["id"] for parent in origin_file.get('parents')])
     children = drive.auth.service.children().list(folderId=previous_parents).execute()
-    if single_book:
-        gFileTargetDir = getFileFromEbooksFolder(None, target_folder, nocase=True)
-        if gFileTargetDir:
-            # Move the file to the new folder
-            drive.auth.service.files().update(fileId=origin_file['id'],
-                                              addParents=gFileTargetDir['id'],
-                                              removeParents=previous_parents,
-                                              fields='id, parents').execute()
-        else:
-            gFileTargetDir = drive.CreateFile(
-                {'title': target_folder, 'parents': [{"kind": "drive#fileLink", 'id': getEbooksFolderId()}],
-                 "mimeType": "application/vnd.google-apps.folder"})
-            gFileTargetDir.Upload()
-            # Move the file to the new folder
-            drive.auth.service.files().update(fileId=origin_file['id'],
-                                              addParents=gFileTargetDir['id'],
-                                              removeParents=previous_parents,
-                                              fields='id, parents').execute()
-    elif origin_file['title'] != target_folder:
-        #gFileTargetDir = getFileFromEbooksFolder(None, target_folder, nocase=True)
-        #if gFileTargetDir:
-        deleteDatabasePath(origin_file['title'])
-        # Folder is not existing, create, and move folder
-        drive.auth.service.files().patch(fileId=origin_file['id'],
-                                         body={'title': target_folder},
-                                         fields='title').execute()
+    # By the exact name: "jane austen" isn't the folder of "Jane Austen", and taken for it, it
+    # would be deleted below as the old one, with the book in it.
+    gFileTargetDir = getFileFromEbooksFolder(None, target_folder)
+    if not gFileTargetDir:
+        gFileTargetDir = drive.CreateFile(
+            {'title': target_folder, 'parents': [{"kind": "drive#fileLink", 'id': getEbooksFolderId(drive)}],
+             "mimeType": "application/vnd.google-apps.folder"})
+        gFileTargetDir.Upload()
+    if gFileTargetDir['id'] == previous_parents:
+        return
+    drive.auth.service.files().update(fileId=origin_file['id'],
+                                      addParents=gFileTargetDir['id'],
+                                      removeParents=previous_parents,
+                                      fields='id, parents').execute()
 
     # if previous_parents has no children anymore, delete original fileparent
     if len(children['items']) == 1:
@@ -548,8 +543,59 @@ def deleteDatabaseOnChange():
         session.rollback()
 
 
+_LIBRARY_DB = ("metadata.db", "metadata.db-wal", "metadata.db-shm", "metadata.db-journal")
+
+
+def _uploaded_db_note():
+    return os.path.join(_CONFIG_DIR, "gdrive_metadata_db.md5")
+
+
+def _file_md5(path):
+    with open(path, "rb") as f:
+        return hashlib.md5(f.read()).hexdigest()  # nosec
+
+
+def is_own_upload(md5):
+    """Whether this is the metadata.db that CWA itself put on Google Drive last."""
+    try:
+        with open(_uploaded_db_note(), encoding="utf-8") as f:
+            return bool(md5) and f.read().strip() == md5
+    except OSError:
+        return False
+
+
+def _upload_library_db(drive):
+    """Upload metadata.db as one complete file. The newest changes are often still in
+    metadata.db-wal, so the file alone would reach Google Drive without them."""
+    with tempfile.TemporaryDirectory() as tmp_dir:
+        copy = os.path.join(tmp_dir, "metadata.db")
+        with closing(sqlite3.connect(os.path.join(config.config_calibre_dir, "metadata.db"), timeout=60)) as source, \
+                closing(sqlite3.connect(copy)) as target:
+            source.backup(target)
+            target.execute("PRAGMA journal_mode=DELETE")
+        # Before the upload: Google's message about the change can come before it returns.
+        with open(_uploaded_db_note(), "w", encoding="utf-8") as f:
+            f.write(_file_md5(copy))
+        copyToDrive(drive, "metadata.db", False, True, prevDir=tmp_dir)
+    # Older versions uploaded these too; next to a newer metadata.db they can damage it.
+    for name in _LIBRARY_DB[1:]:
+        leftover = getFileFromEbooksFolder(None, name)
+        if leftover:
+            leftover.Trash()
+
+
+def replace_library_db(new_db):
+    """Take over a metadata.db that was changed on Google Drive. Copied into the open library
+    and not moved over it: the old metadata.db-wal would be applied to the new file."""
+    with closing(sqlite3.connect(new_db)) as source, \
+            closing(sqlite3.connect(os.path.join(config.config_calibre_dir, "metadata.db"), timeout=60)) as target:
+        source.backup(target)
+
+
 def updateGdriveCalibreFromLocal():
-    copyToDrive(Gdrive.Instance().drive, config.config_calibre_dir, False, True)
+    drive = Gdrive.Instance().drive
+    copyToDrive(drive, config.config_calibre_dir, False, True, ignoreFiles=_LIBRARY_DB)
+    _upload_library_db(drive)
     for x in os.listdir(config.config_calibre_dir):
         if os.path.isdir(os.path.join(config.config_calibre_dir, x)):
             shutil.rmtree(os.path.join(config.config_calibre_dir, x))
@@ -577,17 +623,6 @@ def deleteDatabaseEntry(ID):
         log.warning("GDrive database session not available")
         return
     session.query(GdriveId).filter(GdriveId.gdrive_id == ID).delete()
-    try:
-        session.commit()
-    except OperationalError as ex:
-        log.error_or_exception('Database error: {}'.format(ex))
-        session.rollback()
-
-def deleteDatabasePath(Pathname):
-    if not session:
-        log.warning("GDrive database session not available")
-        return
-    session.query(GdriveId).filter(GdriveId.path.contains(Pathname)).delete()
     try:
         session.commit()
     except OperationalError as ex:

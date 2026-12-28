@@ -1,0 +1,469 @@
+{
+"source": "KOReader positions recorded by Calibre-Web-NextGen (tests/fixtures/koreader_xpointer, GPL-3.0-or-later); cfi is what foliate-js produces for the same place in Chromium",
+"positions": [
+{
+"xpointer": "/body/DocFragment[1]/body/div/svg.0",
+"cfi": "epubcfi(/6/2!/4/2/2)"
+},
+{
+"xpointer": "/body/DocFragment[2]/body/div[1]/h2/text().0",
+"cfi": "epubcfi(/6/4!/4/2[pg-header]/2[pg-header-heading]/1:0)"
+},
+{
+"xpointer": "/body/DocFragment[2]/body/div[1]/div[3]/p[2]/strong/text().0",
+"cfi": "epubcfi(/6/4!/4/2[pg-header]/8[pg-machine-header]/6/2/1:0)"
+},
+{
+"xpointer": "/body/DocFragment[2]/body/h1/text().0",
+"cfi": "epubcfi(/6/4!/4/6[pgepubid00000]/1:0)"
+},
+{
+"xpointer": "/body/DocFragment[3]/body/div/h2/text().0",
+"cfi": "epubcfi(/6/6!/4/2[pgepubid00002]/2/1:0)"
+},
+{
+"xpointer": "/body/DocFragment[3]/body/div/p[2]/text().417",
+"cfi": "epubcfi(/6/6!/4/2[pgepubid00002]/6/1:417)"
+},
+{
+"xpointer": "/body/DocFragment[3]/body/div/p[4]/text().414",
+"cfi": "epubcfi(/6/6!/4/2[pgepubid00002]/10/1:414)"
+},
+{
+"xpointer": "/body/DocFragment[3]/body/div/p[5]/text().865",
+"cfi": "epubcfi(/6/6!/4/2[pgepubid00002]/12/1:865)"
+},
+{
+"xpointer": "/body/DocFragment[3]/body/div/p[6]/text().963",
+"cfi": "epubcfi(/6/6!/4/2[pgepubid00002]/14/1:963)"
+},
+{
+"xpointer": "/body/DocFragment[3]/body/div/p[7]/text().573",
+"cfi": "epubcfi(/6/6!/4/2[pgepubid00002]/16/1:573)"
+},
+{
+"xpointer": "/body/DocFragment[3]/body/div/p[7]/text().1870",
+"cfi": "epubcfi(/6/6!/4/2[pgepubid00002]/16/1:1870)"
+},
+{
+"xpointer": "/body/DocFragment[3]/body/div/p[9]/text().415",
+"cfi": "epubcfi(/6/6!/4/2[pgepubid00002]/20/1:415)"
+},
+{
+"xpointer": "/body/DocFragment[3]/body/div/p[11]/text().385",
+"cfi": "epubcfi(/6/6!/4/2[pgepubid00002]/24/1:385)"
+},
+{
+"xpointer": "/body/DocFragment[3]/body/div/p[12]/text().1055",
+"cfi": "epubcfi(/6/6!/4/2[pgepubid00002]/26/1:1055)"
+},
+{
+"xpointer": "/body/DocFragment[3]/body/div/p[14]/text().344",
+"cfi": "epubcfi(/6/6!/4/2[pgepubid00002]/30/1:344)"
+},
+{
+"xpointer": "/body/DocFragment[3]/body/div/p[15]/text().867",
+"cfi": "epubcfi(/6/6!/4/2[pgepubid00002]/32/1:867)"
+},
+{
+"xpointer": "/body/DocFragment[3]/body/div/p[16]/text().210",
+"cfi": "epubcfi(/6/6!/4/2[pgepubid00002]/34/1:210)"
+},
+{
+"xpointer": "/body/DocFragment[3]/body/div/p[17]/text().877",
+"cfi": "epubcfi(/6/6!/4/2[pgepubid00002]/36/1:877)"
+},
+{
+"xpointer": "/body/DocFragment[3]/body/div/p[18]/text().208",
+"cfi": "epubcfi(/6/6!/4/2[pgepubid00002]/38/1:208)"
+},
+{
+"xpointer": "/body/DocFragment[3]/body/div/p[19]/text().415",
+"cfi": "epubcfi(/6/6!/4/2[pgepubid00002]/40/1:415)"
+},
+{
+"xpointer": "/body/DocFragment[3]/body/div/p[20]/text().220",
+"cfi": "epubcfi(/6/6!/4/2[pgepubid00002]/42/1:220)"
+},
+{
+"xpointer": "/body/DocFragment[3]/body/div/p[21]/text().365",
+"cfi": "epubcfi(/6/6!/4/2[pgepubid00002]/44/1:365)"
+},
+{
+"xpointer": "/body/DocFragment[3]/body/div/p[22]/text().470",
+"cfi": "epubcfi(/6/6!/4/2[pgepubid00002]/46/1:470)"
+},
+{
+"xpointer": "/body/DocFragment[3]/body/div/p[23]/text().659",
+"cfi": "epubcfi(/6/6!/4/2[pgepubid00002]/48/1:659)"
+},
+{
+"xpointer": "/body/DocFragment[3]/body/div/p[24]/text().901",
+"cfi": "epubcfi(/6/6!/4/2[pgepubid00002]/50/1:901)"
+},
+{
+"xpointer": "/body/DocFragment[3]/body/div/p[25]/text().569",
+"cfi": "epubcfi(/6/6!/4/2[pgepubid00002]/52/1:569)"
+},
+{
+"xpointer": "/body/DocFragment[3]/body/div/p[26]/text().676",
+"cfi": "epubcfi(/6/6!/4/2[pgepubid00002]/54/1:676)"
+},
+{
+"xpointer": "/body/DocFragment[3]/body/div/p[27]/text().736",
+"cfi": "epubcfi(/6/6!/4/2[pgepubid00002]/56/1:736)"
+},
+{
+"xpointer": "/body/DocFragment[3]/body/div/p[27]/text().2068",
+"cfi": "epubcfi(/6/6!/4/2[pgepubid00002]/56/1:2068)"
+},
+{
+"xpointer": "/body/DocFragment[3]/body/div/p[29]/text().479",
+"cfi": "epubcfi(/6/6!/4/2[pgepubid00002]/60/1:479)"
+},
+{
+"xpointer": "/body/DocFragment[3]/body/div/p[29]/text().1800",
+"cfi": "epubcfi(/6/6!/4/2[pgepubid00002]/60/1:1800)"
+},
+{
+"xpointer": "/body/DocFragment[3]/body/div/p[30]/text().534",
+"cfi": "epubcfi(/6/6!/4/2[pgepubid00002]/62/1:534)"
+},
+{
+"xpointer": "/body/DocFragment[3]/body/div/p[30]/text().1838",
+"cfi": "epubcfi(/6/6!/4/2[pgepubid00002]/62/1:1838)"
+},
+{
+"xpointer": "/body/DocFragment[3]/body/div/p[30]/text().3163",
+"cfi": "epubcfi(/6/6!/4/2[pgepubid00002]/62/1:3163)"
+},
+{
+"xpointer": "/body/DocFragment[4]/body/div/h2/text().0",
+"cfi": "epubcfi(/6/8!/4/2[pgepubid00003]/2/1:0)"
+},
+{
+"xpointer": "/body/DocFragment[4]/body/div/p[1]/text().940",
+"cfi": "epubcfi(/6/8!/4/2[pgepubid00003]/4/1:940)"
+},
+{
+"xpointer": "/body/DocFragment[4]/body/div/p[3]/text().259",
+"cfi": "epubcfi(/6/8!/4/2[pgepubid00003]/8/1:259)"
+},
+{
+"xpointer": "/body/DocFragment[4]/body/div/p[4]/text().613",
+"cfi": "epubcfi(/6/8!/4/2[pgepubid00003]/10/1:613)"
+},
+{
+"xpointer": "/body/DocFragment[4]/body/div/p[6]/text().158",
+"cfi": "epubcfi(/6/8!/4/2[pgepubid00003]/14/1:158)"
+},
+{
+"xpointer": "/body/DocFragment[4]/body/div/p[7]/text().983",
+"cfi": "epubcfi(/6/8!/4/2[pgepubid00003]/16/1:983)"
+},
+{
+"xpointer": "/body/DocFragment[4]/body/div/p[7]/text().2267",
+"cfi": "epubcfi(/6/8!/4/2[pgepubid00003]/16/1:2267)"
+},
+{
+"xpointer": "/body/DocFragment[4]/body/div/p[7]/text().3577",
+"cfi": "epubcfi(/6/8!/4/2[pgepubid00003]/16/1:3577)"
+},
+{
+"xpointer": "/body/DocFragment[4]/body/div/p[9]/text().105",
+"cfi": "epubcfi(/6/8!/4/2[pgepubid00003]/20/1:105)"
+},
+{
+"xpointer": "/body/DocFragment[4]/body/div/p[10]/text().505",
+"cfi": "epubcfi(/6/8!/4/2[pgepubid00003]/22/1:505)"
+},
+{
+"xpointer": "/body/DocFragment[4]/body/div/p[12]/text().1",
+"cfi": "epubcfi(/6/8!/4/2[pgepubid00003]/26/1:1)"
+},
+{
+"xpointer": "/body/DocFragment[4]/body/div/p[12]/text().1295",
+"cfi": "epubcfi(/6/8!/4/2[pgepubid00003]/26/1:1295)"
+},
+{
+"xpointer": "/body/DocFragment[4]/body/div/p[13]/text().204",
+"cfi": "epubcfi(/6/8!/4/2[pgepubid00003]/28/1:204)"
+},
+{
+"xpointer": "/body/DocFragment[4]/body/div/p[14]/text().873",
+"cfi": "epubcfi(/6/8!/4/2[pgepubid00003]/30/1:873)"
+},
+{
+"xpointer": "/body/DocFragment[4]/body/div/p[15]/text().1141",
+"cfi": "epubcfi(/6/8!/4/2[pgepubid00003]/32/1:1141)"
+},
+{
+"xpointer": "/body/DocFragment[4]/body/div/p[17]/text().1",
+"cfi": "epubcfi(/6/8!/4/2[pgepubid00003]/36/1:1)"
+},
+{
+"xpointer": "/body/DocFragment[4]/body/div/p[18]/text().153",
+"cfi": "epubcfi(/6/8!/4/2[pgepubid00003]/38/1:153)"
+},
+{
+"xpointer": "/body/DocFragment[4]/body/div/p[18]/text().1450",
+"cfi": "epubcfi(/6/8!/4/2[pgepubid00003]/38/1:1450)"
+},
+{
+"xpointer": "/body/DocFragment[4]/body/div/p[19]/text().1078",
+"cfi": "epubcfi(/6/8!/4/2[pgepubid00003]/40/1:1078)"
+},
+{
+"xpointer": "/body/DocFragment[4]/body/div/p[20]/text().1022",
+"cfi": "epubcfi(/6/8!/4/2[pgepubid00003]/42/1:1022)"
+},
+{
+"xpointer": "/body/DocFragment[4]/body/div/p[20]/text().2338",
+"cfi": "epubcfi(/6/8!/4/2[pgepubid00003]/42/1:2338)"
+},
+{
+"xpointer": "/body/DocFragment[4]/body/div/p[20]/text().3631",
+"cfi": "epubcfi(/6/8!/4/2[pgepubid00003]/42/1:3631)"
+},
+{
+"xpointer": "/body/DocFragment[4]/body/div/p[22]/text().1",
+"cfi": "epubcfi(/6/8!/4/2[pgepubid00003]/46/1:1)"
+},
+{
+"xpointer": "/body/DocFragment[4]/body/div/p[23]/text().207",
+"cfi": "epubcfi(/6/8!/4/2[pgepubid00003]/48/1:207)"
+},
+{
+"xpointer": "/body/DocFragment[4]/body/div/p[24]/text().370",
+"cfi": "epubcfi(/6/8!/4/2[pgepubid00003]/50/1:370)"
+},
+{
+"xpointer": "/body/DocFragment[4]/body/div/p[25]/text().523",
+"cfi": "epubcfi(/6/8!/4/2[pgepubid00003]/52/1:523)"
+},
+{
+"xpointer": "/body/DocFragment[4]/body/div/p[27]/text().352",
+"cfi": "epubcfi(/6/8!/4/2[pgepubid00003]/56/1:352)"
+},
+{
+"xpointer": "/body/DocFragment[4]/body/div/p[27]/text().1670",
+"cfi": "epubcfi(/6/8!/4/2[pgepubid00003]/56/1:1670)"
+},
+{
+"xpointer": "/body/DocFragment[4]/body/div/p[28]/text().1231",
+"cfi": "epubcfi(/6/8!/4/2[pgepubid00003]/58/1:1231)"
+},
+{
+"xpointer": "/body/DocFragment[4]/body/div/p[29]/text().1233",
+"cfi": "epubcfi(/6/8!/4/2[pgepubid00003]/60/1:1233)"
+},
+{
+"xpointer": "/body/DocFragment[4]/body/div/p[29]/text().2517",
+"cfi": "epubcfi(/6/8!/4/2[pgepubid00003]/60/1:2517)"
+},
+{
+"xpointer": "/body/DocFragment[4]/body/div/p[29]/text().3819",
+"cfi": "epubcfi(/6/8!/4/2[pgepubid00003]/60/1:3819)"
+},
+{
+"xpointer": "/body/DocFragment[5]/body/div[1]/h2/text().0",
+"cfi": "epubcfi(/6/10!/4/2[pgepubid00004]/2/1:0)"
+},
+{
+"xpointer": "/body/DocFragment[5]/body/div[1]/p[2]/text().463",
+"cfi": "epubcfi(/6/10!/4/2[pgepubid00004]/6/1:463)"
+},
+{
+"xpointer": "/body/DocFragment[5]/body/div[1]/p[4]/text().48",
+"cfi": "epubcfi(/6/10!/4/2[pgepubid00004]/10/1:48)"
+},
+{
+"xpointer": "/body/DocFragment[5]/body/div[1]/p[5]/text().665",
+"cfi": "epubcfi(/6/10!/4/2[pgepubid00004]/12/1:665)"
+},
+{
+"xpointer": "/body/DocFragment[5]/body/div[1]/p[6]/text().504",
+"cfi": "epubcfi(/6/10!/4/2[pgepubid00004]/14/1:504)"
+},
+{
+"xpointer": "/body/DocFragment[5]/body/div[1]/p[6]/text().1799",
+"cfi": "epubcfi(/6/10!/4/2[pgepubid00004]/14/1:1799)"
+},
+{
+"xpointer": "/body/DocFragment[5]/body/div[1]/p[7]/text().880",
+"cfi": "epubcfi(/6/10!/4/2[pgepubid00004]/16/1:880)"
+},
+{
+"xpointer": "/body/DocFragment[5]/body/div[1]/p[7]/text().2167",
+"cfi": "epubcfi(/6/10!/4/2[pgepubid00004]/16/1:2167)"
+},
+{
+"xpointer": "/body/DocFragment[5]/body/div[1]/p[8]/text().199",
+"cfi": "epubcfi(/6/10!/4/2[pgepubid00004]/18/1:199)"
+},
+{
+"xpointer": "/body/DocFragment[5]/body/div[1]/p[8]/text().1500",
+"cfi": "epubcfi(/6/10!/4/2[pgepubid00004]/18/1:1500)"
+},
+{
+"xpointer": "/body/DocFragment[5]/body/div[1]/p[9]/text().781",
+"cfi": "epubcfi(/6/10!/4/2[pgepubid00004]/20/1:781)"
+},
+{
+"xpointer": "/body/DocFragment[5]/body/div[1]/p[9]/text().2075",
+"cfi": "epubcfi(/6/10!/4/2[pgepubid00004]/20/1:2075)"
+},
+{
+"xpointer": "/body/DocFragment[5]/body/div[1]/p[10]/text().1245",
+"cfi": "epubcfi(/6/10!/4/2[pgepubid00004]/22/1:1245)"
+},
+{
+"xpointer": "/body/DocFragment[5]/body/div[1]/p[12]/text().204",
+"cfi": "epubcfi(/6/10!/4/2[pgepubid00004]/26/1:204)"
+},
+{
+"xpointer": "/body/DocFragment[5]/body/div[1]/p[12]/text().1506",
+"cfi": "epubcfi(/6/10!/4/2[pgepubid00004]/26/1:1506)"
+},
+{
+"xpointer": "/body/DocFragment[5]/body/div[1]/p[14]/text().266",
+"cfi": "epubcfi(/6/10!/4/2[pgepubid00004]/30/1:266)"
+},
+{
+"xpointer": "/body/DocFragment[5]/body/div[1]/p[14]/text().1556",
+"cfi": "epubcfi(/6/10!/4/2[pgepubid00004]/30/1:1556)"
+},
+{
+"xpointer": "/body/DocFragment[5]/body/div[1]/p[15]/text().410",
+"cfi": "epubcfi(/6/10!/4/2[pgepubid00004]/32/1:410)"
+},
+{
+"xpointer": "/body/DocFragment[5]/body/div[1]/p[15]/text().1704",
+"cfi": "epubcfi(/6/10!/4/2[pgepubid00004]/32/1:1704)"
+},
+{
+"xpointer": "/body/DocFragment[5]/body/div[1]/p[16]/text().53",
+"cfi": "epubcfi(/6/10!/4/2[pgepubid00004]/34/1:53)"
+},
+{
+"xpointer": "/body/DocFragment[5]/body/div[1]/p[18]/text().209",
+"cfi": "epubcfi(/6/10!/4/2[pgepubid00004]/38/1:209)"
+},
+{
+"xpointer": "/body/DocFragment[5]/body/div[1]/p[23]/text().53",
+"cfi": "epubcfi(/6/10!/4/2[pgepubid00004]/48/1:53)"
+},
+{
+"xpointer": "/body/DocFragment[5]/body/div[1]/p[25]/text().861",
+"cfi": "epubcfi(/6/10!/4/2[pgepubid00004]/52/1:861)"
+},
+{
+"xpointer": "/body/DocFragment[5]/body/div[1]/p[27]/text().197",
+"cfi": "epubcfi(/6/10!/4/2[pgepubid00004]/56/1:197)"
+},
+{
+"xpointer": "/body/DocFragment[5]/body/div[1]/p[29]/text().47",
+"cfi": "epubcfi(/6/10!/4/2[pgepubid00004]/60/1:47)"
+},
+{
+"xpointer": "/body/DocFragment[5]/body/div[1]/p[30]/text().304",
+"cfi": "epubcfi(/6/10!/4/2[pgepubid00004]/62/1:304)"
+},
+{
+"xpointer": "/body/DocFragment[5]/body/div[1]/p[31]/text().515",
+"cfi": "epubcfi(/6/10!/4/2[pgepubid00004]/64/1:515)"
+},
+{
+"xpointer": "/body/DocFragment[5]/body/div[1]/p[32]/text().306",
+"cfi": "epubcfi(/6/10!/4/2[pgepubid00004]/66/1:306)"
+},
+{
+"xpointer": "/body/DocFragment[5]/body/div[1]/p[35]/text().353",
+"cfi": "epubcfi(/6/10!/4/2[pgepubid00004]/72/1:353)"
+},
+{
+"xpointer": "/body/DocFragment[5]/body/div[1]/p[35]/text().1632",
+"cfi": "epubcfi(/6/10!/4/2[pgepubid00004]/72/1:1632)"
+},
+{
+"xpointer": "/body/DocFragment[5]/body/div[1]/p[36]/text().892",
+"cfi": "epubcfi(/6/10!/4/2[pgepubid00004]/74/1:892)"
+},
+{
+"xpointer": "/body/DocFragment[5]/body/div[1]/p[37]/text().347",
+"cfi": "epubcfi(/6/10!/4/2[pgepubid00004]/76/1:347)"
+},
+{
+"xpointer": "/body/DocFragment[5]/body/div[1]/p[38]/text().977",
+"cfi": "epubcfi(/6/10!/4/2[pgepubid00004]/78/1:977)"
+},
+{
+"xpointer": "/body/DocFragment[6]/body/div/div[1]/span/text().0",
+"cfi": "epubcfi(/6/12!/4/2[pg-footer]/2[pg-end-separator]/2/1:0)"
+},
+{
+"xpointer": "/body/DocFragment[6]/body/div/div[3]/text().1017",
+"cfi": "epubcfi(/6/12!/4/2[pg-footer]/6/1:1017)"
+},
+{
+"xpointer": "/body/DocFragment[6]/body/div/h2/text().0",
+"cfi": "epubcfi(/6/12!/4/2[pg-footer]/10[pg-footer-heading]/1:0)"
+},
+{
+"xpointer": "/body/DocFragment[6]/body/div/div[8]/text().307",
+"cfi": "epubcfi(/6/12!/4/2[pg-footer]/18/1:307)"
+},
+{
+"xpointer": "/body/DocFragment[6]/body/div/div[10]/text().299",
+"cfi": "epubcfi(/6/12!/4/2[pg-footer]/22/1:299)"
+},
+{
+"xpointer": "/body/DocFragment[6]/body/div/div[12]/text().104",
+"cfi": "epubcfi(/6/12!/4/2[pg-footer]/26/1:104)"
+},
+{
+"xpointer": "/body/DocFragment[6]/body/div/blockquote/div/text()[1].230",
+"cfi": "epubcfi(/6/12!/4/2[pg-footer]/32/2/1:246)"
+},
+{
+"xpointer": "/body/DocFragment[6]/body/div/div[16]/text().310",
+"cfi": "epubcfi(/6/12!/4/2[pg-footer]/36/1:310)"
+},
+{
+"xpointer": "/body/DocFragment[6]/body/div/div[19]/text().621",
+"cfi": "epubcfi(/6/12!/4/2[pg-footer]/42/1:621)"
+},
+{
+"xpointer": "/body/DocFragment[6]/body/div/ul/li[1]/text().713",
+"cfi": "epubcfi(/6/12!/4/2[pg-footer]/48/2/1:793)"
+},
+{
+"xpointer": "/body/DocFragment[6]/body/div/div[22]/text().354",
+"cfi": "epubcfi(/6/12!/4/2[pg-footer]/50/1:354)"
+},
+{
+"xpointer": "/body/DocFragment[6]/body/div/div[25]/text().483",
+"cfi": "epubcfi(/6/12!/4/2[pg-footer]/56/1:483)"
+},
+{
+"xpointer": "/body/DocFragment[6]/body/div/div[27]/text().55",
+"cfi": "epubcfi(/6/12!/4/2[pg-footer]/60/1:55)"
+},
+{
+"xpointer": "/body/DocFragment[6]/body/div/div[29]/text().502",
+"cfi": "epubcfi(/6/12!/4/2[pg-footer]/64/1:502)"
+},
+{
+"xpointer": "/body/DocFragment[6]/body/div/div[33]/text().52",
+"cfi": "epubcfi(/6/12!/4/2[pg-footer]/72/1:52)"
+},
+{
+"xpointer": "/body/DocFragment[6]/body/div/div[37]/text().398",
+"cfi": "epubcfi(/6/12!/4/2[pg-footer]/80/1:398)"
+},
+{
+"xpointer": "/body/DocFragment[6]/body/div/div[42]/text().1",
+"cfi": "epubcfi(/6/12!/4/2[pg-footer]/90/1:1)"
+}
+]
+}

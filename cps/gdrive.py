@@ -6,16 +6,15 @@
 # See CONTRIBUTORS for full list of authors.
 
 import os
-import hashlib
 import json
 from uuid import uuid4
 from time import time
-from shutil import move, copyfile
+from shutil import copyfile
 
 from flask import Blueprint, flash, request, redirect, url_for, abort
 from flask_babel import gettext as _
 
-from . import logger, gdriveutils, config, ub, calibre_db, csrf
+from . import logger, gdriveutils, config, ub, calibre_db, csrf, spa
 from .admin import admin_required
 from .file_helper import get_temp_dir
 from .usermanagement import user_login_required
@@ -33,6 +32,11 @@ current_milli_time = lambda: int(round(time() * 1000))
 gdrive_watch_callback_token = 'target=calibreweb-watch_files'  # nosec
 
 
+def _drive_settings():
+    """The page with the Google Drive settings; first setup has them too."""
+    return spa.address("admin/libraries/folders" if config.db_configured else "setup")
+
+
 @gdrive.route("/authenticate")
 @user_login_required
 @admin_required
@@ -42,7 +46,7 @@ def authenticate_google_drive():
     except gdriveutils.InvalidConfigError:
         flash(_('Google Drive setup not completed, try to deactivate and activate Google Drive again'),
               category="error")
-        return redirect(url_for('web.index'))
+        return redirect(_drive_settings())
     return redirect(authUrl)
 
 
@@ -57,7 +61,7 @@ def google_drive_callback():
             f.write(credentials.to_json())
     except (ValueError, AttributeError) as error:
         log.error(error)
-    return redirect(url_for('admin.db_configuration'))
+    return redirect(_drive_settings())
 
 
 @gdrive.route("/watch/subscribe")
@@ -83,7 +87,7 @@ def watch_gdrive():
             else:
                 flash(reason['message'], category="error")
 
-    return redirect(url_for('admin.db_configuration'))
+    return redirect(_drive_settings())
 
 
 @gdrive.route("/watch/revoke")
@@ -99,7 +103,7 @@ def revoke_watch_gdrive():
             pass
         config.config_google_drive_watch_changes_response = {}
         config.save()
-    return redirect(url_for('admin.db_configuration'))
+    return redirect(_drive_settings())
 
 
 try:
@@ -113,7 +117,6 @@ try:
                 or not request.data:
             return ''
 
-        log.debug('%r', request.headers)
         log.debug('%r', request.data)
         log.info('Change received from gdrive')
 
@@ -123,9 +126,9 @@ try:
             response = gdriveutils.getChangeById(gdriveutils.Gdrive.Instance().drive, j['id'])
             log.debug('%r', response)
             if response:
-                dbpath = os.path.join(config.config_calibre_dir, "metadata.db").encode()
+                dbpath = os.path.join(config.config_calibre_dir, "metadata.db")
                 if not response['deleted'] and response['file']['title'] == 'metadata.db' \
-                  and response['file']['md5Checksum'] != hashlib.md5(dbpath):  # nosec
+                  and not gdriveutils.is_own_upload(response['file']['md5Checksum']):
                     tmp_dir = get_temp_dir()
 
                     log.info('Database file updated')
@@ -133,8 +136,7 @@ try:
                     log.info('Backing up existing and downloading updated metadata.db')
                     gdriveutils.downloadFile(None, "metadata.db", os.path.join(tmp_dir, "tmp_metadata.db"))
                     log.info('Setting up new DB')
-                    # prevent error on windows, as os.rename does on existing files, also allow cross hdd move
-                    move(os.path.join(tmp_dir, "tmp_metadata.db"), dbpath)
+                    gdriveutils.replace_library_db(os.path.join(tmp_dir, "tmp_metadata.db"))
                     calibre_db.reconnect_db(config, ub.app_DB_path)
         except Exception as ex:
             log.error_or_exception(ex)

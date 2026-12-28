@@ -10,6 +10,13 @@ if [[ "$ARCH" != "x86_64" && "$ARCH" != "aarch64" ]]; then
   echo "[cwa-init] CWA is optimized for x86_64 and aarch64. You may experience issues."
 fi
 
+# Trust extra CA certificates mounted into /usr/local/share/ca-certificates (#999), e.g. a
+# TLS-inspecting firewall's or a self-hosted CA for OAuth. Files must end in .crt.
+if compgen -G "/usr/local/share/ca-certificates/*.crt" > /dev/null || compgen -G "/usr/local/share/ca-certificates/*/*.crt" > /dev/null; then
+  echo "[cwa-init] Adding custom CA certificates to the container trust store..."
+  update-ca-certificates > /dev/null 2>&1 || echo "[cwa-init] WARNING: update-ca-certificates failed; custom CAs may not be trusted"
+fi
+
 # Verify essential directories exist and are accessible
 echo "[cwa-init] Verifying essential directories..."
 for dir in "/app/calibre-web-automated" "/config" "/calibre-library" "/app/calibre"; do
@@ -39,12 +46,17 @@ echo "[cwa-init] Environment verification complete"
 # FROM lscio/docker-calibre-web - init-calibre-web-config.sh
 # create symlinks for imagemagick policy.xml
 echo "[cwa-init] Setting up ImageMagick policy..."
-rm -rf /etc/ImageMagick-6/policy.xml
-ln -s /defaults/policy.xml /etc/ImageMagick-6/policy.xml
+for im_dir in /etc/ImageMagick-6 /etc/ImageMagick-7; do
+  if [[ -d "$im_dir" ]]; then
+    rm -rf "$im_dir/policy.xml"
+    ln -s /defaults/policy.xml "$im_dir/policy.xml"
+  fi
+done
 
 # create Google drive client_secrets.json file
 if [[ ! -f /config/client_secrets.json ]]; then
     echo "{}" > /config/client_secrets.json
+    chown abc:abc /config/client_secrets.json || echo "[cwa-init] WARNING: could not chown /config/client_secrets.json"
 fi
 
 # check if kepubify is present and if so make executable
@@ -55,14 +67,45 @@ fi
 # Pre-stage some files & directories for permissions purposes
 mkdir -p /app/calibre-web-automated/cps/cache
 
+# Recursive ownership pass over the volumes (/config, library, ingest).
+# Walking a large library on every boot is slow, and very slow on NFS/SMB, so it
+# only runs when the app user's UID:GID differs from the last pass recorded in
+# /config/.cwa_ownership (first boot, or PUID/PGID changed).
+#   CWA_FIX_OWNERSHIP=always  run it on every boot (the old behaviour)
+#   CWA_FIX_OWNERSHIP=never   never run it (shares the container can't chown)
+# NETWORK_SHARE_MODE still skips the volumes as before. /app is always fixed:
+# it is small and is replaced on every image update.
+OWNERSHIP_FILE=/config/.cwa_ownership
+CURRENT_OWNER="$(id -u abc):$(id -g abc)"
+case "${CWA_FIX_OWNERSHIP,,}" in
+  always) FIX_VOLUME_OWNERSHIP=1 ;;
+  never)  FIX_VOLUME_OWNERSHIP=0 ;;
+  *)
+    if [ "$(cat "$OWNERSHIP_FILE" 2>/dev/null)" = "$CURRENT_OWNER" ]; then
+      FIX_VOLUME_OWNERSHIP=0
+    else
+      FIX_VOLUME_OWNERSHIP=1
+    fi
+    ;;
+esac
+if [ "$FIX_VOLUME_OWNERSHIP" = "1" ]; then
+  echo "[cwa-init] Ownership pass over volumes will run (recorded: '$(cat "$OWNERSHIP_FILE" 2>/dev/null || echo none)', now: '$CURRENT_OWNER', CWA_FIX_OWNERSHIP=${CWA_FIX_OWNERSHIP:-auto})"
+else
+  echo "[cwa-init] Volume ownership unchanged ($CURRENT_OWNER); skipping recursive chown. Set CWA_FIX_OWNERSHIP=always to force it."
+fi
+
 # permissions (skip chown on network shares for bind mounts, but still fix /app)
 if [ "${NETWORK_SHARE_MODE,,}" = "true" ] || [ "${NETWORK_SHARE_MODE}" = "1" ] || [ "${NETWORK_SHARE_MODE,,}" = "yes" ] || [ "${NETWORK_SHARE_MODE,,}" = "on" ]; then
   echo "[cwa-init] NETWORK_SHARE_MODE=true detected; skipping initial chown of /config"
   chown -R abc:abc /app/calibre-web-automated/cps/cache
-else
+elif [ "$FIX_VOLUME_OWNERSHIP" = "1" ]; then
   chown -R abc:abc \
     /config \
     /app/calibre-web-automated/cps/cache
+else
+  # /config itself must stay writable even when the tree is skipped
+  chown abc:abc /config
+  chown -R abc:abc /app/calibre-web-automated/cps/cache
 fi
 
 export CALIBRE_DBPATH=/config
@@ -70,58 +113,73 @@ export CALIBRE_DBPATH=/config
 if [[ ! -f /config/app.db ]]; then
   echo "First time run, creating app.db..."
   cd /app/calibre-web-automated && s6-setuidgid abc python3 /app/calibre-web-automated/cps.py -d > /dev/null 2>&1
-  # handle app.db updates for kepubify and ext binary path
-  # borrowed from crocodilestick because it's a better solution than what i was doing
-  sqlite3 /config/app.db <<EOS
-    update settings set config_kepubifypath='/usr/bin/kepubify' where config_kepubifypath is NULL or LENGTH(config_kepubifypath)=0;
-EOS
-
-  if [[ $? == 0 ]]; then
-    echo "Successfully set kepubify paths in '/config/app.db'!"
-  elif [[ $? > 0 ]]; then
-    echo "Could not set binary paths for '/config/app.db' (see errors above)."
-  fi
 fi
 
 #------------------------------------------------------------------------------------------------------------------------
 #  Make sure required directories exist
 #------------------------------------------------------------------------------------------------------------------------
 
-install -d -o abc -g abc /config/processed_books/converted
-install -d -o abc -g abc /config/processed_books/imported
-install -d -o abc -g abc /config/processed_books/failed
-install -d -o abc -g abc /config/processed_books/fixed_originals
-install -d -o abc -g abc /config/processed_books/duplicate_resolutions
-install -d -o abc -g abc /config/log_archive
-install -d -o abc -g abc /config/.cwa_conversion_tmp
+# install -d -o also re-owns a folder that already exists. With NETWORK_SHARE_MODE
+# (NFS, SMB, rootless Podman) existing folders keep their owner; only missing ones
+# are created (#1531), each missing parent included, so none is left to root.
+ensure_dir() {
+  if [ "${NETWORK_SHARE_MODE,,}" = "true" ] || [ "${NETWORK_SHARE_MODE}" = "1" ] || [ "${NETWORK_SHARE_MODE,,}" = "yes" ] || [ "${NETWORK_SHARE_MODE,,}" = "on" ]; then
+    [ -d "$1" ] && return 0
+    ensure_dir "$(dirname "$1")"
+    install -d -o abc -g abc "$1" 2>/dev/null || mkdir -p "$1"
+  else
+    install -d -o abc -g abc "$1"
+  fi
+}
+ensure_dir /config/processed_books/converted
+ensure_dir /config/processed_books/imported
+ensure_dir /config/processed_books/failed
+ensure_dir /config/processed_books/fixed_originals
+ensure_dir /config/processed_books/duplicate_resolutions
+ensure_dir /config/processed_books/duplicates
+ensure_dir /config/log_archive
+ensure_dir /config/.cwa_conversion_tmp
 
-# Ensure ingest directory exists and is writable (matches dirs.json)
+# Docker creates a mounted originals folder that is missing on the host as root, and then nobody
+# can put books in it. Only that case: one with anything in it, or another owner, is left alone.
+ORIGINALS_DIR="${CWA_ORIGINALS_DIR:-/cwa-originals}"
+case "${NETWORK_SHARE_MODE,,}" in
+  true|1|yes|on) ;;
+  *) if [ -d "$ORIGINALS_DIR" ] && [ "$(stat -c %u "$ORIGINALS_DIR")" = "0" ] && [ -z "$(ls -A "$ORIGINALS_DIR" 2>&1)" ]; then
+       chown abc:abc "$ORIGINALS_DIR" 2>/dev/null || true
+     fi ;;
+esac
+
+# Ensure ingest directory exists and is writable (env, an old dirs.json, or the default)
 INGEST_DIR=$(python3 - <<'PY'
-import json
-try:
-    with open('/app/calibre-web-automated/dirs.json', 'r', encoding='utf-8') as f:
-        print(json.load(f).get('ingest_folder', '').strip())
-except Exception:
-    print('')
+import json, os
+value = (os.environ.get('CWA_INGEST_DIR') or os.environ.get('WATCH_FOLDER') or '').strip()
+if not value:
+    try:
+        with open('/app/calibre-web-automated/dirs.json', 'r', encoding='utf-8') as f:
+            value = (json.load(f).get('ingest_folder') or '').strip()
+    except Exception:
+        value = ''
+print(value or '/cwa-book-ingest')
 PY
 )
 if [ -n "$INGEST_DIR" ]; then
   # Create directory if missing
   mkdir -p "$INGEST_DIR" 2>/dev/null || true
-  # Set ownership unless network share mode (only skip for /cwa-book-ingest)
+  # Set ownership unless network share mode
   if [ "${NETWORK_SHARE_MODE,,}" = "true" ] || [ "${NETWORK_SHARE_MODE}" = "1" ] || [ "${NETWORK_SHARE_MODE,,}" = "yes" ] || [ "${NETWORK_SHARE_MODE,,}" = "on" ]; then
-    if [ "$INGEST_DIR" = "/cwa-book-ingest" ]; then
-      echo "[cwa-init] NETWORK_SHARE_MODE=true detected; skipping chown of $INGEST_DIR"
-    else
-      chown -R abc:abc "$INGEST_DIR" 2>/dev/null || true
-    fi
-  else
+    # Any ingest folder, not just the default path: it is usually the share (#1531).
+    echo "[cwa-init] NETWORK_SHARE_MODE=true detected; skipping chown of $INGEST_DIR"
+  elif [ "$FIX_VOLUME_OWNERSHIP" = "1" ]; then
     chown -R abc:abc "$INGEST_DIR" 2>/dev/null || true
+  else
+    # The folder itself must be writable for the watcher; leave its contents alone
+    chown abc:abc "$INGEST_DIR" 2>/dev/null || true
   fi
 fi
 
 # For Calibre Plugins
-install -d -o abc -g abc /config/.config/calibre/plugins
+ensure_dir /config/.config/calibre/plugins
 # ln -sf /config/.config/calibre/plugins /config/calibre_plugins
 
 #------------------------------------------------------------------------------------------------------------------------
@@ -165,23 +223,8 @@ else
     echo "[cwa-init] Existing app.db found!"
 fi
 
-#------------------------------------------------------------------------------------------------------------------------
-#  Ensure correct binary paths in app.db
-#------------------------------------------------------------------------------------------------------------------------
-
-echo "[cwa-init] Setting binary paths in '/config/app.db' to the correct ones..."
-
-sqlite3 /config/app.db <<EOS
-    update settings set config_kepubifypath='/usr/bin/kepubify', config_converterpath='/usr/bin/ebook-convert', config_binariesdir='/usr/bin';
-EOS
-
-if [[ $? == 0 ]]
-then
-    echo "[cwa-init] Successfully set binary paths in '/config/app.db'!"
-elif [[ $? > 0 ]]
-then
-    echo "[cwa-init] Service could not successfully set binary paths for '/config/app.db' (see errors above)."
-fi
+# calibre, kepubify and unrar are found by the web app on every use (cps/paths.py);
+# no binary paths are written into app.db any more.
 
 #------------------------------------------------------------------------------------------------------------------------
 #  One-time theme migration (force dark theme in app.db)
@@ -230,6 +273,7 @@ echo "[cwa-init] CWA-init complete! Service exiting now..."
 if [ ! -f /config/user_profiles.json ]; then
     echo "[cwa-init] No existing user_profiles.json found! Creating blank one..."
     echo -e "{\n}" > /config/user_profiles.json
+    chown abc:abc /config/user_profiles.json || echo "[cwa-init] WARNING: could not chown /config/user_profiles.json"
 else
     echo "[cwa-init] Existing user_profiles.json found!"
 fi
@@ -264,6 +308,7 @@ dirs=${dirs:1}
 
 echo "[cwa-init] Preparing to set ownership of everything in$dirs to abc:abc..."
 
+ownership_failed=0
 for d in "${requiredDirs[@]}"; do
   if [ "${NETWORK_SHARE_MODE,,}" = "true" ] || [ "${NETWORK_SHARE_MODE}" = "1" ] || [ "${NETWORK_SHARE_MODE,,}" = "yes" ] || [ "${NETWORK_SHARE_MODE,,}" = "on" ]; then
     case "$d" in
@@ -273,13 +318,23 @@ for d in "${requiredDirs[@]}"; do
         ;;
     esac
   fi
-  chown -R abc:abc "$d"
-  if [[ $? == 0 ]]; then
+  # /app is always fixed; volumes only when the ownership pass is due (see top)
+  if [ "$d" != "/app/calibre-web-automated" ] && [ "$FIX_VOLUME_OWNERSHIP" != "1" ]; then
+    continue
+  fi
+  if chown -R abc:abc "$d"; then
     echo "[cwa-init] Successfully set permissions for '$d'!"
-  elif [[ $? > 0 ]]; then
+  else
+    ownership_failed=1
     echo "[cwa-init] Service could not successfully set permissions for '$d' (see errors above)."
   fi
 done
+
+# Record the pass so later boots can skip it. Not recorded after a failure,
+# so the next boot tries again.
+if [ "$FIX_VOLUME_OWNERSHIP" = "1" ] && [ "$ownership_failed" = "0" ]; then
+  echo "$CURRENT_OWNER" > "$OWNERSHIP_FILE" 2>/dev/null && chown abc:abc "$OWNERSHIP_FILE" 2>/dev/null
+fi
 
 #------------------------------------------------------------------------------------------------------------------------
 #  Qt6 / Kernel compatibility check (conditional ABI tag stripping)
@@ -379,52 +434,11 @@ else
 fi
 
 #------------------------------------------------------------------------------------------------------------------------
-#  Resolve and persist CWA version values once at container initialization
+#  Resolve the installed CWA version once at container initialization
 #------------------------------------------------------------------------------------------------------------------------
 
-echo "[cwa-init] Resolving CWA versions (installed + latest stable) ..."
+echo "[cwa-init] Resolving the installed CWA version ..."
 
 # Installed version baked at build time
 export CWA_INSTALLED_VERSION="$(cat /app/CWA_RELEASE 2>/dev/null || echo 'v0.0.0')"
 echo "[cwa-init] Installed version: $CWA_INSTALLED_VERSION"
-
-# Latest stable release from GitHub (best-effort, fast timeout)
-echo "[cwa-init] Attempting to fetch latest stable version from GitHub..."
-CWA_STABLE_VERSION=""
-
-if command -v jq >/dev/null 2>&1; then
-  echo "[cwa-init] Using jq for JSON parsing..."
-  if CWA_STABLE_VERSION="$(timeout 5 curl -sS --max-time 3 --connect-timeout 2 https://api.github.com/repos/crocodilestick/calibre-web-automated/releases/latest 2>/dev/null | timeout 2 jq -r '.tag_name' 2>/dev/null)"; then
-    echo "[cwa-init] Successfully fetched stable version via jq: $CWA_STABLE_VERSION"
-  else
-    echo "[cwa-init] Failed to fetch stable version via jq (network/timeout issue)"
-    CWA_STABLE_VERSION=""
-  fi
-else
-  echo "[cwa-init] jq not available, using fallback parsing..."
-  if CWA_STABLE_VERSION="$(timeout 5 curl -sS --max-time 3 --connect-timeout 2 https://api.github.com/repos/crocodilestick/calibre-web-automated/releases/latest 2>/dev/null | timeout 2 sed -n 's/.*"tag_name"[[:space:]]*:[[:space:]]*"\([^"]*\)".*/\1/p' | head -n1)"; then
-    echo "[cwa-init] Successfully fetched stable version via sed: $CWA_STABLE_VERSION"
-  else
-    echo "[cwa-init] Failed to fetch stable version via sed (network/timeout issue)"
-    CWA_STABLE_VERSION=""
-  fi
-fi
-
-# Validate the fetched version or use fallback
-if [[ -n "$CWA_STABLE_VERSION" && "$CWA_STABLE_VERSION" =~ ^[Vv]?[0-9]+\.[0-9]+\.[0-9]+([-.][0-9A-Za-z.-]+)?$ ]]; then
-  echo "[cwa-init] Valid stable version retrieved: $CWA_STABLE_VERSION"
-else
-  echo "[cwa-init] Invalid or missing stable version, using fallback"
-  CWA_STABLE_VERSION="v0.0.0"
-fi
-
-export CWA_STABLE_VERSION
-
-# Persist the resolved stable release for other services/processes
-if printf '%s\n' "$CWA_STABLE_VERSION" > /app/CWA_STABLE_RELEASE 2>/dev/null; then
-  echo "[cwa-init] Stable version persisted to /app/CWA_STABLE_RELEASE"
-else
-  echo "[cwa-init] WARNING: Could not persist stable version to file"
-fi
-
-echo "[cwa-init] Versions resolved: INSTALLED=$CWA_INSTALLED_VERSION, STABLE=$CWA_STABLE_VERSION"

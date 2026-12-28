@@ -10,14 +10,26 @@ __package__ = "cps"
 import sys
 import os
 import mimetypes
+import time
 
-from flask import Flask, g, session
+from flask import Flask, g, request, session
 from .MyLoginManager import MyLoginManager
 from flask_principal import Principal
 from werkzeug.middleware.proxy_fix import ProxyFix
 
 from . import logger
 from . import constants
+from . import paths as _cwa_paths
+
+# Calibre tools started from the web process (conversions, exports, send to eReader)
+# inherit these. Without calibre's settings folder they looked under HOME, /root in the
+# container, and ran without the plugins (#623). As root, Qt WebEngine needs --no-sandbox
+# or EPUB to PDF fails (#1247).
+os.environ.update({k: v for k, v in _cwa_paths.calibre_env().items()
+                   if k in ("QTWEBENGINE_CHROMIUM_FLAGS", "CALIBRE_CONFIG_DIRECTORY")})
+# Our compose file used to ship this line filled in with the example text. It is no token.
+if os.environ.get("HARDCOVER_TOKEN", "").strip().lower() == "your_hardcover_api_key_here":
+    del os.environ["HARDCOVER_TOKEN"]
 from .cli import CliParameter
 from .reverseproxy import ReverseProxied
 from .server import WebServer
@@ -52,8 +64,8 @@ mimetypes.add_type('application/vnd.comicbook-rar', '.cbr')
 mimetypes.add_type('application/vnd.comicbook+zip', '.cbz')
 mimetypes.add_type('application/x-cbt', '.cbt')
 mimetypes.add_type('application/x-7z-compressed', '.cb7')
-mimetypes.add_type('image/vnd.djv', '.djv')
-mimetypes.add_type('image/vnd.djv', '.djvu')
+mimetypes.add_type('image/vnd.djvu', '.djv')
+mimetypes.add_type('image/vnd.djvu', '.djvu')
 mimetypes.add_type('application/mpeg', '.mpeg')
 mimetypes.add_type('audio/mpeg', '.mp3')
 mimetypes.add_type('audio/x-m4a', '.m4a')
@@ -69,6 +81,7 @@ mimetypes.add_type('text/javascript; charset=UTF-8', '.js')
 mimetypes.add_type('application/vnd.adobe.adept+xml', '.acsm')
 mimetypes.add_type('application/vnd.amazon.ebook', '.kfx')
 mimetypes.add_type('application/zip', '.kfx-zip')
+mimetypes.add_type('application/x-zip-compressed-fb2', '.fbz')
 
 log = logger.create()
 
@@ -115,6 +128,22 @@ else:
     limiter = None
 
 
+def catch_up_with_saved_settings():
+    """Read the settings again if another web worker saved them (cps/services/generation.py).
+    True when they were read again."""
+    from . import services
+    from .services import generation
+    if generation.behind(generation.CONFIG) is None:
+        return False
+    value = generation.current(generation.CONFIG)
+    config.load()
+    generation.mark_seen(generation.CONFIG, value)
+    if services.goodreads_support:
+        services.goodreads_support.connect(config.config_goodreads_api_key, config.config_use_goodreads)
+    log.info("Settings changed in another worker; reloaded")
+    return True
+
+
 def _autodetect_subtitle_column():
     try:
         matches = calibre_db.session.query(db.CustomColumns).filter(
@@ -148,6 +177,7 @@ def create_app():
     # This ensures OAuth works (requires Secure cookies) while allowing HTTP for standard login if desired
     if config.config_login_type == constants.LOGIN_OAUTH or getattr(config, 'config_use_https', False):
         app.config['SESSION_COOKIE_SECURE'] = True
+        app.config['REMEMBER_COOKIE_SECURE'] = True
         app.config['SESSION_COOKIE_SAMESITE'] = 'Lax'
         log.info("Enforcing SESSION_COOKIE_SECURE=True (OAuth enabled or HTTPS enforced)")
     else:
@@ -177,7 +207,7 @@ def create_app():
         web_server.stop(True)
         sys.exit(5)
 
-    lm.login_view = 'web.login'
+    lm.login_view = '/login'  # a page of the web app
     lm.anonymous_user = ub.Anonymous
     lm.session_protection = 'strong' if config.config_session == 1 else "basic"
 
@@ -252,6 +282,12 @@ def create_app():
         app.config.update(RATELIMIT_STORAGE_URI=config.config_limiter_uri)
         if config.config_limiter_options != "":
             app.config.update(RATELIMIT_STORAGE_OPTIONS=config.config_limiter_options)
+    elif not cli_param.memory_backend:
+        # Several web workers would each count in memory: share the counters in a file
+        # so the login limit stays a limit (cps/services/limiter_storage.py).
+        from .services import limiter_storage
+        if limiter_storage.wanted():
+            app.config.update(RATELIMIT_STORAGE_URI=limiter_storage.default_uri())
     try:
         limiter.init_app(app)
     except Exception as e:
@@ -259,13 +295,52 @@ def create_app():
         app.config.update(RATELIMIT_STORAGE_URI=None)
         limiter.init_app(app)
 
+    # Several web workers: catch up on a settings save or library reconnect that another
+    # worker did (cps/services/generation.py). Runs before every other request hook.
+    from .services import generation
+    generation.mark_seen(generation.CONFIG)
+    generation.mark_seen(generation.LIBRARY)
+
+    from .spa import SessionInterface, is_file_request
+    app.session_interface = SessionInterface()
+
+    _library_file_check = [0.0]
+
+    @app.before_request
+    def _cwa_catch_up_with_other_workers():
+        if is_file_request():
+            return
+        try:
+            catch_up_with_saved_settings()
+            if generation.behind(generation.LIBRARY) is not None:
+                value = generation.current(generation.LIBRARY)
+                calibre_db.reconnect_db(config, ub.app_DB_path, broadcast=False)
+                generation.mark_seen(generation.LIBRARY, value)
+                log.info("Library reconnected in another worker; reconnected here too")
+            # a community metadata provider installed or removed in another worker
+            search_metadata = sys.modules.get("cps.search_metadata")
+            if search_metadata is not None:
+                search_metadata.refresh_if_changed()
+            now = time.monotonic()
+            # Before every request that can change something: written to the old file, an edit
+            # is lost, and the folder it renamed is one the new metadata.db doesn't know.
+            if request.method not in ("GET", "HEAD", "OPTIONS") or now - _library_file_check[0] >= 2:
+                _library_file_check[0] = now
+                if calibre_db.library_file_replaced():
+                    # Each worker sees the new file itself, so no broadcast.
+                    log.info("metadata.db was replaced on disk; reconnecting")
+                    calibre_db.reconnect_db(config, ub.app_DB_path, broadcast=False)
+        except Exception as ex:
+            log.error("Catching up with another worker failed: %s", ex)
+
     # Register scheduled tasks
     # Ensure a valid calibre_db session exists before handling each request
     @app.before_request
     def _cwa_ensure_db_session():
+        if is_file_request():
+            return
         from flask import g, request
         from .cw_login import current_user
-        from sqlalchemy import or_
         import time
 
         if config.config_allow_reverse_proxy_header_login:
@@ -312,13 +387,8 @@ def create_app():
                 
                 # Get user's own shelves + public shelves (will filter hidden ones below)
                 g.magic_shelves_access = ub.session.query(ub.MagicShelf).filter(
-                    or_(
-                        ub.MagicShelf.is_public == 1,
-                        ub.MagicShelf.user_id == current_user.id
-                    )
+                    ub.shelves_shown(ub.MagicShelf, current_user)
                 ).all()
-                
-                log.debug(f"Found {len(g.magic_shelves_access)} total magic shelves for user {current_user.id} before filtering")
                 
                 # Filter out hidden items
                 from . import magic_shelf
@@ -342,23 +412,23 @@ def create_app():
                         
                         # Skip if hidden
                         if template_key in hidden_template_keys:
-                            log.debug(f"Hiding system shelf template '{template_key}' for user {current_user.id}")
                             continue
                     
                     # Skip hidden custom public shelves (not owned by user)
                     if shelf.is_public == 1 and shelf.user_id != current_user.id:
                         if shelf.id in hidden_shelf_ids:
-                            log.debug(f"Hiding public shelf '{shelf.name}' (ID: {shelf.id}) for user {current_user.id}")
                             continue
                     
                     filtered_shelves.append(shelf)
                 
                 g.magic_shelves_access = filtered_shelves
-                log.debug(f"Filtered to {len(filtered_shelves)} visible magic shelves for user {current_user.id}")
 
                 # Magic Shelf Count Caching
-                if 'magic_shelf_counts' not in session:
+                # Counts from before the account became a child's are for other books.
+                if 'magic_shelf_counts' not in session or \
+                        session.get('magic_shelf_library') != current_user.limited():
                     session['magic_shelf_counts'] = {}
+                    session['magic_shelf_library'] = current_user.limited()
                 
                 counts = session['magic_shelf_counts']
                 cache_updated = False
@@ -397,12 +467,12 @@ def create_app():
 
     @app.teardown_appcontext
     def shutdown_session(exception=None):
+        db.release_request_session()
         if calibre_db.session_factory:
             calibre_db.session_factory.remove()
 
-    from .schedule import register_scheduled_tasks, register_startup_tasks
-    register_scheduled_tasks(config.schedule_reconnect)
-    register_startup_tasks()
+    from .schedule import start_scheduler_leader
+    start_scheduler_leader(log, app)
 
     return app
 

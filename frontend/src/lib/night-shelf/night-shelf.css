@@ -1,0 +1,244 @@
+/*
+ * Night Shelf look for the edit and upload pages: dark green ground, cream ink,
+ * brass accent, serif titles, wooden planks. Scoped under .ns so it can live next to
+ * the app-wide tokens until the global restyle lands.
+ */
+.ns {
+	--ns-ground: #0e1a17;
+	--ns-ground-2: #13241f;
+	--ns-ground-3: #1a2f28;
+	--ns-line: #2a4038;
+	--ns-ink: #ede4cf;
+	--ns-ink-2: #b9b09a;
+	--ns-ink-3: #7f7a69;
+	--ns-brass: #e0b04a;
+	--ns-brass-2: #f0c66a;
+	--ns-brass-ink: #1c1406;
+	--ns-danger: #e0715a;
+	--ns-ok: #8fc79a;
+	--ns-wood: #6b4a2b;
+	--ns-wood-lip: #8a6038;
+	--ns-serif: 'Instrument Serif', 'Literata', ui-serif, Georgia, serif;
+	--ns-ui: 'Space Grotesk', 'Inter', ui-sans-serif, system-ui, sans-serif;
+	background: var(--ns-ground);
+	color: var(--ns-ink);
+	font-family: var(--ns-ui);
+	min-height: 100%;
+}
+/* A night palette (Profile > Appearance) swaps the walls here too; brass, ink and wood stay. */
+:root[data-palette]:not([data-theme='light']) .ns {
+	--ns-ground: var(--cwa-bg);
+	--ns-ground-2: var(--cwa-surface);
+	--ns-ground-3: var(--cwa-surface-2);
+	--ns-line: var(--cwa-line);
+	--ns-ink: var(--cwa-fg);
+	--ns-ink-2: var(--cwa-muted);
+}
+/* A modal dialog's containing block is the viewport, so the page-scope min-height
+ * above would stretch any .ns dialog to full screen height. Dialogs size themselves. */
+dialog.ns {
+	min-height: 0;
+}
+.ns-title {
+	font-family: var(--ns-serif);
+	font-weight: 400;
+	letter-spacing: 0.005em;
+	line-height: 1.05;
+}
+.ns-eyebrow {
+	font-size: 0.7rem;
+	letter-spacing: 0.18em;
+	text-transform: uppercase;
+	color: var(--ns-brass);
+}
+.ns-muted {
+	color: var(--ns-ink-2);
+}
+.ns-faint {
+	color: var(--ns-ink-3);
+}
+/* A section that reads like a shelf: content sits on a plank with a lip. */
+.ns-shelf {
+	position: relative;
+	padding: 1.25rem 1.25rem 1.75rem;
+	background: linear-gradient(180deg, var(--ns-ground-2), var(--ns-ground) 85%);
+	border: 1px solid var(--ns-line);
+	border-bottom: 0;
+	border-radius: 0.4rem 0.4rem 0 0;
+	margin-bottom: 14px;
+}
+.ns-shelf::after {
+	content: '';
+	position: absolute;
+	left: -6px;
+	right: -6px;
+	bottom: -14px;
+	height: 14px;
+	border-radius: 2px;
+	background:
+		linear-gradient(180deg, var(--ns-wood-lip) 0 3px, var(--ns-wood) 3px 100%),
+		repeating-linear-gradient(90deg, transparent 0 40px, rgb(0 0 0 / 0.08) 40px 42px);
+	box-shadow: 0 6px 14px rgb(0 0 0 / 0.45);
+}
+/* The same panel without the wooden plank, for forms where a shelf would only be decoration. */
+.ns-card {
+	padding: 1.25rem;
+	background: linear-gradient(180deg, var(--ns-ground-2), var(--ns-ground) 85%);
+	border: 1px solid var(--ns-line);
+	border-radius: 0.4rem;
+}
+.ns-label {
+	display: block;
+	font-size: 0.72rem;
+	letter-spacing: 0.12em;
+	text-transform: uppercase;
+	color: var(--ns-ink-2);
+	margin-bottom: 0.35rem;
+}
+.ns-input {
+	width: 100%;
+	background: var(--ns-ground);
+	color: var(--ns-ink);
+	border: 1px solid var(--ns-line);
+	border-radius: 0.3rem;
+	padding: 0.55rem 0.7rem;
+	font: inherit;
+	font-size: 0.92rem;
+}
+.ns-input::placeholder {
+	color: var(--ns-ink-3);
+}
+.ns-input:focus {
+	outline: none;
+	border-color: var(--ns-brass);
+	box-shadow: 0 0 0 3px rgb(224 176 74 / 0.18);
+}
+.ns-input.is-dirty {
+	border-color: rgb(224 176 74 / 0.6);
+}
+.ns-btn {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	gap: 0.45rem;
+	border-radius: 0.3rem;
+	padding: 0.5rem 0.95rem;
+	font-size: 0.86rem;
+	font-weight: 500;
+	border: 1px solid var(--ns-line);
+	color: var(--ns-ink);
+	background: transparent;
+	cursor: pointer;
+	transition: background 0.15s, border-color 0.15s, color 0.15s;
+}
+.ns-btn:hover:not(:disabled) {
+	border-color: var(--ns-brass);
+	color: var(--ns-brass-2);
+}
+.ns-btn:disabled {
+	opacity: 0.55;
+	cursor: not-allowed;
+}
+.ns-btn-brass {
+	background: var(--ns-brass);
+	border-color: var(--ns-brass);
+	color: var(--ns-brass-ink);
+}
+.ns-btn-brass:hover:not(:disabled) {
+	background: var(--ns-brass-2);
+	color: var(--ns-brass-ink);
+}
+.ns-btn-danger {
+	border-color: rgb(224 113 90 / 0.5);
+	color: var(--ns-danger);
+}
+.ns-btn-danger:hover:not(:disabled) {
+	background: var(--ns-danger);
+	border-color: var(--ns-danger);
+	color: var(--ns-ground);
+}
+.ns-chip {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.3rem;
+	max-width: 100%;
+	overflow-wrap: anywhere;
+	padding: 0.15rem 0.3rem 0.15rem 0.6rem;
+	border-radius: 1rem;
+	background: var(--ns-ground-3);
+	border: 1px solid var(--ns-line);
+	font-size: 0.8rem;
+}
+.ns-chip button {
+	flex: none;
+	color: var(--ns-ink-3);
+	border-radius: 999px;
+	width: 1.1rem;
+	height: 1.1rem;
+	line-height: 1;
+}
+.ns-chip button:hover {
+	color: var(--ns-danger);
+}
+.ns-note {
+	overflow-wrap: anywhere;
+	font-size: 0.85rem;
+	padding: 0.55rem 0.8rem;
+	border-radius: 0.3rem;
+	border: 1px solid var(--ns-line);
+	background: var(--ns-ground-2);
+}
+.ns-note.is-error {
+	border-color: rgb(224 113 90 / 0.5);
+	color: var(--ns-danger);
+}
+.ns-note.is-ok {
+	border-color: rgb(143 199 154 / 0.4);
+	color: var(--ns-ok);
+}
+/* A book spine; set --spine to a colour. Used for formats and the upload queue. */
+.ns-spine {
+	--spine: #3d5a4f;
+	position: relative;
+	display: flex;
+	flex-direction: column;
+	justify-content: space-between;
+	align-items: center;
+	width: 3.1rem;
+	padding: 0.6rem 0 0.5rem;
+	border-radius: 3px 3px 1px 1px;
+	background:
+		linear-gradient(90deg, rgb(0 0 0 / 0.28), transparent 18%, transparent 80%, rgb(0 0 0 / 0.35)),
+		var(--spine);
+	box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.05);
+	color: var(--ns-ink);
+}
+.ns-spine-text {
+	writing-mode: vertical-rl;
+	transform: rotate(180deg);
+	font-family: var(--ns-serif);
+	font-size: 1.05rem;
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+.ns-spine-band {
+	width: 70%;
+	height: 2px;
+	background: var(--ns-brass);
+	opacity: 0.75;
+}
+.ns-input.is-error {
+	border-color: var(--ns-danger);
+}
+.is-dragging {
+	box-shadow: 0 0 0 2px var(--ns-brass), 0 10px 24px rgb(0 0 0 / 0.5) !important;
+}
+.is-dirty-block {
+	outline: 1px dashed rgb(224 176 74 / 0.5);
+	outline-offset: 6px;
+	border-radius: 0.3rem;
+}
+.ns-input.ns-title {
+	font-family: var(--ns-serif);
+}

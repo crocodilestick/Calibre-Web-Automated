@@ -16,6 +16,10 @@ Features:
   * Aggregates contribution counts per displayed name.
   * Separates upstream and fork sections for clarity & license attribution.
   * Uses GITHUB_TOKEN if present (recommended to avoid low unauthenticated rate limits).
+  * Credits co-authors too: GitHub's contributors list only counts a commit's
+    author, so people credited with a "Co-authored-by:" trailer (ported pull
+    requests, pair work) get their own section, read from the local git history.
+    AI tools and placeholder addresses are left out.
   * Idempotent: rewrites CONTRIBUTORS file in project root.
 
 Usage:
@@ -27,6 +31,9 @@ Optional arguments:
   --fork owner/repo       (default crocodilestick/calibre-web-automated)
   --output FILENAME       (default CONTRIBUTORS)
   --include-avatars       (adds avatar URLs as HTML comments)
+  --no-coauthors          (skip the Co-authored-by section)
+  --coauthor-repo owner/repo  (repo the local commits live in, used to look up
+                          co-authors' GitHub logins; default: the origin remote)
 
 The script purposely avoids adding emails (privacy) and does not try to
 resolve real names beyond what the contributors endpoint provides.
@@ -39,6 +46,8 @@ import argparse
 import datetime
 import json
 import os
+import re
+import subprocess
 import sys
 import time
 from pathlib import Path
@@ -59,7 +68,7 @@ API_BASE = "https://api.github.com"
 PER_PAGE = 100
 
 
-def parse_args() -> argparse.Namespace:
+def parse_args(argv=None) -> argparse.Namespace:
     p = argparse.ArgumentParser(description="Generate CONTRIBUTORS file from GitHub API")
     p.add_argument("--upstream", default=DEFAULT_UPSTREAM, help="Upstream owner/repo")
     p.add_argument("--fork", default=DEFAULT_FORK, help="Fork owner/repo")
@@ -67,7 +76,10 @@ def parse_args() -> argparse.Namespace:
     p.add_argument("--include-avatars", action="store_true", help="Include avatar URLs as comments")
     p.add_argument("--timeout", type=float, default=15.0, help="HTTP timeout seconds")
     p.add_argument("--retries", type=int, default=3, help="Retry attempts on transient errors")
-    return p.parse_args()
+    p.add_argument("--no-coauthors", action="store_true", help="Skip the Co-authored-by section")
+    p.add_argument("--coauthor-repo", default=None,
+                   help="owner/repo the local commits are on, for login lookups (default: origin remote)")
+    return p.parse_args(argv)
 
 
 def gh_headers() -> Dict[str, str]:
@@ -176,7 +188,142 @@ def format_section(title: str, repo: str, agg: Dict[str, Dict[str, int]], includ
     return "\n".join(lines)
 
 
-def build_contributors(upstream: str, fork: str, include_avatars: bool, timeout: float, retries: int) -> str:
+# --- Co-authors ------------------------------------------------------------------------
+
+TRAILER_RE = re.compile(r"^\s*(?P<name>.*?)\s*<(?P<email>[^<>]*)>\s*$")
+NOREPLY_RE = re.compile(r"^(?:\d+\+)?(?P<login>[A-Za-z0-9](?:[A-Za-z0-9-]{0,38}))@users\.noreply\.github\.com$",
+                        re.IGNORECASE)
+# AI coding tools and placeholders credit no person.
+SKIP_EMAIL_DOMAINS = ("anthropic.com", "openai.com", "example.com", "example.org")
+SKIP_NAME_RE = re.compile(r"^(claude|copilot|github copilot|chatgpt|codex|anonymous)\b|\[bot\]$|\bassistant\b", re.IGNORECASE)
+
+
+def parse_coauthor(value: str):
+    """(name, email) from a 'Name <email>' trailer value, or None for junk."""
+    m = TRAILER_RE.match(value or "")
+    if not m:
+        return None
+    name, email = m.group("name").strip(), m.group("email").strip().lower()
+    if not name and not email:
+        return None
+    return name, email
+
+
+def is_person(name: str, email: str) -> bool:
+    if SKIP_NAME_RE.search(name or ""):
+        return False
+    domain = email.rsplit("@", 1)[-1] if "@" in email else ""
+    return not any(domain == d or domain.endswith("." + d) for d in SKIP_EMAIL_DOMAINS)
+
+
+def git_coauthor_commits(repo_root: Path) -> List[Tuple[str, List[str]]]:
+    """[(commit sha, [trailer values])] for every commit on HEAD with Co-authored-by."""
+    try:
+        out = subprocess.run(
+            ["git", "-C", str(repo_root), "log", "--no-merges",
+             "--format=%H%x1f%(trailers:key=Co-authored-by,valueonly,separator=%x1f)%x1e"],
+            capture_output=True, text=True, check=True).stdout
+    except (OSError, subprocess.CalledProcessError) as e:
+        sys.stderr.write(f"Warning: could not read git history for co-authors: {e}\n")
+        return []
+    commits = []
+    for record in out.split("\x1e"):
+        fields = [f.strip() for f in record.strip().split("\x1f") if f.strip()]
+        if len(fields) > 1:
+            commits.append((fields[0], fields[1:]))
+    return commits
+
+
+def collect_coauthors(commits: List[Tuple[str, List[str]]]) -> Dict[str, Dict]:
+    """email -> {'name', 'commits', 'sample'}: people credited as co-authors.
+    One count per commit, however often a trailer repeats in it."""
+    people: Dict[str, Dict] = {}
+    for sha, values in commits:
+        seen = set()
+        for value in values:
+            parsed = parse_coauthor(value)
+            if not parsed:
+                continue
+            name, email = parsed
+            if not is_person(name, email):
+                continue
+            key = email or name.lower()
+            if key in seen:
+                continue
+            seen.add(key)
+            entry = people.setdefault(key, {"name": name or email, "commits": 0, "sample": sha})
+            entry["commits"] += 1
+    return people
+
+
+def origin_repo(repo_root: Path):
+    """owner/repo from the origin remote (https or ssh), or None."""
+    try:
+        url = subprocess.run(["git", "-C", str(repo_root), "remote", "get-url", "origin"],
+                             capture_output=True, text=True, check=True).stdout.strip()
+    except (OSError, subprocess.CalledProcessError):
+        return None
+    m = re.search(r"github\.com[:/]([^/]+)/([^/]+?)(?:\.git)?/?$", url)
+    return f"{m.group(1)}/{m.group(2)}" if m else None
+
+
+def github_login_for(email: str, sample_sha: str, repo, timeout: float):
+    """A co-author's GitHub login: from a noreply address, else from GitHub's own
+    linking of that commit's co-authors (GraphQL, needs GITHUB_TOKEN)."""
+    m = NOREPLY_RE.match(email or "")
+    if m:
+        return m.group("login")
+    if not repo or not os.getenv("GITHUB_TOKEN") or "/" not in repo:
+        return None
+    owner, name = repo.split("/", 1)
+    query = ("query($o:String!,$n:String!,$sha:String!){repository(owner:$o,name:$n){object(expression:$sha)"
+             "{... on Commit{authors(first:20){nodes{email user{login}}}}}}}")
+    body = json.dumps({"query": query, "variables": {"o": owner, "n": name, "sha": sample_sha}}).encode()
+    headers = dict(gh_headers(), **{"Content-Type": "application/json"})
+    try:
+        if requests:
+            resp = requests.post(f"{API_BASE}/graphql", data=body, headers=headers, timeout=timeout)
+            data = resp.json()
+        else:
+            req = urllib.request.Request(f"{API_BASE}/graphql", data=body, headers=headers, method="POST")
+            with urllib.request.urlopen(req, timeout=timeout) as r:  # type: ignore
+                data = json.loads(r.read().decode())
+        nodes = data["data"]["repository"]["object"]["authors"]["nodes"]
+    except Exception:  # noqa: BLE001 - lookups are best effort; the name is shown instead
+        return None
+    for node in nodes:
+        if (node.get("email") or "").lower() == email and node.get("user"):
+            return node["user"].get("login")
+    return None
+
+
+def format_coauthor_section(people: Dict[str, Dict], logins: Dict[str, str]) -> str:
+    lines = ["# Co-authors (credited with Co-authored-by in this repository's history)", ""]
+    rows: Dict[str, int] = {}
+    for key, entry in people.items():
+        display = logins.get(key) or entry["name"]
+        rows[display] = rows.get(display, 0) + entry["commits"]
+    for display, count in sorted(rows.items(), key=lambda x: (-x[1], x[0].lower())):
+        noun = "commit" if count == 1 else "commits"
+        lines.append(f"- {display} ({count} co-authored {noun})")
+    lines.append("")
+    return "\n".join(lines)
+
+
+def build_coauthor_section(repo_root: Path, repo, timeout: float) -> str:
+    people = collect_coauthors(git_coauthor_commits(repo_root))
+    if not people:
+        return ""
+    logins = {}
+    for key, entry in people.items():
+        login = github_login_for(key, entry["sample"], repo, timeout)
+        if login:
+            logins[key] = login
+    return format_coauthor_section(people, logins)
+
+
+def build_contributors(upstream: str, fork: str, include_avatars: bool, timeout: float, retries: int,
+                       coauthor_section: str = "") -> str:
     upstream_items = fetch_all_contributors(upstream, timeout, retries)
     fork_items = fetch_all_contributors(fork, timeout, retries)
 
@@ -203,14 +350,17 @@ def build_contributors(upstream: str, fork: str, include_avatars: bool, timeout:
     upstream_section = format_section("Upstream Contributors", upstream, upstream_agg, include_avatars, upstream_items)
     fork_section = format_section("Fork Contributors", fork, fork_agg, include_avatars, fork_items)
 
-    return "\n".join(header) + upstream_section + fork_section
+    return "\n".join(header) + upstream_section + fork_section + coauthor_section
 
 
 def main() -> int:
     args = parse_args()
     repo_root = Path(__file__).resolve().parent.parent
     output_path = repo_root / args.output
-    content = build_contributors(args.upstream, args.fork, args.include_avatars, args.timeout, args.retries)
+    coauthors = "" if args.no_coauthors else build_coauthor_section(
+        repo_root, args.coauthor_repo or origin_repo(repo_root), args.timeout)
+    content = build_contributors(args.upstream, args.fork, args.include_avatars, args.timeout, args.retries,
+                                 coauthors)
     with open(output_path, "w", encoding="utf-8") as f:
         f.write(content)
     print(f"Wrote {output_path} (contributors from {args.upstream} and {args.fork})")

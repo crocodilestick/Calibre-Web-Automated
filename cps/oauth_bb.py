@@ -25,7 +25,7 @@ Solution implemented:
 4. Integrated with Flask's FORCE_HOST_FOR_REDIRECTS for URL consistency
 
 Usage:
-- Set "OAuth Redirect Host" in Admin > Basic Configuration > OAuth
+- Set "Redirect host" in Settings > Sign-in
 - Use full URL with protocol: https://your-domain.com
 - Required when: accessing via multiple hostnames, behind reverse proxy, 
   or experiencing "invalid redirect URI" errors
@@ -41,25 +41,26 @@ import time
 import requests
 import os
 from functools import wraps
-from urllib.parse import urlsplit
+from urllib.parse import urlencode, urlsplit
 
 # Relax OAuthlib scope validation to prevent errors when providers return different scopes
 # This fixes Issue #715 where missing 'groups' scope causes 500 Internal Server Error
 os.environ['OAUTHLIB_RELAX_TOKEN_SCOPE'] = '1'
 
-from flask import session, request, make_response, abort
+from flask import g, session, request, make_response, abort
 from flask import Blueprint, flash, redirect, url_for
 from flask_babel import gettext as _
 from flask_dance.consumer import oauth_authorized, oauth_error, OAuth2ConsumerBlueprint
 from flask_dance.contrib.github import make_github_blueprint, github
 from flask_dance.contrib.google import make_google_blueprint, google
-from oauthlib.oauth2 import TokenExpiredError, InvalidGrantError, OAuth2Error, WebApplicationClient
+from oauthlib.oauth2 import OAuth2Error, TokenExpiredError, InvalidGrantError, WebApplicationClient
 from sqlalchemy import exc
 from .cw_login import login_user, current_user
 from sqlalchemy.orm.exc import NoResultFound
+from werkzeug.exceptions import BadRequest, HTTPException
 from .usermanagement import user_login_required
 
-from . import constants, logger, config, app, ub
+from . import constants, logger, config, app, spa, ub
 
 try:
     from .oauth import OAuthBackend, backend_resultcode
@@ -82,6 +83,8 @@ class GenericOIDCSession(BaseOAuth2Session):
     def __init__(self, *args, **kwargs):
         self._explicit_token = kwargs.get('token')
         super().__init__(*args, **kwargs)
+        # Cloudflare's bot protection answers python-requests' default agent with 403 (#1547)
+        self.headers.update({"User-Agent": constants.USER_AGENT})
         # Configure SSL verification for all requests
         self.verify = constants.OAUTH_SSL_STRICT
         
@@ -212,6 +215,8 @@ class GenericOIDCBlueprint(OAuth2ConsumerBlueprint):
         verifier = self._verifier(state)
         redirect_uri = self.redirect_url or url_for(".authorized", _external=True)
         callback = urlsplit(redirect_uri)
+        if self.redirect_url and request.script_root and callback.path == "/login/generic/authorized":
+            redirect_uri = callback._replace(path=request.script_root + callback.path).geturl()
         if callback.scheme != "https" or not callback.hostname:
             abort(400)
         browser = request.cookies.get(self.browser_cookie, "")
@@ -224,12 +229,15 @@ class GenericOIDCBlueprint(OAuth2ConsumerBlueprint):
                                               code_challenge=challenge, code_challenge_method="S256")
         table = ub.GenericOAuthAttempt.__table__
         now = int(time.time())
+        linking = session.pop('oauth_linking_provider', None) == str(oauthblueprints[2]['id'])
         try:
             with ub.session.get_bind().begin() as connection:
                 connection.execute(table.delete().where(table.c.expires <= now))
                 connection.execute(table.insert().values(
                     state=state, browser=hashlib.sha256(browser.encode()).hexdigest(),
-                    redirect_uri=redirect_uri, expires=now + self.lifetime))
+                    redirect_uri=redirect_uri, expires=now + self.lifetime,
+                    frontend_next=session.get(FRONTEND_NEXT_KEY),
+                    linking_user_id=current_user.id if linking and current_user.is_authenticated else None))
         except exc.SQLAlchemyError:
             abort(503)
         response = redirect(url)
@@ -254,29 +262,227 @@ class GenericOIDCBlueprint(OAuth2ConsumerBlueprint):
             attempt = connection.execute(table.select().where(match)).first()
             # Only the request that deletes the row can exchange the code.
             if not attempt or connection.execute(table.delete().where(match)).rowcount != 1:
-                abort(400)
+                attempt = None
+        if attempt is None:
+            if _from_frontend():
+                return handle_failed_return(BadRequest())
+            if session.get(FRONTEND_FLOW_KEY):
+                return handle_repeated_return()
+            abort(400)
         if attempt.expires <= time.time() or attempt.redirect_uri != request.base_url:
             abort(400)
+
+        # Another tab may have started a sign-in or a link since this attempt began.
+        # Restore the target and link intent that belong to this state.
+        session.pop(FRONTEND_NEXT_KEY, None)
+        session.pop(FRONTEND_FLOW_KEY, None)
+        session.pop('oauth_linking_provider', None)
+        if attempt.frontend_next:
+            session[FRONTEND_NEXT_KEY] = attempt.frontend_next
+            session[FRONTEND_FLOW_KEY] = True
+        if attempt.linking_user_id is not None:
+            if not current_user.is_authenticated or current_user.id != attempt.linking_user_id:
+                abort(400)
+            session['oauth_linking_provider'] = str(oauthblueprints[2]['id'])
+
         if "error" in args:
-            oauth_error.send(self, error="access_denied")
-            response = redirect(url_for("web.login"))
+            results = oauth_error.send(self, error="access_denied")
+            session.pop('oauth_linking_provider', None)
         else:
             try:
                 with self._client(attempt.redirect_uri, state) as client:
                     token = client.exchange_code(args["code"], self._verifier(state))
-            except (OAuth2Error, requests.RequestException, ValueError):
+            except (BadRequest, OAuth2Error, requests.RequestException, ValueError):
+                if _from_frontend():
+                    return handle_failed_return(BadRequest())
                 abort(400)
             results = oauth_authorized.send(self, token=token)
-            response = next((result for _, result in results if result), None)
-            if not response:
-                response = redirect(url_for("web.login"))
-        return response
+        return next((result for _, result in results if result), None) or _login_redirect()
 
 
 oauth_check = {}
 oauthblueprints = []
 oauth = Blueprint('oauth', __name__)
 log = logger.create()
+
+
+# The web app starts an OAuth login or link at /login/<provider>?next=/<page>, and the flow
+# ends on that page. Started without next, it ends at the classic addresses, which lead to
+# the app too (cps/old_links.py). Neither changes the address registered with the provider,
+# /login/<provider>/authorized.
+FRONTEND_NEXT_KEY = 'cwa_oauth_next'
+# Stays set after the flow, so a repeated return from the provider still leads to the web app.
+FRONTEND_FLOW_KEY = 'cwa_oauth_from_app'
+_FRONTEND_NEXT = re.compile(r'/[^\\\s]*')
+
+
+def safe_frontend_next(value):
+    """value if it is a path inside the web app, else None (no open redirects)."""
+    if not isinstance(value, str) or '//' in value or not _FRONTEND_NEXT.fullmatch(value):
+        return None
+    if request.script_root and value.startswith(request.script_root + '/'):
+        value = value[len(request.script_root):]
+    return value if spa.is_page(re.split('[?#]', value, maxsplit=1)[0]) else None
+
+
+def remember_frontend_next():
+    """before_request of each provider blueprint: note where a web app flow returns to."""
+    if not request.endpoint or not request.endpoint.endswith('.login'):
+        return
+    target = safe_frontend_next(request.args.get('next'))
+    if target:
+        session[FRONTEND_NEXT_KEY] = target
+        session[FRONTEND_FLOW_KEY] = True
+        if request.blueprint == 'generic' and current_user and current_user.is_authenticated:
+            # What /link/generic sets: a logged-in user links instead of logging in.
+            session['oauth_linking_provider'] = str(oauthblueprints[2]['id'])
+    else:
+        session.pop(FRONTEND_NEXT_KEY, None)
+        session.pop(FRONTEND_FLOW_KEY, None)
+
+
+def require_active_provider():
+    """before_request of each provider blueprint: the routes exist even when OAuth or this
+    provider is turned off, and an account linked earlier must not get in through them."""
+    if config.config_login_type == constants.LOGIN_OAUTH and request.blueprint in oauth_check.values():
+        return None
+    flash(_("Signing in with %(provider)s is turned off on this server.",
+            provider=_provider_label(request.blueprint)), category="error")
+    return _login_redirect()
+
+
+def handle_repeated_return():
+    """before_request of each provider blueprint: a return whose sign-in is already over.
+
+    Phones can open the provider's return link twice (once in the browser, once in the
+    installed app), and people go back to it or reload it. Its state is used up by then.
+    Flask-Dance would start a new sign-in, which ends in the classic interface.
+    """
+    if not (request.endpoint or '').endswith('.authorized'):
+        return None
+    if request.blueprint + '_oauth_state' in session:
+        return None
+    from_app = session.get(FRONTEND_FLOW_KEY)
+    if current_user and current_user.is_authenticated:
+        return redirect(spa.address())
+    if from_app:
+        return redirect(request.script_root + '/login?sign_in=unfinished')
+    # An error message nobody's sign-in is waiting for could say anything; don't show it.
+    return redirect(spa.address('login')) if request.args.get('error') else None
+
+
+def handle_failed_return(error):
+    """Error handler of each provider blueprint: the return from the provider failed.
+
+    The usual cause is the same link opened twice at once: the first one signs in and uses
+    up the code, the second one gets here. So the page this leads to looks whether the
+    sign-in worked before it shows a problem. The session is left unsaved, because this
+    request's copy predates the sign-in and would replace the new one.
+    """
+    if isinstance(error, (BadRequest, OAuth2Error, requests.exceptions.RequestException)):
+        log.warning("%s sign-in: the return was not accepted: %s", request.blueprint, error)
+    else:
+        log.error("%s sign-in failed", request.blueprint, exc_info=error)
+        ub.session.rollback()  # a failed write would otherwise break the next request
+    target = session.get(FRONTEND_NEXT_KEY)
+    if not target:
+        flash(_("The %(provider)s sign-in didn't finish. Please try again.",
+                provider=_provider_label(request.blueprint)), category="error")
+        return redirect(spa.address('login'))
+    if current_user and current_user.is_authenticated and not _is_sign_in_page(target):
+        target += ('&' if '?' in target else '?') + urlencode(
+            {'link_error': 'unfinished', 'link_provider': request.blueprint})
+    else:
+        after = '/' if _is_sign_in_page(target) else target
+        target = '/login?' + urlencode({'sign_in': 'unfinished', 'next': request.script_root + after})
+    session.modified = False
+    return redirect(request.script_root + target)
+
+
+def _from_frontend():
+    return bool(session.get(FRONTEND_NEXT_KEY))
+
+
+def _done_redirect(page):
+    """Where a finished flow goes: the page it started on, else `page`."""
+    target = session.pop(FRONTEND_NEXT_KEY, None)
+    if target:
+        # The app shows no flashed success messages; drop them so classic pages don't later.
+        session.pop('_flashes', None)
+        if _is_sign_in_page(target):
+            target = '/'
+        return redirect(request.script_root + target)
+    return redirect(spa.address(page))
+
+
+def _login_redirect():
+    """Back to a login page after a failed flow; flashed errors stay for it to show.
+
+    Someone already signed in was linking an account: they go back to the page they
+    started on, because the web app's login page would send them home without the reason.
+    That page gets the reason as ?link_error=. A flashed message would come back on every
+    visit: signed-in sessions are saved again with each answer, so a request that overlaps
+    the one reading the message restores it.
+    """
+    target = session.pop(FRONTEND_NEXT_KEY, None)
+    if target:
+        if not (current_user and current_user.is_authenticated) or _is_sign_in_page(target):
+            target = '/login'
+        else:
+            session.pop('_flashes', None)
+            target += ('&' if '?' in target else '?') + 'link_error=' + g.get('oauth_link_error', 'failed')
+        return redirect(request.script_root + target)
+    return redirect(spa.address('login'))
+
+
+def _link_refused():
+    """After a refused account link: the web app page it started on, else the settings."""
+    return _login_redirect() if _from_frontend() else redirect(spa.address('settings'))
+
+
+def _is_sign_in_page(target):
+    return target.split('?', 1)[0].rstrip('/') in ('/login', '/register')
+
+
+def _provider_label(name):
+    return {"github": "GitHub", "google": "Google"}.get(name, "OpenID Connect")
+
+
+def provider_button_label(name):
+    """The name people see for a provider: the admin's own text for the generic one."""
+    if name == "generic":
+        for element in oauthblueprints or []:
+            if isinstance(element, dict) and element.get("provider_name") == "generic":
+                return element.get("login_button") or _provider_label(name)
+    return _provider_label(name)
+
+
+def provider_login_url(provider_name):
+    """Where the sign-in button for a provider points.
+
+    With a Redirect host set, the provider always sends people back to that address. The
+    sign-in has to start there too: the session cookie that finishes it belongs to one address.
+    """
+    url = url_for(provider_name + ".login")
+    host = (getattr(config, 'config_oauth_redirect_host', '') or '').strip().rstrip('/')
+    if host and host != request.host_url.rstrip('/'):
+        return host + url
+    return url
+
+
+def _flash_provider_error(blueprint, error, description, uri):
+    """Queue a readable reason for a sign-in the provider ended, and log the details."""
+    log.error("%s OAuth error: error=%s description=%s uri=%s", blueprint.name, error, description, uri)
+    label = _provider_label(blueprint.name)
+    if 'redirect_uri' in str(error).lower():
+        msg = _("%(provider)s refused the return address. Set the Redirect host under Settings > Sign-in, "
+                "and register the same address with %(provider)s.", provider=label)
+    elif str(error) == 'access_denied':
+        g.oauth_link_error = 'cancelled'
+        msg = _("The %(provider)s sign-in was cancelled or refused.", provider=label)
+    else:
+        msg = _("%(provider)s reported a problem: %(reason)s", provider=label, reason=str(description or error)[:200])
+    flash(msg, category="error")
 
 
 def oauth_required(f):
@@ -329,7 +535,8 @@ def fetch_metadata_from_url(metadata_url):
         return None
     
     try:
-        resp = requests.get(metadata_url, timeout=5, verify=constants.OAUTH_SSL_STRICT)
+        resp = requests.get(metadata_url, timeout=5, verify=constants.OAUTH_SSL_STRICT,
+                            headers={"User-Agent": constants.USER_AGENT})
         resp.raise_for_status()
         return resp.json()
     except requests.exceptions.RequestException as e:
@@ -415,18 +622,31 @@ def register_user_from_generic_oauth(token=None):
 
     user = None
     if is_linking:
+        taken = ub.session.query(ub.OAuth).filter_by(
+            provider=str(generic['id']), provider_user_id=provider_user_id).first()
+        if taken and taken.user and taken.user.id != current_user.id:
+            # The save below would move the login here and lock its owner out of their account.
+            g.oauth_link_error = 'taken'
+            log.warning("OAuth link refused: this generic login already belongs to user '%s'", taken.user.name)
+            flash(_("This %(provider)s account is already linked to another CWA account.",
+                    provider=_provider_label('generic')), category="error")
+            session.pop('oauth_linking_provider', None)
+            session.modified = True
+            return _link_refused()
         if provider_email:
             existing_email_user = (
                 ub.session.query(ub.User)
                 .filter(ub.User.email == provider_email)
             ).first()
             if existing_email_user and existing_email_user.id != current_user.id:
+                g.oauth_link_error = 'email_taken'
                 log.warning("OAuth link rejected: email '%s' already belongs to user '%s'", 
                             provider_email, existing_email_user.name)
-                flash(_("Failed to link OAuth account. Please try again."), category="error")
+                flash(_("Another CWA account uses this login's email address, so it can't be linked here."),
+                      category="error")
                 session.pop('oauth_linking_provider', None)
                 session.modified = True
-                return redirect(url_for('web.profile'))
+                return _link_refused()
         user = current_user
     else:
         user = (
@@ -445,6 +665,7 @@ def register_user_from_generic_oauth(token=None):
     
     # Reuse an existing OAuth identity binding before account creation.
     # Do not override the explicit account-linking flow.
+    linked_oauth = None
     if not is_linking:
         linked_oauth = ub.session.query(ub.OAuth).filter_by(
             provider=str(generic['id']),
@@ -472,6 +693,18 @@ def register_user_from_generic_oauth(token=None):
     # Case-insensitive group comparison to handle "admin" vs "Admin" etc.
     should_be_admin = (admin_group and 
                        any(g.lower() == admin_group.lower() for g in user_groups))
+
+    # Whoever names people at the provider could otherwise walk into an admin account that never
+    # used this login, so an admin links it once. Not when the provider's admin group vouches for
+    # them, or when passwords are turned off and they'd have no other way in.
+    if (user and user.role_admin() and not is_linking and not (linked_oauth and linked_oauth.user)
+            and not (should_be_admin and config.config_enable_oauth_group_admin_management)
+            and not config.config_disable_standard_login):
+        log.warning("OAuth login refused: '%s' matches the admin account '%s', which isn't linked to it",
+                    provider_username, user.name)
+        flash(_("This login matches an administrator account it isn't linked to. Sign in with your "
+                "password, then link it under Profile, Linked accounts."), category="error")
+        return _login_redirect()
 
     if not user:
         user = ub.User()
@@ -650,12 +883,19 @@ def oauth_update_token(provider_id, token, provider_user_id):
     return backend_resultcode
 
 
+def _force_https_scheme():
+    request.environ['wsgi.url_scheme'] = 'https'
+    request.scheme = 'https'  # werkzeug reads the scheme once, when the request is built
+    for cached in ('url', 'base_url', 'host_url', 'root_url'):
+        request.__dict__.pop(cached, None)
+
+
 def bind_oauth_or_register(provider_id, provider_user_id, redirect_url, provider_name):
     """Bind OAuth account to user or handle login"""
     if not provider_user_id:
         log.error("OAuth provider %s returned empty user ID", provider_name)
         flash(_("OAuth error: Provider returned invalid user information. Please try again."), category="error")
-        return redirect(url_for('web.login'))
+        return _login_redirect()
     
     query = ub.session.query(ub.OAuth).filter_by(
         provider=provider_id,
@@ -665,11 +905,22 @@ def bind_oauth_or_register(provider_id, provider_user_id, redirect_url, provider
         oauth_entry = query.first()
         # already bind with user, just login
         if oauth_entry and oauth_entry.user:
-            login_user(oauth_entry.user)
+            if current_user and current_user.is_authenticated and current_user.id != oauth_entry.user.id:
+                # Signed in and linking: never switch them to the account that already has this login.
+                g.oauth_link_error = 'taken'
+                log.warning("OAuth link refused: this %s login already belongs to user '%s'",
+                            provider_name, oauth_entry.user.name)
+                flash(_("This %(provider)s account is already linked to another CWA account.",
+                        provider=_provider_label(provider_name)), category="error")
+                return _link_refused()
+            # Remembered like a password login with "Keep me signed in": a session cookie alone is
+            # lost when an installed app closes, and session protection drops it when a phone
+            # changes networks.
+            login_user(oauth_entry.user, remember=True)
             log.debug("You are now logged in as: '%s'", oauth_entry.user.name)
             flash(_("Success! You are now logged in as: %(nickname)s", nickname=oauth_entry.user.name),
                   category="success")
-            return redirect(url_for('web.index'))
+            return _done_redirect('')
         elif oauth_entry:
             # bind to current user
             if current_user and current_user.is_authenticated:
@@ -679,7 +930,7 @@ def bind_oauth_or_register(provider_id, provider_user_id, redirect_url, provider
                     ub.session.commit()
                     flash(_("Link to %(oauth)s Succeeded", oauth=provider_name), category="success")
                     log.info("Link to {} Succeeded".format(provider_name))
-                    return redirect(url_for('web.profile'))
+                    return _done_redirect('settings')
                 except Exception as ex:
                     log.error_or_exception(ex)
                     ub.session.rollback()
@@ -689,30 +940,16 @@ def bind_oauth_or_register(provider_id, provider_user_id, redirect_url, provider
                        "Please contact your administrator to create an account or link your existing account.", 
                        provider=provider_name), category="error")
             log.info('Login failed, No User Linked With OAuth Account for provider %s', provider_name)
-            return redirect(url_for('web.login'))
+            return _login_redirect()
         else:
             # No OAuth entry found - this shouldn't happen if OAuth creation worked
             log.error("OAuth entry not found for provider %s, user %s", provider_name, provider_user_id)
             flash(_("OAuth authentication failed. Please try again or contact administrator."), category="error")
-            return redirect(url_for('web.login'))
+            return _login_redirect()
     except (NoResultFound, AttributeError) as e:
         log.error("OAuth binding error for provider %s: %s", provider_name, e)
         flash(_("OAuth system error. Please contact administrator."), category="error")
-        return redirect(url_for('web.login'))
-
-
-def get_oauth_status():
-    status = []
-    query = ub.session.query(ub.OAuth).filter_by(
-        user_id=current_user.id,
-    )
-    try:
-        oauths = query.all()
-        for oauth_entry in oauths:
-            status.append(int(oauth_entry.provider))
-        return status
-    except NoResultFound:
-        return None
+        return _login_redirect()
 
 
 def unlink_oauth(provider):
@@ -739,7 +976,7 @@ def unlink_oauth(provider):
     except NoResultFound:
         log.warning("oauth %s for user %d not found", provider, current_user.id)
         flash(_("Not Linked to %(oauth)s", oauth=provider), category="error")
-    return redirect(url_for('web.profile'))
+    return redirect(spa.address('settings'))
 
 
 def generate_oauth_blueprints():
@@ -915,8 +1152,21 @@ def generate_oauth_blueprints():
                     **blueprint_params
                 )
         element['blueprint'] = blueprint
+        if redirect_uri and redirect_uri.startswith('https://'):
+            # The admin set an https redirect host. Behind a proxy that doesn't send
+            # X-Forwarded-Proto the callback arrives as http and oauthlib refuses it
+            # with InsecureTransportError (#702), so treat this blueprint's requests as https.
+            blueprint.before_request(_force_https_scheme)
         element['blueprint'].backend = OAuthBackend(ub.OAuth, ub.session, str(element['id']),
                                                     user=current_user, user_required=True)
+        blueprint.before_request(remember_frontend_next)
+        blueprint.before_request(require_active_provider)
+        if isinstance(blueprint, GenericOIDCBlueprint):
+            # Generic callbacks use a database row in place of Flask-Dance session state.
+            blueprint.register_error_handler(HTTPException, lambda error: error)
+        else:
+            blueprint.before_request(handle_repeated_return)
+        blueprint.register_error_handler(Exception, handle_failed_return)
         app.register_blueprint(blueprint, url_prefix="/login")
         if element['active']:
             register_oauth_blueprint(element['id'], element['provider_name'])
@@ -945,13 +1195,13 @@ def init_oauth_blueprints():
         if not token:
             flash(_("Failed to log in with GitHub."), category="error")
             log.error("Failed to log in with GitHub")
-            return False
+            return _login_redirect()
 
         resp = blueprint.session.get("/user")
         if not resp.ok:
             flash(_("Failed to fetch user info from GitHub."), category="error")
             log.error("Failed to fetch user info from GitHub")
-            return False
+            return _login_redirect()
 
         github_info = resp.json()
         github_user_id = str(github_info["id"])
@@ -972,7 +1222,7 @@ def init_oauth_blueprints():
         if not token:
             flash(_("Failed to log in with Google."), category="error")
             log.error("Failed to log in with Google")
-            return False
+            return _login_redirect()
 
         # We do NOT store token in session["google_oauth_token"] here to avoid duplication/bloat.
         # It will be stored in session[provider_id + "_oauth_token"] by oauth_update_token.
@@ -981,7 +1231,7 @@ def init_oauth_blueprints():
         if not resp.ok:
             flash(_("Failed to fetch user info from Google."), category="error")
             log.error("Failed to fetch user info from Google")
-            return False
+            return _login_redirect()
 
         google_info = resp.json()
         google_user_id = str(google_info["id"])
@@ -1006,7 +1256,7 @@ def init_oauth_blueprints():
         if not token:
             flash(_("Failed to log in with Generic OAuth."), category="error")
             log.error("Failed to log in with Generic OAuth - no token received")
-            return False
+            return _login_redirect()
 
         try:
             # Pass token explicitly to avoid DB race condition
@@ -1016,72 +1266,33 @@ def init_oauth_blueprints():
                 return response
             
             # If no response, something failed silently (already logged)
-            return False
+            return _login_redirect()
 
         except (InvalidGrantError, TokenExpiredError) as e:
             log.error("OAuth token error in generic_logged_in: %s", e)
             flash(_("OAuth authentication failed: Token validation error. Please try again."), category="error")
-            return False
+            return _login_redirect()
         except Exception as e:
             log.error("Unexpected error in generic OAuth login: %s", e)
             flash(_("OAuth authentication failed due to an unexpected error. Please contact administrator."), category="error")
-            return False
+            return _login_redirect()
 
 
     # notify on OAuth provider error
     @oauth_error.connect_via(oauthblueprints[0]['blueprint'])
     def github_error(blueprint, error, error_description=None, error_uri=None):
-        if error and 'redirect_uri' in str(error).lower():
-            msg = _("OAuth error: Invalid redirect URI. If you're experiencing this error repeatedly, "
-                   "please configure the 'OAuth Redirect Host' setting in Admin > Basic Configuration > OAuth.")
-        else:
-            msg = (
-                "OAuth error from {name}! "
-                "error={error} description={description} uri={uri}"
-            ).format(
-                name=blueprint.name,
-                error=error,
-                description=error_description,
-                uri=error_uri,
-            )  # ToDo: Translate
-        flash(msg, category="error")
-        log.error("GitHub OAuth error: %s", msg)
+        _flash_provider_error(blueprint, error, error_description, error_uri)
+        return _login_redirect()
 
     @oauth_error.connect_via(oauthblueprints[1]['blueprint'])
     def google_error(blueprint, error, error_description=None, error_uri=None):
-        if error and 'redirect_uri' in str(error).lower():
-            msg = _("OAuth error: Invalid redirect URI. If you're experiencing this error repeatedly, "
-                   "please configure the 'OAuth Redirect Host' setting in Admin > Basic Configuration > OAuth.")
-        else:
-            msg = (
-                "OAuth error from {name}! "
-                "error={error} description={description} uri={uri}"
-            ).format(
-                name=blueprint.name,
-                error=error,
-                description=error_description,
-                uri=error_uri,
-            )  # ToDo: Translate
-        flash(msg, category="error")
-        log.error("Google OAuth error: %s", msg)
+        _flash_provider_error(blueprint, error, error_description, error_uri)
+        return _login_redirect()
 
     @oauth_error.connect_via(oauthblueprints[2]['blueprint'])
     def generic_error(blueprint, error, error_description=None, error_uri=None):
-        if error and 'redirect_uri' in str(error).lower():
-            msg = _("OAuth error: Invalid redirect URI. If you're experiencing this error repeatedly, "
-                   "please configure the 'OAuth Redirect Host' setting in Admin > Basic Configuration > OAuth.")
-        else:
-            msg = (
-                "OAuth error from {name}! "
-                "error={error} description={description} uri={uri}"
-            ).format(
-                name=blueprint.name,
-                error=error,
-                description=error_description,
-                uri=error_uri,
-            )  # ToDo: Translate
-        flash(msg, category="error")
-        log.error("Generic OAuth error: %s", msg)
+        _flash_provider_error(blueprint, error, error_description, error_uri)
+        return _login_redirect()
 
     return oauthblueprints
 
@@ -1114,7 +1325,7 @@ def github_login():
         flash(_("GitHub Oauth error: {}").format(e), category="error")
         log.error(e)
         return redirect(url_for('github.login'))
-    return redirect(url_for('web.login'))
+    return redirect(spa.address('login'))
 
 
 @oauth.route('/unlink/github', methods=["GET"])
@@ -1174,7 +1385,7 @@ def google_login():
     except Exception as e:
         log.error(f"Unexpected error: {e}")
         
-    return redirect(url_for('web.login'))
+    return redirect(spa.address('login'))
 
 
 @oauth.route('/unlink/google', methods=["GET"])
@@ -1215,7 +1426,7 @@ def generic_login():
         flash(_("OAuth error: {}").format(e), category="error")
         log.error(e)
         return redirect(url_for("generic.login"))
-    return redirect(url_for("web.login"))
+    return redirect(spa.address('login'))
 
 
 @oauth.route('/unlink/generic', methods=["GET"])

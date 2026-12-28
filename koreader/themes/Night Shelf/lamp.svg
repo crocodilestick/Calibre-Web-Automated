@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- bookshelf:overhang=0 -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 76 106" width="76" height="106">
+  <g transform="translate(0 6)">
+  <path d="M17 10 H59 L72 46 H4 Z" fill="#2f5f51"/>
+  <path d="M4 46 H72 V50 H4 Z" fill="#e0b04a"/>
+  <path d="M35.5 50 H40.5 V89 H35.5 Z" fill="#e0b04a"/>
+  <rect x="17" y="89" width="42" height="11" rx="4" fill="#a87c46"/>
+  <path d="M52 50 V61" stroke="#e0b04a" stroke-width="1"/>
+  <circle cx="52" cy="62" r="2" fill="#e0b04a"/>
+  </g>
+</svg>

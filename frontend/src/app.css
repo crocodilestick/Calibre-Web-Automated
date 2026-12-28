@@ -1,0 +1,656 @@
+@import 'tailwindcss';
+
+/*
+ * Design tokens. Components use the semantic names (bg-surface, text-muted,
+ * border-line, bg-accent...) and never raw palette values, so a theme only has to
+ * redefine the variables below. Dark is the default, matching CWA's caliBlur theme;
+ * light follows the OS unless the user picked one (data-theme on <html>).
+ */
+@import '@fontsource/instrument-serif/400.css';
+@import '@fontsource/instrument-serif/400-italic.css';
+@import '@fontsource/space-grotesk/400.css';
+@import '@fontsource/space-grotesk/500.css';
+@import '@fontsource/space-grotesk/700.css';
+/* Literata: a wide, warm book face for reading text. Fraunces (soft) for the wordmark. */
+@import '@fontsource-variable/literata/opsz.css';
+@import '@fontsource-variable/literata/opsz-italic.css';
+@import '@fontsource-variable/fraunces/full.css';
+@import '@fontsource-variable/fraunces/full-italic.css';
+
+/*
+ * Night Shelf: a reading room after dark. Deep green walls, cream paper, brass
+ * fittings and walnut planks. Components use the semantic names below
+ * (bg-surface, text-muted, bg-accent, bg-wood...), never raw values, so the
+ * daylight theme only redefines the variables. Dark is the default whatever the
+ * OS says; daylight is opt-in (data-theme="light" on <html>).
+ */
+:root {
+	--cwa-bg: #0e1a17;
+	--cwa-surface: #15241f;
+	--cwa-surface-2: #1b2d27;
+	--cwa-surface-3: #23362f;
+	--cwa-line: #2b4239;
+	--cwa-fg: #ede4cf;
+	--cwa-muted: #9db2a8;
+	--cwa-subtle: #8fa79c;
+	--cwa-accent: #e0b04a;
+	--cwa-accent-hover: #f0c766;
+	--cwa-accent-fg: #1a140a;
+	--cwa-accent-soft: #2a2614;
+	--cwa-danger: #e5765f;
+	--cwa-success: #9cc3a5;
+	--cwa-focus: #e0b04a;
+	--cwa-wood: #3a2a1c;
+	--cwa-wood-lip: #5a4129;
+	--cwa-sidebar: #0b1513;
+	/* Outline that keeps pale spines and covers apart from the ground; none at night. */
+	--cwa-edge: transparent;
+	--cwa-lamp: #e0b04a;
+	--cwa-book-shadow: rgb(0 0 0 / 0.45);
+	--cwa-shadow: 0 1px 2px rgb(0 0 0 / 0.4), 0 12px 28px rgb(0 0 0 / 0.45);
+	/* Stats heatmaps: empty cell to brass glow, and ink for dim and bright cells. */
+	--stat-ground: #1b2d27;
+	--stat-glow: #f0c766;
+	--stat-ink-dim: #ede4cf;
+	--stat-ink-lit: #1a140a;
+	/* Magic shelf line icon tints (TINTS in scripts/build-shelf-icons.mjs). */
+	--cwa-tint-brass: #e0b04a;
+	--cwa-tint-sage: #9cc3a5;
+	--cwa-tint-rose: #e39a8c;
+	--cwa-tint-sky: #8fb9d6;
+	--cwa-tint-plum: #bfa2d9;
+	color-scheme: dark;
+}
+
+/*
+ * Jewel-tone grounds for the night theme, picked per user (Profile > Appearance).
+ * Only the walls change: brass, cream ink, spines and walnut planks stay, so every
+ * palette still reads as Night Shelf. Each also has a tinted daylight version, further
+ * below.
+ * Text pairs checked for WCAG AA: /mnt/project-files/theme-options-2026-12-20/.
+ */
+:root[data-palette='ink'] {
+	--cwa-bg: #0e1420;
+	--cwa-surface: #151d2c;
+	--cwa-surface-2: #1b2537;
+	--cwa-surface-3: #232e42;
+	--cwa-line: #2d3a52;
+	--cwa-fg: #ece4d2;
+	--cwa-muted: #a3afc4;
+	--cwa-subtle: #95a2b8;
+	--cwa-accent-soft: #2a2716;
+	--cwa-danger: #e5765f;
+	--cwa-success: #9cc3a5;
+	--cwa-sidebar: #0b101a;
+	--stat-ground: #1b2537;
+	--stat-ink-dim: #ece4d2;
+}
+
+:root[data-palette='amethyst'] {
+	--cwa-bg: #160f1c;
+	--cwa-surface: #1f1627;
+	--cwa-surface-2: #281d32;
+	--cwa-surface-3: #31243d;
+	--cwa-line: #3b2c48;
+	--cwa-fg: #efe4d3;
+	--cwa-muted: #b9a8c6;
+	--cwa-subtle: #a998b7;
+	--cwa-accent-soft: #2e2416;
+	--cwa-danger: #ef8a6f;
+	--cwa-success: #a7c7a0;
+	--cwa-sidebar: #110b16;
+	--stat-ground: #281d32;
+	--stat-ink-dim: #efe4d3;
+}
+
+:root[data-palette='ember'] {
+	--cwa-bg: #2a1309;
+	--cwa-surface: #37190d;
+	--cwa-surface-2: #432012;
+	--cwa-surface-3: #4f2817;
+	--cwa-line: #5e3320;
+	--cwa-fg: #f2e5cf;
+	--cwa-muted: #d3ab93;
+	--cwa-subtle: #c39c85;
+	--cwa-accent-soft: #3a2610;
+	--cwa-danger: #f7b48f;
+	--cwa-success: #a7c7a0;
+	--cwa-sidebar: #210f07;
+	--stat-ground: #432012;
+	--stat-ink-dim: #f2e5cf;
+	--cwa-wood: #2e2016;
+	--cwa-wood-lip: #4e3824;
+}
+
+:root[data-palette='garnet'] {
+	--cwa-bg: #2a0a0e;
+	--cwa-surface: #371017;
+	--cwa-surface-2: #43151d;
+	--cwa-surface-3: #4f1b24;
+	--cwa-line: #64232c;
+	--cwa-fg: #f2e4d0;
+	--cwa-muted: #d8a8a6;
+	--cwa-subtle: #c99896;
+	--cwa-accent-soft: #3a2412;
+	--cwa-danger: #ffb08a;
+	--cwa-success: #a7c7a0;
+	--cwa-sidebar: #20070a;
+	--stat-ground: #43151d;
+	--stat-ink-dim: #f2e4d0;
+}
+
+:root[data-palette='oxblood'] {
+	--cwa-bg: #1a0f10;
+	--cwa-surface: #241517;
+	--cwa-surface-2: #2e1b1d;
+	--cwa-surface-3: #382225;
+	--cwa-line: #4a2e31;
+	--cwa-fg: #efe3cf;
+	--cwa-muted: #c3a7a2;
+	--cwa-subtle: #b39893;
+	--cwa-accent-soft: #2e2214;
+	--cwa-danger: #ef8a6f;
+	--cwa-success: #a7c7a0;
+	--cwa-sidebar: #140b0c;
+	--stat-ground: #2e1b1d;
+	--stat-ink-dim: #efe3cf;
+}
+
+:root[data-palette='walnut'] {
+	--cwa-bg: #17120e;
+	--cwa-surface: #211a14;
+	--cwa-surface-2: #2a2119;
+	--cwa-surface-3: #342920;
+	--cwa-line: #45372a;
+	--cwa-fg: #efe5d1;
+	--cwa-muted: #bba994;
+	--cwa-subtle: #ab9a86;
+	--cwa-accent-soft: #302614;
+	--cwa-danger: #e5765f;
+	--cwa-success: #a7c49a;
+	--cwa-sidebar: #120e0b;
+	--stat-ground: #2a2119;
+	--stat-ink-dim: #efe5d1;
+	--cwa-wood: #5a4129;
+	--cwa-wood-lip: #7a5a3a;
+}
+
+:root[data-palette='ebony'] {
+	--cwa-bg: #0c0b0a;
+	--cwa-surface: #151412;
+	--cwa-surface-2: #1c1a17;
+	--cwa-surface-3: #24221e;
+	--cwa-line: #33302b;
+	--cwa-fg: #ece4d2;
+	--cwa-muted: #aaa398;
+	--cwa-subtle: #9a9388;
+	--cwa-accent-soft: #2a2412;
+	--cwa-danger: #e5765f;
+	--cwa-success: #9cc3a5;
+	--cwa-sidebar: #080707;
+	--stat-ground: #1c1a17;
+	--stat-ink-dim: #ece4d2;
+}
+
+:root[data-theme='light'] {
+	--cwa-tint-brass: #8a5f12;
+	--cwa-tint-sage: #2b6b4f;
+	--cwa-tint-rose: #a8452f;
+	--cwa-tint-sky: #2f6390;
+	--cwa-tint-plum: #6b4a8f;
+	--cwa-bg: #efe8da;
+	--cwa-surface: #f7f2e7;
+	--cwa-surface-2: #e7dfcd;
+	--cwa-surface-3: #ddd3bd;
+	--cwa-line: #cfc4ab;
+	--cwa-fg: #13241f;
+	--cwa-muted: #44574f;
+	--cwa-subtle: #5f7068;
+	--cwa-accent: #8a5f12;
+	--cwa-accent-hover: #6f4c0e;
+	--cwa-accent-fg: #fbf6ea;
+	--cwa-accent-soft: #eadcb6;
+	--cwa-danger: #a8321d;
+	--cwa-success: #2b6b4f;
+	--cwa-focus: #8a5f12;
+	--cwa-wood: #8a6440;
+	--cwa-wood-lip: #a87f57;
+	--cwa-sidebar: #e7dfcd;
+	--cwa-edge: rgb(70 50 20 / 0.22);
+	--cwa-lamp: #e9b53a;
+	--cwa-book-shadow: rgb(60 40 10 / 0.28);
+	--cwa-shadow: 0 1px 2px rgb(40 30 10 / 0.12), 0 10px 24px rgb(40 30 10 / 0.14);
+	--stat-ground: #e3d9c4;
+	--stat-glow: #9a6a12;
+	--stat-ink-dim: #13241f;
+	--stat-ink-lit: #fbf6ea;
+	color-scheme: light;
+}
+
+/*
+ * Daylight for each palette: paper tinted toward the palette's hue, ink from its night
+ * ground. Brass, wood and status colours stay Daylight's. Night Shelf keeps the plain
+ * Daylight block above.
+ */
+:root[data-theme='light'][data-palette='ink'] {
+	--cwa-bg: #e6e8ec;
+	--cwa-surface: #f3f4f6;
+	--cwa-surface-2: #dadde4;
+	--cwa-surface-3: #cdd2db;
+	--cwa-line: #bfc5d1;
+	--cwa-fg: #0e1830;
+	--cwa-muted: #3f4a61;
+	--cwa-subtle: #4f5a70;
+	--cwa-sidebar: #dadde4;
+	--stat-ground: #cdd2db;
+	--stat-ink-dim: #0e1830;
+}
+
+:root[data-theme='light'][data-palette='amethyst'] {
+	--cwa-bg: #ece6ee;
+	--cwa-surface: #f6f2f7;
+	--cwa-surface-2: #e0d7e4;
+	--cwa-surface-3: #d4c9d9;
+	--cwa-line: #c6b9cc;
+	--cwa-fg: #1e1328;
+	--cwa-muted: #4d3f59;
+	--cwa-subtle: #5d4f68;
+	--cwa-sidebar: #e0d7e4;
+	--stat-ground: #d4c9d9;
+	--stat-ink-dim: #1e1328;
+}
+
+:root[data-theme='light'][data-palette='ember'] {
+	--cwa-bg: #f2e5d8;
+	--cwa-surface: #f9f1e8;
+	--cwa-surface-2: #e9d8c6;
+	--cwa-surface-3: #dfcbb6;
+	--cwa-line: #d2baa1;
+	--cwa-fg: #2a1309;
+	--cwa-muted: #5c3f2e;
+	--cwa-subtle: #6a4c3c;
+	--cwa-sidebar: #e9d8c6;
+	--stat-ground: #dfcbb6;
+	--stat-ink-dim: #2a1309;
+}
+
+:root[data-theme='light'][data-palette='garnet'] {
+	--cwa-bg: #f1e3e2;
+	--cwa-surface: #f9f0ef;
+	--cwa-surface-2: #e8d3d2;
+	--cwa-surface-3: #dec4c3;
+	--cwa-line: #d1b1b0;
+	--cwa-fg: #2a0a0e;
+	--cwa-muted: #5e3438;
+	--cwa-subtle: #6d4245;
+	--cwa-sidebar: #e8d3d2;
+	--stat-ground: #dec4c3;
+	--stat-ink-dim: #2a0a0e;
+}
+
+:root[data-theme='light'][data-palette='oxblood'] {
+	--cwa-bg: #ede4e1;
+	--cwa-surface: #f7f1ef;
+	--cwa-surface-2: #e2d6d2;
+	--cwa-surface-3: #d7c8c3;
+	--cwa-line: #c9b6b0;
+	--cwa-fg: #1f1012;
+	--cwa-muted: #52393a;
+	--cwa-subtle: #624849;
+	--cwa-sidebar: #e2d6d2;
+	--stat-ground: #d7c8c3;
+	--stat-ink-dim: #1f1012;
+}
+
+:root[data-theme='light'][data-palette='walnut'] {
+	--cwa-bg: #eee6db;
+	--cwa-surface: #f7f1e8;
+	--cwa-surface-2: #e3d8c8;
+	--cwa-surface-3: #d8cab7;
+	--cwa-line: #cab9a2;
+	--cwa-fg: #1f170f;
+	--cwa-muted: #4f4232;
+	--cwa-subtle: #5f5040;
+	--cwa-sidebar: #e3d8c8;
+	--stat-ground: #d8cab7;
+	--stat-ink-dim: #1f170f;
+}
+
+:root[data-theme='light'][data-palette='ebony'] {
+	--cwa-bg: #ebeae7;
+	--cwa-surface: #f6f5f3;
+	--cwa-surface-2: #dfddd9;
+	--cwa-surface-3: #d3d0cb;
+	--cwa-line: #c4c0b9;
+	--cwa-fg: #141311;
+	--cwa-muted: #45423d;
+	--cwa-subtle: #56524c;
+	--cwa-sidebar: #dfddd9;
+	--stat-ground: #d3d0cb;
+	--stat-ink-dim: #141311;
+}
+
+@theme inline {
+	--color-bg: var(--cwa-bg);
+	--color-edge: var(--cwa-edge);
+	--color-surface: var(--cwa-surface);
+	--color-surface-2: var(--cwa-surface-2);
+	--color-surface-3: var(--cwa-surface-3);
+	--color-line: var(--cwa-line);
+	--color-fg: var(--cwa-fg);
+	--color-muted: var(--cwa-muted);
+	--color-subtle: var(--cwa-subtle);
+	--color-accent: var(--cwa-accent);
+	--color-accent-hover: var(--cwa-accent-hover);
+	--color-accent-fg: var(--cwa-accent-fg);
+	--color-danger: var(--cwa-danger);
+	--color-success: var(--cwa-success);
+	--color-focus: var(--cwa-focus);
+	--color-accent-soft: var(--cwa-accent-soft);
+	--color-wood: var(--cwa-wood);
+	--color-wood-lip: var(--cwa-wood-lip);
+	--color-sidebar: var(--cwa-sidebar);
+	--shadow-card: var(--cwa-shadow);
+}
+
+@theme {
+	--font-sans: 'Space Grotesk', ui-sans-serif, system-ui, sans-serif;
+	--font-serif: 'Instrument Serif', ui-serif, Georgia, serif;
+	--font-text: 'Literata Variable', ui-serif, Georgia, serif;
+	--font-brand: 'Fraunces Variable', ui-serif, Georgia, serif;
+	--radius-card: 0.5rem;
+	/* Book covers are 2:3, like Calibre's generated ones. */
+	--aspect-cover: 2 / 3;
+	--breakpoint-xs: 30rem;
+}
+
+@layer base {
+	html {
+		background: var(--color-bg);
+		color: var(--color-fg);
+		-webkit-font-smoothing: antialiased;
+	}
+	body {
+		@apply min-h-dvh bg-bg font-sans text-fg;
+		/* A long word in a title breaks instead of running off the page. */
+		overflow-wrap: break-word;
+	}
+	:focus-visible {
+		outline: 2px solid var(--color-focus);
+		outline-offset: 2px;
+	}
+	::selection {
+		background: color-mix(in srgb, var(--color-accent) 35%, transparent);
+	}
+}
+
+/* Reusable building blocks (utilities so they can be combined with variants). */
+@utility btn {
+	@apply inline-flex min-h-10 items-center justify-center gap-2 rounded-full px-4 py-2 text-sm font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-60;
+}
+
+@utility btn-primary {
+	@apply btn bg-accent font-bold text-accent-fg hover:bg-accent-hover;
+}
+
+@utility btn-ghost {
+	@apply btn text-fg hover:bg-surface-2;
+}
+
+@utility btn-outline {
+	@apply btn border border-line text-fg hover:bg-surface-2;
+}
+
+/* An outline button edged in brass, for the main actions on a book. */
+@utility btn-brass {
+	@apply btn border border-accent/55 text-fg hover:border-accent hover:bg-accent-soft;
+}
+
+@utility input {
+	@apply w-full rounded-xl border border-line bg-surface px-3 py-2 text-sm text-fg placeholder:text-subtle focus:border-accent focus:outline-none;
+}
+
+@utility chip {
+	max-width: 100%;
+	overflow-wrap: anywhere;
+	@apply inline-flex items-center rounded-full border border-line bg-surface-2 px-2.5 py-0.5 text-xs text-fg hover:border-accent hover:text-accent;
+}
+
+@layer components {
+	/* Sanitized HTML from book comments. */
+	.prose-book {
+		@apply font-text text-[0.95rem] leading-relaxed text-fg;
+	}
+	.prose-book p {
+		@apply mb-3;
+	}
+	.prose-book a {
+		@apply text-accent underline;
+	}
+	.prose-book ul,
+	.prose-book ol {
+		@apply mb-3 ml-5 list-disc;
+	}
+}
+
+/* GitHub release notes on the Updates page (sanitized HTML from the server). */
+.release-notes {
+	@apply text-sm leading-relaxed text-muted;
+}
+.release-notes :where(h1, h2, h3, h4, h5, h6) {
+	@apply mt-4 mb-1.5 font-serif text-fg first:mt-0;
+}
+.release-notes h1 { @apply text-xl; }
+.release-notes h2 { @apply text-lg; }
+.release-notes :where(h3, h4, h5, h6) { @apply text-base; }
+.release-notes p { @apply mb-2.5; }
+.release-notes :where(ul, ol) { @apply mb-2.5 ml-5 space-y-1; }
+.release-notes ul { @apply list-disc; }
+.release-notes ol { @apply list-decimal; }
+.release-notes strong { @apply font-semibold text-fg; }
+.release-notes a { @apply text-accent underline; }
+.release-notes code { @apply rounded bg-bg px-1 py-0.5 font-mono text-xs; }
+.release-notes pre { @apply mb-2.5 overflow-auto rounded-md bg-bg p-3; }
+.release-notes pre code { @apply bg-transparent p-0; }
+.release-notes blockquote { @apply mb-2.5 border-l-2 border-line pl-3; }
+.release-notes hr { @apply my-4 border-line/60; }
+.release-notes table { @apply mb-2.5 text-xs; }
+.release-notes :where(th, td) { @apply border border-line/60 px-2 py-1 text-left; }
+
+/* A walnut plank books stand on. */
+@utility plank {
+	@apply h-3 rounded-sm border-t-[3px] border-wood-lip bg-wood;
+	box-shadow: 0 16px 26px rgb(0 0 0 / 0.45);
+}
+
+/* Small uppercase label used for section headings. */
+@utility eyebrow {
+	@apply text-[0.7rem] font-medium tracking-[0.16em] text-subtle uppercase;
+}
+
+/* A hairline scrollbar for side panels: 6px, no track, brighter while hovered. */
+.thin-scroll {
+	scrollbar-width: thin;
+	scrollbar-color: color-mix(in srgb, var(--color-fg) 22%, transparent) transparent;
+}
+@supports selector(::-webkit-scrollbar) {
+	.thin-scroll {
+		scrollbar-width: auto;
+		scrollbar-color: auto;
+	}
+	.thin-scroll::-webkit-scrollbar {
+		width: 6px;
+		height: 6px;
+	}
+	.thin-scroll::-webkit-scrollbar-track,
+	.thin-scroll::-webkit-scrollbar-corner {
+		background: transparent;
+	}
+	.thin-scroll::-webkit-scrollbar-button {
+		display: none;
+	}
+	.thin-scroll::-webkit-scrollbar-thumb {
+		border-radius: 999px;
+		background: color-mix(in srgb, var(--color-fg) 16%, transparent);
+	}
+	.thin-scroll:hover::-webkit-scrollbar-thumb {
+		background: color-mix(in srgb, var(--color-fg) 32%, transparent);
+	}
+}
+
+/* The book that comes off the shelf (lib/pull-off.ts). */
+.pull-off-flying [data-book-cover] {
+	visibility: hidden;
+}
+.pull-off-stage {
+	position: fixed;
+	inset: 0;
+	z-index: 60;
+	pointer-events: none;
+	perspective: 1800px;
+	contain: strict;
+}
+.pull-off-shade {
+	position: absolute;
+	inset: 0;
+	background: rgb(0 0 0 / 0.45);
+	opacity: 0;
+	will-change: opacity;
+}
+.pull-off-book {
+	position: absolute;
+	top: 0;
+	left: 0;
+	transform-style: preserve-3d;
+	transform-origin: center;
+	will-change: transform;
+}
+.pull-off-face {
+	position: absolute;
+	top: 0;
+	height: 100%;
+	backface-visibility: hidden;
+	overflow: hidden;
+}
+.pull-off-front,
+.pull-off-back {
+	left: 0;
+	width: 100%;
+	border-radius: 2px 5px 5px 2px;
+	background: var(--bg);
+}
+.pull-off-front {
+	transform: translateZ(calc(var(--d) / 2));
+	box-shadow: 0 30px 60px rgb(0 0 0 / 0.5);
+	color: var(--fg);
+	font-family: var(--font-serif);
+	font-size: 2rem;
+	padding: 12%;
+}
+.pull-off-front img {
+	position: absolute;
+	inset: 0;
+	width: 100%;
+	height: 100%;
+	object-fit: cover;
+}
+.pull-off-back {
+	transform: rotateY(180deg) translateZ(calc(var(--d) / 2));
+}
+/* The spine faces left; the book starts turned 90° so it faces you, as on the shelf. */
+.pull-off-spine {
+	left: calc(50% - var(--d) / 2);
+	width: var(--d);
+	transform: rotateY(-90deg) translateZ(calc(var(--w) / 2));
+	background:
+		linear-gradient(90deg, rgb(0 0 0 / 0.28), transparent 20%, rgb(255 255 255 / 0.12) 48%, transparent 62%, rgb(0 0 0 / 0.25)),
+		var(--bg);
+	color: var(--fg);
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	justify-content: space-between;
+	padding: 6% 0;
+	border-top: 4px solid var(--band);
+	border-bottom: 4px solid var(--band);
+}
+.pull-off-spine span,
+.pull-off-spine small {
+	writing-mode: vertical-rl;
+	transform: rotate(180deg);
+	white-space: nowrap;
+	overflow: hidden;
+}
+.pull-off-spine span {
+	font-family: var(--font-serif);
+	font-size: calc(var(--d) * 0.42);
+	max-height: 70%;
+}
+.pull-off-spine small {
+	font-size: calc(var(--d) * 0.22);
+	letter-spacing: 0.1em;
+	text-transform: uppercase;
+	opacity: 0.8;
+	max-height: 25%;
+}
+.pull-off-pages {
+	left: calc(50% - var(--d) / 2);
+	width: var(--d);
+	transform: rotateY(90deg) translateZ(calc(var(--w) / 2));
+	background: repeating-linear-gradient(90deg, #efe7d6 0 2px, #d9cfbb 2px 3px);
+}
+
+/* A setting opened from search: a brass glow that fades out. */
+.search-reveal {
+	border-radius: 0.5rem;
+	animation: search-reveal 2.4s ease-out;
+}
+@keyframes search-reveal {
+	0%,
+	35% {
+		box-shadow: 0 0 0 2px var(--color-accent), 0 0 0 8px color-mix(in srgb, var(--color-accent) 22%, transparent);
+		background-color: color-mix(in srgb, var(--color-accent) 10%, transparent);
+	}
+	100% {
+		box-shadow: 0 0 0 2px transparent, 0 0 0 8px transparent;
+		background-color: transparent;
+	}
+}
+@media (prefers-reduced-motion: reduce) {
+	.search-reveal {
+		animation-duration: 0.01s;
+		outline: 2px solid var(--color-accent);
+		outline-offset: 4px;
+	}
+}
+
+/* The wiki's text, in the panel and on its own pages. */
+.wiki { @apply text-[0.95rem] leading-relaxed; overflow-wrap: anywhere; }
+/* Room for the glow that marks the section a link led to. */
+.wiki section { @apply -mx-3 px-3 py-2; }
+.wiki section + section { @apply mt-4; }
+.wiki h2 { @apply mb-3 font-serif text-2xl leading-tight; }
+.wiki h3 { @apply mb-2 font-serif text-xl leading-tight; }
+.wiki h4 { @apply mt-4 mb-2 font-bold; }
+.wiki :where(p, ul, ol, pre, .wiki-table, aside, img) { @apply mb-3; }
+.wiki ul { @apply list-disc pl-5; }
+.wiki ol { @apply list-decimal pl-5; }
+.wiki :where(ul, ol) :where(li, li > ul, li > ol) { @apply mt-1.5; }
+.wiki li > :where(p:last-child, pre:last-child) { @apply mb-0; }
+.wiki li::marker { color: var(--color-subtle); }
+.wiki a { @apply text-accent underline decoration-accent/40 underline-offset-2 hover:decoration-accent; }
+.wiki strong { @apply font-bold; }
+.wiki :where(code) { @apply rounded bg-surface-3 px-1 py-0.5 font-mono text-[0.85em]; }
+.wiki pre { @apply overflow-x-auto rounded-md border border-line bg-bg p-3 text-sm; overflow-wrap: normal; }
+.wiki pre code { @apply bg-transparent p-0; }
+.wiki img { @apply h-auto max-w-full rounded-md border border-line; }
+.wiki .wiki-table { @apply overflow-x-auto; overflow-wrap: normal; }
+.wiki table { @apply w-full text-sm; }
+.wiki :where(th, td) { @apply border-b border-line py-2 pr-4 text-left align-top; }
+.wiki th { @apply font-medium text-subtle; }
+.wiki aside { @apply rounded-md border border-line border-l-[3px] border-l-accent bg-surface-2 px-4 py-3 text-sm; }
+.wiki aside > :last-child { @apply mb-0; }
+.wiki aside:is(.wiki-caution, .wiki-danger) { @apply border-l-danger; }
+.wiki .wiki-aside-title { @apply mb-1 font-bold; }
+/* "Settings → Kobo": opens that page of the app. */
+.wiki a.wiki-app { @apply rounded-full border border-accent/50 bg-accent-soft px-2 py-0.5 text-[0.85em] font-medium whitespace-nowrap no-underline hover:border-accent; }

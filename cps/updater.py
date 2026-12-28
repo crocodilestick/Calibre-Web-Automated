@@ -5,6 +5,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # See CONTRIBUTORS for full list of authors.
 
+from . import paths as cwa_paths
 import sys
 import os
 import datetime
@@ -213,11 +214,11 @@ class Updater(threading.Thread):
         def should_chown(path):
             if not nsm:
                 return True
-            return not (
-                path == "/config" or path.startswith("/config/") or
-                path == "/calibre-library" or path.startswith("/calibre-library/") or
-                path == "/cwa-book-ingest" or path.startswith("/cwa-book-ingest/")
-            )
+            for share in (cwa_paths.config_dir(), cwa_paths.library_mount_dir(), cwa_paths.ingest_dir()):
+                share = share.rstrip("/")
+                if path == share or path.startswith(share + "/"):
+                    return False
+            return True
         for src_dir, __, files in os.walk(root_src_dir):
             dst_dir = src_dir.replace(root_src_dir, root_dst_dir, 1)
             if not os.path.exists(dst_dir):
@@ -331,8 +332,8 @@ class Updater(threading.Thread):
 
     @classmethod
     def _stable_version_info(cls):
-        log.debug("Stable version: {}".format(constants.STABLE_VERSION))
-        return {'version': constants.STABLE_VERSION }
+        log.debug("Installed version: {}".format(constants.INSTALLED_VERSION))
+        return {'version': constants.INSTALLED_VERSION}
 
     @classmethod
     def dry_run(cls):

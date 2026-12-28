@@ -1,0 +1,113 @@
+---
+title: Install without Docker
+description: Install CWA with pip and run it as a systemd service on a plain Linux machine, VM or LXC container.
+---
+
+import { Steps } from '@astrojs/starlight/components';
+
+CWA installs as a Python package with a `cwa` command. It's the same code as the Docker image: `cwa run` starts the web app and the job worker (ingest, conversions, email, nightly jobs) and restarts either if it dies.
+
+:::note[Community supported]
+Docker is the supported install. Bug reports from pip installs are welcome, but check that the same thing happens in Docker before you open one.
+:::
+
+## What you need
+
+- Linux with Python 3.10 or newer and its `venv` module. The image uses 3.13.
+- `libmagic`, and ImageMagick for covers.
+- On Python 3.13 or newer (Debian 13, Ubuntu 26.04), a C++ compiler and the Python headers: two of the packages CWA uses have no ready-made build there, so pip compiles them.
+
+  On Debian or Ubuntu, this installs all of the above:
+
+  ```sh
+  sudo apt install python3-venv build-essential python3-dev libmagic1 libmagickwand-dev
+  ```
+
+- **Calibre** for anything other than adding EPUBs: other formats, conversions, sending to Kindle as another format. CWA can install it for you, see [Calibre](#calibre).
+- For Kobo sync, nothing extra: `cwa install-calibre` adds kepubify (fast KEPUB conversion) beside Calibre, and Calibre alone can make KEPUBs too.
+
+## Install
+
+<Steps>
+
+1. Get the wheel from a release, or build it from the repo with `packaging/build-wheel.sh` (needs Node and npm for the web app).
+
+2. Make a user and a virtualenv, and install the wheel from the folder it's in (`dist/` if you built it):
+
+   ```sh
+   sudo useradd --system --home /var/lib/cwa --create-home cwa
+   sudo python3 -m venv /opt/cwa/venv
+   sudo /opt/cwa/venv/bin/pip install calibre_web_automated-*.whl
+   ```
+
+   For LDAP login, write out the file name and add `[ldap]`, as in `'./calibre_web_automated-5.0.0-py3-none-any.whl[ldap]'` (needs `build-essential python3-dev libldap2-dev libsasl2-dev`).
+
+3. Copy the example settings and edit the folders if you like:
+
+   ```sh
+   sudo mkdir -p /etc/cwa
+   sudo curl -fL -o /etc/cwa/cwa.env https://raw.githubusercontent.com/crocodilestick/Calibre-Web-Automated/main/packaging/cwa.env.example
+   ```
+
+4. Install and start the service:
+
+   ```sh
+   sudo curl -fL -o /etc/systemd/system/cwa.service https://raw.githubusercontent.com/crocodilestick/Calibre-Web-Automated/main/packaging/systemd/cwa.service
+   sudo systemctl daemon-reload
+   sudo systemctl enable --now cwa
+   ```
+
+5. Add a `cwa` command that runs as the service's user, with the service's settings. The commands on this page need it:
+
+   ```sh
+   sudo tee /usr/local/bin/cwa >/dev/null <<'EOF'
+   #!/bin/sh
+   exec sudo -u cwa sh -c 'set -a; . /etc/cwa/cwa.env; exec /opt/cwa/venv/bin/cwa "$@"' cwa "$@"
+   EOF
+   sudo chmod +x /usr/local/bin/cwa
+   ```
+
+6. Open `http://<host>:8083`, sign in as **admin** / **admin123** and change the password.
+
+</Steps>
+
+Without systemd, run `/opt/cwa/venv/bin/cwa run` in a terminal as the user that should own the files. With no settings, everything goes under `~/.local/share/calibre-web-automated/`.
+
+## Calibre
+
+Run `cwa install-calibre`, or press **Install Calibre** in **Settings → Server → Calibre**. It downloads the same Calibre version as the Docker image (9.21.0), strips the parts CWA never uses, and puts it in `<config>/.cwa/calibre` (about 535 MB), with kepubify v4.0.4 beside it. CWA finds both by itself as soon as they're installed; no restart or setting needed. Tools installed somewhere unusual can be pointed at with `CWA_CALIBRE_DIR`, `CWA_KEPUBIFY_PATH` and `CWA_UNRAR_PATH`.
+
+It checks the machine first and stops with the reason when Calibre can't run there:
+
+- x86_64 or arm64 only. 32-bit Raspberry Pi OS has no Calibre build.
+- glibc 2.38 or newer: Debian 13, Ubuntu 24.04 or newer. Alpine can't run it.
+- Calibre's runtime libraries. The check lists only the ones you're missing.
+- A kernel older than 6.0 also needs `binutils`.
+
+`cwa install-calibre --check` runs only the check. On a machine that fails it, use Docker, or your distribution's Calibre package (older and untested with CWA).
+
+## Commands
+
+`cwa` here is the command from step 5. Calling `/opt/cwa/venv/bin/cwa` directly skips `/etc/cwa/cwa.env` and looks for its data in your home folder instead.
+
+| Command | What it does |
+| --- | --- |
+| `cwa run` | Set up, then run the web app and worker, restarting them if they die. This is what systemd runs. |
+| `cwa init` | Create folders, `app.db` and an empty library if there is none. Safe to repeat. |
+| `cwa web` / `cwa worker` | Run just one of the two, for debugging. |
+| `cwa password admin:NEWPASS` | Set a user's password. |
+| `cwa install-calibre [--check]` | Download Calibre for other formats and conversions. |
+| `cwa paths` | Print where the config, library and ingest folders are. |
+
+`cwa` refuses to run as root. Set `CWA_ALLOW_ROOT=1` if you really mean it.
+
+## Using an existing library
+
+Set `CWA_LIBRARY_DIR` in `/etc/cwa/cwa.env` to the folder holding `metadata.db`, add that folder to `ReadWritePaths=` in the service file, and make sure the `cwa` user can write to it. CWA never moves or re-owns your library.
+
+## Differences from Docker
+
+- No `PUID`/`PGID`: files belong to the user CWA runs as.
+- Folders come from the `CWA_*` variables in the env file.
+- New EPUBs are added with the native writer by default (`CWA_LIBRARY_WRITER=native`), which needs no Calibre. `CWA_LIBRARY_WRITER=cache` (needs Calibre) adds books the way Calibre does.
+- Updating: install the new wheel into the venv, then `sudo systemctl restart cwa`.

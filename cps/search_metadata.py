@@ -5,33 +5,15 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # See CONTRIBUTORS for full list of authors.
 
-import concurrent.futures
 import importlib
+import importlib.util
 import inspect
-import json
 import os
 import sys
 import threading
-import time
-
-try:
-    from gevent import sleep as _metadata_sleep
-except ImportError:
-    # The threaded server does not require gevent.
-    _metadata_sleep = time.sleep
-
-from flask import Blueprint, request, url_for, make_response, jsonify, copy_current_request_context
-from .cw_login import current_user
-from flask_babel import get_locale
-from sqlalchemy.exc import InvalidRequestError, OperationalError
-from sqlalchemy.orm.attributes import flag_modified
 
 from cps.services.Metadata import Metadata
-from . import constants, logger, ub, web_server
-from .usermanagement import user_login_required
-
-
-meta = Blueprint("metadata", __name__)
+from . import constants, logger, web_server
 
 log = logger.create()
 
@@ -43,39 +25,144 @@ except ImportError:
     web_server.stop(True)
     sys.exit(6)
 
-new_list = list()
 meta_dir = os.path.join(constants.BASE_DIR, "cps", "metadata_provider")
-modules = os.listdir(os.path.join(constants.BASE_DIR, "cps", "metadata_provider"))
-for f in modules:
-    if os.path.isfile(os.path.join(meta_dir, f)) and not f.endswith("__init__.py"):
-        a = os.path.basename(f)[:-3]
+COMMUNITY_PACKAGE = "cps_community_metadata_provider"
+
+
+def _builtin_modules():
+    modules = []
+    for f in sorted(os.listdir(meta_dir)):
+        if os.path.isfile(os.path.join(meta_dir, f)) and f.endswith(".py") and not f.endswith("__init__.py"):
+            a = os.path.basename(f)[:-3]
+            try:
+                modules.append(importlib.import_module("cps.metadata_provider." + a))
+            except (IndentationError, SyntaxError) as e:
+                log.error("Syntax error for metadata source: {} - {}".format(a, e))
+            except ImportError as e:
+                log.debug("Import error for metadata source: {} - {}".format(a, e))
+    return modules
+
+
+_community_seen = [None]  # what the community folder held at the last load
+
+
+def _community_fingerprint():
+    from .services import community_providers
+    out = []
+    for provider_id, path in community_providers.installed_files().items():
         try:
-            importlib.import_module("cps.metadata_provider." + a)
-            new_list.append(a)
-        except (IndentationError, SyntaxError) as e:
-            log.error("Syntax error for metadata source: {} - {}".format(a, e))
-        except ImportError as e:
-            log.debug("Import error for metadata source: {} - {}".format(a, e))
+            out.append((provider_id, os.stat(path).st_mtime_ns))
+        except OSError:
+            pass
+    return tuple(out)
 
 
-def list_classes(provider_list):
+def _community_modules():
+    """Providers installed from the community list (or dropped in by hand) in
+    <config>/metadata_providers. Loaded fresh on every reload, so an update or removal
+    takes effect without a restart."""
+    from .services import community_providers
+    modules = []
+    builtin = community_providers.builtin_ids()
+    for name in [m for m in list(sys.modules) if m.startswith(COMMUNITY_PACKAGE + ".")]:
+        del sys.modules[name]
+    _community_seen[0] = _community_fingerprint()
+    for provider_id, path in community_providers.installed_files().items():
+        if provider_id in builtin:
+            log.warning("Community metadata provider %s has the name of a built-in one; skipped", provider_id)
+            continue
+        module_name = f"{COMMUNITY_PACKAGE}.{provider_id}"
+        try:
+            spec = importlib.util.spec_from_file_location(module_name, path)
+            module = importlib.util.module_from_spec(spec)
+            sys.modules[module_name] = module
+            spec.loader.exec_module(module)
+            module.__cwa_community_id__ = provider_id
+            modules.append(module)
+        except Exception as e:  # a broken community file must never stop CWA
+            sys.modules.pop(module_name, None)
+            log.error("Could not load community metadata provider %s: %s", provider_id, e)
+    return modules
+
+
+def list_classes(modules):
     classes = list()
-    for element in provider_list:
-        for name, obj in inspect.getmembers(
-            sys.modules["cps.metadata_provider." + element]
-        ):
+    seen = set()
+    for module in modules:
+        community = getattr(module, "__cwa_community_id__", None)
+        members = inspect.getmembers(module)
+        extra = getattr(module, "extra_providers", None) if not community else None
+        if callable(extra):  # e.g. one Amazon provider per store added in the settings
+            try:
+                members += [(cls.__name__, cls) for cls in extra()]
+            except Exception as e:
+                log.error("Extra metadata providers of %s failed: %s", module.__name__, e)
+        for name, obj in members:
             if (
                 inspect.isclass(obj)
                 and name != "Metadata"
                 and issubclass(obj, Metadata)
+                and not obj.__dict__.get("_template")  # a parser others are made from
             ):
-                classes.append(obj())
+                try:
+                    instance = obj()
+                except Exception as e:
+                    log.error("Metadata provider %s could not start: %s", name, e)
+                    continue
+                if instance.__id__ in seen:
+                    log.warning("Metadata provider id %s is used twice; %s skipped", instance.__id__, name)
+                    continue
+                seen.add(instance.__id__)
+                instance.community = community
+                classes.append(instance)
     return classes
 
 
-cl = list_classes(new_list)
-# Alphabetises the list of Metadata providers
-cl.sort(key=lambda x: x.__class__.__name__)
+def _load_all():
+    try:
+        community = _community_modules()
+    except Exception as e:
+        log.error("Could not load community metadata providers: %s", e)
+        community = []
+    found = list_classes(_builtin_modules() + community)
+    # Alphabetises the list of Metadata providers
+    found.sort(key=lambda x: x.__class__.__name__)
+    return found
+
+
+_reload_lock = threading.Lock()
+
+
+def reload_providers():
+    """Rebuild the provider list in place: other modules hold a reference to cl."""
+    from .services import community_providers, generation
+    with _reload_lock:
+        value = generation.current(community_providers.GENERATION)
+        cl[:] = _load_all()
+        generation.mark_seen(community_providers.GENERATION, value)
+    log.info("Metadata providers loaded: %d", len(cl))
+
+
+def refresh_if_changed(check_folder=False):
+    """Catch up when a provider was installed or removed in another process. With
+    check_folder, also when a file was dropped into the folder by hand."""
+    try:
+        from .services import community_providers, generation
+        if generation.behind(community_providers.GENERATION) is not None:
+            reload_providers()
+        elif check_folder and _community_fingerprint() != _community_seen[0]:
+            reload_providers()
+    except Exception as e:
+        log.error("Could not refresh metadata providers: %s", e)
+
+
+def _initial_load():
+    from .services import community_providers, generation
+    generation.mark_seen(community_providers.GENERATION)
+    return _load_all()
+
+
+cl = _initial_load()
 
 
 # Helper to load global provider enablement map from CWA settings
@@ -86,11 +173,11 @@ def _get_global_provider_enabled_map() -> dict:
         from cwa_db import CWA_DB  # type: ignore
         cwa_db = CWA_DB()
         settings = cwa_db.get_cwa_settings()
-        
+
         if not settings:
             log.warning("Could not get CWA settings for provider enabled map")
             return {}
-        
+
         from cps.cwa_functions import parse_metadata_providers_enabled
         return parse_metadata_providers_enabled(
             settings.get('metadata_providers_enabled', '{}')
@@ -99,127 +186,3 @@ def _get_global_provider_enabled_map() -> dict:
         # On any failure, treat as all enabled (empty dict = all default to enabled)
         log.warning(f"Error loading provider enabled map: {e}")
         return {}
-    # Remove redundant return
-
-@meta.route("/metadata/provider")
-@user_login_required
-def metadata_provider():
-    active = current_user.view_settings.get("metadata", {})
-    global_enabled = _get_global_provider_enabled_map()
-    provider = list()
-    for c in cl:
-        ac = active.get(c.__id__, True)
-        provider.append(
-            {
-                "name": c.__name__,
-                "active": ac,
-                "initial": ac,
-                "id": c.__id__,
-                "globally_enabled": bool(global_enabled.get(c.__id__, True)),
-            }
-        )
-    return make_response(jsonify(provider))
-
-
-@meta.route("/metadata/provider", methods=["POST"])
-@meta.route("/metadata/provider/<prov_name>", methods=["POST"])
-@user_login_required
-def metadata_change_active_provider(prov_name):
-    new_state = request.get_json()
-    active = current_user.view_settings.get("metadata", {})
-    active[new_state["id"]] = new_state["value"]
-    current_user.view_settings["metadata"] = active
-    try:
-        try:
-            flag_modified(current_user, "view_settings")
-        except AttributeError:
-            pass
-        ub.session.commit()
-    except (InvalidRequestError, OperationalError):
-        log.error("Invalid request received: {}".format(request))
-        return "Invalid request", 400
-    if "initial" in new_state and prov_name:
-        data = []
-        provider = next((c for c in cl if c.__id__ == prov_name), None)
-        # Respect global disablement for preview search as well
-        global_enabled = _get_global_provider_enabled_map()
-        if provider is not None:
-            if bool(global_enabled.get(provider.__id__, True)):
-                data = _metadata_search_providers([provider], new_state.get("query", ""))
-            else:
-                data = []
-        if not data:
-            return make_response(jsonify([]))
-        return make_response(jsonify(data))
-    return ""
-
-
-# Reuse native workers; never wait for executor shutdown in a WSGI greenlet.
-_METADATA_MAX_WORKERS = 5
-_METADATA_EXECUTOR = concurrent.futures.ThreadPoolExecutor(max_workers=_METADATA_MAX_WORKERS)
-_METADATA_SLOTS = threading.BoundedSemaphore(_METADATA_MAX_WORKERS)
-_METADATA_TIMEOUT = 15.0
-
-
-def _metadata_search_providers(providers, *args):
-    # One deadline includes waiting for capacity across concurrent requests.
-    deadline = time.monotonic() + _METADATA_TIMEOUT
-    pending = iter(providers)
-    provider = next(pending, None)
-    futures = {}
-    data = []
-    try:
-        while provider is not None or futures:
-            for future in list(futures):
-                if not future.done():
-                    continue
-                completed_provider = futures.pop(future)
-                try:
-                    result = future.result()
-                    if result:
-                        data.extend(asdict(x) for x in result if x)
-                except Exception as exc:
-                    log.warning("Metadata provider %s failed: %s",
-                                completed_provider.__class__.__name__, exc)
-            remaining = deadline - time.monotonic()
-            if remaining <= 0:
-                break
-            while provider is not None and _METADATA_SLOTS.acquire(blocking=False):
-                try:
-                    # Each task owns a separate Flask request context.
-                    search = copy_current_request_context(provider.search)
-                    future = _METADATA_EXECUTOR.submit(search, *args)
-                except BaseException:
-                    _METADATA_SLOTS.release()
-                    raise
-                # Timed-out tasks keep their slot until they actually terminate.
-                future.add_done_callback(lambda done: _METADATA_SLOTS.release())
-                futures[future] = provider
-                provider = next(pending, None)
-                if time.monotonic() >= deadline:
-                    break
-            if provider is not None or futures:
-                # Future.wait/as_completed use native locks without monkey patching.
-                _metadata_sleep(min(0.01, max(0, deadline - time.monotonic())))
-    finally:
-        # Cancellation only stops tasks which have not started. Running threads
-        # cannot be killed safely; bound them globally and never join them here.
-        for future in futures:
-            future.cancel()
-    return data
-
-
-@meta.route("/metadata/search", methods=["POST"])
-@user_login_required
-def metadata_search():
-    query = request.form.to_dict().get("query")
-    data = list()
-    active = current_user.view_settings.get("metadata", {})
-    locale = get_locale()
-    global_enabled = _get_global_provider_enabled_map()
-    if query:
-        static_cover = url_for("static", filename="generic_cover.svg")
-        providers = [c for c in cl
-                     if active.get(c.__id__, True) and bool(global_enabled.get(c.__id__, True))]
-        data = _metadata_search_providers(providers, query, static_cover, locale)
-    return  make_response(jsonify(data))

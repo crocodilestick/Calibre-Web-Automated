@@ -7356,7 +7356,286 @@ msgstr "Đồng bộ những giá sách đã chọn với Kobo"
 msgid "Show Read/Unread Section"
 msgstr "Hiển thị mục Đã đọc/Chưa đọc"
 
+#, python-format
+msgid "Signing in with %(provider)s is turned off on this server."
+msgstr "Đăng nhập bằng %(provider)s đã bị tắt trên máy chủ này."
+
+#, python-format
+msgid "%(provider)s refused the return address. Set the Redirect host under Settings > Sign-in, and register the same address with %(provider)s."
+msgstr "%(provider)s đã từ chối địa chỉ trả về. Hãy đặt Máy chủ chuyển hướng trong Thiết lập > Đăng nhập, rồi đăng ký cùng địa chỉ đó với %(provider)s."
+
+#, python-format
+msgid "The %(provider)s sign-in didn't finish. Please try again."
+msgstr "Việc đăng nhập bằng %(provider)s chưa hoàn tất. Vui lòng thử lại."
+
+#, python-format
+msgid "The %(provider)s sign-in was cancelled or refused."
+msgstr "Việc đăng nhập bằng %(provider)s đã bị hủy hoặc bị từ chối."
+
+#, python-format
+msgid "%(provider)s reported a problem: %(reason)s"
+msgstr "%(provider)s báo có sự cố: %(reason)s"
+
+#, python-format
+msgid "This %(provider)s account is already linked to another CWA account."
+msgstr "Tài khoản %(provider)s này đã được liên kết với một tài khoản CWA khác."
+
+msgid "Another CWA account uses this login's email address, so it can't be linked here."
+msgstr "Một tài khoản CWA khác đang dùng địa chỉ email của thông tin đăng nhập này nên không thể liên kết ở đây."
+
+msgid "Something went wrong"
+msgstr "Đã xảy ra sự cố"
+
+msgid "The server hit an error. Try again in a moment. The details are in the CWA log."
+msgstr "Máy chủ gặp lỗi. Hãy thử lại sau giây lát. Chi tiết có trong nhật ký của CWA."
+
+msgid "Back to the library"
+msgstr "Về thư viện"
+
+msgid "Technical details (only administrators see this)"
+msgstr "Chi tiết kỹ thuật (chỉ quản trị viên nhìn thấy)"
+
+msgid "Recently Added"
+msgstr "Mới thêm gần đây"
+
+msgid "Highly Rated"
+msgstr "Được đánh giá cao"
+
+msgid "Currently Reading"
+msgstr "Đang đọc"
+
+msgid "Yet to Read"
+msgstr "Chưa đọc"
+
+msgid "Recent Publications"
+msgstr "Mới xuất bản"
+
+msgid "Skipped: the book isn't in this account's library"
+msgstr "Đã bỏ qua: sách không có trong thư viện của tài khoản này"
+
+#, python-format
+msgid "“%(title)s” by %(author)s"
+msgstr "“%(title)s” của %(author)s"
+
+#, python-format
+msgid "“%(title)s”"
+msgstr "“%(title)s”"
+
+msgid "Request approved"
+msgstr "Yêu cầu đã được duyệt"
+
+#, python-format
+msgid "Your request for %(book)s was approved."
+msgstr "Yêu cầu của bạn về %(book)s đã được duyệt."
+
+msgid "Your book is here"
+msgstr "Sách của bạn đã có"
+
+#, python-format
+msgid "%(book)s is in the library."
+msgstr "%(book)s đã có trong thư viện."
+
+msgid "Request declined"
+msgstr "Yêu cầu bị từ chối"
+
+msgid "Request failed"
+msgstr "Yêu cầu thất bại"
+
+#, python-format
+msgid "%(name)s asks for %(book)s."
+msgstr "%(name)s yêu cầu %(book)s."
+
+msgid "New book request"
+msgstr "Yêu cầu sách mới"
+
+#, python-format
+msgid "%(book)s, requested by %(name)s."
+msgstr "%(book)s, do %(name)s yêu cầu."
+
+msgid "Requested book failed"
+msgstr "Sách được yêu cầu bị thất bại"
+
+msgid "There is no backup left to restore"
+msgstr "Không còn bản sao lưu nào để khôi phục"
+
+msgid "The library is busy with an import. Try again in a moment"
+msgstr "Thư viện đang bận nhập sách. Hãy thử lại sau giây lát"
+
+msgid "Could not restore the book. Settings > Logs has the reason"
+msgstr "Không thể khôi phục sách. Xem lý do ở Thiết lập > Nhật ký"
+
 #, fuzzy
+
+#: cps/admin.py:237
+msgid "Invalid Subtitle Column"
+msgstr "Cột phụ đề không hợp lệ"
+
+#: cps/admin.py:848
+msgid "Cloudflare Access verification needs both a team domain and an AUD tag"
+msgstr "Xác minh Cloudflare Access cần cả tên miền nhóm và thẻ AUD"
+
+#: cps/admin.py:855
+#, python-format
+msgid "Could not get signing keys from that Cloudflare Access team domain: %(error)s"
+msgstr "Không thể lấy khóa ký từ tên miền nhóm Cloudflare Access đó: %(error)s"
+
+#: cps/admin.py:878
+#, python-format
+msgid "This certificate and key can't be used: %(error)s"
+msgstr "Không thể dùng chứng chỉ và khóa này: %(error)s"
+
+#: cps/admin.py:1225
+#, python-format
+msgid "Restore stopped and nothing was changed. Books without a readable metadata.opf file would be lost: %(count)s. They are listed in %(dir)s/restore.log."
+msgstr "Đã dừng khôi phục và không có gì thay đổi. Số sách không có tệp metadata.opf đọc được và sẽ bị mất: %(count)s. Danh sách nằm trong %(dir)s/restore.log."
+
+#: cps/admin.py:1260
+#, python-format
+msgid "Books left out because they had no readable metadata.opf file: %(count)s. They are listed in the restore log."
+msgstr "Số sách bị bỏ qua vì không có tệp metadata.opf đọc được: %(count)s. Danh sách nằm trong nhật ký khôi phục."
+
+#: cps/cwa_functions.py:1339
+msgid "⛔ The job worker is not running, so new books are not imported and edits are not written into book files. Check the CWA log."
+msgstr "⛔ Dịch vụ tác vụ không chạy, nên sách mới không được nhập và các chỉnh sửa không được ghi vào tệp sách. Hãy xem nhật ký CWA."
+
+#: cps/helper.py:108
+#, python-format
+msgid "%(format)s is not a book format"
+msgstr "%(format)s không phải là định dạng sách"
+
+#: cps/helper.py:111
+#, python-format
+msgid "Book not found: %(book)s"
+msgstr "Không tìm thấy sách: %(book)s"
+
+#: cps/helper.py:1667
+msgid "Unar binary file not found"
+msgstr "Không tìm thấy tệp chương trình Unar"
+
+#: cps/helper.py:1678
+msgid "Error executing Unar"
+msgstr "Lỗi khi chạy Unar"
+
+#: cps/oauth_bb.py:572
+msgid "This login matches an administrator account it isn't linked to. Sign in with your password, then link it under Profile, Linked accounts."
+msgstr "Lần đăng nhập này khớp với một tài khoản quản trị chưa được liên kết. Hãy đăng nhập bằng mật khẩu, rồi liên kết trong Hồ sơ, Tài khoản liên kết."
+
+#: cps/opds.py:251
+msgid "Your shelf"
+msgstr "Kệ sách của bạn"
+
+#: cps/progress_syncing/protocols/kosync.py:671
+msgid "Use Login, not Register. Your username and sync password are on the KOReader sync page in CWA."
+msgstr "Hãy dùng Login, không dùng Register. Tên người dùng và mật khẩu đồng bộ của bạn nằm ở trang Đồng bộ KOReader trong CWA."
+
+#: cps/services/gmail.py:80
+#, python-format
+msgid "Google reports: %(error)s"
+msgstr "Google báo: %(error)s"
+
+#: cps/services/gmail.py:82
+msgid "This address has no sign-in code. Copy the whole address, starting with http://localhost"
+msgstr "Địa chỉ này không có mã đăng nhập. Hãy sao chép toàn bộ địa chỉ, bắt đầu từ http://localhost"
+
+#: cps/services/gmail.py:84
+msgid "This address belongs to another sign-in. Start again"
+msgstr "Địa chỉ này thuộc về một lần đăng nhập khác. Hãy bắt đầu lại"
+
+#: cps/services/gmail.py:90
+msgid "Allow every permission Google lists, including sending email"
+msgstr "Hãy cho phép mọi quyền mà Google liệt kê, kể cả gửi email"
+
+#: cps/services/notification_events.py:80
+#, python-format
+msgid "%(count)s new book"
+msgid_plural "%(count)s new books"
+msgstr[0] "%(count)s sách mới"
+msgstr[1] "%(count)s sách mới"
+msgstr[2] "%(count)s sách mới"
+
+#: cps/services/notification_events.py:83
+msgid "News about your series"
+msgstr "Tin về series của bạn"
+
+#: cps/services/notification_events.py:85
+msgid "Import failed"
+msgstr "Nhập thất bại"
+
+#: cps/services/notification_events.py:86
+#, python-format
+msgid "%(count)s file could not be imported or converted:"
+msgid_plural "%(count)s files could not be imported or converted:"
+msgstr[0] "Không thể nhập hoặc chuyển đổi %(count)s tệp:"
+msgstr[1] "Không thể nhập hoặc chuyển đổi %(count)s tệp:"
+msgstr[2] "Không thể nhập hoặc chuyển đổi %(count)s tệp:"
+
+#: cps/services/notification_events.py:88
+msgid "CWA keeps a copy in processed_books/failed."
+msgstr "CWA giữ một bản sao trong processed_books/failed."
+
+#: cps/services/notification_events.py:90
+msgid "Books to review"
+msgstr "Sách cần xem lại"
+
+#: cps/services/notification_events.py:90
+#, python-format
+msgid "%(count)s new book waits in Review."
+msgid_plural "%(count)s new books wait in Review."
+msgstr[0] "%(count)s sách mới đang chờ trong Xem lại."
+msgstr[1] "%(count)s sách mới đang chờ trong Xem lại."
+msgstr[2] "%(count)s sách mới đang chờ trong Xem lại."
+
+#: cps/services/notification_events.py:94
+#, python-format
+msgid "CWA %(version)s is out"
+msgstr "Đã có CWA %(version)s"
+
+#: cps/services/notification_events.py:95
+#, python-format
+msgid "This server runs %(installed)s."
+msgstr "Máy chủ này đang chạy %(installed)s."
+
+#: cps/services/notification_events.py:103
+#, python-format
+msgid "%(book)s, no date yet"
+msgstr "%(book)s, chưa có ngày"
+
+#: cps/services/notification_events.py:106
+#, python-format
+msgid "%(book)s, out now"
+msgstr "%(book)s, đã phát hành"
+
+#: cps/services/notification_events.py:107
+#, python-format
+msgid "%(book)s, out %(date)s"
+msgstr "%(book)s, phát hành: %(date)s"
+
+#: cps/services/notification_events.py:138
+#, python-format
+msgid "and %(count)s more"
+msgstr "và %(count)s mục khác"
+
+#: cps/tasks/duplicate_scan.py:99
+msgid "Duplicate scan skipped: duplicate detection is off"
+msgstr "Đã bỏ qua việc quét trùng lặp: tính năng phát hiện trùng lặp đang tắt"
+
+#: cps/tasks/mail.py:361
+msgid "sent with its original title: calibre's ebook-meta is missing or failed"
+msgstr "đã gửi với tên gốc: ebook-meta của calibre bị thiếu hoặc gặp lỗi"
+
+#: cps/tasks/move_in.py:20
+msgid "Moving in from another book server"
+msgstr "Chuyển sách từ máy chủ sách khác"
+
+#: cps/tasks/move_in.py:63
+msgid "Move in"
+msgstr "Chuyển sách sang CWA"
+
+#: cps/templates/feed.xml:83
+#, python-format
+msgid "All books in %(series)s"
+msgstr "Tất cả sách trong %(series)s"
+
 #~ msgid "title"
 #~ msgstr "Tên"
 
@@ -7516,3 +7795,43 @@ msgstr "Hiển thị mục Đã đọc/Chưa đọc"
 
 #~ msgid "Series Index"
 #~ msgstr "Chỉ số series"
+
+#, fuzzy
+msgid "Enable KOReader Sync"
+msgstr "Mở thay đổi thứ tự"
+
+#, fuzzy
+msgid "Loading…"
+msgstr "Đang tải..."
+
+#, fuzzy
+msgid "Previous page"
+msgstr "Trang trước"
+
+#, fuzzy
+msgid "Next page"
+msgstr "Trang tiếp theo"
+
+#, fuzzy
+msgid "Contents"
+msgstr "Nhận xét"
+
+#, fuzzy
+msgid "Reader Settings"
+msgstr "Thiết lập"
+
+#, fuzzy
+msgid "Serif"
+msgstr "Series"
+
+#, fuzzy
+msgid "Font size"
+msgstr "kích thước"
+
+#, fuzzy
+msgid "Scroll"
+msgstr "Thanh cuộn"
+
+#, fuzzy
+msgid "Page"
+msgstr "Trang tiếp theo"

@@ -28,11 +28,9 @@ class TestBasicFunctionality:
     
     def test_required_directories_exist(self):
         """Verify critical directories exist."""
-        # /config always should exist (we're running from workspace)
-        assert os.path.exists('/config'), "Missing critical directory: /config"
-        
         # These are container-specific paths - skip if not in container
         container_dirs = [
+            '/config',
             '/app/calibre-web-automated',
             '/calibre-library',
             '/cwa-book-ingest'

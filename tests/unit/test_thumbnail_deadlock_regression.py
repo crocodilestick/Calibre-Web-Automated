@@ -48,11 +48,11 @@ def test_cover_thumbnail_refresh_is_not_queued_before_metadata_commit():
     commit. Queueing it before commit lets the worker race the request thread and
     reproduce the SQLite/GIL deadlock described in issue #1256.
     """
-    do_edit_book = _function_def(_module_tree("cps/editbooks.py"), "do_edit_book")
+    commit_book_edit = _function_def(_module_tree("cps/editbooks.py"), "commit_book_edit")
 
     thumbnail_lines = []
     commit_lines = []
-    for node in ast.walk(do_edit_book):
+    for node in ast.walk(commit_book_edit):
         if not isinstance(node, ast.Call):
             continue
         call_name = _call_name(node)
@@ -61,8 +61,8 @@ def test_cover_thumbnail_refresh_is_not_queued_before_metadata_commit():
         elif call_name == "calibre_db.session.commit":
             commit_lines.append(node.lineno)
 
-    assert thumbnail_lines, "do_edit_book should refresh thumbnails after cover changes"
-    assert commit_lines, "do_edit_book should commit Calibre metadata changes"
+    assert thumbnail_lines, "commit_book_edit should refresh thumbnails after cover changes"
+    assert commit_lines, "commit_book_edit should commit Calibre metadata changes"
 
     first_thumbnail_refresh = min(thumbnail_lines)
     last_metadata_commit = max(commit_lines)
@@ -79,10 +79,10 @@ def test_cover_thumbnail_refresh_passes_committed_book_snapshot():
     The post-commit refresh should pass the book path and last_modified timestamp
     so single-book thumbnail generation does not need to reopen metadata.db.
     """
-    do_edit_book = _function_def(_module_tree("cps/editbooks.py"), "do_edit_book")
+    commit_book_edit = _function_def(_module_tree("cps/editbooks.py"), "commit_book_edit")
 
     refresh_calls = [
-        node for node in ast.walk(do_edit_book)
+        node for node in ast.walk(commit_book_edit)
         if isinstance(node, ast.Call)
         and _call_name(node) == "helper.replace_cover_thumbnail_cache"
     ]

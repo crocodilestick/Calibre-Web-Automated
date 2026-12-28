@@ -21,7 +21,7 @@ replit.nix
 .vscode
 .history
 cwa-wiki/
-docs/
+docs/*
 .venv-activate.sh
 test_venv
 cwa.code-workspace
@@ -90,6 +90,7 @@ cover/
 # Translations
 *.mo
 *.pot
+!/webapp.pot
 *.po~
 
 # Django stuff:
@@ -200,12 +201,20 @@ cython_debug/
 # Dev instance files for testing in the same folder
 instance/
 
-# Claude Code: only the shared root files are tracked; local ones stay ignored
-CLAUDE.md
-!/CLAUDE.md
-**/.claude/*
-!/.claude/settings.json
-CLAUDE.local.md
 pr-analysis-*
 # Local issue/PR triage export (see .github/triage/)
 .triage/
+.ui-demo-data/
+
+# Created by running the app or tests from the checkout
+/gdrive.db
+.venv-ci/
+
+# Written by docker-compose.yml.dev
+/.cwa-dev/
+
+# Written by test runs outside a container
+/.cwa_migrations/
+
+# Written by the container tests while they run
+/docker-compose.test-override.yml

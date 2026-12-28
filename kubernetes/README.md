@@ -49,7 +49,7 @@ Adjust storage classes, hostnames, and paths to match your cluster.
   
 - Edit storage classes in `pvc-*` files to match your cluster.
 
-1) Create the namespace
+2) Create the namespace
 
 ```bash
 kubectl create namespace media
@@ -97,7 +97,7 @@ kubectl -n media port-forward svc/calibre-web-automated 8083:8083
 - `/calibre-library` (PVC: `calibre-library-pvc`) holds the Calibre library data.
 - `/cwa-book-ingest` is an ingest folder. Files dropped here are imported and then removed after processing. By default this is a `hostPath` you must edit; consider switching to a PVC if you prefer.
 
-Note: If you use the Calibre Web Automated Book Downloader, you can mount the same ingest volume into that downloader so finished downloads are written directly into `/cwa-book-ingest` for automatic import by CWA. Make sure the PVC is Reads Write Many (`RWX`) so it can be mounted by more than one deployment. See the project: [Calibre Web Automated Book Downloader](https://github.com/calibrain/calibre-web-automated-book-downloader).
+Note: If you use Shelfmark (formerly Calibre Web Automated Book Downloader), you can mount the same ingest volume into it so finished downloads are written directly into `/cwa-book-ingest` for automatic import by CWA. Make sure the PVC is Read Write Many (`RWX`) so it can be mounted by more than one deployment. See the project: [Shelfmark](https://github.com/calibrain/shelfmark).
 
 Example: switch ingest from hostPath to a PVC
 

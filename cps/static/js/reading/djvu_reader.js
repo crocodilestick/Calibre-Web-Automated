@@ -19,3 +19,39 @@ var DJVU_CONTEXT = {
         background: "#666",
         uiHideDelay: 1500,
 };
+
+/* The web app shows this page in a frame and keeps the place. The viewer has no
+ * events of its own, so its page box in the toolbar is read and used instead. */
+(function () {
+    if (window.parent === window) {
+        return;
+    }
+    var known = 0;
+
+    function pageBox() {
+        return document.querySelectorAll(".toolbar select")[1];
+    }
+
+    setInterval(function () {
+        var box = pageBox();
+        if (!box || !box.options.length) {
+            return;
+        }
+        var page = box.selectedIndex + 1;
+        if (page && page !== known) {
+            window.parent.postMessage(
+                {cwaViewer: known ? "page" : "ready", page: page, pages: box.options.length},
+                window.location.origin);
+            known = page;
+        }
+    }, 250);
+
+    window.addEventListener("message", function (e) {
+        var box = pageBox();
+        if (e.source !== window.parent || e.origin !== window.location.origin || !box || !e.data || !e.data.cwaGoTo) {
+            return;
+        }
+        box.selectedIndex = e.data.cwaGoTo - 1;
+        box.dispatchEvent(new Event("change", {bubbles: true}));
+    });
+})();

@@ -6,11 +6,12 @@
 # See CONTRIBUTORS for full list of authors.
 
 import datetime
+import os
 
 from flask_babel import lazy_gettext as N_
 from sqlalchemy.sql.expression import or_
 
-from cps import logger, file_helper, ub
+from cps import config, logger, file_helper, ub
 from cps.services.worker import CalibreTask
 
 
@@ -28,6 +29,10 @@ class TaskClean(CalibreTask):
             pass
         except (PermissionError, OSError) as e:
             self.log.error("Error deleting temp folder: {}".format(e))
+        # Review list: month-old rows and rows of deleted books, with their saved covers
+        if config.config_calibre_dir:
+            import book_review
+            book_review.clean(os.path.join(config.config_calibre_dir, "metadata.db"))
         # delete expired session keys
         self.log.debug("Deleted expired session_keys" )
         expiry = int(datetime.datetime.now().timestamp())

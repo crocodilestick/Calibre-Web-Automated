@@ -5,13 +5,15 @@
 # See CONTRIBUTORS for full list of authors.
 
 import sqlite3
-import sys
-import types
-import importlib.util
-from pathlib import Path
+
+import pytest
+
+from cps import calibre_init
 
 
-def _load_calibre_init():
+@pytest.fixture
+def calibre_db(monkeypatch):
+    """Stands in for db.CalibreDB, whose settings are shared by the whole process."""
     class DummyCalibreDB:
         session_factory = None
         config = None
@@ -25,33 +27,8 @@ def _load_calibre_init():
             cls.session_factory = object()
             return True
 
-    logger_module = types.ModuleType("logger")
-
-    class DummyLogger:
-        def error(self, _message):
-            return None
-
-    def _create_logger():
-        return DummyLogger()
-
-    logger_module.create = _create_logger
-
-    db_module = types.ModuleType("db")
-    db_module.CalibreDB = DummyCalibreDB
-
-    cps_module = types.ModuleType("cps")
-    cps_module.db = db_module
-    cps_module.logger = logger_module
-
-    sys.modules["cps"] = cps_module
-    sys.modules["cps.db"] = db_module
-    sys.modules["cps.logger"] = logger_module
-
-    module_path = Path(__file__).resolve().parents[2] / "cps" / "calibre_init.py"
-    spec = importlib.util.spec_from_file_location("calibre_init", module_path)
-    module = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(module)
-    return module, DummyCalibreDB
+    monkeypatch.setattr(calibre_init.db, "CalibreDB", DummyCalibreDB)
+    return DummyCalibreDB
 
 
 def _create_settings_table(con, columns):
@@ -68,7 +45,7 @@ def _insert_settings_row(con, columns, values):
     )
 
 
-def test_init_calibre_db_from_app_db_reads_settings(tmp_path):
+def test_init_calibre_db_from_app_db_reads_settings(tmp_path, calibre_db):
     app_db = tmp_path / "app.db"
     columns = [
         ("config_calibre_dir", "TEXT"),
@@ -93,10 +70,9 @@ def test_init_calibre_db_from_app_db_reads_settings(tmp_path):
         _insert_settings_row(con, columns, values)
         con.commit()
 
-    calibre_init, dummy_db = _load_calibre_init()
     result = calibre_init.init_calibre_db_from_app_db(str(app_db))
     assert result is True
-    config = dummy_db.config
+    config = calibre_db.config
     assert config.config_calibre_dir == "/calibre-library"
     assert config.config_title_regex == "^Test\\s+"
     assert config.config_books_per_page == 77
@@ -106,7 +82,7 @@ def test_init_calibre_db_from_app_db_reads_settings(tmp_path):
     assert config.config_columns_to_ignore == "tags,authors"
 
 
-def test_init_calibre_db_from_app_db_defaults_missing_columns(tmp_path):
+def test_init_calibre_db_from_app_db_defaults_missing_columns(tmp_path, calibre_db):
     app_db = tmp_path / "app.db"
     columns = [
         ("config_calibre_dir", "TEXT"),
@@ -121,10 +97,9 @@ def test_init_calibre_db_from_app_db_defaults_missing_columns(tmp_path):
         _insert_settings_row(con, columns, values)
         con.commit()
 
-    calibre_init, dummy_db = _load_calibre_init()
     result = calibre_init.init_calibre_db_from_app_db(str(app_db))
     assert result is True
-    config = dummy_db.config
+    config = calibre_db.config
     assert config.config_calibre_dir == "/calibre-library"
     assert config.config_books_per_page == calibre_init.DEFAULT_BOOKS_PER_PAGE
     assert config.config_random_books == calibre_init.DEFAULT_RANDOM_BOOKS

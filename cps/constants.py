@@ -5,6 +5,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # See CONTRIBUTORS for full list of authors.
 
+from . import paths as _cwa_paths
 import sys
 import os
 from collections import namedtuple
@@ -141,18 +142,34 @@ if env_CWA_PORT_OVERRIDE:
 
 
 EXTENSIONS_AUDIO = {'mp3', 'mp4', 'ogg', 'opus', 'wav', 'flac', 'm4a', 'm4b'}
-EXTENSIONS_CONVERT_FROM = ['pdf', 'epub', 'mobi', 'azw3', 'docx', 'rtf', 'fb2', 'lit', 'lrf',
-                           'txt', 'htmlz', 'rtf', 'odt', 'cbz', 'cbr', 'prc', 'acsm']
-EXTENSIONS_CONVERT_TO = ['pdf', 'epub', 'mobi', 'azw3', 'docx', 'rtf', 'fb2',
-                         'lit', 'lrf', 'txt', 'htmlz', 'rtf', 'odt']
-EXTENSIONS_UPLOAD = {'txt', 'pdf', 'epub', 'kepub', 'mobi', 'azw', 'azw3', 'cbr', 'cbz', 'cbt', 'cb7', 'djvu', 'djv',
-                     'prc', 'doc', 'docx', 'fb2', 'html', 'rtf', 'lit', 'odt', 'mp3', 'mp4', 'ogg',
-                     'opus', 'wav', 'flac', 'm4a', 'm4b', 'acsm', 'kfx', 'kfx-zip'}
+# Checked against the calibre bundled in the image (9.21, after scripts/slim-calibre.sh):
+# every entry converts to EPUB, and every target is written by ebook-convert from an EPUB.
+# Formats a book can be converted from: what ebook-convert reads, as calibre stores them in a
+# library (calibre keeps an imported HTML file as ZIP). Needs no plugin, so no ACSM or KFX.
+EXTENSIONS_CONVERT_FROM = ['epub', 'kepub', 'azw3', 'azw', 'azw4', 'mobi', 'prc', 'pdf', 'docx', 'docm', 'odt',
+                           'rtf', 'fb2', 'fbz', 'lit', 'lrf', 'pdb', 'pml', 'pmlz', 'rb', 'snb', 'tcr',
+                           'txt', 'txtz', 'text', 'md', 'markdown', 'textile', 'htmlz', 'html', 'htm', 'xhtml',
+                           'xhtm', 'shtml', 'shtm', 'zip', 'cbz', 'cbr', 'cb7', 'cbc', 'chm', 'djvu', 'djv']
+# Formats a book can be converted to: calibre outputs someone still reads. calibre writes KEPUB
+# itself since 8.x, so KEPUB no longer needs kepubify. Left out: ODT (calibre reads it but cannot
+# write it), OEB (writes a folder), ZIP (same as HTMLZ), and PDB, PMLZ, RB, SNB, TCR, TXTZ (they
+# work, but nothing in CWA uses them and the devices that read them are long gone).
+EXTENSIONS_CONVERT_TO = ['epub', 'kepub', 'azw3', 'mobi', 'pdf', 'docx', 'rtf', 'fb2', 'txt', 'htmlz',
+                         'lit', 'lrf']
+# What ingest can import (its supported_book_formats and supported_audiobook_formats). DOC, CBT,
+# MP3, OGG, OPUS, WAV and FLAC were offered too, and every one of those uploads failed.
+EXTENSIONS_UPLOAD = {'txt', 'pdf', 'epub', 'kepub', 'mobi', 'azw', 'azw3', 'cbr', 'cbz', 'cb7', 'djvu', 'djv',
+                     'prc', 'docx', 'fb2', 'html', 'rtf', 'lit', 'odt', 'mp4',
+                     'm4a', 'm4b', 'acsm', 'kfx', 'kfx-zip',
+                     'azw4', 'cbc', 'chm', 'docm', 'fbz', 'htm', 'htmlz', 'lrf', 'markdown', 'md', 'pdb',
+                     'pml', 'pmlz', 'rb', 'shtm', 'shtml', 'snb', 'tcr', 'text', 'textile', 'txtz',
+                     'xhtm', 'xhtml'}
 
 _extension = ""
 if sys.platform == "win32":
     _extension = ".exe"
-SUPPORTED_CALIBRE_BINARIES = {binary: binary + _extension for binary in ["ebook-convert", "calibredb"]}
+# ebook-meta writes the title template into sent books (cps/send_title.py)
+SUPPORTED_CALIBRE_BINARIES = {binary: binary + _extension for binary in ["ebook-convert", "calibredb", "ebook-meta"]}
 
 
 def has_flag(value, bit_flag):
@@ -176,8 +193,7 @@ def _read_text(path: str, default: str = "") -> str:
 
 # Versions are resolved at container startup by cwa-init and provided via env and persisted files.
 # Avoid any network or slow I/O during module import.
-INSTALLED_VERSION = os.environ.get("CWA_INSTALLED_VERSION") or _read_text("/app/CWA_RELEASE", "v0.0.0")
-STABLE_VERSION = os.environ.get("CWA_STABLE_VERSION") or _read_text("/app/CWA_STABLE_RELEASE", "v0.0.0")
+INSTALLED_VERSION = os.environ.get("CWA_INSTALLED_VERSION") or _read_text(_cwa_paths.release_file("CWA_RELEASE"), "v0.0.0")
 
 USER_AGENT = f"Calibre-Web-Automated/{INSTALLED_VERSION}"
 

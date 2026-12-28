@@ -6,7 +6,6 @@
 # See CONTRIBUTORS for full list of authors.
 
 # Google Books api document: https://developers.google.com/books/docs/v1/using
-from os import getenv
 from typing import Dict, List, Optional
 from urllib.parse import quote
 from datetime import datetime
@@ -31,6 +30,15 @@ class Google(Metadata):
     SEARCH_URL = "https://www.googleapis.com/books/v1/volumes?q="
     ISBN_TYPE = "ISBN_13"
     API_KEY_ENV = "GOOGLE_BOOKS_API_KEY"
+    provides = frozenset(("title", "authors", "description", "cover", "publisher", "published_date",
+                          "tags", "rating", "identifiers"))
+    settings_help = "Works without a key. A free Google Books API key gives you a higher daily quota."
+    settings_link = "https://developers.google.com/books/docs/v1/using#APIKey"
+    settings_fields = [
+        {"key": "api_key", "label": "API key", "type": "password",
+         "help": "Leave empty to search without a key.", "env": API_KEY_ENV,
+         "recommended": True},
+    ]
     session = requests.Session()
     session.mount("https://", HTTPAdapter(max_retries=Retry(total=2, status_forcelist=[503], backoff_factor=0.5)))
 
@@ -44,7 +52,7 @@ class Google(Metadata):
             if title_tokens:
                 tokens = [quote(t.encode("utf-8")) for t in title_tokens]
                 query = "+".join(tokens)
-            api_key = getenv(Google.API_KEY_ENV)
+            api_key = self.setting("api_key")
             try:
                 results = self.session.get(
                     Google.SEARCH_URL + query,
@@ -89,11 +97,7 @@ class Google(Metadata):
         match.description = volume_info.get("description", "")
         match.languages = self._parse_languages(result=result, locale=locale)
         match.publisher = volume_info.get("publisher", "")
-        try:
-            datetime.strptime(volume_info.get("publishedDate", ""), "%Y-%m-%d")
-            match.publishedDate = volume_info.get("publishedDate", "")
-        except ValueError:
-            match.publishedDate = ""
+        match.publishedDate = self._parse_date(volume_info.get("publishedDate"))
         match.rating = volume_info.get("averageRating", 0)
         match.series, match.series_index = "", 1
         match.tags = volume_info.get("categories", [])
@@ -124,6 +128,17 @@ class Google(Metadata):
             
             return cover_url.replace("http://", "https://")
         return generic_cover
+
+    @staticmethod
+    def _parse_date(value) -> str:
+        """Google sends a full date, a year and month, or just a year (older books). Always
+        returned as a full date, which is what the edit pages take."""
+        for fmt in ("%Y-%m-%d", "%Y-%m", "%Y"):
+            try:
+                return datetime.strptime(str(value or ""), fmt).strftime("%Y-%m-%d")
+            except ValueError:
+                continue
+        return ""
 
     @staticmethod
     def _parse_languages(result: Dict, locale: str) -> List[str]:

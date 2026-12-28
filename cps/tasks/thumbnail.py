@@ -6,16 +6,13 @@
 # See CONTRIBUTORS for full list of authors.
 
 import os
-from shutil import copyfile, copyfileobj
-from urllib.request import urlopen
-from io import BytesIO
 from datetime import datetime, timezone
 from dataclasses import dataclass
 
 from .. import constants
 from cps import config, db, fs, gdriveutils, logger, ub
 from cps.services.worker import CalibreTask, STAT_CANCELLED, STAT_ENDED
-from sqlalchemy import func, text, or_
+from sqlalchemy import or_
 from flask_babel import lazy_gettext as N_
 try:
     from wand.image import Image
@@ -40,24 +37,6 @@ def get_resize_width(resolution, original_width, original_height):
     percent = (height / float(original_height))
     width = int((float(original_width) * float(percent)))
     return width if width % 2 == 0 else width + 1
-
-
-def get_best_fit(width, height, image_width, image_height):
-    resize_width = int(width / 2.0)
-    resize_height = int(height / 2.0)
-    aspect_ratio = image_width / image_height
-
-    # If this image's aspect ratio is different from the first image, then resize this image
-    # to fill the width and height of the first image
-    if aspect_ratio < width / height:
-        resize_width = int(width / 2.0)
-        resize_height = image_height * int(width / 2.0) / image_width
-
-    elif aspect_ratio > width / height:
-        resize_width = image_width * int(height / 2.0) / image_height
-        resize_height = int(height / 2.0)
-
-    return {'width': resize_width, 'height': resize_height}
 
 
 class TaskGenerateCoverThumbnails(CalibreTask):
@@ -114,7 +93,7 @@ class TaskGenerateCoverThumbnails(CalibreTask):
             if self.book_id != -1:
                 try:
                     from .. import helper
-                    helper._pending_thumbnail_books.discard(self.book_id)
+                    helper._pending_thumbnail_books.pop(self.book_id, None)
                 except Exception:
                     pass  # Silently fail if helper module not available
             
@@ -148,9 +127,22 @@ class TaskGenerateCoverThumbnails(CalibreTask):
             .filter(or_(ub.Thumbnail.expiration.is_(None), ub.Thumbnail.expiration > datetime.now(timezone.utc))) \
             .all()
 
+    def drop_repeated_rows(self, thumbnails):
+        """One row per file. Web workers that make the same cover at the same time each store
+        their own, and every change of the cover then made the file once per row."""
+        first, repeated = {}, []
+        for thumbnail in sorted(thumbnails, key=lambda t: t.id):
+            if first.setdefault(thumbnail.filename, thumbnail) is not thumbnail:
+                repeated.append(thumbnail.id)
+        if repeated:
+            self.app_db_session.query(ub.Thumbnail).filter(ub.Thumbnail.id.in_(repeated)) \
+                .delete(synchronize_session=False)
+            self.app_db_session.commit()
+        return list(first.values())
+
     def create_book_cover_thumbnails(self, book):
         generated = 0
-        book_cover_thumbnails = self.get_book_cover_thumbnails(book.id)
+        book_cover_thumbnails = self.drop_repeated_rows(self.get_book_cover_thumbnails(book.id))
 
         # Build a map: (resolution, format) -> thumbnail
         thumb_map = {}
@@ -165,7 +157,10 @@ class TaskGenerateCoverThumbnails(CalibreTask):
                 file_missing = True
                 if thumb:
                     file_missing = not self.cache.get_cache_file_exists(thumb.filename, constants.CACHE_TYPE_THUMBNAILS)
-                if not thumb or file_missing:
+                if thumb and file_missing:
+                    generated += 1
+                    self.update_book_cover_thumbnail(book, thumb)   # its row stays: one per file
+                elif not thumb:
                     generated += 1
                     self.create_book_cover_single_thumbnail_format(book, resolution, fmt)
 
@@ -262,54 +257,45 @@ class TaskGenerateCoverThumbnails(CalibreTask):
             self.app_db_session.rollback()
 
     def generate_book_thumbnail(self, book, thumbnail):
-        if book and thumbnail:
-            if config.config_use_google_drive:
-                if not gdriveutils.is_gdrive_ready():
-                    raise Exception('Google Drive is configured but not ready')
+        if not book or not thumbnail:
+            return
+        if config.config_use_google_drive:
+            if not gdriveutils.is_gdrive_ready():
+                raise Exception('Google Drive is configured but not ready')
+            content = gdriveutils.get_cover_via_gdrive(book.path)
+            if not content:
+                raise Exception('Google Drive cover url not found')
+            with Image(blob=content) as img:
+                self._save_thumbnail(img, thumbnail)
+            return
+        cover_file = os.path.join(config.get_book_path(), book.path, 'cover.jpg')
+        if not os.path.isfile(cover_file):
+            raise Exception('Book cover file not found')
+        for _attempt in range(5):
+            made_from = os.stat(cover_file).st_mtime_ns
+            with Image(filename=cover_file) as img:
+                self._save_thumbnail(img, thumbnail)
+            # A cover replaced meanwhile has its own task in another web worker. That one may
+            # have finished first, and this thumbnail of the old cover would stay for good.
+            if os.stat(cover_file).st_mtime_ns == made_from:
+                return
 
-                content = gdriveutils.get_cover_via_gdrive(book.path)
-                if not content:
-                    raise Exception('Google Drive cover url not found')
-                try:
-                    stream = BytesIO(content)
-                    with Image(file=stream) as img:
-                        filename = self.cache.get_cache_file_path(thumbnail.filename,
-                                                                  constants.CACHE_TYPE_THUMBNAILS)
-                        height = get_resize_height(thumbnail.resolution)
-                        if img.height > height:
-                            width = get_resize_width(thumbnail.resolution, img.width, img.height)
-                            img.resize(width=width, height=height, filter='lanczos')
-                        # Set format for thumbnail
-                        img.format = thumbnail.format
-                        try:
-                            img.compression_quality = 82
-                        except Exception:
-                            pass
-                        img.save(filename=filename)
-                except Exception as ex:
-                    self.log.debug('Error generating thumbnail file: ' + str(ex))
-                    raise ex
-                finally:
-                    if stream is not None:
-                        stream.close()
-            else:
-                book_cover_filepath = os.path.join(config.get_book_path(), book.path, 'cover.jpg')
-                if not os.path.isfile(book_cover_filepath):
-                    raise Exception('Book cover file not found')
-
-                with Image(filename=book_cover_filepath) as img:
-                    height = get_resize_height(thumbnail.resolution)
-                    filename = self.cache.get_cache_file_path(thumbnail.filename, constants.CACHE_TYPE_THUMBNAILS)
-                    if img.height > height:
-                        width = get_resize_width(thumbnail.resolution, img.width, img.height)
-                        img.resize(width=width, height=height, filter='lanczos')
-                    # Set format for thumbnail
-                    img.format = thumbnail.format
-                    try:
-                        img.compression_quality = 82
-                    except Exception:
-                        pass
-                    img.save(filename=filename)
+    def _save_thumbnail(self, img, thumbnail):
+        img.auto_orient()       # e-readers ignore the EXIF rotation of a phone's photo
+        if img.colorspace == 'cmyk':
+            img.transform_colorspace('srgb')    # not every e-reader shows a CMYK JPEG
+        height = get_resize_height(thumbnail.resolution)
+        if img.height > height:
+            width = get_resize_width(thumbnail.resolution, img.width, img.height)
+            img.resize(width=width, height=height, filter='lanczos')
+        img.format = thumbnail.format
+        try:
+            img.compression_quality = 82
+        except Exception:
+            pass
+        with fs.write_then_replace(self.cache.get_cache_file_path(thumbnail.filename,
+                                                                  constants.CACHE_TYPE_THUMBNAILS)) as tmp:
+            img.save(filename=tmp)
 
     @property
     def name(self):
@@ -326,221 +312,6 @@ class TaskGenerateCoverThumbnails(CalibreTask):
         return True
 
 
-class TaskGenerateSeriesThumbnails(CalibreTask):
-    def __init__(self, task_message=''):
-        super(TaskGenerateSeriesThumbnails, self).__init__(task_message)
-        self.log = logger.create()
-        self.app_db_session = ub.get_new_session_instance()
-        self.calibre_db = db.CalibreDB(expire_on_commit=False, init=True)
-        self.cache = fs.FileSystem()
-        self.resolutions = [
-            constants.COVER_THUMBNAIL_SMALL,
-            constants.COVER_THUMBNAIL_MEDIUM,
-        ]
-
-    def run(self, worker_thread):
-        if self.calibre_db.session and use_IM and self.stat != STAT_CANCELLED and self.stat != STAT_ENDED:
-            self.message = 'Scanning Series'
-            all_series = self.get_series_with_four_plus_books()
-            count = len(all_series)
-
-            total_generated = 0
-            for i, series in enumerate(all_series):
-                generated = 0
-                series_thumbnails = self.get_series_thumbnails(series.id)
-                series_books = self.get_series_books(series.id)
-
-                # Generate new thumbnails for missing covers
-                resolutions = list(map(lambda t: t.resolution, series_thumbnails))
-                missing_resolutions = list(set(self.resolutions).difference(resolutions))
-                for resolution in missing_resolutions:
-                    generated += 1
-                    self.create_series_thumbnail(series, series_books, resolution)
-
-                # Replace outdated or missing thumbnails
-                for thumbnail in series_thumbnails:
-                    if any(book.last_modified > thumbnail.generated_at for book in series_books):
-                        generated += 1
-                        self.update_series_thumbnail(series_books, thumbnail)
-
-                    elif not self.cache.get_cache_file_exists(thumbnail.filename, constants.CACHE_TYPE_THUMBNAILS):
-                        generated += 1
-                        self.update_series_thumbnail(series_books, thumbnail)
-
-                # Increment the progress
-                self.progress = (1.0 / count) * i
-
-                if generated > 0:
-                    total_generated += generated
-                    self.message = N_('Generated {0} series thumbnails').format(total_generated)
-
-                # Check if job has been cancelled or ended
-                if self.stat == STAT_CANCELLED:
-                    self.log.info(f'GenerateSeriesThumbnails task has been cancelled.')
-                    return
-
-                if self.stat == STAT_ENDED:
-                    self.log.info(f'GenerateSeriesThumbnails task has been ended.')
-                    return
-
-            if total_generated == 0:
-                self.self_cleanup = True
-
-        self._handleSuccess()
-        self.app_db_session.remove()
-
-    def get_series_with_four_plus_books(self):
-        return self.calibre_db.session \
-            .query(db.Series) \
-            .join(db.books_series_link) \
-            .join(db.Books) \
-            .filter(db.Books.has_cover == 1) \
-            .group_by(text('books_series_link.series')) \
-            .having(func.count('book_series_link') > 3) \
-            .all()
-
-    def get_series_books(self, series_id):
-        return self.calibre_db.session \
-            .query(db.Books) \
-            .join(db.books_series_link) \
-            .join(db.Series) \
-            .filter(db.Books.has_cover == 1) \
-            .filter(db.Series.id == series_id) \
-            .all()
-
-    def get_series_thumbnails(self, series_id):
-        return (self.app_db_session
-            .query(ub.Thumbnail)
-            .filter(ub.Thumbnail.type == constants.THUMBNAIL_TYPE_SERIES)
-            .filter(ub.Thumbnail.entity_id == series_id)
-            .filter(or_(ub.Thumbnail.expiration.is_(None), ub.Thumbnail.expiration > datetime.now(timezone.utc)))
-            .all())
-
-    def create_series_thumbnail(self, series, series_books, resolution):
-        thumbnail = ub.Thumbnail()
-        thumbnail.type = constants.THUMBNAIL_TYPE_SERIES
-        thumbnail.entity_id = series.id
-        # Store series thumbnails as WebP as well
-        thumbnail.format = 'webp'
-        thumbnail.resolution = resolution
-
-        self.app_db_session.add(thumbnail)
-        try:
-            self.app_db_session.commit()
-            self.generate_series_thumbnail(series_books, thumbnail)
-        except Exception as ex:
-            self.log.debug('Error creating book thumbnail: ' + str(ex))
-            self._handleError('Error creating book thumbnail: ' + str(ex))
-            self.app_db_session.rollback()
-
-    def update_series_thumbnail(self, series_books, thumbnail):
-        thumbnail.generated_at = datetime.now(timezone.utc)
-
-        try:
-            self.app_db_session.commit()
-            self.cache.delete_cache_file(thumbnail.filename, constants.CACHE_TYPE_THUMBNAILS)
-            self.generate_series_thumbnail(series_books, thumbnail)
-        except Exception as ex:
-            self.log.debug('Error updating book thumbnail: ' + str(ex))
-            self._handleError('Error updating book thumbnail: ' + str(ex))
-            self.app_db_session.rollback()
-
-    def generate_series_thumbnail(self, series_books, thumbnail):
-        # Get the last four books in the series based on series_index
-        books = sorted(series_books, key=lambda b: float(b.series_index), reverse=True)[:4]
-
-        top = 0
-        left = 0
-        width = 0
-        height = 0
-        with Image() as canvas:
-            for book in books:
-                if config.config_use_google_drive:
-                    if not gdriveutils.is_gdrive_ready():
-                        raise Exception('Google Drive is configured but not ready')
-
-                    web_content_link = gdriveutils.get_cover_via_gdrive(book.path)
-                    if not web_content_link:
-                        raise Exception('Google Drive cover url not found')
-
-                    stream = None
-                    try:
-                        stream = urlopen(web_content_link)
-                        with Image(file=stream) as img:
-                            # Use the first image in this set to determine the width and height to scale the
-                            # other images in this set
-                            if width == 0 or height == 0:
-                                width = get_resize_width(thumbnail.resolution, img.width, img.height)
-                                height = get_resize_height(thumbnail.resolution)
-                                canvas.blank(width, height)
-
-                            dimensions = get_best_fit(width, height, img.width, img.height)
-
-                            # resize and crop the image
-                            img.resize(width=int(dimensions['width']), height=int(dimensions['height']),
-                                       filter='lanczos')
-                            img.crop(width=int(width / 2.0), height=int(height / 2.0), gravity='center')
-
-                            # add the image to the canvas
-                            canvas.composite(img, left, top)
-
-                    except Exception as ex:
-                        self.log.debug('Error generating thumbnail file: ' + str(ex))
-                        raise ex
-                    finally:
-                        if stream is not None:
-                            stream.close()
-
-                book_cover_filepath = os.path.join(config.get_book_path(), book.path, 'cover.jpg')
-                if not os.path.isfile(book_cover_filepath):
-                    raise Exception('Book cover file not found')
-
-                with Image(filename=book_cover_filepath) as img:
-                    # Use the first image in this set to determine the width and height to scale the
-                    # other images in this set
-                    if width == 0 or height == 0:
-                        width = get_resize_width(thumbnail.resolution, img.width, img.height)
-                        height = get_resize_height(thumbnail.resolution)
-                        canvas.blank(width, height)
-
-                    dimensions = get_best_fit(width, height, img.width, img.height)
-
-                    # resize and crop the image
-                    img.resize(width=int(dimensions['width']), height=int(dimensions['height']), filter='lanczos')
-                    img.crop(width=int(width / 2.0), height=int(height / 2.0), gravity='center')
-
-                    # add the image to the canvas
-                    canvas.composite(img, left, top)
-
-                # set the coordinates for the next iteration
-                if left == 0 and top == 0:
-                    left = int(width / 2.0)
-                elif left == int(width / 2.0) and top == 0:
-                    left = 0
-                    top = int(height / 2.0)
-                else:
-                    left = int(width / 2.0)
-
-            canvas.format = thumbnail.format
-            filename = self.cache.get_cache_file_path(thumbnail.filename, constants.CACHE_TYPE_THUMBNAILS)
-            try:
-                canvas.compression_quality = 80
-            except Exception:
-                pass
-            canvas.save(filename=filename)
-
-    @property
-    def name(self):
-        return N_('Cover Thumbnails')
-
-    def __str__(self):
-        return "GenerateSeriesThumbnails"
-
-    @property
-    def is_cancellable(self):
-        return True
-
-
 class TaskClearCoverThumbnailCache(CalibreTask):
     def __init__(self, book_id, task_message=N_('Clearing cover thumbnail cache')):
         super(TaskClearCoverThumbnailCache, self).__init__(task_message)
@@ -550,6 +321,12 @@ class TaskClearCoverThumbnailCache(CalibreTask):
         self.cache = fs.FileSystem()
 
     def run(self, worker_thread):
+        try:
+            self._clear()
+        finally:
+            self.app_db_session.remove()
+
+    def _clear(self):
         if self.app_db_session:
             if self.book_id == 0:  # delete superfluous thumbnails
                 calibre_db = db.CalibreDB(expire_on_commit=False, init=True)
@@ -566,7 +343,6 @@ class TaskClearCoverThumbnailCache(CalibreTask):
                 for thumbnail in thumbnails:
                     self.delete_thumbnail(thumbnail)
         self._handleSuccess()
-        self.app_db_session.remove()
 
     def get_thumbnails_for_book(self, book_id):
         return self.app_db_session \

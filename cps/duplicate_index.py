@@ -4,38 +4,42 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # See CONTRIBUTORS for full list of authors.
 
+from . import paths as cwa_paths
 import hashlib
 import json
 import os
 import sys
 from dataclasses import dataclass
 from datetime import datetime
+from itertools import combinations
 from typing import Iterable
 
 from sqlalchemy import func
 from sqlalchemy.orm import joinedload
 
 from . import calibre_db, db, logger
+from .book_filter import whole_library
+from .duplicate_match import book_languages, doubt, has_no_title, match_author, match_title, split_copies
 from .duplicates import (
     _AWARE_MIN,
     _timestamp_or_default,
     filter_dismissed_groups,
     generate_group_hash,
     get_common_filters,
-    normalize_title_for_duplicates,
 )
 
-sys.path.insert(1, "/app/calibre-web-automated/scripts/")
+sys.path.insert(1, cwa_paths.scripts_dir())
 from cwa_db import CWA_DB
 
 
 log = logger.create()
 
-NORMALIZATION_VERSION = "duplicate-index-v1"
+NORMALIZATION_VERSION = "duplicate-index-v2"
 MAX_INCREMENTAL_BOOK_IDS = 1000
+MAX_PAIRED_BOOKS = 30
 DUPLICATE_INDEX_REBUILD_BATCH_SIZE = 250
-INGEST_BATCH_DIRTY_FILE = "/config/cwa_ingest_batch_dirty"
-INGEST_BATCH_ACTIVE_FILE = "/config/cwa_ingest_batch_active"
+INGEST_BATCH_DIRTY_FILE = cwa_paths.config_path("cwa_ingest_batch_dirty")
+INGEST_BATCH_ACTIVE_FILE = cwa_paths.config_path("cwa_ingest_batch_active")
 
 CRITERIA_KEYS = (
     "duplicate_detection_title",
@@ -114,7 +118,7 @@ def build_book_key_parts(book, settings):
     title = book.title if getattr(book, "title", None) else "untitled"
 
     if getattr(book, "languages", None):
-        language = book.languages[0].lang_code if book.languages[0].lang_code else "unknown"
+        language = book_languages(book) or "unknown"
     else:
         language = "unknown"
 
@@ -134,11 +138,10 @@ def build_book_key_parts(book, settings):
     else:
         format_signature = "no_format"
 
-    # Keep title normalization stable across criteria: even title-only keys strip a
-    # leading primary-author prefix, unlike the old Python fallback's no-author mode.
+    # Title-only keys strip a leading author too, so a book's title stays the same whatever is compared.
     return BookKeyParts(
-        normalized_title=normalize_title_for_duplicates(title, primary_author),
-        normalized_author=primary_author.lower().strip() if primary_author else "unknown",
+        normalized_title=match_title(title, primary_author),
+        normalized_author=match_author(primary_author),
         normalized_language=language.lower().strip(),
         normalized_series=series.lower().strip(),
         normalized_publisher=publisher.lower().strip(),
@@ -153,7 +156,9 @@ def _enabled_key_values(parts: BookKeyParts, settings):
         values.append(("title", parts.normalized_title))
     if criteria["author"]:
         values.append(("author", parts.normalized_author))
-    if criteria["language"]:
+    # With a title and author to go by, split_copies() compares the languages: a book without
+    # one still has to meet the copy that has it, and a key can't say "any language".
+    if criteria["language"] and not (criteria["title"] and criteria["author"]):
         values.append(("language", parts.normalized_language))
     if criteria["series"]:
         values.append(("series", parts.normalized_series))
@@ -164,8 +169,16 @@ def _enabled_key_values(parts: BookKeyParts, settings):
     return values
 
 
+def _key_of(book, parts: BookKeyParts, settings):
+    values = _enabled_key_values(parts, settings)
+    if ("title", parts.normalized_title) in values and has_no_title(parts.normalized_title):
+        # Two books that both lack a title are not copies of each other: a key of its own.
+        values.append(("book", book.id))
+    return _hash_json(values)
+
+
 def build_duplicate_key(book, settings):
-    return _hash_json(_enabled_key_values(build_book_key_parts(book, settings), settings))
+    return _key_of(book, build_book_key_parts(book, settings), settings)
 
 
 def _book_query(book_ids=None):
@@ -176,19 +189,26 @@ def _book_query(book_ids=None):
         .options(joinedload(db.Books.languages))
         .options(joinedload(db.Books.series))
         .options(joinedload(db.Books.publishers))
+        .options(joinedload(db.Books.identifiers))
     )
     if book_ids is not None:
         query = query.filter(db.Books.id.in_(list(book_ids)))
     return query
 
 
-def _load_books_by_ids(book_ids=None, user_id=None):
+# The index and its cached groups cover the library and are shared by all users, so these three
+# read every book whoever triggers them; user_id and skip_held filter explicitly.
+@whole_library()
+def _load_books_by_ids(book_ids=None, user_id=None, skip_held=False):
     query = _book_query(book_ids)
+    if skip_held:
+        query = query.filter(calibre_db.not_held())
     if user_id is not None:
         query = query.filter(get_common_filters(user_id=user_id))
     return query.order_by(db.Books.title, db.Books.timestamp.desc()).all()
 
 
+@whole_library()
 def _current_max_book_id():
     max_book_id = calibre_db.session.query(func.max(db.Books.id)).scalar()
     return int(max_book_id or 0)
@@ -198,6 +218,7 @@ def library_has_books():
     return _current_max_book_id() > 0
 
 
+@whole_library()
 def _current_library_book_ids():
     book_ids = set()
     for row in calibre_db.session.query(db.Books.id).all():
@@ -233,7 +254,7 @@ def upsert_book_keys(book_ids: Iterable[int], settings):
     updated = 0
     for book in books:
         parts = build_book_key_parts(book, settings)
-        duplicate_key = _hash_json(_enabled_key_values(parts, settings))
+        duplicate_key = _key_of(book, parts, settings)
         cwa_db.cur.execute(
             """
             INSERT INTO cwa_duplicate_book_keys (
@@ -288,7 +309,7 @@ def rebuild_duplicate_index(settings, progress_callback=None):
             if book is None:
                 continue
             parts = build_book_key_parts(book, settings)
-            duplicate_key = _hash_json(_enabled_key_values(parts, settings))
+            duplicate_key = _key_of(book, parts, settings)
             key_rows.append(
                 (book.id, *parts.as_db_tuple(), duplicate_key, fingerprint)
             )
@@ -388,35 +409,99 @@ def _decorate_books_for_group(books):
         book.cover_url = f"/cover/{book.id}" if getattr(book, "has_cover", None) else "/static/generic_cover.svg"
 
 
-def _group_from_books(books):
+def pair_hash(book_id, other_id):
+    return generate_group_hash("books", "{}|{}".format(*sorted((book_id, other_id))))
+
+
+def _group_from_books(books, settings, only=True):
+    """only: False when its books were split off from others with the same title and author."""
     books.sort(key=lambda book: _timestamp_or_default(book.timestamp, _AWARE_MIN), reverse=True)
     _decorate_books_for_group(books)
     display_title = books[0].title if books[0].title else "Untitled"
     display_author = "Unknown"
     if hasattr(books[0], "author_names") and books[0].author_names:
         display_author = books[0].author_names.split(",")[0].strip()
+    group_hash = generate_group_hash(display_title, display_author)
+    book_hashes = {generate_group_hash(book.title, book.author_names.split(",")[0].strip()) for book in books}
+    # The German and the English copies need a hash each, or dismissing one hides both.
+    split_hash = generate_group_hash(display_title, f"{display_author}|{min(book.id for book in books)}")
+    # These still know a dismissed group once all its copies got another title or author.
+    pairs = {pair_hash(one.id, other.id) for one, other in combinations(books, 2)} \
+        if len(books) <= MAX_PAIRED_BOOKS else set()
+    if not only:
+        group_hash = split_hash
     return {
         "title": display_title,
         "author": display_author,
         "count": len(books),
         "books": books,
-        "group_hash": generate_group_hash(display_title, display_author),
+        "group_hash": group_hash,
+        # Dismissals are stored by hash. The hash follows the newest copy, so one written slightly
+        # differently would undo a dismissal: every copy's own hash counts as well.
+        "dismissed_by": sorted(book_hashes | {group_hash, split_hash} | pairs),
+        # Why CWA won't delete from this group on its own, or None (duplicate_match.doubt)
+        "doubt": doubt(books, get_effective_duplicate_criteria(settings)),
     }
+
+
+def _groups_of(books, settings):
+    """The groups of real copies among books that share a key in the index.
+
+    The index can be older than the books: one that was renamed since, here or in calibre, is
+    no copy any more. So their keys are made again from what the books say now."""
+    by_key = {}
+    for book in books:
+        by_key.setdefault(build_duplicate_key(book, settings), []).append(book)
+    by_language = get_effective_duplicate_criteria(settings)["language"]
+    return [_group_from_books(group, settings, only=len(group) == len(same))
+            for same in by_key.values() for group in split_copies(same, by_language=by_language)]
+
+
+def group_as_it_is_now(group, book_ids, settings):
+    """The group read again just before it is resolved, or None when its books are gone or no
+    longer copies of each other. Resolving a long list takes a while, and people keep editing."""
+    calibre_db.session.expire_all()
+    books = _load_books_by_ids(book_ids, skip_held=True)
+    groups = _groups_of(books, settings)
+    if len(groups) != 1:
+        return None
+    return {**groups[0], "group_hash": group["group_hash"],
+            "dismissed_by": sorted({*groups[0]["dismissed_by"], *(group.get("dismissed_by") or ())})}
 
 
 def get_duplicate_groups_from_index(settings, include_dismissed=False, user_id=None, candidate_book_ids=None):
     duplicate_groups = []
-    for _duplicate_key, book_ids_str, _count in _duplicate_key_rows(settings, candidate_book_ids=candidate_book_ids):
-        book_ids = [int(book_id) for book_id in book_ids_str.split(",") if book_id]
-        books = _load_books_by_ids(book_ids, user_id=user_id)
+    grouped = [[int(book_id) for book_id in ids.split(",") if book_id]
+               for _key, ids, _count in _duplicate_key_rows(settings, candidate_book_ids=candidate_book_ids)]
+    # Many groups with one query: a query for each took half a minute for 700 groups.
+    # Not the books waiting for review (their keys are in the index for the Review page's
+    # flag): auto-resolve must not keep one and delete the copy people can see.
+    loaded = {}
+    for batch_ids in _chunks((book_id for ids in grouped for book_id in ids), DUPLICATE_INDEX_REBUILD_BATCH_SIZE):
+        loaded.update((book.id, book) for book in _load_books_by_ids(batch_ids, user_id=user_id, skip_held=True))
+    for book_ids in grouped:
+        books = [loaded[book_id] for book_id in book_ids if book_id in loaded]
         if len(books) < 2:
             continue
-        duplicate_groups.append(_group_from_books(books))
+        duplicate_groups.extend(_groups_of(books, settings))
 
     duplicate_groups.sort(key=lambda group: (group["title"].lower(), group["author"].lower()))
     if not include_dismissed:
         duplicate_groups = filter_dismissed_groups(duplicate_groups, user_id=user_id)
     return duplicate_groups
+
+
+def books_with_duplicates(settings, book_ids, user_id=None):
+    """Which of ``book_ids`` share a duplicate key with another book, leaving out groups
+    the user dismissed. The usual case touches no book rows."""
+    wanted = {int(book_id) for book_id in book_ids}
+    if not wanted:
+        return set()
+    grouped = [{int(b) for b in ids.split(",") if b} for _key, ids, _count in _duplicate_key_rows(settings)]
+    groups = [group for ids in grouped if ids & wanted for group in _groups_of(_load_books_by_ids(ids), settings)]
+    if user_id:
+        groups = filter_dismissed_groups(groups, user_id=user_id)
+    return {book.id for group in groups for book in group["books"]} & wanted
 
 
 def _cached_group_book_ids(group):
@@ -435,6 +520,7 @@ def _serialize_group_for_cache(group):
         "author": group.get("author", ""),
         "count": group.get("count", 0),
         "group_hash": group.get("group_hash", ""),
+        "dismissed_by": list(group.get("dismissed_by") or ()),
         "book_ids": book_ids,
     }
 
@@ -496,17 +582,19 @@ def mark_duplicate_index_pending(reason=None):
 
 
 def duplicate_index_is_empty():
-    """True when the library has books but the duplicate index has never been built.
+    """True when the library has books but no duplicate index for the current settings.
 
     The index is only ever built by a full scan. A library that already had books
-    before the index existed (an upgrade from a version without it) starts with an
-    empty table, and the after-import scan can never pass the baseline check on its
-    own, because the books it isn't asked to scan are missing from the index.
+    before the index existed (an upgrade from a version without it, or with other
+    matching rules) has no rows for these settings, and the after-import scan can never
+    pass the baseline check on its own, because the books it isn't asked to scan are
+    missing from the index.
     """
     if not library_has_books():
         return False
     cwa_db = CWA_DB()
-    cwa_db.cur.execute("SELECT 1 FROM cwa_duplicate_book_keys LIMIT 1")
+    cwa_db.cur.execute("SELECT 1 FROM cwa_duplicate_book_keys WHERE criteria_fingerprint = ? LIMIT 1",
+                       (get_criteria_fingerprint(cwa_db.cwa_settings),))
     return cwa_db.cur.fetchone() is None
 
 

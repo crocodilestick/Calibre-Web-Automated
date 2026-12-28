@@ -1,0 +1,6 @@
+#!/bin/bash
+# Applies UMASK (set by cwa-user-setup) before handing over to s6-overlay's with-contenv.
+if [[ -f /run/s6/container_environment/UMASK ]]; then
+    umask "$(cat /run/s6/container_environment/UMASK)"
+fi
+exec /command/with-contenv "$@"

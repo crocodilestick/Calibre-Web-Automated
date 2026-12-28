@@ -1592,24 +1592,23 @@ msgid ""
 "Login failed: OAuth token validation error. This may be due to scope "
 "configuration mismatch. Please check your OAuth scopes configuration or "
 "contact your administrator."
-msgstr ""
+msgstr "Gagal masuk: galat validasi token OAuth. Ini mungkin karena konfigurasi scope tidak cocok. Periksa konfigurasi scope OAuth Anda atau hubungi administrator."
 
 #: cps/oauth_bb.py:259
 msgid "Login failed: OAuth token expired. Please try logging in again."
-msgstr ""
+msgstr "Gagal masuk: token OAuth sudah kedaluwarsa. Silakan coba masuk lagi."
 
 #: cps/oauth_bb.py:263
 msgid ""
 "Login failed: Could not connect to the OAuth provider's user info endpoint. "
 "Please try again or contact your administrator."
-msgstr ""
+msgstr "Gagal masuk: tidak dapat terhubung ke endpoint info pengguna milik penyedia OAuth. Silakan coba lagi atau hubungi administrator."
 
 #: cps/oauth_bb.py:268
-#, fuzzy
 msgid ""
 "Login failed: The OAuth provider returned invalid user profile data. Please "
 "contact your administrator."
-msgstr "Server email belum diatur, silakan hubungi administrator!"
+msgstr "Gagal masuk: penyedia OAuth mengembalikan data profil pengguna yang tidak valid. Silakan hubungi administrator."
 
 #: cps/oauth_bb.py:290
 #, python-format
@@ -1617,16 +1616,16 @@ msgid ""
 "Login failed: OAuth provider response is missing required fields: "
 "%(fields)s. Please check your OAuth configuration or contact your "
 "administrator."
-msgstr ""
+msgstr "Gagal masuk: respons penyedia OAuth tidak memiliki bidang wajib: %(fields)s. Periksa konfigurasi OAuth Anda atau hubungi administrator."
 
 #: cps/oauth_bb.py:316 cps/oauth_bb.py:560
 msgid "Failed to link OAuth account. Please try again."
-msgstr ""
+msgstr "Gagal menautkan akun OAuth. Silakan coba lagi."
 
 #: cps/oauth_bb.py:531
 msgid ""
 "OAuth error: Provider returned invalid user information. Please try again."
-msgstr ""
+msgstr "Galat OAuth: penyedia mengembalikan informasi pengguna yang tidak valid. Silakan coba lagi."
 
 #: cps/oauth_bb.py:544 cps/remotelogin.py:149
 #, python-format
@@ -1644,16 +1643,15 @@ msgid ""
 "Login failed: No user account is linked to your %(provider)s account. Please "
 "contact your administrator to create an account or link your existing "
 "account."
-msgstr ""
+msgstr "Gagal masuk: tidak ada akun pengguna yang tertaut ke akun %(provider)s Anda. Hubungi administrator untuk membuat akun atau menautkan akun Anda yang sudah ada."
 
 #: cps/oauth_bb.py:570
 msgid "OAuth authentication failed. Please try again or contact administrator."
-msgstr ""
+msgstr "Autentikasi OAuth gagal. Silakan coba lagi atau hubungi administrator."
 
 #: cps/oauth_bb.py:574
-#, fuzzy
 msgid "OAuth system error. Please contact administrator."
-msgstr "Server email belum diatur, silakan hubungi administrator!"
+msgstr "Galat sistem OAuth. Silakan hubungi administrator."
 
 #: cps/oauth_bb.py:607
 #, python-format
@@ -1687,19 +1685,18 @@ msgid "Failed to fetch user info from Google."
 msgstr "Gagal mengambil info pengguna dari Google."
 
 #: cps/oauth_bb.py:881
-#, fuzzy
 msgid "Failed to log in with Generic OAuth."
-msgstr "Gagal masuk dengan GitHub."
+msgstr "Gagal masuk dengan Generic OAuth."
 
 #: cps/oauth_bb.py:897
 msgid "OAuth authentication failed: Token validation error. Please try again."
-msgstr ""
+msgstr "Autentikasi OAuth gagal: galat validasi token. Silakan coba lagi."
 
 #: cps/oauth_bb.py:901
 msgid ""
 "OAuth authentication failed due to an unexpected error. Please contact "
 "administrator."
-msgstr ""
+msgstr "Autentikasi OAuth gagal karena galat tak terduga. Silakan hubungi administrator."
 
 #: cps/oauth_bb.py:909 cps/oauth_bb.py:927 cps/oauth_bb.py:945
 msgid ""
@@ -1727,9 +1724,9 @@ msgid "Google Oauth error: {}"
 msgstr "Kesalahan Google OAuth: {}"
 
 #: cps/oauth_bb.py:1081 cps/oauth_bb.py:1089
-#, fuzzy, python-brace-format
+#, python-brace-format
 msgid "OAuth error: {}"
-msgstr "Kesalahan GitHub OAuth: {}"
+msgstr "Galat OAuth: {}"
 
 #: cps/opds.py:483
 #, python-brace-format
@@ -5978,11 +5975,10 @@ msgid "Failed to skip match"
 msgstr ""
 
 #: cps/templates/http_error.html:34
-#, fuzzy
 msgid ""
 "Calibre-Web Automated Instance is unconfigured, please contact your "
 "administrator"
-msgstr "Instans Calibre-Web belum diatur, harap hubungi administrator Anda"
+msgstr "Calibre-Web Automated belum dikonfigurasi, silakan hubungi administrator"
 
 #: cps/templates/http_error.html:44
 msgid "Create Issue"
@@ -7252,7 +7248,280 @@ msgstr "Sinkronkan Rak yang dipilih dengan Kob"
 msgid "Show Read/Unread Section"
 msgstr "Tampilkan pilihan baca/belum dibaca"
 
+#, python-format
+msgid "Signing in with %(provider)s is turned off on this server."
+msgstr "Masuk dengan %(provider)s dimatikan di server ini."
+
+#, python-format
+msgid "%(provider)s refused the return address. Set the Redirect host under Settings > Sign-in, and register the same address with %(provider)s."
+msgstr "%(provider)s menolak alamat kembali. Atur Host pengalihan di Pengaturan > Masuk, lalu daftarkan alamat yang sama di %(provider)s."
+
+#, python-format
+msgid "The %(provider)s sign-in didn't finish. Please try again."
+msgstr "Proses masuk dengan %(provider)s tidak selesai. Silakan coba lagi."
+
+#, python-format
+msgid "The %(provider)s sign-in was cancelled or refused."
+msgstr "Proses masuk dengan %(provider)s dibatalkan atau ditolak."
+
+#, python-format
+msgid "%(provider)s reported a problem: %(reason)s"
+msgstr "%(provider)s melaporkan masalah: %(reason)s"
+
+#, python-format
+msgid "This %(provider)s account is already linked to another CWA account."
+msgstr "Akun %(provider)s ini sudah tertaut ke akun CWA lain."
+
+msgid "Another CWA account uses this login's email address, so it can't be linked here."
+msgstr "Akun CWA lain memakai alamat email dari login ini, jadi tidak bisa ditautkan di sini."
+
+msgid "Something went wrong"
+msgstr "Ada yang tidak beres"
+
+msgid "The server hit an error. Try again in a moment. The details are in the CWA log."
+msgstr "Server mengalami galat. Coba lagi sebentar lagi. Rinciannya ada di log CWA."
+
+msgid "Back to the library"
+msgstr "Kembali ke pustaka"
+
+msgid "Technical details (only administrators see this)"
+msgstr "Detail teknis (hanya terlihat oleh administrator)"
+
+msgid "Recently Added"
+msgstr "Baru Ditambahkan"
+
+msgid "Highly Rated"
+msgstr "Peringkat Tinggi"
+
+msgid "Currently Reading"
+msgstr "Sedang Dibaca"
+
+msgid "Yet to Read"
+msgstr "Belum Dibaca"
+
+msgid "Recent Publications"
+msgstr "Terbitan Terbaru"
+
+msgid "Skipped: the book isn't in this account's library"
+msgstr "Dilewati: buku tidak ada di pustaka akun ini"
+
+#, python-format
+msgid "“%(title)s” by %(author)s"
+msgstr "“%(title)s” karya %(author)s"
+
+#, python-format
+msgid "“%(title)s”"
+msgstr "“%(title)s”"
+
+msgid "Request approved"
+msgstr "Permintaan disetujui"
+
+#, python-format
+msgid "Your request for %(book)s was approved."
+msgstr "Permintaan Anda untuk %(book)s telah disetujui."
+
+msgid "Your book is here"
+msgstr "Buku Anda sudah tiba"
+
+#, python-format
+msgid "%(book)s is in the library."
+msgstr "%(book)s sudah ada di pustaka."
+
+msgid "Request declined"
+msgstr "Permintaan ditolak"
+
+msgid "Request failed"
+msgstr "Permintaan gagal"
+
+#, python-format
+msgid "%(name)s asks for %(book)s."
+msgstr "%(name)s meminta %(book)s."
+
+msgid "New book request"
+msgstr "Permintaan buku baru"
+
+#, python-format
+msgid "%(book)s, requested by %(name)s."
+msgstr "%(book)s, diminta oleh %(name)s."
+
+msgid "Requested book failed"
+msgstr "Buku yang diminta gagal"
+
+msgid "There is no backup left to restore"
+msgstr "Tidak ada cadangan tersisa untuk dipulihkan"
+
+msgid "The library is busy with an import. Try again in a moment"
+msgstr "Pustaka sedang sibuk dengan impor. Coba lagi sebentar"
+
+msgid "Could not restore the book. Settings > Logs has the reason"
+msgstr "Buku tidak dapat dipulihkan. Alasannya ada di Pengaturan > Log"
+
 #, fuzzy
+
+#: cps/admin.py:237
+msgid "Invalid Subtitle Column"
+msgstr "Kolom subjudul tidak valid"
+
+#: cps/admin.py:848
+msgid "Cloudflare Access verification needs both a team domain and an AUD tag"
+msgstr "Verifikasi Cloudflare Access memerlukan domain tim dan tag AUD"
+
+#: cps/admin.py:855
+#, python-format
+msgid "Could not get signing keys from that Cloudflare Access team domain: %(error)s"
+msgstr "Tidak dapat mengambil kunci penandatanganan dari domain tim Cloudflare Access tersebut: %(error)s"
+
+#: cps/admin.py:878
+#, python-format
+msgid "This certificate and key can't be used: %(error)s"
+msgstr "Sertifikat dan kunci ini tidak dapat digunakan: %(error)s"
+
+#: cps/admin.py:1225
+#, python-format
+msgid "Restore stopped and nothing was changed. Books without a readable metadata.opf file would be lost: %(count)s. They are listed in %(dir)s/restore.log."
+msgstr "Pemulihan dihentikan dan tidak ada yang diubah. Buku tanpa berkas metadata.opf yang dapat dibaca dan akan hilang: %(count)s. Daftarnya ada di %(dir)s/restore.log."
+
+#: cps/admin.py:1260
+#, python-format
+msgid "Books left out because they had no readable metadata.opf file: %(count)s. They are listed in the restore log."
+msgstr "Buku yang dilewati karena tidak memiliki berkas metadata.opf yang dapat dibaca: %(count)s. Daftarnya ada di log pemulihan."
+
+#: cps/cwa_functions.py:1339
+msgid "⛔ The job worker is not running, so new books are not imported and edits are not written into book files. Check the CWA log."
+msgstr "⛔ Layanan tugas tidak berjalan, jadi buku baru tidak diimpor dan perubahan tidak ditulis ke berkas buku. Periksa log CWA."
+
+#: cps/helper.py:108
+#, python-format
+msgid "%(format)s is not a book format"
+msgstr "%(format)s bukan format buku"
+
+#: cps/helper.py:111
+#, python-format
+msgid "Book not found: %(book)s"
+msgstr "Buku tidak ditemukan: %(book)s"
+
+#: cps/helper.py:1667
+msgid "Unar binary file not found"
+msgstr "Berkas program Unar tidak ditemukan"
+
+#: cps/helper.py:1678
+msgid "Error executing Unar"
+msgstr "Kesalahan saat menjalankan Unar"
+
+#: cps/oauth_bb.py:572
+msgid "This login matches an administrator account it isn't linked to. Sign in with your password, then link it under Profile, Linked accounts."
+msgstr "Login ini cocok dengan akun administrator yang belum ditautkan dengannya. Masuk dengan kata sandi Anda, lalu tautkan di Profil, Akun tertaut."
+
+#: cps/opds.py:251
+msgid "Your shelf"
+msgstr "Rak Anda"
+
+#: cps/progress_syncing/protocols/kosync.py:671
+msgid "Use Login, not Register. Your username and sync password are on the KOReader sync page in CWA."
+msgstr "Gunakan Login, bukan Register. Nama pengguna dan kata sandi sinkronisasi Anda ada di halaman Sinkronisasi KOReader di CWA."
+
+#: cps/services/gmail.py:80
+#, python-format
+msgid "Google reports: %(error)s"
+msgstr "Google melaporkan: %(error)s"
+
+#: cps/services/gmail.py:82
+msgid "This address has no sign-in code. Copy the whole address, starting with http://localhost"
+msgstr "Alamat ini tidak berisi kode masuk. Salin seluruh alamat, dimulai dari http://localhost"
+
+#: cps/services/gmail.py:84
+msgid "This address belongs to another sign-in. Start again"
+msgstr "Alamat ini milik proses masuk yang lain. Mulai lagi"
+
+#: cps/services/gmail.py:90
+msgid "Allow every permission Google lists, including sending email"
+msgstr "Izinkan semua izin yang dicantumkan Google, termasuk mengirim email"
+
+#: cps/services/notification_events.py:80
+#, python-format
+msgid "%(count)s new book"
+msgid_plural "%(count)s new books"
+msgstr[0] "%(count)s buku baru"
+
+#: cps/services/notification_events.py:83
+msgid "News about your series"
+msgstr "Kabar tentang seri Anda"
+
+#: cps/services/notification_events.py:85
+msgid "Import failed"
+msgstr "Impor gagal"
+
+#: cps/services/notification_events.py:86
+#, python-format
+msgid "%(count)s file could not be imported or converted:"
+msgid_plural "%(count)s files could not be imported or converted:"
+msgstr[0] "%(count)s berkas tidak dapat diimpor atau dikonversi:"
+
+#: cps/services/notification_events.py:88
+msgid "CWA keeps a copy in processed_books/failed."
+msgstr "CWA menyimpan salinannya di processed_books/failed."
+
+#: cps/services/notification_events.py:90
+msgid "Books to review"
+msgstr "Buku untuk ditinjau"
+
+#: cps/services/notification_events.py:90
+#, python-format
+msgid "%(count)s new book waits in Review."
+msgid_plural "%(count)s new books wait in Review."
+msgstr[0] "%(count)s buku baru menunggu di Tinjau."
+
+#: cps/services/notification_events.py:94
+#, python-format
+msgid "CWA %(version)s is out"
+msgstr "CWA %(version)s telah dirilis"
+
+#: cps/services/notification_events.py:95
+#, python-format
+msgid "This server runs %(installed)s."
+msgstr "Server ini menjalankan %(installed)s."
+
+#: cps/services/notification_events.py:103
+#, python-format
+msgid "%(book)s, no date yet"
+msgstr "%(book)s, belum ada tanggal"
+
+#: cps/services/notification_events.py:106
+#, python-format
+msgid "%(book)s, out now"
+msgstr "%(book)s, sudah terbit"
+
+#: cps/services/notification_events.py:107
+#, python-format
+msgid "%(book)s, out %(date)s"
+msgstr "%(book)s, terbit: %(date)s"
+
+#: cps/services/notification_events.py:138
+#, python-format
+msgid "and %(count)s more"
+msgstr "dan %(count)s lagi"
+
+#: cps/tasks/duplicate_scan.py:99
+msgid "Duplicate scan skipped: duplicate detection is off"
+msgstr "Pemindaian duplikat dilewati: deteksi duplikat nonaktif"
+
+#: cps/tasks/mail.py:361
+msgid "sent with its original title: calibre's ebook-meta is missing or failed"
+msgstr "dikirim dengan judul aslinya: ebook-meta milik calibre tidak ada atau gagal"
+
+#: cps/tasks/move_in.py:20
+msgid "Moving in from another book server"
+msgstr "Pindahan dari server buku lain"
+
+#: cps/tasks/move_in.py:63
+msgid "Move in"
+msgstr "Pindahan"
+
+#: cps/templates/feed.xml:83
+#, python-format
+msgid "All books in %(series)s"
+msgstr "Semua buku di %(series)s"
+
 #~ msgid "title"
 #~ msgstr "Judul"
 
@@ -7462,3 +7731,43 @@ msgstr "Tampilkan pilihan baca/belum dibaca"
 
 #~ msgid "Series Index"
 #~ msgstr "Indeks Pencarian"
+
+#, fuzzy
+msgid "Enable KOReader Sync"
+msgstr "Aktifkan sinkronisasi Kobo"
+
+#, fuzzy
+msgid "Loading…"
+msgstr "Memuat..."
+
+#, fuzzy
+msgid "Previous page"
+msgstr "Halaman Sebelumnya"
+
+#, fuzzy
+msgid "Next page"
+msgstr "Halaman Selanjutnya"
+
+#, fuzzy
+msgid "Contents"
+msgstr "Komentar"
+
+#, fuzzy
+msgid "Reader Settings"
+msgstr "Pengaturan"
+
+#, fuzzy
+msgid "Serif"
+msgstr "Seri"
+
+#, fuzzy
+msgid "Font size"
+msgstr "ukuran"
+
+#, fuzzy
+msgid "Scroll"
+msgstr "Scrollbar"
+
+#, fuzzy
+msgid "Page"
+msgstr "Halaman Selanjutnya"

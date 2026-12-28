@@ -172,9 +172,7 @@ echo ""
 echo "--- Commit ---"
 COMMIT_MSG="i18n(${LANG}): merge translations from ${#CONTRIBUTIONS[@]} PRs
 
-Combines translations from: ${CONTRIBUTIONS[*]}
-
-Co-Authored-By: Claude <noreply@anthropic.com>"
+Combines translations from: ${CONTRIBUTIONS[*]}"
 
 echo "$COMMIT_MSG"
 

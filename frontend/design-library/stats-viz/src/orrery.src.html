@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CWA stats: Brass Orrery</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: an observatory logbook; precise, a little wondrous, never loud.
+   IDEA: the stats page is a cabinet of brass instruments: dials, clocks, counters and an orrery.
+   PICTURE: a 24-hour radial clock where each ring is a weekday and lit sectors show when the library is used.
+   COLOUR and TYPE: Night Shelf green, cream ink, brass hairlines; 8 bookbinding hues (validated); Instrument Serif + Space Grotesk.
+   LAYOUT: odometer counters and jewel lamps, spine tabs, then instruments in a 12-column grid that stacks under 820px. */
+/*BASE*/
+.panel{background:linear-gradient(#18291f,#132019);border:1px solid #4a3d22;border-radius:16px;padding:18px 20px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:18px 28px;align-items:center;margin-bottom:26px;box-shadow:inset 0 1px 0 rgb(224 176 74/.25),0 10px 30px rgb(0 0 0/.35)}
+.odos{display:flex;flex-wrap:wrap;gap:16px 22px}
+.odo{display:grid;gap:6px}.odo .digits{display:flex;gap:3px}
+.odo .digits span{font:400 26px/1 var(--serif);width:22px;height:36px;display:grid;place-items:center;background:linear-gradient(#0a120f,#14201b 50%,#0a120f);border:1px solid #5a4a28;border-radius:4px;color:#f3e6c4;box-shadow:inset 0 1px 0 rgb(255 255 255/.06)}
+.odo .digits span.c{border:0;background:none;width:10px}
+.odo small{font-size:12.5px;color:var(--mu)}
+.jewels{display:flex;flex-wrap:wrap;gap:12px 8px}
+.jw{display:grid;justify-items:center;gap:6px;width:70px;text-align:center;font-size:12px;color:var(--mu);line-height:1.25}
+.jw i{width:22px;height:22px;border-radius:50%;border:2px solid #6b5a30;background:radial-gradient(circle at 35% 30%,#4f5d57,#1d2925)}
+.jw i.on{background:radial-gradient(circle at 35% 30%,#fff3c9,#e0b04a 45%,#8a6418);box-shadow:0 0 14px rgb(224 176 74/.6)}
+.jw i.ok{background:radial-gradient(circle at 35% 30%,#e3f5e7,#9cc3a5 45%,#4b7457)}
+.jw b{color:var(--fg);font-weight:500}
+.card{border-color:#2f3f2e;background:linear-gradient(180deg,#16251f,#13211c)}
+.card h2{font-size:24px}
+svg text{font-family:'Space Grotesk',system-ui,sans-serif}
+.serif{font-family:var(--serif)!important}
+.rows{display:grid;gap:8px}
+.lol{display:grid;grid-template-columns:minmax(0,9em) minmax(0,1fr) 3.2em;gap:10px;align-items:center;font-size:13.5px}
+.lol .t{position:relative;height:14px}.lol .t:before{content:'';position:absolute;left:0;right:0;top:6.5px;border-top:1px dotted #3b5248}
+.lol .t i{position:absolute;left:0;top:6px;height:2px;background:var(--c)}.lol .t i:after{content:'';position:absolute;right:-6px;top:-5px;width:12px;height:12px;border-radius:50%;background:var(--c);box-shadow:0 0 0 2px #15241f}
+.lol .v{text-align:right;color:var(--mu);font-variant-numeric:tabular-nums}
+.chip{display:inline-block;width:9px;height:12px;border-radius:2px;margin-right:6px;vertical-align:-1px}
+.rings{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px 8px}
+.ring{display:grid;justify-items:center;gap:4px;text-align:center;font-size:12.5px}.ring svg{width:76px;height:76px}
+.ring span{color:var(--mu);font-size:12px}
+.tri{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.tri>div{display:grid;justify-items:center;gap:6px}.tri svg{width:min(170px,100%);height:auto;overflow:visible}
+.dl{display:grid;gap:3px;font-size:12.5px;width:100%}.dl div{display:flex;align-items:center}.dl em{margin-left:auto;font-style:normal;color:var(--mu)}
+.fixdots{display:flex;gap:3px;flex-wrap:wrap}.fixdots i{width:7px;height:7px;border-radius:50%;background:var(--brass)}
+.log{position:relative;padding-left:22px;display:grid;gap:12px}.log:before{content:'';position:absolute;left:6px;top:4px;bottom:4px;border-left:1px solid #4a3d22}
+.log div{position:relative;font-size:13.5px}.log div i{position:absolute;left:-21px;top:4px;width:11px;height:11px;border-radius:50%;box-shadow:0 0 0 3px #15241f}
+.log small{display:block;color:var(--sub);font-size:12.5px}
+.dials{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.dials a{display:grid;justify-items:center;gap:4px;text-decoration:none;color:var(--fg);font-size:13px;text-align:center;padding:10px 4px;border-radius:10px;border:1px solid var(--line)}.dials a:hover{border-color:#6b5a30}
+.dials b{font:400 24px var(--serif);color:var(--brass)}
+@media(max-width:820px){.card,.w8,.w4,.w7,.w5{grid-column:span 12}.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.panel{grid-template-columns:1fr}.rings{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:520px){.tri{grid-template-columns:1fr 1fr}.odo .digits span{width:21px;height:34px;font-size:25px}.dials{grid-template-columns:1fr 1fr}}
+@media(prefers-reduced-motion:no-preference){.needle{transition:transform 1.2s cubic-bezier(.2,1.4,.4,1)}}
+</style></head><body><div class="wrap">
+<div class="top">
+ <div><div class="sub">Administration</div><h1>Brass Orrery</h1></div>
+ <div class="ctrl">
+  <div class="seg" role="group" aria-label="Range"><button aria-pressed="false">7 days</button><button aria-pressed="true">30 days</button><button aria-pressed="false">90 days</button><button aria-pressed="false">All time</button></div>
+  <select aria-label="User"><option>Everyone</option><option>jack</option><option>mira</option><option>theo</option><option>guest</option></select>
+  <button class="btn">Download CSV</button>
+ </div>
+</div>
+<p class="sample">Sample data for a 281-book household library, 10 Nov to 9 Dec 2026.</p>
+<div class="panel"><div class="odos" id="odos"></div><div class="jewels" id="jewels"></div></div>
+<nav class="tabs" id="tabs"></nav><div class="plank tabplank"></div>
+
+<section class="tab" id="activity">
+ <div class="card w7"><div class="hd"><div><h2>The library's day</h2><div class="sub">Rings are weekdays, Monday innermost; sectors are hours. Lit means busy.</div></div></div><div class="fig" id="clock" style="min-height:430px"></div></div>
+ <div class="card w5"><div class="hd"><div><h2>What people did</h2><div class="sub">Each track's arc is that event's share of the busiest</div></div></div><div class="fig" id="mix" style="min-height:300px"></div><div class="rows" id="mixl"></div></div>
+ <div class="card w12"><div class="hd"><div><h2>Thirty days of traffic</h2><div class="sub">Stacked by event type. Hover for a day.</div></div><div class="legend" id="leg"></div></div><div class="fig" id="area" style="min-height:260px"></div></div>
+ <div class="card w4"><h2>Search hits the mark</h2><div class="fig" id="gauge" style="min-height:170px"></div><div class="sub" style="text-align:center">81 of 117 searches led to a read or download · <span class="up">+8.1 pts</span></div></div>
+ <div class="card w4"><div class="hd"><h2>Session length</h2><span class="sub">avg 23.4 · median 14 min</span></div><div class="fig" id="sess" style="min-height:170px"></div></div>
+ <div class="card w4"><div class="hd"><h2>Books finished</h2><span class="sub">per week</span></div><div class="fig" id="vel" style="min-height:170px"></div></div>
+ <div class="card w6"><div class="hd"><h2>Readers</h2><span class="sub">events</span></div><div class="rows" id="users"></div></div>
+ <div class="card w6"><div class="hd"><h2>Most opened</h2><span class="sub">opens and downloads</span></div><div class="rows" id="books"></div></div>
+ <div class="card w8"><h2>Devices, routes and formats</h2><div class="tri" id="tri"></div></div>
+ <div class="card w4"><h2>Shelves</h2><div class="sub">added <span class="chip" style="background:#14a596"></span> removed <span class="chip" style="background:#d65f55"></span></div><div class="rows" id="shelves"></div><h3 style="font-size:19px;margin-top:6px">Failed logins</h3><table id="fails"></table></div>
+</section>
+
+<section class="tab" id="library" hidden>
+ <div class="card w4"><h2>Conversions</h2><div class="fig" id="conv" style="min-height:170px"></div><div class="sub" style="text-align:center">61 of 65 succeeded · 4 failed · <span class="up">volume +12%</span></div></div>
+ <div class="card w8"><div class="hd"><div><h2>281 books, up 16 this month</h2><div class="sub">Running total; pins mark each day's arrivals</div></div></div><div class="fig" id="growth" style="min-height:210px"></div></div>
+ <div class="card w7"><div class="hd"><div><h2>Series completion</h2><div class="sub">Volumes held against the highest number known</div></div></div><div class="rings" id="rings"></div></div>
+ <div class="card w5"><div class="hd"><div><h2>Everything orbits EPUB</h2><div class="sub">Import formats, sized by books converted in</div></div></div><div class="fig" id="orb" style="min-height:330px"></div></div>
+ <div class="card w12"><div class="hd"><div><h2>When the books were written</h2><div class="sub">One dot per book by publication year</div></div></div><div class="fig" id="dots" style="min-height:170px"></div></div>
+ <div class="card w5"><div class="hd"><h2>Ratings</h2><span class="sub">avg 4.0 · 68.6% unrated</span></div><div class="rows" id="stars"></div><h3 style="font-size:19px;margin-top:8px">Formats held</h3><div class="fig" id="tree" style="min-height:120px"></div></div>
+ <div class="card w7"><div class="hd"><h2>Most fixed EPUBs</h2><span class="sub">one dot per fix</span></div><table id="fixed"></table></div>
+</section>
+
+<section class="tab" id="api" hidden>
+ <div class="card w6"><div class="hd"><div><h2>Who's calling</h2><div class="sub">Clients inside, endpoints outside</div></div></div><div class="fig" id="sun" style="min-height:360px"></div></div>
+ <div class="card w6"><div class="hd"><div><h2>Requests round the clock</h2><div class="sub">Kobo syncs at 1 to 4 am; OPDS after dinner</div></div></div><div class="fig" id="rose" style="min-height:360px"></div></div>
+ <div class="card w12"><div class="hd"><h2>Endpoints</h2><div class="legend" id="catleg"></div></div><table id="eps"></table></div>
+</section>
+
+<section class="tab" id="system" hidden>
+ <div class="card w12"><div class="hd"><div><h2>Seismograph</h2><div class="sub">What the background services did each day</div></div></div><div class="fig" id="seis" style="min-height:300px"></div></div>
+ <div class="card w7"><div class="hd"><h2>Today's log</h2><span class="sub">newest first</span></div><div class="log" id="log"></div></div>
+ <div class="card w5"><h2>Full history</h2><div class="dials" id="hist"></div><details style="margin-top:6px"><summary>Diagnostics</summary><p class="mu">Event counts, JSON validity and sample records from /cwa/stats-debug.</p></details></div>
+</section>
+</div>
+<!--LIBS-->
+<script>{
+const S=STATS,A=S.activity,L=S.library,P=S.api,TAU=Math.PI*2;
+const pt=(r,a)=>[Math.cos(a)*r,Math.sin(a)*r];
+const sector=(r0,r1,a0,a1)=>{const[x0,y0]=pt(r1,a0),[x1,y1]=pt(r1,a1),[x2,y2]=pt(r0,a1),[x3,y3]=pt(r0,a0),L=a1-a0>Math.PI?1:0;return`M${x0},${y0}A${r1},${r1} 0 ${L} 1 ${x1},${y1}L${x2},${y2}A${r0},${r0} 0 ${L} 0 ${x3},${y3}Z`};
+/* panel */
+const odo=(v,l)=>`<div class="odo"><div class="digits">${fmt(v).split('').map(c=>c===','?'<span class="c">,</span>':`<span>${c}</span>`).join('')}</div><small>${l}</small></div>`;
+$('#odos').innerHTML=odo(S.totals.total_books,'Books in library')+odo(S.totals.epub_fixes,'EPUB fixes')+odo(S.totals.imports,'Imports')+odo(S.totals.enforcement,'Enforcements')+odo(S.totals.conversions,'Conversions');
+$('#jewels').innerHTML=[['on','Ingest','watching'],['on','Metadata detector','watching'],['ok','Convert library','finished'],['','EPUB fixer','idle'],['','Duplicates','idle'],['','Retry queue','0']].map(([c,n,t])=>`<div class="jw"><i class="${c}"></i><span><b>${n}</b><br>${t}</span></div>`).join('');
+$('#tabs').innerHTML=[['activity','Reading room','#3d5a3b'],['library','Library','#2f4f6b'],['api','API usage','#6b3d5c'],['system','Machinery','#7a5a22']].map(([id,n,c])=>`<a href="#${id}" data-tab="${id}" class="spine" style="--c:${c}">${n}</a>`).join('');
+/* radial clock */
+const clock=(el,grid,label)=>fig($(el),(W,H)=>{const R=Math.min(W,H)/2-26,r0=R*.3,ord=[1,2,3,4,5,6,0],rw=(R-r0)/7,m=Math.max(...grid.flat());let tot=0,best=[0,0,0];
+ let s='';ord.forEach((d,ri)=>grid[d].forEach((v,h)=>{tot+=v;if(v>best[0])best=[v,d,h];const a0=h/24*TAU-Math.PI/2+.012,a1=(h+1)/24*TAU-Math.PI/2-.012;s+=`<path d="${sector(r0+ri*rw+1,r0+(ri+1)*rw-1,a0,a1)}" fill="${v?lamp(v/m):'#182822'}" data-tip="<b>${DOW[d]} ${String(h).padStart(2,'0')}:00</b><br>${v} ${label}"/>`}));
+ const ticks=[...Array(24)].map((_,h)=>{const a=h/24*TAU-Math.PI/2,[x0,y0]=pt(R+3,a),[x1,y1]=pt(R+(h%6?7:12),a),[tx,ty]=pt(R+19,a);return`<line x1="${x0}" y1="${y0}" x2="${x1}" y2="${y1}" stroke="#8a7440" stroke-width="${h%6?1:1.6}"/>`+(h%3?'':`<text x="${tx}" y="${ty+4}" text-anchor="middle" font-size="11.5" fill="#9db2a8">${h}</text>`)}).join('');
+ $(el).innerHTML=`<svg><g transform="translate(${W/2},${H/2})"><circle r="${R+2}" fill="none" stroke="#6b5a30"/><circle r="${r0-4}" fill="#101c18" stroke="#6b5a30"/>${s}${ticks}<text text-anchor="middle" y="-6" class="serif" font-size="30" fill="#ede4cf">${fmt(tot)}</text><text text-anchor="middle" y="14" font-size="11.5" fill="#9db2a8">${label}</text>${r0>40?`<text text-anchor="middle" y="${r0*.6}" font-size="11" fill="#e0b04a">peak ${DOW[best[1]]} ${best[2]}:00</text>`:""}</g></svg>`});
+clock('#clock',A.hourly,'events');
+/* radial mix */
+const mix=EV.map(([k,n,c])=>[n,evTotal(k),c]).sort((a,b)=>b[1]-a[1]);
+fig($('#mix'),(W,H)=>{const R=Math.min(W,H)/2-6,m=mix[0][1],tw=(R*.68)/mix.length;$('#mix').innerHTML=`<svg><g transform="translate(${W/2},${H/2})">${mix.map(([n,v,c],i)=>{const r1=R-i*tw,r0=r1-tw+4,a1=-Math.PI/2+v/m*TAU*.75;return`<path d="${sector(r0,r1,-Math.PI/2,-Math.PI/2+TAU*.75)}" fill="#1c2c26"/><path d="${sector(r0,r1,-Math.PI/2,a1)}" fill="${c}" data-tip="<b>${n}</b><br>${v} events"/><text x="-6" y="${-(r0+r1)/2+4}" text-anchor="end" font-size="11.5" fill="#ede4cf">${n} <tspan fill="#9db2a8">${v}</tspan></text>`}).join('')}</g></svg>`});
+/* stacked area */
+const order=EV.map(e=>e[0]),on=new Set(order);
+const drawArea=()=>fig($('#area'),(W,H)=>{const T=A.timeline,n=T.length,pb=24,x=i=>36+i/(n-1)*(W-44);const keys=order.filter(k=>on.has(k));const stack=T.map(d=>{let acc=0;return keys.map(k=>[acc,acc+=d[k]])});const m=Math.max(...stack.map(s=>s.at(-1)?.[1]||0));const y=v=>H-pb-v/m*(H-pb-10);
+ const band=ki=>{const top=stack.map((s,i)=>`${x(i)},${y(s[ki][1])}`),bot=stack.map((s,i)=>`${x(i)},${y(s[ki][0])}`).reverse();return`M${top.join('L')}L${bot.join('L')}Z`};
+ const grid=[0,.5,1].map(f=>Math.round(m*f)).map(v=>`<line x1="36" x2="${W}" y1="${y(v)}" y2="${y(v)}" stroke="#24382f"/><text x="0" y="${y(v)+4}" font-size="11.5" fill="#7f978c">${v}</text>`).join('');
+ const cols=T.map((d,i)=>`<rect x="${x(i)-(W-44)/(n-1)/2}" y="0" width="${(W-44)/(n-1)}" height="${H-pb}" fill="transparent" class="hov" data-tip="<b>${d.date.toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'})}</b><br>${keys.map(k=>{const e=EV.find(e=>e[0]===k);return`<span style='color:${e[2]}'>■</span> ${e[1]} ${d[k]}`}).join('<br>')}"/>`).join('');
+ $('#area').innerHTML=`<svg>${grid}${keys.map((k,ki)=>`<path d="${band(ki)}" fill="${EV.find(e=>e[0]===k)[2]}" fill-opacity=".85" stroke="#15241f" stroke-width="1.5"/>`).join('')}${[0,7,14,21,29].map(i=>`<text x="${x(i)}" y="${H-4}" text-anchor="${i?i===29?'end':'middle':'start'}" font-size="11.5" fill="#7f978c">${md(T[i].date)}</text>`).join('')}<line id="xh" y1="0" y2="${H-pb}" stroke="#ede4cf" stroke-opacity=".5" visibility="hidden"/>${cols}</svg>`;
+ $$('#area .hov').forEach(r=>{r.onpointerenter=()=>{const l=$('#xh');l.setAttribute('x1',+r.getAttribute('x')+ +r.getAttribute('width')/2);l.setAttribute('x2',l.getAttribute('x1'));l.setAttribute('visibility','visible')}});$('#area').onpointerleave=()=>$('#xh')?.setAttribute('visibility','hidden')});
+let areaRO=drawArea();
+$('#leg').innerHTML=EV.map(([k,n,c])=>`<button aria-pressed="true" data-k="${k}"><span class="sw" style="background:${c}"></span>${n}</button>`).join('');
+$('#leg').onclick=e=>{const b=e.target.closest('button');if(!b)return;const k=b.dataset.k;on.has(k)?on.delete(k):on.add(k);if(!on.size)on.add(k);b.setAttribute('aria-pressed',on.has(k));areaRO.disconnect();areaRO=drawArea()};
+/* gauge */
+const gauge=(el,pct,c,label)=>fig($(el),(W,H)=>{const R=Math.min(W/2-16,H-62),cx=W/2,cy=H-50,a=v=>Math.PI+v/100*Math.PI;let t='';for(let v=0;v<=100;v+=5){const[x0,y0]=pt(R-2,a(v)),[x1,y1]=pt(R-(v%25?8:14),a(v));t+=`<line x1="${x0}" y1="${y0}" x2="${x1}" y2="${y1}" stroke="#8a7440" stroke-width="${v%25?1:1.6}"/>`;if(v%25===0){const[tx,ty]=pt(R-26,a(v));t+=`<text x="${tx}" y="${ty+4}" text-anchor="middle" font-size="10.5" fill="#7f978c">${v}</text>`}}
+ $(el).innerHTML=`<svg><g transform="translate(${cx},${cy})"><path d="${sector(R+4,R+10,Math.PI,TAU)}" fill="#1f312a"/><path d="${sector(R+4,R+10,Math.PI,a(pct))}" fill="${c}"/>${t}<g class="needle" style="transform:rotate(${pct/100*180}deg)"><path d="M${-R+18},0 L0,-3 L6,0 L0,3Z" fill="#ede4cf"/></g><circle r="7" fill="#e0b04a" stroke="#5a4129" stroke-width="2"/><text y="36" text-anchor="middle" class="serif" font-size="30" fill="#ede4cf">${pct}% <tspan font-family="Space Grotesk" font-size="12" fill="#9db2a8">${label}</tspan></text></g></svg>`});
+gauge('#gauge',A.search.success_rate,PAL.heather,'success rate');gauge('#conv',L.conversion.success_rate,PAL.verd,'succeeded');
+/* session smooth area */
+const smooth=(el,pts,c,xl)=>fig($(el),(W,H)=>{const m=Math.max(...pts.map(p=>p[1])),n=pts.length,x=i=>8+i/(n-1)*(W-16),y=v=>H-22-v/m*(H-36);let d=`M${x(0)},${y(pts[0][1])}`;for(let i=1;i<n;i++){const xm=(x(i-1)+x(i))/2;d+=`C${xm},${y(pts[i-1][1])} ${xm},${y(pts[i][1])} ${x(i)},${y(pts[i][1])}`}
+ $(el).innerHTML=`<svg><path d="${d}L${x(n-1)},${H-22}L${x(0)},${H-22}Z" fill="${c}" fill-opacity=".22"/><path d="${d}" fill="none" stroke="${c}" stroke-width="2"/>${pts.map((p,i)=>`<circle cx="${x(i)}" cy="${y(p[1])}" r="4" fill="${c}" stroke="#15241f" stroke-width="2" data-tip="<b>${xl(p[0])}</b><br>${p[1]}"/>`).join('')}<line x1="0" x2="${W}" y1="${H-22}" y2="${H-22}" stroke="#2b4239"/>${pts.map((p,i)=>i%(n>6?2:1)?'':`<text x="${x(i)}" y="${H-5}" text-anchor="middle" font-size="11" fill="#7f978c">${p[0]}</text>`).join('')}</svg>`});
+smooth('#sess',A.session.distribution,PAL.lapis,b=>`${b}+ minutes`);smooth('#vel',A.velocity,PAL.verd,w=>`Week of ${w}`);
+/* lollipops */
+const lol=(el,items,max)=>$(el).innerHTML=items.map(([n,v,c,sub])=>`<div class="lol" data-tip="<b>${esc(n)}</b>${sub?'<br>'+esc(sub):''}<br>${v}"><span style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis"><span class="chip" style="background:${c}"></span>${esc(n)}</span><div class="t"><i style="--c:${c};width:calc(${v/max*100}% - 6px)"></i></div><span class="v">${v}</span></div>`).join('');
+lol('#users',A.users.map((u,i)=>[u.name,u.events,SLOTS[i]]),A.users[0].events);
+lol('#books',A.top_books.map(b=>[b.title,b.hits,b.color,b.author]),A.top_books[0].hits);
+/* three rings */
+const ring3=(t,items)=>{const tot=items.reduce((s,x)=>s+x[1],0),a=arcs(items,70,58,.04);return`<div><svg viewBox="-80 -80 160 160">${a.map(x=>`<path d="${x.d}" fill="${x.it[2]}" data-tip="<b>${esc(x.it[0])}</b><br>${Math.round(x.pct*100)}%"/>`).join('')}<circle r="44" fill="none" stroke="#2b4239" stroke-dasharray="1 4"/><text text-anchor="middle" y="-4" class="serif" font-size="22" fill="#ede4cf">${Math.round(items[0][1]/tot*100)}%</text><text text-anchor="middle" y="14" font-size="11" fill="#9db2a8">${esc(items[0][0])}</text></svg><h3 style="font-size:18px">${t}</h3><div class="dl">${items.map(([n,v,c])=>`<div><span class="chip" style="background:${c}"></span>${n}<em>${Math.round(v/tot*100)}%</em></div>`).join('')}</div></div>`};
+$('#tri').innerHTML=ring3('Devices',A.devices)+ring3('Discovery',A.discovery)+ring3('Formats read',A.formats);
+/* shelves dumbbell */
+const shm=Math.max(...A.shelves.flatMap(s=>[s[1],s[2]]));
+$('#shelves').innerHTML=A.shelves.map(([n,a,r])=>`<div class="lol" style="grid-template-columns:minmax(0,8em) minmax(0,1fr)" data-tip="<b>${esc(n)}</b><br>+${a} added, −${r} removed"><span style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(n)}</span><div class="t"><span style="position:absolute;left:${r/shm*100}%;width:${(a-r)/shm*100}%;top:6px;height:2px;background:#4d655b"></span><span style="position:absolute;left:calc(${r/shm*100}% - 5px);top:2px;width:10px;height:10px;border-radius:50%;background:${PAL.madder}"></span><span style="position:absolute;left:calc(${a/shm*100}% - 5px);top:2px;width:10px;height:10px;border-radius:50%;background:${PAL.verd}"></span></div></div>`).join('');
+$('#fails').innerHTML=A.failed_logins.map(([ip,u,t,n])=>`<tr><td><span class="chip" style="border-radius:50%;width:9px;height:9px;background:${n>3?'#e5765f':'#7f978c'}"></span>${esc(u)} <span class="sub">${ip}</span></td><td class="n">${n}×</td></tr>`).join('');
+/* library growth step */
+const cum=[];let run=S.totals.total_books-L.growth.reduce((s,d)=>s+d.added,0);L.growth.forEach(d=>{run+=d.added;cum.push(run)});
+fig($('#growth'),(W,H)=>{const lo=cum[0]-6,hi=cum.at(-1)+3,n=cum.length,x=i=>34+i/(n-1)*(W-44),y=v=>H-24-(v-lo)/(hi-lo)*(H-40);let d=`M${x(0)},${y(cum[0])}`;cum.forEach((v,i)=>{if(i)d+=`H${x(i)}V${y(v)}`});
+ $('#growth').innerHTML=`<svg>${[lo+6,Math.round((lo+hi)/2),hi-3].map(v=>`<line x1="34" x2="${W}" y1="${y(v)}" y2="${y(v)}" stroke="#24382f"/><text x="0" y="${y(v)+4}" font-size="11.5" fill="#7f978c">${v}</text>`).join('')}<path d="${d}V${H-24}H${x(0)}Z" fill="${PAL.brass}" fill-opacity=".12"/><path d="${d}" fill="none" stroke="${PAL.brass}" stroke-width="2"/>${L.growth.map((g,i)=>g.added?`<line x1="${x(i)}" x2="${x(i)}" y1="${H-24}" y2="${H-24-g.added*7}" stroke="${PAL.verd}" stroke-width="2"/><circle cx="${x(i)}" cy="${H-24-g.added*7}" r="4.5" fill="${PAL.verd}" data-tip="<b>${md(g.date)}</b><br>${g.added} added, ${cum[i]} total"/>`:'').join('')}${[0,10,20,29].map(i=>`<text x="${x(i)}" y="${H-6}" text-anchor="${i?i===29?'end':'middle':'start'}" font-size="11.5" fill="#7f978c">${md(L.growth[i].date)}</text>`).join('')}</svg>`});
+/* series rings */
+$('#rings').innerHTML=L.series.map(([n,have,hi],i)=>{const a=have/hi;return`<div class="ring" data-tip="<b>${esc(n)}</b><br>${have} of ${hi} volumes"><svg viewBox="-40 -40 80 80"><circle r="31" fill="none" stroke="#22352e" stroke-width="7"/>${a>=1?`<circle r="31" fill="none" stroke="${SLOTS[i%8]}" stroke-width="7"/>`:`<path d="${sector(27.5,34.5,-Math.PI/2,-Math.PI/2+a*TAU)}" fill="${SLOTS[i%8]}"/>`}<text text-anchor="middle" y="6" class="serif" font-size="19" fill="#ede4cf">${have}/${hi}</text></svg>${esc(n)}<span>${a>=1?'complete':`${hi-have} missing`}</span></div>`}).join('');
+/* orrery of formats */
+fig($('#orb'),(W,H)=>{const cx=W/2,cy=H/2,R=Math.min(W,H)/2-34,src=L.flows.slice(1),m=Math.max(...src.map(f=>f[2]));let s=`<circle cx="${cx}" cy="${cy}" r="${R}" fill="none" stroke="#3a4a35" stroke-dasharray="2 5"/><circle cx="${cx}" cy="${cy}" r="${R*.55}" fill="none" stroke="#2b3a31" stroke-dasharray="2 5"/>`;
+ src.forEach(([f,,c],i)=>{const a=-Math.PI/2+i/src.length*TAU,orbit=i%2?R*.55:R,[px,py]=pt(orbit,a),rad=5+Math.sqrt(c/m)*16,col=L.flowColor[f];s+=`<path d="M${cx+px},${cy+py} Q${cx+px*.35+py*.25},${cy+py*.35-px*.25} ${cx},${cy}" fill="none" stroke="${col}" stroke-opacity=".55" stroke-width="${1+c/m*9}"/><circle cx="${cx+px}" cy="${cy+py}" r="${rad}" fill="${col}" stroke="#15241f" stroke-width="2" data-tip="<b>${f} → EPUB</b><br>${c} books"/><text x="${cx+px}" y="${cy+py+rad+14}" text-anchor="middle" font-size="12" fill="#ede4cf">${f} <tspan fill="#9db2a8">${c}</tspan></text>`});
+ s+=`<circle cx="${cx}" cy="${cy}" r="34" fill="url(#sunG)"/><text x="${cx}" y="${cy+2}" text-anchor="middle" class="serif" font-size="20" fill="#1a140a">EPUB</text><text x="${cx}" y="${cy+17}" text-anchor="middle" font-size="11" fill="#3a2a10">150 direct</text>`;
+ $('#orb').innerHTML=`<svg><defs><radialGradient id="sunG" cx=".4" cy=".35"><stop offset="0" stop-color="#fff0c0"/><stop offset=".5" stop-color="#e0b04a"/><stop offset="1" stop-color="#9a6d1c"/></radialGradient></defs>${s}</svg>`});
+/* publication dots */
+fig($('#dots'),(W,H)=>{const Y=L.pub_years,n=Y.length,cw=(W-10)/n,r=Math.max(1.6,Math.min(3,cw/2-.5)),step=r*2+1,base=H-22;let s='';
+ Y.forEach(([y,c],i)=>{const col=y>=2020?PAL.brass:y>=2000?PAL.verd:y>=1980?PAL.lapis:PAL.heather;for(let k=0;k<c;k++)s+=`<circle cx="${5+i*cw+cw/2}" cy="${base-r-k*step}" r="${r}" fill="${col}"/>`;s+=`<rect x="${5+i*cw}" y="0" width="${cw}" height="${base}" fill="transparent" data-tip="<b>${y}</b><br>${c} books"/>`});
+ $('#dots').innerHTML=`<svg><line x1="0" x2="${W}" y1="${base}" y2="${base}" stroke="#4a3d22"/>${[1940,1960,1980,2000,2020].map(y=>`<text x="${5+(y-1937)*cw}" y="${H-4}" font-size="11.5" fill="#7f978c">${y}</text>`).join('')}${s}</svg>`});
+/* stars, tree, fixed */
+lol('#stars',L.rating.distribution.slice().reverse().map(([s,c])=>['★'.repeat(s),c,PAL.brass]),38);
+fig($('#tree'),(W,H)=>{const F=L.formats,tot=F.reduce((s,f)=>s+f[1],0);let x=0;const big=F[0][1]/tot*W;let s=`<rect x="0" y="0" width="${big-2}" height="${H}" rx="3" fill="${F[0][2]}" data-tip="<b>EPUB</b><br>${F[0][1]}"/><text x="10" y="24" class="serif" font-size="20" fill="#1a140a">EPUB ${F[0][1]}</text>`;x=big;const rest=F.slice(1),rt=rest.reduce((s,f)=>s+f[1],0);let y=0;const rw=W-big;rest.forEach(([n,v,c],i)=>{if(i===0){s+=`<rect x="${x}" y="0" width="${rw}" height="${H*v/rt-2}" rx="3" fill="${c}" data-tip="<b>${n}</b><br>${v}"/><text x="${x+8}" y="20" font-size="12.5" fill="#0e1a17">${n} ${v}</text>`;y=H*v/rt}else{const w=rw*v/(rt-rest[0][1]);s+=`<rect x="${x}" y="${y}" width="${Math.max(1,w-2)}" height="${H-y}" rx="2" fill="${c}" data-tip="<b>${n}</b><br>${v}"/>`;x+=w}});$('#tree').innerHTML=`<svg>${s}</svg>`});
+$('#fixed').innerHTML=L.most_fixed.map(([t,a,n,d])=>`<tr><td>${esc(t)}<div class="sub">${esc(a)} · last ${d}</div></td><td style="width:40%"><div class="fixdots">${'<i></i>'.repeat(n)}</div></td><td class="n">${n}</td></tr>`).join('');
+/* sunburst */
+fig($('#sun'),(W,H)=>{const R=Math.min(W,H)/2-6,cats={};P.endpoints.forEach(e=>(cats[e[1]]??=[]).push(e));const ct=Object.entries(cats).map(([c,es])=>[c,es.reduce((s,e)=>s+e[2],0),es]).sort((a,b)=>b[1]-a[1]);const tot=ct.reduce((s,c)=>s+c[1],0);let a=-Math.PI/2,s='';
+ ct.forEach(([c,v,es])=>{const a0=a,sw=v/tot*TAU;s+=`<path d="${sector(R*.32,R*.62,a0+.01,a0+sw-.01)}" fill="${P.catColor[c]}" data-tip="<b>${c}</b><br>${v} requests"/>`;if(sw>.32&&c.length*7<R*.3*sw*1.4){const[tx,ty]=pt(R*.47,a0+sw/2);s+=`<text x="${tx}" y="${ty+4}" text-anchor="middle" font-size="12" fill="#0e1a17" font-weight="500">${c}</text>`}let b=a0;es.sort((x,y)=>y[2]-x[2]).forEach(e=>{const w=e[2]/tot*TAU;s+=`<path d="${sector(R*.65,R,b+.006,b+w-.006)}" fill="${P.catColor[c]}" fill-opacity=".55" data-tip="<b>${esc(e[0])}</b><br>${e[2]} requests"/>`;b+=w});a+=sw});
+ $('#sun').innerHTML=`<svg><g transform="translate(${W/2},${H/2})">${s}<text text-anchor="middle" y="0" class="serif" font-size="28" fill="#ede4cf">${fmt(tot)}</text><text text-anchor="middle" y="17" font-size="11" fill="#9db2a8">requests</text></g></svg>`});
+/* rose */
+fig($('#rose'),(W,H)=>{const hrs=[...Array(24)].map((_,h)=>P.timing.reduce((s,d)=>s+d[h],0)),m=Math.max(...hrs),R=Math.min(W,H)/2-26,r0=R*.18;let s=[.5,1].map(f=>`<circle r="${r0+(R-r0)*f}" fill="none" stroke="#24382f"/>`).join('');
+ hrs.forEach((v,h)=>{const a0=h/24*TAU-Math.PI/2+.02,a1=(h+1)/24*TAU-Math.PI/2-.02,col=h>=1&&h<=4?PAL.moss:h>=19?PAL.copper:PAL.lapis;s+=`<path d="${sector(r0,r0+(R-r0)*Math.sqrt(v/m),a0,a1)}" fill="${col}" data-tip="<b>${String(h).padStart(2,'0')}:00</b><br>${v} requests"/>`;if(h%3===0){const[tx,ty]=pt(R+14,h/24*TAU-Math.PI/2);s+=`<text x="${tx}" y="${ty+4}" text-anchor="middle" font-size="11.5" fill="#9db2a8">${h}</text>`}});
+ $('#rose').innerHTML=`<svg><g transform="translate(${W/2},${H/2})">${s}</g></svg>`});
+$('#catleg').innerHTML=Object.entries(P.catColor).map(([n,c])=>`<span style="display:flex;gap:6px;align-items:center"><span class="sw" style="background:${c}"></span>${n}</span>`).join('');
+const em=Math.max(...P.endpoints.map(e=>e[2]));
+$('#eps').innerHTML=`<tr><th>Endpoint</th><th>Client</th><th style="width:38%"></th><th class="n">Calls</th><th class="n">Last</th></tr>`+[...P.endpoints].sort((a,b)=>b[2]-a[2]).map(([e,c,n,l])=>`<tr><td><code>${esc(e)}</code></td><td class="mu"><span class="chip" style="background:${P.catColor[c]}"></span>${c}</td><td><div class="lol" style="grid-template-columns:1fr"><div class="t"><i style="--c:${P.catColor[c]};width:calc(${n/em*100}% - 6px)"></i></div></div></td><td class="n">${n}</td><td class="n mu">${l}</td></tr>`).join('');
+/* seismograph */
+fig($('#seis'),(W,H)=>{const st=S.system.streams,rh=(H-20)/st.length,x=i=>130+i/29*(W-190);let s='';
+ st.forEach((t,k)=>{const m=Math.max(...t.days),y0=10+rh*(k+1)-10,amp=rh-22;let d=`M${x(0)},${y0}`;t.days.forEach((v,i)=>{const xm=x(i),xp=i<29?x(i+1):xm;d+=`L${xm},${y0-v/m*amp}L${(xm+xp)/2},${y0}L${xp},${y0}`});
+  s+=`<line x1="130" x2="${W-60}" y1="${y0}" y2="${y0}" stroke="#24382f"/><text x="0" y="${y0-amp/2+4}" font-size="13" fill="#ede4cf">${t.name}</text><path d="${d}" fill="none" stroke="${t.color}" stroke-width="1.6" stroke-linejoin="round"/><text x="${W}" y="${y0-amp/2+6}" text-anchor="end" class="serif" font-size="22" fill="#ede4cf">${t.days.reduce((a,b)=>a+b,0)}</text>`+t.days.map((v,i)=>`<rect x="${x(i)-(W-190)/58}" y="${y0-amp}" width="${(W-190)/29}" height="${amp+6}" fill="transparent" data-tip="<b>${t.name}</b> · ${md(DAYS[i])}<br>${v}"/>`).join('')});
+ $('#seis').innerHTML=`<svg>${s}<text x="130" y="${H-2}" font-size="11.5" fill="#7f978c">${md(DAYS[0])}</text><text x="${W-60}" y="${H-2}" text-anchor="end" font-size="11.5" fill="#7f978c">${md(DAYS[29])}</text></svg>`});
+const SC={imports:PAL.brass,conversions:PAL.verd,enforcement:PAL.lapis,epub_fixer:PAL.heather};
+$('#log').innerHTML=S.system.log.map(([t,k,w,r])=>`<div><i style="background:${SC[k]}"></i>${esc(w)}<small>${t} · ${k.replace('_',' ')} · <span class="${r.startsWith('failed')?'dn':''}">${esc(r)}</span></small></div>`).join('');
+$('#hist').innerHTML=[['Imports',212],['Conversions',65],['Enforcement',146],['Enforcement paths',146],['EPUB fixer',388],['Fixes applied',1342]].map(([n,c])=>`<a href="#system"><b>${fmt(c)}</b>${n}</a>`).join('');
+$$('.seg button').forEach(b=>b.onclick=()=>$$('.seg button').forEach(x=>x.setAttribute('aria-pressed',x===b)));
+tabs();
+}</script></body></html>

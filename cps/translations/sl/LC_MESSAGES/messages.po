@@ -1654,11 +1654,10 @@ msgstr ""
 "OAuth. Poskusite znova ali se obrnite na skrbnika."
 
 #: cps/oauth_bb.py:268
-#, fuzzy
 msgid ""
 "Login failed: The OAuth provider returned invalid user profile data. Please "
 "contact your administrator."
-msgstr "Ups! E-poštni strežnik ni nastavljen, obrnite se na skrbnika."
+msgstr "Prijava ni uspela: ponudnik OAuth je vrnil neveljavne podatke uporabniškega profila. Obrnite se na skrbnika."
 
 #: cps/oauth_bb.py:290
 #, python-format
@@ -1708,9 +1707,8 @@ msgstr ""
 "Avtentikacija OAuth ni uspela. Poskusite znova ali se obrnite na skrbnika."
 
 #: cps/oauth_bb.py:574
-#, fuzzy
 msgid "OAuth system error. Please contact administrator."
-msgstr "Ups! E-poštni strežnik ni nastavljen, obrnite se na skrbnika."
+msgstr "Sistemska napaka OAuth. Obrnite se na skrbnika."
 
 #: cps/oauth_bb.py:607
 #, python-format
@@ -1744,9 +1742,8 @@ msgid "Failed to fetch user info from Google."
 msgstr "Neuspešna ridobititev informacij o uporabniku iz Googla."
 
 #: cps/oauth_bb.py:881
-#, fuzzy
 msgid "Failed to log in with Generic OAuth."
-msgstr "Neuspešna prijava v GitHub."
+msgstr "Prijava z Generic OAuth ni uspela."
 
 #: cps/oauth_bb.py:897
 msgid "OAuth authentication failed: Token validation error. Please try again."
@@ -1790,9 +1787,9 @@ msgid "Google Oauth error: {}"
 msgstr "Napaka Google Oauth: {}"
 
 #: cps/oauth_bb.py:1081 cps/oauth_bb.py:1089
-#, fuzzy, python-brace-format
+#, python-brace-format
 msgid "OAuth error: {}"
-msgstr "Napaka GitHub Oauth: {}"
+msgstr "Napaka OAuth: {}"
 
 #: cps/opds.py:483
 #, python-brace-format
@@ -6236,11 +6233,10 @@ msgid "Failed to skip match"
 msgstr "Napaka pri preskoku ujemanja"
 
 #: cps/templates/http_error.html:34
-#, fuzzy
 msgid ""
 "Calibre-Web Automated Instance is unconfigured, please contact your "
 "administrator"
-msgstr "Instanca Calibre-Web ni nastavljena, obrni se na skrbnika"
+msgstr "Calibre-Web Automated še ni nastavljen, obrnite se na skrbnika"
 
 #: cps/templates/http_error.html:44
 msgid "Create Issue"
@@ -7525,7 +7521,283 @@ msgstr "Usklajevanje izbrane police s Kobo"
 msgid "Show Read/Unread Section"
 msgstr "Prikaži razdelek Prebrano/neprebrano"
 
+#, python-format
+msgid "Signing in with %(provider)s is turned off on this server."
+msgstr "Prijava s ponudnikom %(provider)s je na tem strežniku izklopljena."
+
+#, python-format
+msgid "%(provider)s refused the return address. Set the Redirect host under Settings > Sign-in, and register the same address with %(provider)s."
+msgstr "%(provider)s je zavrnil povratni naslov. Nastavite Gostitelj preusmeritve v Nastavitve > Prijava in isti naslov registrirajte pri %(provider)s."
+
+#, python-format
+msgid "The %(provider)s sign-in didn't finish. Please try again."
+msgstr "Prijava s ponudnikom %(provider)s se ni dokončala. Poskusite znova."
+
+#, python-format
+msgid "The %(provider)s sign-in was cancelled or refused."
+msgstr "Prijava s ponudnikom %(provider)s je bila preklicana ali zavrnjena."
+
+#, python-format
+msgid "%(provider)s reported a problem: %(reason)s"
+msgstr "%(provider)s je sporočil težavo: %(reason)s"
+
+#, python-format
+msgid "This %(provider)s account is already linked to another CWA account."
+msgstr "Ta račun %(provider)s je že povezan z drugim računom CWA."
+
+msgid "Another CWA account uses this login's email address, so it can't be linked here."
+msgstr "E-poštni naslov te prijave uporablja drug račun CWA, zato je tukaj ni mogoče povezati."
+
+msgid "Something went wrong"
+msgstr "Nekaj je šlo narobe"
+
+msgid "The server hit an error. Try again in a moment. The details are in the CWA log."
+msgstr "Na strežniku je prišlo do napake. Poskusite znova čez trenutek. Podrobnosti so v dnevniku CWA."
+
+msgid "Back to the library"
+msgstr "Nazaj v knjižnico"
+
+msgid "Technical details (only administrators see this)"
+msgstr "Tehnične podrobnosti (vidijo jih samo skrbniki)"
+
+msgid "Recently Added"
+msgstr "Nedavno dodano"
+
+msgid "Highly Rated"
+msgstr "Visoko ocenjeno"
+
+msgid "Currently Reading"
+msgstr "Trenutno berem"
+
+msgid "Yet to Read"
+msgstr "Še neprebrano"
+
+msgid "Recent Publications"
+msgstr "Nedavne izdaje"
+
+msgid "Skipped: the book isn't in this account's library"
+msgstr "Preskočeno: knjige ni v knjižnici tega računa"
+
+#, python-format
+msgid "“%(title)s” by %(author)s"
+msgstr "„%(title)s“ (%(author)s)"
+
+#, python-format
+msgid "“%(title)s”"
+msgstr "„%(title)s“"
+
+msgid "Request approved"
+msgstr "Zahteva odobrena"
+
+#, python-format
+msgid "Your request for %(book)s was approved."
+msgstr "Vaša zahteva za knjigo %(book)s je odobrena."
+
+msgid "Your book is here"
+msgstr "Vaša knjiga je tu"
+
+#, python-format
+msgid "%(book)s is in the library."
+msgstr "Knjiga %(book)s je v knjižnici."
+
+msgid "Request declined"
+msgstr "Zahteva zavrnjena"
+
+msgid "Request failed"
+msgstr "Zahteva ni uspela"
+
+#, python-format
+msgid "%(name)s asks for %(book)s."
+msgstr "%(name)s prosi za knjigo %(book)s."
+
+msgid "New book request"
+msgstr "Nova zahteva za knjigo"
+
+#, python-format
+msgid "%(book)s, requested by %(name)s."
+msgstr "Knjiga %(book)s, zahteval(a): %(name)s."
+
+msgid "Requested book failed"
+msgstr "Zahtevana knjiga ni uspela"
+
+msgid "There is no backup left to restore"
+msgstr "Ni več varnostne kopije za obnovitev"
+
+msgid "The library is busy with an import. Try again in a moment"
+msgstr "Knjižnica je zasedena z uvozom. Poskusite znova čez trenutek"
+
+msgid "Could not restore the book. Settings > Logs has the reason"
+msgstr "Knjige ni bilo mogoče obnoviti. Razlog je v Nastavitve > Dnevniki"
+
 #, fuzzy
+
+#: cps/admin.py:237
+msgid "Invalid Subtitle Column"
+msgstr "Neveljaven stolpec podnaslova"
+
+#: cps/admin.py:848
+msgid "Cloudflare Access verification needs both a team domain and an AUD tag"
+msgstr "Preverjanje prek Cloudflare Access potrebuje domeno ekipe in oznako AUD"
+
+#: cps/admin.py:855
+#, python-format
+msgid "Could not get signing keys from that Cloudflare Access team domain: %(error)s"
+msgstr "Iz te domene ekipe Cloudflare Access ni bilo mogoče pridobiti ključev za podpisovanje: %(error)s"
+
+#: cps/admin.py:878
+#, python-format
+msgid "This certificate and key can't be used: %(error)s"
+msgstr "Tega potrdila in ključa ni mogoče uporabiti: %(error)s"
+
+#: cps/admin.py:1225
+#, python-format
+msgid "Restore stopped and nothing was changed. Books without a readable metadata.opf file would be lost: %(count)s. They are listed in %(dir)s/restore.log."
+msgstr "Obnovitev je ustavljena, nič ni bilo spremenjeno. Knjige brez berljive datoteke metadata.opf, ki bi se izgubile: %(count)s. Navedene so v %(dir)s/restore.log."
+
+#: cps/admin.py:1260
+#, python-format
+msgid "Books left out because they had no readable metadata.opf file: %(count)s. They are listed in the restore log."
+msgstr "Izpuščene knjige brez berljive datoteke metadata.opf: %(count)s. Navedene so v dnevniku obnovitve."
+
+#: cps/cwa_functions.py:1339
+msgid "⛔ The job worker is not running, so new books are not imported and edits are not written into book files. Check the CWA log."
+msgstr "⛔ Storitev za opravila ne deluje, zato se nove knjige ne uvažajo in spremembe se ne zapisujejo v datoteke knjig. Preverite dnevnik CWA."
+
+#: cps/helper.py:108
+#, python-format
+msgid "%(format)s is not a book format"
+msgstr "%(format)s ni oblika knjige"
+
+#: cps/helper.py:111
+#, python-format
+msgid "Book not found: %(book)s"
+msgstr "Knjige ni mogoče najti: %(book)s"
+
+#: cps/helper.py:1667
+msgid "Unar binary file not found"
+msgstr "Programa Unar ni mogoče najti"
+
+#: cps/helper.py:1678
+msgid "Error executing Unar"
+msgstr "Napaka pri zagonu programa Unar"
+
+#: cps/oauth_bb.py:572
+msgid "This login matches an administrator account it isn't linked to. Sign in with your password, then link it under Profile, Linked accounts."
+msgstr "Ta prijava ustreza skrbniškemu računu, s katerim ni povezana. Prijavite se z geslom in jo nato povežite v razdelku Profil, Povezani računi."
+
+#: cps/opds.py:251
+msgid "Your shelf"
+msgstr "Vaša polica"
+
+#: cps/progress_syncing/protocols/kosync.py:671
+msgid "Use Login, not Register. Your username and sync password are on the KOReader sync page in CWA."
+msgstr "Uporabite Login, ne Register. Uporabniško ime in geslo za sinhronizacijo sta v CWA na strani Sinhronizacija KOReader."
+
+#: cps/services/gmail.py:80
+#, python-format
+msgid "Google reports: %(error)s"
+msgstr "Google sporoča: %(error)s"
+
+#: cps/services/gmail.py:82
+msgid "This address has no sign-in code. Copy the whole address, starting with http://localhost"
+msgstr "Ta naslov ne vsebuje kode za prijavo. Kopirajte celoten naslov, od http://localhost naprej"
+
+#: cps/services/gmail.py:84
+msgid "This address belongs to another sign-in. Start again"
+msgstr "Ta naslov pripada drugi prijavi. Začnite znova"
+
+#: cps/services/gmail.py:90
+msgid "Allow every permission Google lists, including sending email"
+msgstr "Dovolite vsa dovoljenja, ki jih navaja Google, tudi pošiljanje e-pošte"
+
+#: cps/services/notification_events.py:80
+#, python-format
+msgid "%(count)s new book"
+msgid_plural "%(count)s new books"
+msgstr[0] "%(count)s nova knjiga"
+msgstr[1] "Nove knjige: %(count)s"
+
+#: cps/services/notification_events.py:83
+msgid "News about your series"
+msgstr "Novice o vaših serijah"
+
+#: cps/services/notification_events.py:85
+msgid "Import failed"
+msgstr "Uvoz ni uspel"
+
+#: cps/services/notification_events.py:86
+#, python-format
+msgid "%(count)s file could not be imported or converted:"
+msgid_plural "%(count)s files could not be imported or converted:"
+msgstr[0] "%(count)s datoteke ni bilo mogoče uvoziti ali pretvoriti:"
+msgstr[1] "Datoteke, ki jih ni bilo mogoče uvoziti ali pretvoriti (%(count)s):"
+
+#: cps/services/notification_events.py:88
+msgid "CWA keeps a copy in processed_books/failed."
+msgstr "CWA hrani kopijo v processed_books/failed."
+
+#: cps/services/notification_events.py:90
+msgid "Books to review"
+msgstr "Knjige za pregled"
+
+#: cps/services/notification_events.py:90
+#, python-format
+msgid "%(count)s new book waits in Review."
+msgid_plural "%(count)s new books wait in Review."
+msgstr[0] "%(count)s nova knjiga čaka v razdelku Pregled."
+msgstr[1] "Nove knjige, ki čakajo v razdelku Pregled: %(count)s."
+
+#: cps/services/notification_events.py:94
+#, python-format
+msgid "CWA %(version)s is out"
+msgstr "Izšel je CWA %(version)s"
+
+#: cps/services/notification_events.py:95
+#, python-format
+msgid "This server runs %(installed)s."
+msgstr "Ta strežnik uporablja %(installed)s."
+
+#: cps/services/notification_events.py:103
+#, python-format
+msgid "%(book)s, no date yet"
+msgstr "%(book)s, datuma še ni"
+
+#: cps/services/notification_events.py:106
+#, python-format
+msgid "%(book)s, out now"
+msgstr "%(book)s, že na voljo"
+
+#: cps/services/notification_events.py:107
+#, python-format
+msgid "%(book)s, out %(date)s"
+msgstr "%(book)s, izid: %(date)s"
+
+#: cps/services/notification_events.py:138
+#, python-format
+msgid "and %(count)s more"
+msgstr "in še %(count)s"
+
+#: cps/tasks/duplicate_scan.py:99
+msgid "Duplicate scan skipped: duplicate detection is off"
+msgstr "Iskanje dvojnikov preskočeno: zaznavanje dvojnikov je izklopljeno"
+
+#: cps/tasks/mail.py:361
+msgid "sent with its original title: calibre's ebook-meta is missing or failed"
+msgstr "poslano z izvirnim naslovom: program ebook-meta iz calibre manjka ali ni uspel"
+
+#: cps/tasks/move_in.py:20
+msgid "Moving in from another book server"
+msgstr "Selitev z drugega knjižnega strežnika"
+
+#: cps/tasks/move_in.py:63
+msgid "Move in"
+msgstr "Selitev"
+
+#: cps/templates/feed.xml:83
+#, python-format
+msgid "All books in %(series)s"
+msgstr "Vse knjige v %(series)s"
+
 #~ msgid "title"
 #~ msgstr "Naslov"
 
@@ -7758,3 +8030,43 @@ msgstr "Prikaži razdelek Prebrano/neprebrano"
 #~ msgstr ""
 #~ "Označi knjigo kot arhivirano ali ne, da se skrije v Calibre-Web in "
 #~ "izbriše iz Kobo bralnika"
+
+#, fuzzy
+msgid "Enable KOReader Sync"
+msgstr "Omogoči sinhronizacijo s Kobo"
+
+#, fuzzy
+msgid "Loading…"
+msgstr "Nalaganje..."
+
+#, fuzzy
+msgid "Previous page"
+msgstr "Prejšnja stran"
+
+#, fuzzy
+msgid "Next page"
+msgstr "Naslednja stran"
+
+#, fuzzy
+msgid "Contents"
+msgstr "Komentarji"
+
+#, fuzzy
+msgid "Reader Settings"
+msgstr "Nastavitve"
+
+#, fuzzy
+msgid "Serif"
+msgstr "Serije"
+
+#, fuzzy
+msgid "Font size"
+msgstr "Velikosti pisave"
+
+#, fuzzy
+msgid "Scroll"
+msgstr "Drsni trak"
+
+#, fuzzy
+msgid "Page"
+msgstr "Naslednja stran"

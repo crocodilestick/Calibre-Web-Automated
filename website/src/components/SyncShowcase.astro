@@ -1,0 +1,373 @@
+---
+// "Highlight here, find it everywhere": the four devices on the front page, passing highlights
+// to each other. The screens are drawn in HTML from the real app and KOReader, no video.
+// Every direction shown works in 5.0, but nothing syncs live between open books, which the
+// line under the animation says. Keep that line true if either changes.
+import '@fontsource/literata/400.css';
+import '@fontsource/literata/400-italic.css';
+import '@fontsource/noto-serif/400.css';
+import '@fontsource/noto-serif/400-italic.css';
+import alice from '../assets/sync/alice.svg?url';
+import lantern from '../assets/sync/lantern-keeper.webp?url';
+import nightShift from '../assets/sync/night-shift.webp?url';
+import firstSnow from '../assets/sync/first-snow.webp?url';
+import upriver from '../assets/sync/upriver.webp?url';
+import deepBlue from '../assets/sync/deep-blue-below.webp?url';
+
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const covers = JSON.stringify([alice, lantern, nightShift, firstSnow, upriver, deepBlue]);
+---
+
+<section class="sync-show" aria-labelledby="sync-heading" data-covers={covers}>
+	<h2 id="sync-heading">Highlight here, find it everywhere</h2>
+	<p class="sr">Animation: a highlight made in the browser appears on the same words on a phone, a Kobo and a Kindle. A note typed on the phone, and highlights made on the Kobo and the Kindle, reach the others too.</p>
+	<div class="stage" aria-hidden="true"><div class="set" id="sync-set">
+		<div class="plank p1"></div><div class="plank p2"></div>
+		<div class="dev lap"><div class="lid"><div class="scr"><div class="ui" id="sync-lap"></div></div><div class="shade"></div></div><div class="base"></div></div>
+		<div class="dev kindle"><div class="body"><div class="scr"><div class="ui" id="sync-kindle"></div></div><div class="shade"></div></div></div>
+		<div class="dev kobo"><div class="body"><div class="scr"><div class="ui" id="sync-kobo"></div></div><i></i><i></i><div class="shade"></div></div></div>
+		<div class="dev phone"><div class="body"><div class="scr"><div class="ui" id="sync-phone"></div></div><div class="shade"></div></div></div>
+	</div></div>
+	<div class="say" aria-hidden="true"></div>
+	<div class="foot"><button id="sync-play" aria-label="Pause"></button><p>Devices sync when you open or close a book. Kobo and Kindle shown with KOReader and the CWA plugin. <a href={`${base}/docs/devices/choose/`}>What syncs with what</a></p></div>
+</section>
+
+<style is:global>
+	@keyframes sync-sweep { from { background-size: 0% 100%; } }
+	.sync-show {
+		--bg: #0e1a17; --surface: #15241f; --surface2: #1b2d27; --line: #2b4239;
+		--ink: #ede4cf; --soft: #c9c3b1; --muted: #9db2a8; --brass: #e0b04a;
+		--serif: 'Instrument Serif', Georgia, serif; --ui: 'Space Grotesk', system-ui, sans-serif;
+		max-width: 1336px; margin: clamp(4rem, 9vw, 8rem) auto 0; padding: 0 clamp(1rem, 4vw, 3rem);
+		box-sizing: border-box;
+		*, *::before, *::after { box-sizing: border-box; min-width: 0; }
+		svg { display: block; }
+		button { font: inherit; }
+		h2 { font: 400 clamp(38px, 5.2vw, 66px)/1.04 var(--serif); text-align: center; text-wrap: balance; margin: 0 0 clamp(30px, 4.4vw, 60px); }
+
+		/* The shelf. Every screen is laid out at a fixed size and scaled as a picture, so a
+		phone's minimum text size can't push words off its page. */
+		.stage{container:stage/inline-size}
+		.set{position:relative;aspect-ratio:1240/474}
+		.dev{position:absolute;z-index:1;bottom:14px;transition:transform 1s cubic-bezier(.5,0,.15,1)}
+		.lap{width:55.4%;left:21.4%}
+		.kobo{width:20.8%;left:0}
+		.phone{width:12.8%;left:69.4%}
+		.kindle{width:17.4%;right:0}
+		.kobo,.phone{z-index:2}
+		.dev.focus:not(.lap){z-index:4}
+		.lap.focus{transform:scale(1.05)}
+		.phone.focus{transform:scale(1.3)}
+		.kobo.focus,.kindle.focus{transform:scale(1.14)}
+		.lap,.phone{transform-origin:50% 100%}
+		.kobo{transform-origin:0 100%}
+		.kindle{transform-origin:100% 100%}
+		.shade{position:absolute;inset:-1px;z-index:12;background:var(--bg);opacity:0;transition:opacity .8s;pointer-events:none;border-radius:inherit}
+		.dim .shade{opacity:.62}
+		.plank{position:absolute;left:0;right:0;bottom:0;height:14px;background:linear-gradient(#5a4129 0 5px,#3a2a1c 5px);border-radius:3px;overflow:hidden}
+		.p1{display:none}
+		.streak{position:absolute;top:0;height:5px;width:26%;margin-left:-13%;border-radius:3px;opacity:0}
+		.scr{position:relative;overflow:hidden;background:var(--bg)}
+		.ui{position:absolute;left:0;top:0;transform-origin:0 0;container-type:inline-size;height:var(--uh);width:var(--uw);overflow:hidden}
+		.lid{background:#090d0c;border:1px solid #48524e;border-bottom:0;border-radius:12px 12px 0 0;padding:1.9% 1.9% 2.4%;position:relative}
+		.lap .scr{aspect-ratio:16/10;border-radius:3px;--uw:1000px;--uh:625px}
+		.base{height:11px;margin:0 -3%;background:linear-gradient(#59635f 0 2px,#2c3331 2px);border-radius:2px 2px 9px 9px;position:relative}
+		.base::after{content:"";position:absolute;left:43%;right:43%;top:0;height:4px;background:#161b1a;border-radius:0 0 5px 5px}
+		.body{position:relative;background:#111615;border:1px solid #4d5753}
+		.phone .body{background:#070b0a;border-radius:clamp(15px,2.1cqw,27px);padding:4.2%}
+		.phone .scr{aspect-ratio:9/19;border-radius:clamp(12px,1.75cqw,22px);--uw:390px;--uh:823.3px}
+		.kobo .body{border-radius:9px;padding:4% 15.5% 4% 4%}
+		.kobo .body>i{position:absolute;right:4.6%;width:3.6%;height:15%;background:#252d2b;border:1px solid #434d49;border-radius:3px;top:33%}
+		.kobo .body>i+i{top:52%}
+		.kobo .scr,.kindle .scr{aspect-ratio:3/4;background:#fff;--uw:600px;--uh:800px}
+		.kindle .body{border-radius:9px;padding:5% 5% 13%}
+		.kobo .ui{--x:0}
+
+		/* Views */
+		.v{position:absolute;inset:0;opacity:0;transition:opacity .45s;pointer-events:none}
+		.v.on{opacity:1}
+		.t{font-family:var(--serif)}
+
+		/* Spines, shared by the web app and KOReader */
+		.row{display:flex;align-items:flex-end;border-bottom:var(--pl,1cqw) solid var(--pc,#4a3422);border-radius:.4cqw}
+		.sp{flex:var(--w) 1 0;height:var(--h);background:var(--c);color:var(--k);display:flex;align-items:center;justify-content:center;overflow:hidden;position:relative;transition:transform .5s cubic-bezier(.3,.8,.3,1)}
+		.sp::before,.sp::after{content:"";position:absolute;left:18%;right:18%;height:1px;background:currentColor;opacity:.5;top:4%}
+		.sp::after{top:auto;bottom:4%}
+		.sp span{writing-mode:vertical-rl;text-orientation:sideways;font-family:var(--serif);white-space:nowrap;line-height:1;max-height:88%;overflow:hidden}
+		.sp.lift{transform:translateY(-9%)}
+
+		/* Web app: library */
+		.wl{display:grid;grid-template-columns:18% 1fr;color:var(--ink);font-size:1.25cqw}
+		.side{background:#0b1513;border-right:1px solid var(--line);padding:2.2cqw 1.4cqw;display:grid;gap:.35cqw;align-content:start}
+		.side .brand{font:400 1.75cqw/1.1 var(--serif);margin:0 .8cqw 1.8cqw}
+		.side em,.wl h3 em{color:var(--brass)}
+		.side a{padding:.62cqw .9cqw;border-radius:.7cqw;color:var(--soft);display:flex;gap:.8cqw;align-items:center}
+		.side svg{width:1.25cqw;height:1.25cqw;flex:none;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+		.side a.on{background:var(--surface2);color:var(--brass)}
+		.main{padding:1.4cqw 3cqw}
+		.find{border:1px solid var(--line);background:var(--surface);border-radius:9cqw;padding:.55cqw 1.4cqw;width:58%;color:var(--muted)}
+		.wl h3{font:400 4.3cqw/1 var(--serif);margin:2.4cqw 0 .5cqw}
+		.wl small{color:var(--muted);font-size:1.2cqw}
+		.wl .row{height:16.4cqw;margin-top:2.1cqw;gap:.35cqw;padding:0 1cqw}
+		.wl .sp{border-radius:.25cqw .25cqw 0 0}
+		.wl .sp span{transform:rotate(180deg);font-size:1.35cqw}
+
+		/* Web app: phone library */
+		.pl{color:var(--ink);font-size:3.9cqw}
+		.pbar{display:flex;align-items:center;gap:3cqw;padding:7.5cqw 5cqw 3cqw;border-bottom:1px solid var(--line)}
+		.pbar .t{font-size:7.4cqw;line-height:1;flex:1}
+		.pbar em{color:var(--brass)}
+		.ic{width:5cqw;height:5cqw;stroke:var(--ink);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+		.pg{display:grid;grid-template-columns:1fr 1fr;padding:4cqw 5cqw 0;row-gap:4cqw}
+		.pg div{padding:0 2.5cqw}
+		.pg img{width:100%;aspect-ratio:2/3;display:block;border-radius:.8cqw;transition:transform .5s cubic-bezier(.3,.8,.3,1)}
+		.pg img.lift{transform:translateY(-5%)}
+		.pg hr{grid-column:1/-1;margin:-4cqw 0 -2cqw;border:0;height:2.2cqw;background:#4a3422;border-radius:.6cqw}
+		.pg b{display:block;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+		.pg small{color:var(--muted);font-size:3.4cqw}
+
+		/* KOReader: Night Shelf by day, and in greys */
+		.kl{background:#fff;color:#13241f;padding:3cqw;display:flex;flex-direction:column;font-size:2.7cqw;--a:#8a5f12;--q:#44574f}
+		.kindle .kl,.kindle .kr{--a:#111;--q:#444}
+		.khead{display:grid;grid-template-columns:22cqw 1fr;gap:3.6cqw}
+		.khead img{width:100%;aspect-ratio:2/3;display:block}
+		.kindle img{filter:grayscale(1)}
+		.kt{display:flex;justify-content:space-between;color:var(--q)}
+		.khead .t{font-size:7.4cqw;line-height:1.02;margin:.6cqw 0}
+		.khead i{color:var(--a);font-style:normal;font-size:3cqw}
+		.prog{height:1.4cqw;background:#ccc;border-radius:1cqw;margin:2.6cqw 0 1cqw;overflow:hidden}
+		.prog::before{content:"";display:block;height:100%;width:3%;background:var(--a)}
+		.tabs{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #bbb;margin:3.4cqw 0 0;font-weight:500;color:var(--q)}
+		.tabs span{padding:1.5cqw 3.4cqw}
+		.tabs .on{background:var(--a);color:#fff;border-radius:1cqw 1cqw 0 0;padding-inline:6cqw}
+		.kl .row{flex:1;margin-top:2.5cqw;--pl:1.7cqw;--pc:#8a6440;padding:0 .6cqw}
+		.kindle .kl .row{--pc:#333}
+		.kl .sp{border:1px solid rgb(0 0 0/.55);border-bottom:0}
+		.kl .sp span{font-size:2.55cqw}
+		.orn{align-self:flex-end;flex:none;width:17cqw;margin-left:auto}
+		.knav{display:flex;justify-content:space-between;align-items:center;padding:3cqw 2cqw 0;color:var(--q)}
+		.knav svg{width:4.6cqw;height:4.6cqw;stroke:currentColor;fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+
+		/* Reading pages. The multicol trick cuts pages between lines, never through one. */
+		.pg-text{column-fill:auto;overflow:hidden;text-align:justify;hyphens:auto}
+		.pg-text p{margin:0;text-indent:1.4em;orphans:1;widows:1}
+		.pg-text h4{font-weight:400;text-align:center;margin:0 0 1.1em;font-size:1.55em;line-height:1.45}
+		mark{background:linear-gradient(var(--m),var(--m)) no-repeat 0 0/0% 100%;color:inherit;-webkit-box-decoration-break:slice;box-decoration-break:slice}
+		mark.on{background-size:100% 100%;--m:var(--c)}
+		mark.draw{animation:sync-sweep 1.1s cubic-bezier(.45,.05,.3,1)}
+		mark.arrive{animation:sync-sweep .8s cubic-bezier(.2,.7,.2,1)}
+
+
+		.wr{display:flex;flex-direction:column;color:#e6dcc4;--sel:#7a6430}
+		.rbar{height:6.4cqw;border-bottom:1px solid var(--line);display:flex;align-items:center;padding:0 2.4cqw;gap:2.4cqw;flex:none}
+		.rbar .ic{width:1.7cqw;height:1.7cqw}
+		.rbar div{flex:1;text-align:center;line-height:1.15;color:var(--muted);font-size:1.15cqw}
+		.rbar .t{display:block;font-style:italic;font-size:2.05cqw;color:var(--ink)}
+		.wr .pg-text{flex:1;margin:4.6cqw 13.5cqw 2cqw 7cqw;columns:2;column-gap:5.5cqw;font:2.1cqw/1.56 'Times New Roman',Tinos,serif}
+		.rfoot{display:flex;align-items:center;gap:1.4cqw;padding:0 1.8cqw 1.6cqw;color:var(--muted);font-size:1.15cqw;flex:none}
+		.rfoot i{flex:1;height:.6cqw;border-radius:1cqw;background:linear-gradient(90deg,var(--brass) 5%,#3a2a1c 5%);position:relative}
+		.rfoot i::after{content:"";position:absolute;left:5%;top:-.6cqw;width:.8cqw;height:1.8cqw;border-radius:.2cqw;background:var(--brass)}
+		.phone .rbar{height:19cqw;padding:6cqw 4cqw 0;gap:4cqw}
+		.phone .rbar .ic{width:4.8cqw;height:4.8cqw}
+		.phone .rbar .t{font-size:5cqw}
+		.phone .rbar div{font-size:3.2cqw}
+		.phone .wr .pg-text{columns:1;margin:6cqw 6cqw 3cqw;font-size:6.5cqw;line-height:1.5}
+		.phone .wr h4{font-size:1.3em;margin-bottom:.8em}
+		.rbar .t{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+		.phone .rfoot{padding:0 4cqw 7cqw;font-size:3.2cqw}
+		.phone .rfoot i{height:1.5cqw}
+		.phone .rfoot i::after{width:2.4cqw;height:4.6cqw;top:-1.6cqw}
+		.phone .rfoot span:first-child{display:none}
+
+		.kr{background:#fff;color:#000;display:flex;flex-direction:column;padding:3cqw 4cqw;--sel:#cfcfcf;--a:#8a5f12;--q:#44574f}
+		.kr .kt{font-size:2.9cqw;align-items:baseline;padding:0 1cqw}
+		.kr .kt .t{font-size:3.9cqw;color:#13241f}
+		.kr .pg-text{flex:1;columns:1;margin:2.4cqw 0;font:5.1cqw/1.46 Literata,Georgia,serif}
+		.kindle .kr .pg-text{font-family:'Noto Serif',Georgia,serif;font-size:4.9cqw}
+		.kr h4{font-weight:600;text-align:left;font-size:1.25em;margin:0 0 .4em}
+		.kbar{height:1.6cqw;margin:1.2cqw 1cqw 1cqw;background:repeating-linear-gradient(90deg,#ccc 0 4.4cqw,#fff 4.4cqw 4.6cqw);position:relative}
+		.kbar::after{content:"";position:absolute;inset:0 96% 0 0;background:var(--a)}
+		.kr .kt b{color:var(--a)}
+
+		/* Pop-ups */
+		.pop{position:absolute;z-index:4;opacity:0;transform:translateY(4px);transition:opacity .22s,transform .22s;pointer-events:none}
+		.pop.on{opacity:1;transform:none}
+		.menu{background:var(--surface);border:1px solid var(--line);border-radius:9cqw;display:flex;align-items:center;gap:1.1cqw;padding:.9cqw 1.5cqw;font-size:1.45cqw;color:var(--ink);box-shadow:0 .8cqw 2cqw rgb(0 0 0/.45);white-space:nowrap}
+		.sw{width:1.9cqw;height:1.9cqw;border-radius:50%;background:var(--c);flex:none;transition:transform .15s}
+		.sw.hit{transform:scale(1.25)}
+		.sw.cur{outline:.25cqw solid var(--ink);outline-offset:.2cqw}
+		.menu s{width:1px;height:2.2cqw;background:var(--line)}
+		.phone .menu{flex-wrap:wrap;width:66cqw;border-radius:6cqw;padding:3.4cqw 4cqw;gap:3.6cqw;justify-content:space-between;font-size:4.2cqw}
+		.phone .sw{width:8.5cqw;height:8.5cqw}
+		.phone .menu s{width:100%;height:1px}
+		.phone .menu span:nth-last-child(-n+2){flex:1;text-align:center}
+		.menu span.hit{color:var(--brass)}
+		.card{left:50%;translate:-50%;background:var(--surface);border:1px solid var(--line);border-radius:1.5cqw;padding:1.6cqw 1.9cqw;width:44cqw;font-size:1.5cqw;color:var(--ink);box-shadow:0 1cqw 3cqw rgb(0 0 0/.5);bottom:2.4cqw}
+		.card small{display:block;color:var(--muted);font-size:1.2cqw;letter-spacing:.03em;text-transform:uppercase}
+		.card em{display:block;border-top:1px solid var(--line);margin-top:.8cqw;padding-top:.8cqw}
+		.card .act{display:flex;align-items:center;gap:.9cqw;margin-top:1.3cqw}
+		.card .act b{font-weight:500;margin-left:1cqw}
+		.card .act b:nth-of-type(1){margin-left:auto}
+		.phone .card{width:92cqw;top:21cqw;bottom:auto;border-radius:4.5cqw;padding:4.5cqw;font-size:4.4cqw}
+		.phone .card small{font-size:3.3cqw}
+		.ta{border:1px solid var(--brass);border-radius:2.4cqw;height:19cqw;margin:3cqw 0;padding:2.4cqw 3cqw}
+		.ta::after{content:"";display:inline-block;width:1px;height:1em;background:var(--brass);vertical-align:-.15em;margin-left:1px}
+		.save{display:block;margin-left:auto;width:max-content;background:var(--brass);color:#1a140a;font-weight:500;border-radius:9cqw;padding:1.8cqw 4.4cqw;transition:transform .15s}
+		.save.hit{transform:scale(.94)}
+		.knote{left:9cqw;right:9cqw;background:#fff;border:.45cqw solid #000;color:#000;font:4cqw/1.4 var(--ui)}
+		.knote b{display:block;border-bottom:1px solid #000;padding:1.8cqw 3cqw;font-weight:500}
+		.knote p{margin:0;padding:3cqw 3cqw 7cqw;font-family:'Noto Serif',Georgia,serif}
+		.knote div{display:grid;grid-template-columns:1fr 1fr;text-align:center;font-size:3.2cqw}
+		.knote div span{border-top:1px solid #aaa;padding:1.8cqw 0}
+		.knote div span:nth-child(odd){border-right:1px solid #aaa}
+
+
+		/* One line of words under the shelf */
+		.say{position:relative;height:2.7em;margin-top:clamp(22px,2.8vw,38px);font:400 clamp(25px,2.7vw,36px)/1.2 var(--serif);text-align:center}
+		.say p{position:absolute;inset:0;margin:0;opacity:0;transition:opacity .3s;text-wrap:balance}
+		.say p.on{opacity:1;transition:opacity .6s .32s}
+		.foot{display:flex;align-items:center;justify-content:center;gap:10px;color:var(--muted);font-size:14px;margin-top:6px}
+		.foot p{margin:0;max-width:120ch}
+		.foot a{color:var(--soft)}
+		#sync-play{flex:none;width:44px;height:44px;border:0;background:none;display:grid;place-items:center;cursor:pointer;color:var(--muted)}
+		#sync-play:hover{color:var(--brass)}
+		#sync-play svg{width:15px;fill:currentColor}
+		:focus-visible{outline:2px solid var(--brass);outline-offset:3px;border-radius:4px}
+		.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+
+		@container stage (max-width:700px){
+		.set{aspect-ratio:358/492}
+		.p1{display:block;bottom:auto;top:46.4%}
+		.lap{width:92%;left:4%;bottom:53.6%}
+		.kobo{width:43%}
+		.kindle{width:37.500%}
+		.phone{width:27.500%;left:36.800%}
+		.phone .body{border-radius:15px}
+		.phone .scr{border-radius:12px}
+		.lap.focus{transform:scale(1.08)}
+		.phone.focus{transform:scale(1.95)}
+		.kobo.focus,.kindle.focus{transform:scale(1.2)}
+		.lap .wr .pg-text{columns:1;font-size:3.3cqw;margin:3.4cqw 6cqw 1cqw;line-height:1.5}
+		.lap .rbar .t{font-size:3cqw}
+		.lap .rbar{height:8.4cqw}
+		.lap .rbar div{font-size:0}
+		.lap .rbar .ic{width:2.6cqw;height:2.6cqw}
+		.lap .rfoot{font-size:2.2cqw}
+		.lap .menu{font-size:3.3cqw;gap:2.2cqw;padding:1.8cqw 3cqw}
+		.lap .sw{width:4.6cqw;height:4.6cqw}
+		.lap .card{width:62cqw;font-size:3.5cqw;padding:2.6cqw 3.2cqw}
+		.lap .card small{font-size:2.4cqw}
+		.lap .card .act{display:none}
+		.kr .pg-text{font-size:6.6cqw;line-height:1.4}
+		.kindle .kr .pg-text{font-size:6.4cqw}
+		.kr .kt{font-size:4cqw}
+		.kr .kt .t{font-size:5.2cqw}
+		.phone .wr .pg-text{font-size:7.6cqw;line-height:1.42;margin:4.5cqw 5cqw 2cqw}
+		.knote{font-size:6.4cqw;left:5cqw;right:5cqw}
+		.knote div{font-size:4.2cqw}
+		.knote p{padding-bottom:4cqw}
+		}
+		@media(max-width:700px){.foot{align-items:start;gap:4px;font-size:13px}
+		#sync-play{margin-top:-10px}}
+		@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+	}
+</style>
+
+<script>
+const root=document.querySelector('.sync-show'), $=(s,r=root)=>r.querySelector(s);
+const [alice,...COV]=JSON.parse(root.dataset.covers);
+const DEV=['lap','phone','kobo','kindle'];
+const el=Object.fromEntries(DEV.map(d=>[d,$('#sync-'+d)]));
+
+/* Spines: title, colour, text colour, grey on the Kindle, width, height */
+const L='#f3ead6',D='#1a140a',BOOKS=[
+["Alice’s Adventures",'#8d3145',L,'#111',1.35,96],['Calm Mornings','#d08a5a',D,'#ddd',1,80],['Red Horizon','#6d94c4',D,'#555',1.05,90],['Midnight Verses','#2f6552',L,'#333',1.1,86],['Grass & Light','#e0b04a',D,'#eee',1.15,82],['Night Shift','#3c4a6e',L,'#222',1,92],['First Snow','#ede4cf',D,'#fff',1.2,97],['The Lantern Keeper','#5f4a7d',L,'#444',1.1,85],['Upriver','#a8b98a',D,'#ccc',.9,78],['Loop','#c4543a',L,'#333',.95,91],['White Peak','#6d94c4',D,'#666',1,84],['Island Nine','#2f6552',L,'#111',1.1,94],
+['Harbour Lights','#d08a5a',D,'#ddd',1.1,95],['The Moor Road','#8d3145',L,'#222',1,84],['Call of the North','#ede4cf',D,'#fff',1.1,90],['Changes','#5f4a7d',L,'#444',.9,80],['Sunday Kitchen','#c4543a',L,'#555',1.1,88],['Two Faces','#e0b04a',D,'#eee',1,77],['Spare Parts','#3c4a6e',L,'#111',1.1,93],['Feral Kingdom','#a8b98a',D,'#ccc',1.2,86],['Low Tide','#2f6552',L,'#333',.9,81],['Out of Office','#6d94c4',D,'#666',1.1,96],['Whale Road','#ede4cf',D,'#fff',1,83],['Mirror Lessons','#5f4a7d',L,'#222',1.05,91]];
+const spines=(a,b,grey)=>BOOKS.slice(a,b).map((x,i)=>`<div class="sp"${a+i?'':' data-alice'} style="--c:${grey?x[3]:x[1]};--k:${grey?(x[3]>'#a'?'#000':'#fff'):x[2]};--w:${x[4]};--h:${x[5]}%"><span>${x[0]}</span></div>`).join('');
+
+/* The page. {k|words} can be highlighted. */
+const m=s=>s.replace(/\{(\w)\|([^}]+)\}/g,'<mark data-h="$1">$2</mark>');
+const P=[`So she was considering in her own mind (as well as she could, for {a|the hot day made her feel very sleepy} and stupid), whether {b|the pleasure of making a daisy-chain} would be worth {d|the trouble of getting up} and picking the daisies, when suddenly {c|a White Rabbit with pink eyes} ran close by her.`,
+`There was nothing so <i>very</i> remarkable in that; nor did Alice think it so <i>very</i> much out of the way to hear the Rabbit say to itself, “Oh dear! Oh dear! I shall be late!” (when she thought it over afterwards, it occurred to her that she ought to have wondered at this, but at the time it all seemed quite natural); but when the Rabbit actually <i>took a watch out of its waistcoat-pocket</i>, and looked at it, and then hurried on, Alice started to her feet, for it flashed across her mind that she had never before seen a rabbit with either a waistcoat-pocket, or a watch to take out of it, and burning with curiosity, she ran across the field after it, and fortunately was just in time to see it pop down a large rabbit-hole under the hedge.`,
+`In another moment down went Alice after it, never once considering how in the world she was to get out again.`,
+`The rabbit-hole went straight on like a tunnel for some way, and then dipped suddenly down, so suddenly that Alice had not a moment to think about stopping herself before she found herself falling down a very deep well.`,
+`Either the well was very deep, or she fell very slowly, for she had plenty of time as she went down to look about her and to wonder what was going to happen next. First, she tried to look down and make out what she was coming to, but it was too dark to see anything; then she looked at the sides of the well, and noticed that they were filled with cupboards and book-shelves; here and there she saw maps and pictures hung upon pegs.`];
+const text=h=>`<div class="pg-text">${h}${P.map(p=>`<p>${m(p)}</p>`).join('')}</div>`;
+const HL={a:{by:'lap',c:'yellow'},b:{by:'kobo',c:'green'},c:{t:'a White Rabbit with pink eyes',by:'phone',c:'blue',n:'Follow the rabbit.'},d:{by:'kindle',c:'red'}};
+const INK={yellow:'#e5b32e',green:'#5fb05a',blue:'#4d9ddb',violet:'#a67bdc',red:'#e0625a'};
+const WEB={yellow:'#6b5722',green:'#325a34',blue:'#2b5269',violet:'#524470',red:'#6d3937'};
+const EINK={yellow:'#f6e58d',green:'#b0dcae',blue:'#b3d3f0',violet:'#d9c3ef',red:'#f4b9b3'};
+const GREY={yellow:'#dedede',green:'#c4c4c4',blue:'#c9c9c9',violet:'#cfcfcf',red:'#c0c0c0'};
+
+const I={back:'<path d="M15 6l-6 6 6 6"/>',menu:'<path d="M4 6h16M4 12h16M4 18h16"/>',find:'<circle cx="11" cy="11" r="6"/><path d="M16 16l4 4"/>',type:'<path d="M5 7V5h14v2M12 5v14M9 19h6"/>',up:'<path d="M12 15V4M8 8l4-4 4 4M4 15v5h16v-5"/>',l2:'<path d="M12 6l-6 6 6 6M19 6l-6 6 6 6"/>',r1:'<path d="M9 6l6 6-6 6"/>',r2:'<path d="M5 6l6 6-6 6M12 6l6 6-6 6"/>',grid:'<path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z"/>',full:'<path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/>'};
+const ic=(n,c='ic')=>`<svg class="${c}" viewBox="0 0 24 24">${I[n]}</svg>`;
+const SIDE={'The stacks':'M4 4v16M9 4v16M14 6v14M18 5l3 15','Search':'M17 11a6 6 0 1 1-12 0 6 6 0 0 1 12 0zM16 16l4 4','Upload books':'M12 15V3M7 8l5-5 5 5M4 15v5h16v-5','Request a book':'M12 3v12M7 10l5 5 5-5M4 15v5h16v-5','Book table':'M4 4h16v16H4zM4 10h16M4 15h16M12 4v16','Metadata manager':'M7 4v4c0 4 5 3 5 7v5M17 4v4c0 4-5 3-5 7','Authors':'M20 4c-7 0-12 4-12 11v1h5c5 0 7-5 7-12zM4 20l9-9','Series':'M12 3l9 5-9 5-9-5zM3 12l9 5 9-5M3 16l9 5 9-5','Tags':'M4 4h8l8 8-8 8-8-8zM8 8h.01','Publishers':'M5 21V4h10v17M15 9h5v12M3 21h18M9 8h2M9 12h2M9 16h2','Languages':'M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0zM3 12h18M12 3c5 5 5 13 0 18M12 3c-5 5-5 13 0 18','Ratings':'M12 3l3 6 6 1-4.500 4.500 1 6.500-5.500-3-5.500 3 1-6.500L3 10l6-1z','Formats':'M6 3h8l4 4v14H6zM14 3v4h4'};
+const sws=cur=>Object.entries(INK).map(([k,c])=>`<i class="sw${k===cur?' cur':''}" data-c="${k}" style="--c:${c}"></i>`).join('');
+const webRead=h=>`<div class="v wr" data-v="read"><div class="rbar">${ic('back')}${ic('menu')}<div><span class="t">Alice’s Adventures in Wonderland</span>Lewis Carroll</div>${ic('find')}${ic('type')}${h}</div>${text('')}<div class="rfoot"><span>CHAPTER I. Down the Rabbit-Hole</span><i></i><span>3%</span></div></div>
+<div class="pop menu">${sws()}<s></s><span data-note>Note</span><span>Copy</span></div>`;
+const lamp=g=>`<svg class="orn" viewBox="0 0 60 80"><path d="M14 8h32l10 32H4z" fill="${g?'#555':'#2f6552'}"/><path d="M4 40h52v4H4zM28 44h4v28h-4zM43 44h1v10h-1z" fill="${g?'#aaa':'#e0b04a'}"/><circle cx="43.500" cy="56" r="2" fill="${g?'#aaa':'#e0b04a'}"/><rect x="13" y="71" width="34" height="9" rx="4" fill="${g?'#888':'#a57c48'}"/></svg>`;
+const moon=g=>`<svg class="orn" viewBox="0 0 60 80"><path d="M38 24a21 21 0 1 0 14 32A19 19 0 0 1 38 24z" fill="${g?'#bbb':'#e0b04a'}"/><path d="M27 65h8v9h-8zM16 74h28v6H16z" fill="${g?'#888':'#a57c48'}"/></svg>`;
+const ko=g=>`<div class="v kl" data-v="lib"><div class="khead"><img src="${alice}" alt="" data-alice><div><div class="kt"><span>9:41 PM</span><span>${g?81:64}%</span></div><div class="t">Alice’s Adventures in Wonderland</div><i>Lewis Carroll</i><div class="prog"></div><div class="kt"><span>3%</span><span>2 h 50 min left</span></div></div></div><div class="tabs"><span class="on">Home</span><span>Recent</span><span>Series</span><span>Tags</span></div><div class="row">${spines(0,8,g)}${lamp(g)}</div><div class="row">${spines(12,20,g)}${moon(g)}</div><div class="knav">${ic('menu','')}${ic('l2','')}${ic('back','')}<span>1-16 of 55</span>${ic('r1','')}${ic('r2','')}${ic('grid','')}</div></div>
+<div class="v kr" data-v="read"><div class="kt"><span class="t">Alice’s Adventures in Wonderland</span><span>21:41</span></div>${text('')}<div class="kt"><span>12 min left in chapter</span><span><b>3%</b> · 6 of 198</span></div><div class="kbar"></div></div>
+<div class="pop knote"><b>Note</b><p>${HL.c.n}</p><div><span>Delete note</span><span>Edit note</span><span>Delete highlight</span><span>Highlight menu</span></div></div>`;
+
+el.lap.innerHTML=`<div class="v wl" data-v="lib"><div class="side"><div class="brand">Calibre-Web<br><em>Automated</em></div>${Object.entries(SIDE).map(([x,p],i)=>`<a${i?'':' class="on"'}><svg viewBox="0 0 24 24"><path d="${p}"/></svg>${x}</a>`).join('')}</div><div class="main"><div class="find">Search books, settings, the wiki...</div><h3>The stacks, <em>newest first</em></h3><small>55 books</small><div class="row">${spines(0,12)}</div><div class="row">${spines(12,24)}</div></div></div>${webRead(ic('full'))}
+<div class="pop card"><small>Your highlight · web reader</small>${HL.c.t}<em>${HL.c.n}</em><div class="act">${sws('blue')}<b>Edit note</b><b style="color:#e8806f">Delete</b><b>Close</b></div></div>`;
+const pc=(s,t,a,x='')=>`<div><img src="${s}" alt=""${x}></div>`, pn=(t,a)=>`<div><b>${t}</b><small>${a}</small></div>`;
+el.phone.innerHTML=`<div class="v pl" data-v="lib"><div class="pbar">${ic('menu')}<span class="t">The <em>stacks</em></span>${ic('find')}${ic('up')}</div><div class="pg">${pc(alice,'','',' data-alice')}${pc(COV[0])}<hr>${pn('Alice’s Adventures in Wonderland','Lewis Carroll')}${pn('The Lantern Keeper','Pip Albright')}${pc(COV[1])}${pc(COV[2])}<hr>${pn('Night Shift','Silas Wren')}${pn('First Snow','Hattie Monroe')}${pc(COV[3])}${pc(COV[4])}</div></div>${webRead('')}
+<div class="pop card"><small>Your highlight · web reader</small>${HL.c.t}<div class="ta"></div><span class="save">Save note</span></div>`;
+el.kobo.innerHTML=ko(0); el.kindle.innerHTML=ko(1);
+for(const d of DEV)for(const k in HL)el[d].querySelectorAll(`[data-h=${k}]`).forEach(x=>x.style.setProperty('--c',({kobo:EINK,kindle:GREY}[d]||WEB)[HL[k].c]));
+
+/* Clock: waits stop while paused or off screen. */
+const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
+let paused=still,seen=true;
+const live=()=>!paused&&seen;
+const wait=ms=>new Promise(ok=>{let left=ms,last=performance.now();(function f(){const n=performance.now();if(live())left-=Math.min(n-last,100);last=n;left<=0?ok():requestAnimationFrame(f)})()});
+const mk=(d,k)=>$(`[data-h=${k}]`,el[d]), dev=d=>el[d].closest('.dev');
+const view=v=>DEV.forEach(d=>el[d].querySelectorAll('.v').forEach(x=>x.classList.toggle('on',x.dataset.v===v)));
+const focus=(...on)=>DEV.forEach(d=>{dev(d).classList.toggle('focus',on.includes(d));dev(d).classList.toggle('dim',on.length>0&&!on.includes(d))});
+const pop=(d,q,on)=>$(q,el[d]).classList.toggle('on',on);
+const clear=()=>{focus();for(const d of DEV){el[d].querySelectorAll('.pop').forEach(x=>x.classList.remove('on'));el[d].querySelectorAll('.lift').forEach(x=>x.classList.remove('lift'));for(const k in HL)mk(d,k).className=''}$('.ta').textContent=''};
+const LINES=['One library on every screen','Highlight in the browser','It’s on your phone, your Kobo and your Kindle','Write a note on your phone','Every device has it, on the same words','Highlight on the Kobo and the Kindle at once','Four devices, one set of highlights'];
+$('.say').innerHTML=LINES.map(t=>`<p>${t}</p>`).join('');
+const line=i=>$('.say').querySelectorAll('p').forEach((p,j)=>p.classList.toggle('on',i===j));
+
+/* Scale each screen's fixed-size layout to its frame, then shrink the type until the last
+   highlight is on the page, whatever fonts or text size the visitor's device uses. */
+function fit(){for(const d of DEV){const u=el[d],f=u.parentElement,p=$('.pg-text',u);u.style.transform=`scale(${f.clientWidth/u.offsetWidth})`;
+ p.style.fontSize='';let px=parseFloat(getComputedStyle(p).fontSize);
+ const over=()=>{const a=p.getBoundingClientRect(),m=[...mk(d,'c').getClientRects()].at(-1),c=mk(d,'a').getClientRects()[0];return m.bottom>a.bottom+1||m.left>c.right+a.width*.75||m.left>=a.right};
+ for(let i=0;i<30&&over();i++)p.style.fontSize=(px*=.96)+'px'}}
+/* A pop-up sits clear of the words it belongs to; placed in percent so a resize can't strand it. */
+function place(d,q,k){const p=$(q,el[d]),s=el[d].getBoundingClientRect(),b=mk(d,k).getBoundingClientRect(),z=s.width/el[d].offsetWidth,h=p.offsetHeight*z,w=p.offsetWidth*z,g=s.width*.02;
+ let y=b.top-s.top-h-g;if(y<s.height*.1)y=Math.min(b.bottom-s.top+g,s.height-h-g);p.style.top=y/s.height*100+'%';
+ if(q==='.menu')p.style.left=Math.max(3,Math.min(97-w/s.width*100,((b.left+b.right)/2-s.left-w/2)/s.width*100))+'%';p.classList.add('on')}
+const draw=(d,k)=>{mk(d,k).className='on draw'};
+/* A streak of the highlight's colour runs along the shelf edge while the words fill in elsewhere. */
+async function land(k){const by=HL[k].by,s=el[by].getBoundingClientRect();
+ for(const p of root.querySelectorAll('.plank')){const r=p.getBoundingClientRect();if(!r.width)continue;const from=(s.left+s.width/2-r.left)/r.width*100;
+  if(!still)for(const to of [-15,115]){const b=document.createElement('i');b.className='streak';b.style.background=`linear-gradient(90deg,transparent,${INK[HL[k].c]},transparent)`;p.append(b);b.animate([{left:from+'%',opacity:0},{opacity:1,offset:.2},{opacity:1,offset:.7},{left:to+'%',opacity:0}],{duration:1500,easing:'cubic-bezier(.3,0,.3,1)'}).finished.then(()=>b.remove())}}
+ await wait(250);
+ const far=d=>Math.abs(el[d].getBoundingClientRect().left-s.left);
+ for(const d of DEV.filter(d=>d!==by).sort((a,b)=>far(a)-far(b))){mk(d,k).className='on arrive';await wait(130)}}
+
+async function loop(){for(;;){
+ clear();view('lib');line(0);await wait(2500);
+ for(const d of DEV)$(d==='phone'?'img[data-alice]':'.sp[data-alice]',el[d]).classList.add('lift');await wait(750);view('read');await wait(900);
+ line(1);focus('lap');await wait(900);draw('lap','a');await wait(700);place('lap','.menu','a');await wait(600);const y=$('.menu .sw',el.lap);y.classList.add('hit');await wait(450);y.classList.remove('hit');pop('lap','.menu',false);await wait(250);
+ focus();line(2);await wait(450);await land('a');await wait(2500);
+ line(3);focus('phone');await wait(900);draw('phone','c');await wait(900);pop('phone','.card',true);await wait(450);
+ for(const ch of HL.c.n){$('.ta').textContent+=ch;await wait(62)}await wait(350);const v=$('.save',el.phone);v.classList.add('hit');await wait(260);v.classList.remove('hit');pop('phone','.card',false);await wait(300);
+ focus();line(4);await wait(450);await land('c');await wait(350);pop('lap','.card',true);await wait(150);place('kindle','.knote','c');await wait(3300);pop('lap','.card',false);pop('kindle','.knote',false);
+ line(5);focus('kobo','kindle');await wait(1000);draw('kobo','b');draw('kindle','d');await wait(1500);
+ focus();line(6);await wait(400);land('b');await land('d');await wait(3400);
+}}
+/* Without motion: the finished pages, all highlights in place. */
+function end(){clear();view('read');line(6);for(const d of DEV)for(const k in HL)mk(d,k).className='on'}
+const icon=()=>{$('#sync-play').innerHTML=`<svg viewBox="0 0 18 18"><path d="${paused?'M4 1l13 8-13 8z':'M3 1h4v16H3zM11 1h4v16h-4z'}"/></svg>`;$('#sync-play').ariaLabel=paused?'Play':'Pause'};
+$('#sync-play').onclick=()=>{paused=!paused;icon()};if(still)$('#sync-play').hidden=true;
+new IntersectionObserver(x=>{seen=x[0].isIntersecting},{threshold:.05}).observe($('#sync-set'));
+const sizes=new ResizeObserver(fit);sizes.observe($('#sync-set'));
+icon();fit();document.fonts?.ready.then(fit);still?end():loop();
+</script>

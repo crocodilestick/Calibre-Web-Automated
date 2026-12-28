@@ -32,7 +32,6 @@ add_aliases () {
 
 # Calibre-Web Automated Aliases
 alias cwa-check='bash /app/calibre-web-automated/scripts/check-cwa-services.sh'
-alias cwa-change-dirs='nano /app/calibre-web-automated/dirs.json'
 cover-enforcer () {
     python3 /app/calibre-web-automated/scripts/cover_enforcer.py "$@"
 }

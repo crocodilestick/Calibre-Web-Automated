@@ -17,8 +17,10 @@ def load_encoding_helpers():
     names = {'_normalize_encoding_name', '_get_text_content', '_update_html_charset', 'fix_encoding'}
     methods = [node for node in fixer.body if isinstance(node, ast.FunctionDef)
                and node.name in names]
+    helpers = [node for node in tree.body if isinstance(node, ast.FunctionDef)
+               and node.name == '_same_charset']
     namespace = {'re': re, 'Optional': Optional}
-    exec(compile(ast.Module(body=methods, type_ignores=[]), str(source), 'exec'), namespace)
+    exec(compile(ast.Module(body=helpers + methods, type_ignores=[]), str(source), 'exec'), namespace)
     return type('EncodingHelpers', (), {name: namespace[name] for name in names})
 
 

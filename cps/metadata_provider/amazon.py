@@ -16,6 +16,7 @@ try:
 except ImportError:
     pass
 
+from cps.services import metadata_stores
 from cps.services.Metadata import MetaRecord, MetaSourceInfo, Metadata
 import cps.logger as logger
 
@@ -23,8 +24,8 @@ import cps.logger as logger
 from operator import itemgetter
 log = logger.create()
 
-# Amazon stores selectable in the CWA settings (metadata_amazon_domain), with
-# the Accept-Language header sent to each one. Japan has its own provider (amazonjp).
+# Amazon stores that can be added in the CWA settings (metadata_amazon_stores), with
+# the Accept-Language header sent to each one. Japan is the amazonjp community provider.
 AMAZON_DOMAINS = {
     "com": "en-US,en;q=0.9",
     "co.uk": "en-GB,en;q=0.9",
@@ -59,31 +60,44 @@ def normalize_amazon_domain(value) -> str:
     return value if value in AMAZON_DOMAINS else DEFAULT_AMAZON_DOMAIN
 
 
-def get_amazon_domain() -> str:
-    """Read the configured Amazon store from the CWA settings."""
-    try:
-        from scripts.cwa_db import CWA_DB  # imported here to avoid circular imports
-        return normalize_amazon_domain(CWA_DB().cwa_settings.get("metadata_amazon_domain"))
-    except Exception as e:
-        log.debug(f"Could not read metadata_amazon_domain, using amazon.{DEFAULT_AMAZON_DOMAIN}: {e}")
-        return DEFAULT_AMAZON_DOMAIN
+def parse_store_list(value) -> List[str]:
+    """The stores setting ("co.uk de it"): known domains, in order, once each."""
+    return metadata_stores.parse_stores(value, AMAZON_DOMAINS)
+
+
+def store_provider_id(domain: str) -> str:
+    return metadata_stores.store_provider_id("amazon", domain)
+
+
+def get_stores() -> List[str]:
+    """The Amazon stores added in Settings > Metadata, each a provider of its own."""
+    return metadata_stores.saved_stores("metadata_amazon_stores", AMAZON_DOMAINS, [DEFAULT_AMAZON_DOMAIN])
 
 
 class Amazon(Metadata):
+    """The Amazon parser. Not a provider itself: extra_providers() makes one subclass per
+    store in the settings (Amazon.co.uk, Amazon.de...), all equal."""
     __name__ = "Amazon"
     __id__ = "amazon"
+    _template = True
+    provides = frozenset(("title", "authors", "description", "cover", "series", "rating"))
+    store: str = DEFAULT_AMAZON_DOMAIN
     headers = {
         'User-Agent': 'Mozilla/5.0 (X11; Linux x86_64; rv:143.0) Gecko/20100101 Firefox/143.0',
         'Accept': '*/*',
-        'Accept-Encoding': 'gzip, deflate, br, zstd',
+        'Accept-Encoding': 'gzip, deflate',
     }
     session = requests.Session()
     session.headers=headers
 
+    def __init__(self):
+        super().__init__()
+        self.__name__ = f"Amazon.{self.store}"  # named after the store it searches
+
     def search(
         self, query: str, generic_cover: str = "", locale: str = "en"
     ) -> Optional[List[MetaRecord]]:
-        domain = get_amazon_domain()
+        domain = self.store
         store_url = f"https://www.amazon.{domain}"
         request_headers = {"Accept-Language": AMAZON_DOMAINS[domain]}
 
@@ -133,10 +147,15 @@ class Amazon(Metadata):
 
                 try:
                     desc_div = soup2.find("div", attrs={"data-feature-name": "bookDescription"})
-                    if desc_div and desc_div.div and desc_div.div.div:
+                    # the text sits in the expander's content div; older pages nest it
+                    # two divs down without the class
+                    content = desc_div.find("div", class_="a-expander-content") if desc_div else None
+                    if content is None and desc_div and desc_div.div and desc_div.div.div:
+                        content = desc_div.div.div
+                    if content is not None:
                         match.description = "<div>" + \
                             "\n".join([
-                                str(node) for node in desc_div.div.div.children
+                                str(node) for node in content.children
                             ]) + \
                             "</div>"
                     else:
@@ -144,7 +163,7 @@ class Amazon(Metadata):
                 except (AttributeError, TypeError):
                     return []  # if there is no description it is not a book and therefore should be ignored
                 try:
-                    match.title = soup2.find("span", attrs={"id": "productTitle"}).text
+                    match.title = soup2.find("span", attrs={"id": "productTitle"}).text.strip()
                 except (AttributeError, TypeError):
                     match.title = ""
                 try:
@@ -191,8 +210,9 @@ class Amazon(Metadata):
                 try:
                     cover_src = ""
                     # Look for the high-res cover image first
-                    high_res_re = re.compile(r'"hiRes":"([^"]+)","thumb"')
-                    for script in soup2.find_all("script"):
+                    high_res_re = re.compile(r'"?hiRes"?\s*:\s*"(https?://[^"]+)"')
+                    # the image data script is not always inside dp-container
+                    for script in long_soup.find_all("script"):
                         m = high_res_re.search(script.text or "")
                         if m:
                             cover_src = m.group(1)
@@ -253,3 +273,9 @@ class Amazon(Metadata):
                     val = []
         result = list(filter(lambda x: x, val))
         return [x[0] for x in sorted(result, key=itemgetter(1))] #sort by amazons listing order for best relevance
+
+
+def extra_providers():
+    """One provider per store in the settings, all running this parser
+    (cps/search_metadata.py calls this on every provider reload)."""
+    return metadata_stores.store_providers(Amazon, "amazon", get_stores(), "Amazon.{}".format)

@@ -33,7 +33,7 @@ def browser(directory):
         oauth_token_url="https://issuer.example/token", oauth_userinfo_url="https://issuer.example/userinfo",
     ))
     ub.session.commit()
-    config.config_oauth_redirect_host = "https://books.example"
+    config.config_oauth_redirect_host = ""
     config.config_login_type = constants.LOGIN_OAUTH
     config.config_default_role = 0
     config.config_enable_oauth_group_admin_management = False
@@ -50,8 +50,9 @@ def browser(directory):
     return app.test_client()
 
 
-def start(browser):
-    response = browser.get("/login/generic", base_url="https://books.example")
+def start(browser, target=None):
+    response = browser.get("/login/generic", base_url="https://books.example",
+                           query_string={"next": target} if target else None)
     assert response.status_code == 302
     params = parse_qs(urlsplit(response.location).query)
     assert params.get("code_challenge_method") == ["S256"]
@@ -125,8 +126,8 @@ def check_parallel_logins(browser, monkeypatch):
     cookie_header = browser.get("/login/generic", base_url="https://books.example").request.headers["Cookie"]
     assert cookie_header.count("__Host-generic_oidc=") == 1
     assert len(cookie_header) < 256
-    first, first_challenge = start(browser)
-    second, second_challenge = start(browser)
+    first, first_challenge = start(browser, "/book/1")
+    second, second_challenge = start(browser, "/book/2")
     assert first != second
     assert first_challenge != second_challenge
     codes = {"one": first_challenge, "two": second_challenge}
@@ -166,8 +167,8 @@ def check_parallel_logins(browser, monkeypatch):
     logging.getLogger().addHandler(logging.StreamHandler(logs))
     logging.getLogger().setLevel(logging.DEBUG)
     logging.getLogger("sqlalchemy.engine").setLevel(logging.DEBUG)
-    for state, code in ((second, "two"), (first, "one")):
-        assert callback(browser, state, code).location == "/"
+    for state, code, target in ((second, "two", "/book/2"), (first, "one", "/book/1")):
+        assert callback(browser, state, code).location == target
         assert browser.get("/", base_url="https://books.example").data == b"reader"
     assert not codes
     state, _ = start(browser)

@@ -1,0 +1,143 @@
+---
+title: Kobo
+description: "Sync books, shelves, reading position and highlights to a Kobo e-reader with its stock software: setup, how shelf sync works, and cautions."
+---
+
+import { Steps } from '@astrojs/starlight/components';
+
+CWA's **Kobo sync** stands in for the Kobo store's sync server. Your Kobo downloads books from CWA, shows your shelves as collections, and sends reading position and highlights back. No plugin or custom firmware is needed.
+
+CWA also explains this in the app: **How Kobo sync works** in the Kobo section of your profile.
+
+## Before you start
+
+- An admin turns on **Kobo sync for this server** in **Settings → Kobo**. Turn on **Keep the Kobo store working** there too if you still want the Kobo store, and books you bought from it, on the device.
+- **Sync magic shelves**, also there, sends magic shelves marked **Sync to Kobo** to the device as collections.
+- Your account needs the **Download** permission.
+- **Without a reverse proxy**, an admin must set **Port for download links** in the same place to the port in the address the Kobo uses (for example `8083`). Otherwise tapping a book on the Kobo only refreshes the screen and nothing downloads. Behind a reverse proxy on 443, leave it as is.
+- Open CWA at the address the Kobo will use (your server's name or LAN address, never `localhost`) before you make the setup URL. The URL is built from the address in your browser.
+
+## Set up the device
+
+<Steps>
+
+1. In CWA, open your profile, find **Kobo**, and press **Create Kobo setup URL**. Copy the line it shows.
+
+2. Connect the Kobo to a computer by USB and open `.kobo/Kobo/Kobo eReader.conf` in a plain text editor.
+
+3. In the `[OneStoreServices]` section, replace the `api_endpoint=` line with the one from CWA. Keep the old line in a note in case you want the Kobo store back.
+
+   ```ini
+   [OneStoreServices]
+   api_endpoint=https://books.example.com/kobo/<your-token>
+   ```
+
+4. Save, eject the Kobo safely, connect it to Wi-Fi and tap **Sync**.
+
+5. Restart the Kobo once. It only learns where covers come from when it starts, so covers can stay blank until then.
+
+</Steps>
+
+A big library arrives over several syncs. Keep tapping **Sync** until it stops finding new books.
+
+:::caution[The setup URL is a password]
+Anyone with it can sync as you. If it leaks, press **Delete token** in your profile and make a new one.
+:::
+
+## How shelves sync
+
+A CWA shelf with **Sync to Kobo** turned on (set it when you create or edit the shelf) appears on the Kobo as a collection with the same name. **The shelf and the collection are one list.** After the next sync:
+
+| You do this | What happens |
+|---|---|
+| Add a book to the shelf in CWA | It appears in the collection on the Kobo |
+| Remove a book from the shelf in CWA | It leaves the collection |
+| Add a book to the collection on the Kobo | It's added to the CWA shelf |
+| Remove a book from the collection on the Kobo | It's removed from the CWA shelf |
+| **Remove from My Books** on the Kobo | It's also removed from the shelf. The book stays in your library; add it to the shelf again to send it back |
+| Create a collection on the Kobo | A CWA shelf with that name is created, with Sync to Kobo on, so it also reaches your other Kobos |
+| Rename a collection on the Kobo | The CWA shelf is renamed |
+| Delete a collection on the Kobo | The CWA shelf is deleted. Its books stay in your library |
+
+A book removed on the Kobo doesn't come back by itself: add it to the shelf again in CWA to resend it.
+
+Edit a book in CWA and the Kobo shows the new title, description and cover after its next sync, and keeps the download, your place and your highlights. A new file for the book is different: the Kobo keeps its old copy until you remove the download on the Kobo and open the book again.
+
+The shelf page shows a **Syncs to Kobo** pill on shelves that sync.
+
+## Which books go to the Kobo
+
+Choose in your profile's Kobo section:
+
+| | Whole library (default) | **Sync only selected shelves** on |
+|---|---|---|
+| Books on the Kobo | Every book you can see | Only books on shelves marked Sync to Kobo |
+| A book on no synced shelf | Stays on the Kobo | Leaves the Kobo at the next sync |
+| **Remove from My Books** | Takes it off the device and hides it for you in CWA | Takes it off the shelf (see above) |
+
+:::caution[Switching to selected shelves]
+Turning **Sync only selected shelves** on removes every book that isn't on a synced shelf from the device at the next sync. Your reading position for those books stays in CWA.
+:::
+
+If everyone has their own [library](/docs/security/libraries/), "every book you can see" means your library. A child's Kobo also gets the shared libraries ticked for it. A book that rejoins your library is sent back with your reading position.
+
+Only your own shelves count. **Also sync public shelves** adds other people's public shelves whose owner turned on Sync to Kobo. Magic shelves can sync as collections too once an admin turns on magic shelf sync. See [Shelves and magic shelves](/docs/use/shelves/#syncing-shelves-to-a-kobo).
+
+## Formats
+
+The Kobo gets KEPUB, Kobo's own flavour of EPUB with better page turns and statistics. CWA converts each book with Calibre when the Kobo asks for it. If Calibre isn't found or the conversion fails, it silently sends plain EPUB instead, which gives less accurate positions and reading stats. The Docker image has Calibre and kepubify; on a pip install, check **Conversion tools** in [Settings → Import → Conversion](/docs/settings/import/#conversion-tools) and install them from **Settings → Server → Calibre** if missing. Converting to KEPUB on import ([Settings → Import](/docs/settings/import/)) saves the wait.
+
+## Reading position and highlights
+
+Read on the Kobo and sync: the web reader then opens on the same page, with a note saying the place came from your Kobo. The book page shows how far you are ("Reading · 42%"). Switching between a Kobo and KOReader keeps your place to the word, and after reading in KOReader or the web reader the Kobo opens at that exact place. A book left open on a Kobo reports its place when you close it, and the newest place wins, so close a book on one device before reading it on another.
+
+Highlights sync both ways. Those made on the Kobo show on the book's page and in the web reader, can be [exported](/docs/use/highlights/), and are passed on to [Hardcover](/docs/devices/hardcover/) if you use it. Deleting a highlight in CWA removes it from the Kobo. In the web reader they sit on their exact words, and with the [CWA plugin](/docs/devices/koreader/#the-cwa-plugin) they also appear in KOReader.
+
+Highlights you make in the web reader, in Readest, or in KOReader with the CWA plugin appear in the Kobo's own reader at its next sync, on the same words and with their note. Change or delete one on the Kobo and the original changes too. The Kobo has four colours, so red and purple both show as pink there and keep their own colour everywhere else.
+
+Highlights in a book that CWA doesn't have, such as one from another server, stay on the Kobo too. If you add that same book to CWA later, with its Calibre UUID, they show up there.
+
+These stay off the Kobo:
+
+- Highlights from KOReader's own exporter, which sends no place in the book. The plugin does; **Settings → Kobo → Why there's a KOReader plugin** compares the two.
+- Highlights in PDFs. The Kobo's reader can't highlight PDF text, and Kobo sync sends EPUB books only.
+- Highlights whose words aren't in the Kobo's copy, because the library has another edition.
+- All highlights made elsewhere while **Keep the Kobo store working** is on: the Kobo then asks Kobo's servers for them.
+
+## Resending books
+
+CWA notices when a sync broke off before the Kobo got its new books, and sends them again at a later sync. To send books again yourself, select them in the library and choose **More → Resend to Kobo**. They're sent again at the next sync.
+
+## Starting over
+
+**Force full Kobo sync** in your profile clears the sync history, so the next sync sends every book again. Admins can do the same per user in **Settings → Users**.
+
+## Page counts and subtitles
+
+Admins can send page counts, word counts and subtitles to the Kobo from Calibre custom columns in **Settings → Kobo → Book details from your columns**.
+
+| Setting | What it does |
+|---|---|
+| Page count | The column of whole numbers that holds each book's pages |
+| Word count | The column of whole numbers that holds each book's words |
+| Subtitle | The text column that holds subtitles |
+| Text before the subtitle | Added in front of every subtitle, followed by a space |
+| Text after the subtitle | Added after every subtitle, with a space before it |
+
+## Cautions
+
+- **Close a book before switching devices.** The newest place wins, so a book left open on the Kobo can overwrite a place you reached elsewhere.
+- **Don't also copy the same books over USB**, or you'll get duplicates.
+- **Firmware updates and factory resets** can reset `Kobo eReader.conf`. Put the `api_endpoint` line back if syncing stops after one.
+- Stay on stable Kobo firmware.
+- Some newer models restore the file and erase the line. If that keeps happening, also point `image_host`, `image_url_template` and `image_url_quality_template` at your CWA server.
+- KOReader on Kobo firmware 4.x needs the plain `koreader-kobo` download, not `kobov5`, which is for firmware 5.x and crashes with "GLIBC_2.34 not found".
+
+## If it doesn't sync
+
+- Open the address from `api_endpoint` in a browser on the same network. It should answer, not time out.
+- Tapping a book only refreshes the screen: set **Port for download links** (see [Before you start](#before-you-start)).
+- Covers missing: restart the Kobo.
+- Behind a reverse proxy, allow large responses and long requests, or syncs stop partway.
+- On a slow server, set `CWA_KOBO_SYNC_ITEM_LIMIT` lower so each sync sends fewer books.
+- Still stuck: **Force full Kobo sync**, then sync again. See [Troubleshooting](/docs/running/troubleshooting/).

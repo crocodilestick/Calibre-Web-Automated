@@ -5,147 +5,455 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # See CONTRIBUTORS for full list of authors.
 
+from . import paths as cwa_paths
+import hashlib
+import os
 import json
-import re
-import unicodedata
-from difflib import SequenceMatcher
+import sqlite3
+import time
+from dataclasses import dataclass, field
+from datetime import datetime, timezone
+from types import SimpleNamespace
+
+from sqlalchemy import inspect
 
 from cps import logger, db
+from cps import metadata_match as matching
+from cps.book_filter import whole_library
+from cps.services import metadata_history as history
 from cps.search_metadata import cl as metadata_providers
 import sys
-sys.path.insert(1, '/app/calibre-web-automated/scripts/')
+sys.path.insert(1, cwa_paths.scripts_dir())
 from cwa_db import CWA_DB
+import value_rules
 
 log = logger.create()
 
-def fetch_and_apply_metadata(book_id: int, user_enabled: bool = False) -> bool:
+DEFAULT_PROVIDERS = ["hardcover", "ibdb", "google"]
+# After this many unanswered calls in a row a provider is left alone for a while, so a
+# long run does not wait for a dead or rate-limited one on every book.
+_REFUSALS_BEFORE_PAUSE = 3
+_PAUSE_SECONDS = 300.0
+_CALL_GAP_SECONDS = 1.0      # between two calls to one provider; IBDb refuses faster runs
+
+
+@dataclass
+class FetchResult:
+    outcome: str
+    changes: list = field(default_factory=list)
+    providers: list = field(default_factory=list)
+    down: list = field(default_factory=list)      # providers that did not answer
+    log_id: int = None                            # the row in the change log
+
+    @property
+    def applied(self):
+        return self.outcome == history.APPLIED
+
+    @property
+    def retry(self):
+        """Worth trying again later: a provider that might have helped did not answer, or
+        the library was busy."""
+        return bool(self.down) or self.outcome == history.NO_ANSWER
+
+
+def fetch_and_apply_metadata(book_id: int) -> bool:
+    """Fetch metadata for a newly imported book, if the admin turned that on.
+    True when the book changed."""
+    result = fetch_for_book(book_id)
+    return bool(result and result.applied)
+
+
+@dataclass
+class Refresh:
+    """What somebody asked for when fetching chosen books again: the fields to touch, and
+    whether to replace the values that are there."""
+    fields: set
+    replace: bool = False
+
+
+def fetch_for_book(book_id: int, source: str = "import", new_cover: bool = False, refresh: Refresh = None):
+    """Look a book up and write what was found. None when there was nothing to do.
+
+    ``source`` "import" follows the settings for new books. "gaps" is the run over existing
+    books: it works with the setting off, and only ever fills in what is missing. So does
+    "repair", for books just put back to their file's values. ``new_cover``: an admin said the
+    cover is wrong, so a match's cover replaces it, once the old one is kept for Undo.
+    ``refresh`` goes with source "refresh" and wins over the settings.
     """
-    Fetch metadata for a newly ingested book and apply it if settings allow.
-    
-    Args:
-        book_id: The ID of the book to fetch metadata for
-        user_enabled: Deprecated parameter - metadata fetching is now admin-controlled only
-        
-    Returns:
-        bool: True if metadata was successfully fetched and applied, False otherwise
-    """
+    session = None
     try:
         if not db.CalibreDB.session_factory:
             log.error("CalibreDB not initialized; skipping metadata fetch")
-            return False
-
-        # Check global settings (admin-controlled only)
-        cwa_db = CWA_DB()
-        cwa_settings = cwa_db.get_cwa_settings()
-        
-        if not cwa_settings.get('auto_metadata_fetch_enabled', False):
+            return None
+        settings = CWA_DB().get_cwa_settings()
+        if new_cover:
+            settings = dict(settings, auto_metadata_update_cover=True)
+        if refresh:
+            settings = _with_fields(settings, refresh.fields)
+        if source == "import" and not settings.get('auto_metadata_fetch_enabled', False):
             log.debug("Auto metadata fetch disabled by administrator")
-            return False
-            
-        # Get the book
-        calibre_db_instance = db.CalibreDB(expire_on_commit=False, init=True)
-        book = calibre_db_instance.get_book(book_id)
-        if not book:
+            return None
+
+        library = db.CalibreDB(expire_on_commit=False, init=True)
+        session = library.session
+        record = library.get_book(book_id)
+        if not record:
             log.error(f"Book with ID {book_id} not found")
-            return False
+            return None
+        title, uuid = record.title, str(getattr(record, "uuid", "") or "")
 
-        # Check for metadata-ignore sentinel in book description
-        ignore_sentinel = cwa_settings.get('auto_metadata_ignore_sentinel', '').strip()
-        if ignore_sentinel:
-            current_description = ""
-            if book.comments and len(book.comments) > 0:
-                current_description = book.comments[0].text or ""
-            if ignore_sentinel in current_description:
-                log.info(f"Skipping metadata fetch for book '{book.title}' - ignore sentinel found in description")
-                return False
+        def done(outcome, **found):
+            matches = found.pop("matches", ())
+            closest = found.pop("closest", None)
+            row = history.record(
+                book_id, uuid, title, source, outcome, found.get("providers", ()), found.get("changes", ()),
+                [{"provider": p.name, "grade": p.grade, "reason": p.reason, "title": p.result.title} for p in matches],
+                closest.record if closest else None)
+            return FetchResult(outcome, log_id=row, **found)
 
-        # Create search query from book title and author
-        search_query = book.title
-        if book.authors:
-            author_names = [author.name for author in book.authors]
-            search_query += " " + " ".join(author_names)
+        # Books the owner looks after by hand carry this text in their description.
+        sentinel = (settings.get('auto_metadata_ignore_sentinel', '') or '').strip()
+        if sentinel and record.comments and sentinel in (record.comments[0].text or ""):
+            log.info(f"Skipping metadata fetch for book '{title}' - ignore sentinel found in description")
+            return done(history.SKIPPED)
 
-        # The book's existing ISBN is used to pick the matching edition from the
-        # provider's results instead of blindly taking the first one (NextGen #402).
-        book_isbn = _book_isbn(book)
+        replace = refresh.replace if refresh else (
+            source == "import" and not settings.get('auto_metadata_smart_application', False))
+        if refresh and not replace and record.tags:     # "only what is missing" holds for tags too
+            settings = _with_fields(settings, refresh.fields - {"tags"})
+        enabled = enabled_fields(settings)
+        book = matching.Book(
+            title=title or "", authors=[a.name for a in (record.authors or [])],
+            isbn=matching.book_isbn(record),
+            languages=frozenset(l.lang_code for l in (getattr(record, "languages", None) or [])))
+        check_number = source == "repair" and _may_lack_series_number(record)
+        wanted = {"cover"} if new_cover else set()
+        if refresh and replace:
+            # Ask on when the first match lacks one of these. Many books have no series, rating
+            # or ISBN anywhere, and every provider would be asked in vain.
+            wanted |= refresh.fields - {"series", "rating", "identifiers"}
+        missing = _missing_fields(record) | wanted | ({"series"} if check_number else set())
+        # End the read before going online: the lookups take seconds, and someone may edit
+        # the book meanwhile.
+        session.rollback()
 
-        log.info(f"Fetching metadata for: {search_query}")
-        
-        # Get provider hierarchy
-        try:
-            provider_hierarchy = json.loads(cwa_settings.get('metadata_provider_hierarchy', '["google","douban","dnb","ibdb","comicvine"]'))
-        except (json.JSONDecodeError, TypeError):
-            provider_hierarchy = ["google", "douban", "dnb", "ibdb", "comicvine"]
+        providers = _active_providers(settings)
+        if not providers:
+            log.info("No metadata provider is switched on; nothing to ask about '%s'", title)
+            return done(history.NO_ANSWER)
+        # A book in one language is looked up in that language's store, where a provider has several.
+        language = next(iter(book.languages)) if len(book.languages) == 1 else None
+        found = matching.gather(book, missing, enabled, providers,
+                                lambda provider, query: _search(provider, query, language),
+                                replace=replace, languages_of=_result_languages)
+        usable = found.usable
+        if not found.asked:
+            log.info("'%s' lacks nothing the providers could add", title)
+            return done(history.NOTHING_NEW)
+        if not usable:
+            if found.down:
+                return done(history.NO_ANSWER, down=found.down)
+            if found.picks:
+                log.info("Only a possible match for '%s' (%s), leaving it alone", title,
+                         ", ".join(f"{p.name}: {p.result.title}" for p in found.picks))
+                return done(history.UNSURE, closest=found.closest)
+            log.info("No match for '%s' from %s", title, ", ".join(found.asked))
+            return done(history.NO_MATCH, closest=found.closest)
 
-        # Global provider enablement map
-        enabled_map = _parse_metadata_providers_enabled(
-            cwa_settings.get('metadata_providers_enabled', '{}')
-        )
-            
-        # Try each provider in order
-        metadata_found = False
-        for provider_id in provider_hierarchy:
-            # Check if explicitly disabled (default is enabled if not specified)
-            is_enabled = enabled_map.get(provider_id, True)
-            if not is_enabled:
-                log.debug(f"Provider {provider_id} is globally disabled")
-                continue
-            try:
-                # Find the provider
-                provider = None
-                for p in metadata_providers:
-                    if p.__id__ == provider_id:
-                        provider = p
-                        break
-                        
-                if not provider or not provider.active:
-                    continue
-                    
-                log.debug(f"Trying metadata provider: {provider.__name__}")
-                
-                # Search for metadata
-                results = provider.search(search_query, "", "en")
-                if not results or len(results) == 0:
-                    continue
-                    
-                # Prefer the candidate whose ISBN matches the book's existing ISBN
-                # over a blind first result (NextGen #402), and refuse a candidate
-                # that isn't plausibly this book at all (NextGen #1164).
-                metadata = _select_metadata_result(
-                    results, book_isbn,
-                    book_title=book.title, book_authors=book.authors,
-                )
-                if metadata is None:
-                    log.info(
-                        f"No confident match from {provider.__name__} for book: "
-                        f"{book.title}, leaving its metadata untouched"
-                    )
-                    continue
-
-                # Captured before the apply: _apply_metadata_to_book overwrites
-                # book.title, so logging it afterwards named the book we fetched
-                # rather than the book we changed (NextGen #1164).
-                searched_title = book.title
-
-                # Apply metadata to book
-                if _apply_metadata_to_book(book, metadata, calibre_db_instance):
-                    log.info(f"Successfully applied metadata from {provider.__name__} for book: {searched_title}")
-                    metadata_found = True
-                    break
-                    
-            except Exception as e:
-                log.warning(f"Error fetching metadata from provider {provider_id}: {e}")
-                continue
-                
-        calibre_db_instance.session.close()
-        return metadata_found
-        
+        record = library.get_book(book_id)
+        if not record:
+            return None
+        check_number = check_number and _may_lack_series_number(record)
+        values, sources = matching.merge(
+            usable, _missing_fields(record) | wanted | ({"series"} if check_number else set()), enabled, replace)
+        number = _better_series_number(record, values.pop("series", None)) if check_number else None
+        if check_number and number is None:
+            sources.pop("series", None)
+        before = history.snapshot(record)
+        old_cover = _keep_old_cover(record) if (replace or new_cover) and "cover" in values and before["cover"] else False
+        if new_cover and before["cover"] and not old_cover:     # no way back, so leave it
+            values.pop("cover", None)
+        written, rules = _tidied(values)
+        _leave_out_same(written, before)
+        if number is not None:      # saved with the rest, or on its own below
+            record.series_index = number
+        applied = _apply_metadata_to_book(record, written, library, smart=not replace, settings=settings,
+                                          changed=number is not None, new_cover=new_cover)
+        if old_cover:
+            old_cover = history.settle_cover(book_id, getattr(written, "cover_saved", False))
+        changes = history.changes_between(
+            before, history.snapshot(record), sources,
+            new_cover=getattr(written, "cover_saved", False), cover_kept=old_cover) if applied else []
+        if applied:
+            value_rules.save_use(rules)
+        names = list(dict.fromkeys(c["provider"] for c in changes))
+        if changes and refresh:
+            _pass_on(record, changes)
+        if changes:
+            log.info("Filled %s of '%s' from %s", ", ".join(c["field"] for c in changes), title, ", ".join(names))
+            return done(history.APPLIED, changes=changes, providers=names, down=found.down, matches=usable)
+        unfinished = found.down or getattr(written, "failed", False)
+        if refresh:     # a match is an answer, even when another provider had none
+            unfinished = getattr(written, "failed", False) or getattr(written, "cover_failed", False)
+        return done(history.NO_ANSWER if unfinished else history.NOTHING_NEW, down=found.down, matches=usable)
     except Exception as e:
-        log.error(f"Error in fetch_and_apply_metadata: {e}", exc_info=True)
+        log.error(f"Error fetching metadata for book {book_id}: {e}", exc_info=True)
+        if session is not None:
+            try:
+                session.rollback()
+            except Exception:
+                pass
+        return None
+    finally:
+        if session is not None:
+            session.close()
+
+
+def apply_closest(book, closest, calibre_db_instance) -> bool:
+    """Apply the result the fetch turned down (``closest`` of a change log row), because an
+    admin says it is this book after all. Same settings as the fetch; logged, with undo."""
+    settings = CWA_DB().get_cwa_settings()
+    smart = bool(settings.get('auto_metadata_smart_application', False))
+    values, provider = closest.get("result") or {}, closest.get("provider") or ""
+    book_id, uuid = book.id, str(book.uuid or "")
+    before = history.snapshot(book)
+    old_cover = _keep_old_cover(book) if values.get("cover") and before["cover"] and not smart else False
+    written, rules = _tidied(values)
+    applied = _apply_metadata_to_book(book, written, calibre_db_instance, smart=smart, settings=settings)
+    if old_cover:
+        old_cover = history.settle_cover(book_id, getattr(written, "cover_saved", False))
+    if not applied:
+        return False
+    value_rules.save_use(rules)
+    calibre_db_instance.session.expire(book)    # a new description only shows once re-read
+    changes = history.changes_between(before, history.snapshot(book), dict.fromkeys(matching.FIELDS, provider),
+                                      new_cover=getattr(written, "cover_saved", False), cover_kept=old_cover)
+    if not changes:
+        return False
+    history.record(book_id, uuid, book.title, "review", history.APPLIED, [provider], changes,
+                   [{"provider": provider, "grade": matching.SURE, "reason": "chosen", "title": values.get("title")}])
+    return True
+
+
+def enabled_fields(settings):
+    """The fields the admin lets automatic fetching touch."""
+    return {name for name in matching.FIELDS if settings.get('auto_metadata_update_' + name, True)}
+
+
+def _with_fields(settings, fields):
+    """The settings with exactly these fields switched on."""
+    return dict(settings, **{'auto_metadata_update_' + name: name in fields for name in matching.FIELDS})
+
+
+def _missing_fields(book):
+    """The fields this book lacks. "identifiers" stands for an ISBN."""
+    comments = getattr(book, "comments", None) or []
+    lacks = {
+        "title": not _has_meaningful_title(book),
+        "authors": not _has_meaningful_authors(book),
+        "description": not (comments and (comments[0].text or "").strip()),
+        "cover": not getattr(book, "has_cover", False),
+        "publisher": not getattr(book, "publishers", None),
+        "published_date": not _has_pubdate(book),
+        "series": not getattr(book, "series", None),
+        "tags": not getattr(book, "tags", None),
+        "rating": not any(getattr(r, "rating", 0) for r in (getattr(book, "ratings", None) or [])),
+        "identifiers": not matching.book_isbn(book),
+    }
+    return {name for name, empty in lacks.items() if empty}
+
+
+def _may_lack_series_number(book):
+    """A series with number 1, which is also what files say that don't know the number."""
+    try:
+        return bool(book.series) and float(book.series_index) == 1
+    except (TypeError, ValueError):
         return False
 
 
-def _apply_metadata_to_book(book, metadata, calibre_db_instance) -> bool:
+def _better_series_number(book, found):
+    """The number a match gives for the series the book is in, or None."""
+    if not found or matching.normalize_title(found[0]) != matching.normalize_title(book.series[0].name):
+        return None
+    try:
+        number = float(found[1])
+    except (TypeError, ValueError):
+        return None
+    return str(number) if number > 0 and number != 1 else None
+
+
+def _active_providers(settings):
+    """The providers automatic fetching may ask, in the admin's order."""
+    try:
+        order = json.loads(settings.get('metadata_provider_hierarchy') or "null") or DEFAULT_PROVIDERS
+    except (json.JSONDecodeError, TypeError):
+        order = DEFAULT_PROVIDERS
+    try:  # catch up with a community provider installed in another process
+        from cps.search_metadata import refresh_if_changed
+        refresh_if_changed()
+    except Exception:
+        pass
+    enabled = _parse_metadata_providers_enabled(settings.get('metadata_providers_enabled', '{}'))
+    known = {p.__id__: p for p in metadata_providers}
+    return [known[i] for i in order if i in known and enabled.get(i, True) and known[i].active]
+
+
+_refusals = {}      # provider id -> (unanswered calls in a row, paused until)
+_last_call = {}     # provider id -> when it was last asked
+
+
+def provider_paused():
+    """Whether some provider is being left alone after refusing several calls in a row."""
+    now = time.monotonic()
+    return any(until > now for _count, until in _refusals.values())
+
+
+def _search(provider, query, book_language=None):
+    """``(results, answered)`` for one query, within the lookup deadline."""
+    from cps.services import lookups
+    count, paused_until = _refusals.get(provider.__id__, (0, 0.0))
+    if time.monotonic() < paused_until:
+        return [], False
+    wait = _last_call.get(provider.__id__, float("-inf")) + _CALL_GAP_SECONDS - time.monotonic()
+    if wait > 0:
+        time.sleep(wait)
+    _last_call[provider.__id__] = time.monotonic()
+    extra = lookups.language_kwargs(provider, book_language)
+    outcome = lookups.run_lookups([(provider.__id__, lambda: provider.search(query, "", "en", **extra))])
+    answered = outcome.answered(provider.__id__)
+    if answered:
+        _refusals.pop(provider.__id__, None)
+        return outcome.done[provider.__id__] or [], True
+    reason = outcome.refused.get(provider.__id__) or outcome.failed.get(provider.__id__) or "no answer in time"
+    log.warning("%s did not answer for '%s': %s", provider.__name__, query, reason)
+    count += 1
+    _refusals[provider.__id__] = (count, time.monotonic() + _PAUSE_SECONDS if count >= _REFUSALS_BEFORE_PAUSE else 0.0)
+    return [], False
+
+
+def _result_languages(result):
+    """ISO 639-2 codes for the languages a provider reports (English names or codes)."""
+    from cps import isoLanguages
+    codes, names = set(), []
+    for value in getattr(result, "languages", None) or []:
+        value = str(value or "").strip()
+        if len(value) == 3 and value.islower():
+            codes.add(value)
+        elif len(value) == 2:
+            codes.add(isoLanguages.get_lang3(value.lower()))
+        elif value:
+            names.append(value)
+    if names:
+        codes.update(isoLanguages.get_language_code_from_name("en", names, []))
+    return codes - {None, "", "und"}
+
+
+def _as_metadata(values):
+    """The merged fields in the shape _apply_metadata_to_book reads."""
+    series, series_index = values.get("series") or (None, None)
+    return SimpleNamespace(
+        title=values.get("title"), authors=values.get("authors"), description=values.get("description"),
+        publisher=values.get("publisher"), publishedDate=values.get("published_date"), series=series,
+        series_index=series_index, tags=values.get("tags"), rating=values.get("rating"),
+        identifiers=values.get("identifiers"), cover=values.get("cover"))
+
+
+def _tidied(values):
+    """``(metadata, rules)``: the merged fields with the Metadata manager's rules applied, before
+    any of it reaches the book."""
+    metadata = _as_metadata(values)
+    rules = value_rules.load(known=_known_values)
+    for name, value in rules.clean_found(vars(metadata), count=True).items():
+        setattr(metadata, name, value)
+    return metadata, rules
+
+
+def _leave_out_same(metadata, current):
+    """Drop what the book already has. Writing it again would date the book as changed, and
+    every Kobo would download it anew. ``current`` is a snapshot. Names that differ in capitals
+    only are the same: the library keeps the spelling it has."""
+    def names(values):
+        return [v.strip().casefold() for v in values if v and v.strip()]
+
+    if metadata.title and metadata.title.strip() == current["title"]:
+        metadata.title = None
+    if metadata.publisher and names([metadata.publisher]) == names([current["publisher"]]):
+        metadata.publisher = None
+    if metadata.description and metadata.description.strip() == current["description"].strip():
+        metadata.description = None
+    if metadata.authors and names(metadata.authors) == names(current["authors"]):
+        metadata.authors = None
+    if metadata.tags:
+        had = set(names(current["tags"]))
+        metadata.tags = [t for t in metadata.tags if t and t.strip().casefold() not in had]
+    if metadata.identifiers:
+        metadata.identifiers = {k: v for k, v in metadata.identifiers.items() if current["identifiers"].get(k) != v}
+    if metadata.series and current["series"] and names([metadata.series]) == names([current["series"]["name"]]):
+        try:    # a match that doesn't know the number must not make it 1
+            if float(metadata.series_index or current["series"]["index"]) == float(current["series"]["index"]):
+                metadata.series = None
+        except (TypeError, ValueError):
+            pass
+    try:
+        if metadata.rating and int(float(metadata.rating) * 2) == current["rating"]:
+            metadata.rating = None
+    except (TypeError, ValueError):
+        pass
+    date = metadata.publishedDate
+    date = date if isinstance(date, str) else getattr(date, "strftime", lambda _f: "")("%Y-%m-%d")
+    # "1815" says less than the date that is there, not something else.
+    if date and current["published_date"].startswith(date):
+        metadata.publishedDate = None
+
+
+def _pass_on(book, changes):
+    """After somebody asked for new metadata, as after an edit: the worker writes it into the
+    book's files, and Kobos that have the book get it again. Both are best effort."""
+    from . import config
+    if not getattr(config, "config_use_google_drive", False):      # its files aren't here
+        payload = {"title": book.title, "authors": " & ".join(a.name for a in db._ordered_authors(book)),
+                   "_cwa_meta": {"modify_date": True, "change_count": len(changes), "has_content": True,
+                                 "source": "metadata_refresh", "timestamp": datetime.now().isoformat()}}
+        try:
+            folder = cwa_paths.metadata_change_logs_dir()
+            os.makedirs(folder, exist_ok=True)
+            name = "{}-{}.json".format(datetime.now().strftime("%Y%m%d%H%M%S"), book.id)
+            with open(os.path.join(folder, name), "w", encoding="utf-8") as f:
+                json.dump(payload, f, indent=4, ensure_ascii=False)
+        except OSError as e:
+            log.warning("The new metadata of book %s will not reach its files: %s", book.id, e)
+    try:
+        con = sqlite3.connect(cwa_paths.app_db_path(), timeout=30)
+        try:
+            with con:
+                con.execute("UPDATE kobo_synced_books SET resend = 1 WHERE book_id = ?", (book.id,))
+        finally:
+            con.close()
+    except sqlite3.Error as e:
+        log.warning("Kobos will not get the new metadata of book %s by themselves: %s", book.id, e)
+
+
+def _known_values(field, keys):
+    return value_rules.known_in(os.path.join(_library_path(), "metadata.db"))(field, keys)
+
+
+def _library_path():
+    from . import config
+    try:
+        return config.get_book_path()
+    except AttributeError:  # settings not loaded in this process
+        return cwa_paths.library_dir()
+
+
+def _keep_old_cover(book):
+    from . import config
+    if getattr(config, 'config_use_google_drive', False):
+        return False
+    return history.keep_cover(book.id, os.path.join(_library_path(), book.path, "cover.jpg"))
+
+
+def _apply_metadata_to_book(book, metadata, calibre_db_instance, smart=None, settings=None, changed=False,
+                             new_cover=False) -> bool:
     """
     Apply fetched metadata to a book record.
     
@@ -153,17 +461,41 @@ def _apply_metadata_to_book(book, metadata, calibre_db_instance) -> bool:
         book: The book database record
         metadata: The metadata record from provider
         calibre_db_instance: Database instance
+        smart: only fill in what is missing (default: the setting)
+        settings: CWA settings, when the caller has them
+        changed: the caller already changed the record, so save it in any case
+        new_cover: replace the cover, smart mode or not
         
     Returns:
         bool: True if metadata was successfully applied
     """
     try:
         # Get CWA settings to check smart application preference and field selections
-        cwa_db = CWA_DB()
-        cwa_settings = cwa_db.get_cwa_settings()
-        use_smart_application = cwa_settings.get('auto_metadata_smart_application', False)
+        cwa_settings = settings if settings is not None else CWA_DB().get_cwa_settings()
+        use_smart_application = (cwa_settings.get('auto_metadata_smart_application', False)
+                                 if smart is None else smart)
         
-        updated = False
+        updated = changed
+        names_before = _shared_names(book)
+
+        # The cover first (#1117): the download takes seconds, and once a field below has
+        # changed, the library is locked for every other writer until the commit. The file
+        # moves along when a new title or author renames the folder. Smart mode keeps an
+        # existing cover.
+        cover_url = getattr(metadata, 'cover', None)
+        if (cwa_settings.get('auto_metadata_update_cover', True) and
+                isinstance(cover_url, str) and cover_url.startswith(('http://', 'https://')) and
+                not (use_smart_application and book.has_cover and not new_cover)):
+            had = _cover_digest(book)
+            saved = _save_fetched_cover(book, cover_url)
+            metadata.cover_failed = saved is False
+            if saved and (had is None or _cover_digest(book) != had):
+                book.has_cover = 1
+                metadata.cover_saved = True
+                updated = True
+
+        # Title or authors changed: the folder and file names must follow (#1692).
+        renamed = False
         
         # Update title - only if enabled in settings. Smart mode only fills a
         # missing title. It used to take the longer one, and a summary or study
@@ -173,8 +505,9 @@ def _apply_metadata_to_book(book, metadata, calibre_db_instance) -> bool:
             if use_smart_application:
                 if not _has_meaningful_title(book):
                     book.title = metadata.title.strip()
-                    updated = True
+                    updated = renamed = True
             else:
+                renamed = renamed or book.title != metadata.title.strip()
                 book.title = metadata.title.strip()
                 updated = True
             
@@ -184,15 +517,23 @@ def _apply_metadata_to_book(book, metadata, calibre_db_instance) -> bool:
         if (cwa_settings.get('auto_metadata_update_authors', True) and
             metadata.authors and len(metadata.authors) > 0 and
             not (use_smart_application and _has_meaningful_authors(book))):
+            from . import helper
+            old_authors = [a.name for a in book.authors]
             # Clear existing authors
             book.authors.clear()
-            for author_name in metadata.authors:
+            # calibre stores a comma in a name as "|"
+            for author_name in [(a or "").replace(",", "|") for a in metadata.authors]:
                 if author_name and author_name.strip():
                     author = calibre_db_instance.get_author_by_name(author_name.strip())
                     if not author:
-                        author = db.Authors(author_name.strip(), author_name.strip())
+                        # Sort name as calibre makes it ("Doe, Jane"), not the plain name.
+                        author = db.Authors(author_name.strip(),
+                                            helper.get_sorted_author(author_name.strip().replace("|", ",")))
                         calibre_db_instance.session.add(author)
                     book.authors.append(author)
+            if book.authors:
+                book.author_sort = " & ".join(a.sort for a in book.authors)
+            renamed = renamed or [a.name for a in book.authors] != old_authors
             updated = True
             
         # Update description - only if enabled in settings
@@ -206,15 +547,13 @@ def _apply_metadata_to_book(book, metadata, calibre_db_instance) -> bool:
                     if book.comments:
                         book.comments[0].text = metadata.description.strip()
                     else:
-                        comment = db.Comments(metadata.description.strip(), book.id)
-                        calibre_db_instance.session.add(comment)
+                        book.comments.append(db.Comments(metadata.description.strip(), book.id))
                     updated = True
             else:
                 if book.comments:
                     book.comments[0].text = metadata.description.strip()
                 else:
-                    comment = db.Comments(metadata.description.strip(), book.id)
-                    calibre_db_instance.session.add(comment)
+                    book.comments.append(db.Comments(metadata.description.strip(), book.id))
                 updated = True
             
         # Update publisher - only if enabled in settings
@@ -279,7 +618,6 @@ def _apply_metadata_to_book(book, metadata, calibre_db_instance) -> bool:
             hasattr(metadata, 'publishedDate') and metadata.publishedDate and
             not (use_smart_application and _has_pubdate(book))):
             try:
-                from datetime import datetime
                 if isinstance(metadata.publishedDate, str):
                     # Try to parse various date formats
                     for fmt in ['%Y-%m-%d', '%Y-%m', '%Y']:
@@ -299,7 +637,7 @@ def _apply_metadata_to_book(book, metadata, calibre_db_instance) -> bool:
         # existing rating (NextGen #403).
         if (cwa_settings.get('auto_metadata_update_rating', True) and
             hasattr(metadata, 'rating') and metadata.rating and
-            not (use_smart_application and book.ratings)):
+            not (use_smart_application and any(r.rating for r in book.ratings))):
             try:
                 rating_value = float(metadata.rating)
                 if 0 <= rating_value <= 10:  # Calibre uses 0-10 scale
@@ -336,278 +674,82 @@ def _apply_metadata_to_book(book, metadata, calibre_db_instance) -> bool:
                         book.identifiers.append(new_identifier)
                         updated = True
         
-        # Handle cover image - only if enabled in settings
-        if (cwa_settings.get('auto_metadata_update_cover', True) and 
-            hasattr(metadata, 'cover') and metadata.cover):
-            # TODO: Implement cover resolution checking for smart mode
-            # For now, just apply the cover in normal mode
-            if not use_smart_application:
-                # Apply cover (implementation depends on how covers are handled in Calibre-Web)
-                pass
-        
         if updated:
+            if hasattr(book, 'last_modified'):
+                book.last_modified = datetime.now(timezone.utc)
+            if hasattr(calibre_db_instance, 'set_metadata_dirty'):
+                calibre_db_instance.set_metadata_dirty(book.id)
+            if renamed and book.authors:
+                from . import helper, calibre_db as shared_calibre_db
+                calibre_db_instance.session.flush()
+                try:
+                    # update_dir_structure reads the book through the shared instance;
+                    # background processes (ingest) never initialised it.
+                    if shared_calibre_db._session is None:
+                        shared_calibre_db.init_db(expire_on_commit=False)
+                    rename_error = helper.update_dir_structure(book.id, _library_path(),
+                                                               db._ordered_authors(book)[0].name)
+                except Exception as ex:
+                    rename_error = ex
+                if rename_error:
+                    log.warning(f"Metadata applied but moving book {book.id} failed: {rename_error}")
+            _delete_unused(calibre_db_instance.session, names_before, book)
             calibre_db_instance.session.commit()
             
         return updated
         
     except Exception as e:
         log.error(f"Error applying metadata to book {getattr(book, 'id', 'unknown')}: {e}")
+        metadata.failed = True
         calibre_db_instance.session.rollback()
         return False
 
 
-def _normalize_isbn(value):
-    """Strip separators and upper-case so ISBNs compare regardless of formatting."""
-    return "".join(ch for ch in str(value) if ch.isalnum()).upper()
+def _shared_names(book):
+    """The authors, publishers, series and ratings of a book: rows it can share with others."""
+    return [row for field in ("authors", "publishers", "series", "ratings") for row in getattr(book, field, None) or ()]
 
 
-def _book_isbn(book):
-    """Return the book's existing ISBN (preferring ISBN-13) or None (NextGen #402)."""
-    isbn13 = isbn = None
-    for ident in (getattr(book, "identifiers", None) or []):
-        itype = (getattr(ident, "type", "") or "").lower()
-        if itype in ("isbn13", "isbn_13"):
-            isbn13 = ident.val
-        elif itype == "isbn":
-            isbn = ident.val
-    return isbn13 or isbn
+@whole_library()  # a name only hidden books still use must not be deleted
+def _delete_unused(session, before, book):
+    """Delete the names a fetch replaced when no other book has them, as an edit by hand does."""
+    kept = {id(row) for row in _shared_names(book)}
+    rows = [row for row in before if id(row) not in kept and getattr(inspect(row, raiseerr=False), "persistent", False)]
+    if rows:
+        session.flush()
+    for row in rows:
+        if session.query(db.Books.id).with_parent(row, type(row).books).first() is None:
+            session.delete(row)
 
 
-# How close two titles must be, when their identifying words are NOT identical,
-# before metadata is applied. Deliberately near-exact: this path exists only to
-# absorb spelling/diacritic noise, not to judge whether two different titles are
-# "close enough". Applying nothing is recoverable; silently overwriting a book
-# with a different book's metadata is not (NextGen #1164).
-#
-# A plain character-similarity bar cannot do this job on its own: series titles
-# share a long prefix, so "Harry Potter and the Chamber of Secrets" scores 0.78
-# against "...and the Goblet of Fire", high enough to pass any threshold loose
-# enough to accept real-world title variance. Identifying-word equality is what
-# separates "same book, different edition" from "next book in the series".
-_TITLE_FUZZY_MATCH_MIN = 0.92
-
-# Joining words carry no identifying weight and inflate similarity between
-# unrelated titles in the same series.
-_TITLE_STOPWORDS = frozenset((
-    "and", "or", "the", "a", "an", "of", "in", "on", "to", "for", "with",
-    "from", "at", "by", "its", "his", "her", "their",
-))
-
-# Generic descriptors publishers append to a title. Stripped so "The Devils"
-# still matches "The Devils: A Novel". Deliberately a short curated list of
-# non-identifying words. A substantive subtitle ("Dune: Messiah") must NOT be
-# stripped, or every book in a series collapses onto its sibling.
-_GENERIC_TITLE_TAILS = (
-    "a novel", "an novel", "novel", "a memoir", "a story", "stories",
-    "a biography", "an autobiography", "unabridged", "abridged",
-)
-
-_LEADING_ARTICLES = ("the ", "a ", "an ")
+def _save_fetched_cover(book, cover_url):
+    """Download a provider cover into the book's folder. True on success, None when the
+    provider turned out to have no cover, only a stand-in picture."""
+    from . import config, helper
+    book_path = book.path
+    if not getattr(config, 'config_use_google_drive', False):
+        # Absolute path: save_cover joins it onto the configured library path,
+        # which background processes may not have loaded.
+        book_path = os.path.join(_library_path(), book.path)
+    try:
+        ok, message = helper.save_cover_from_url(cover_url, book_path)
+    except Exception as ex:
+        ok, message = False, ex
+    if not ok:
+        log.warning(f"Could not apply fetched cover to book {book.id}: {message}")
+        return None if isinstance(message, helper.NoCover) else False
+    return True
 
 
-def _normalize_title(value):
-    """Casefold and strip accents, bracketed asides, punctuation, a leading
-    article and any generic publisher tail, so titles compare on the words that
-    actually identify the book (NextGen #1164)."""
-    text = unicodedata.normalize("NFKD", str(value or ""))
-    text = "".join(ch for ch in text if not unicodedata.combining(ch)).casefold()
-    # Series markers and format notes: "(First Law World)", "[Unabridged]".
-    text = re.sub(r"[(\[{][^)\]}]*[)\]}]", " ", text)
-    text = "".join(ch if ch.isalnum() else " " for ch in text)
-    text = " ".join(text.split())
-    for article in _LEADING_ARTICLES:
-        if text.startswith(article):
-            text = text[len(article):]
-            break
-    for tail in _GENERIC_TITLE_TAILS:
-        if text.endswith(" " + tail):
-            stripped = text[: -(len(tail) + 1)].strip()
-            if stripped:
-                text = stripped
-                break
-    return text
-
-
-def _title_content_words(value):
-    """The identifying words of a title, in order, with joining words removed
-    (NextGen #1164). Order is kept so "Blood and Iron" doesn't match "Iron and
-    Blood"."""
-    return tuple(w for w in _normalize_title(value).split()
-                 if w not in _TITLE_STOPWORDS)
-
-
-# Words that announce a volume number. A roman numeral or number word is only
-# read as a number straight after one of these ("Part I", "Book Two"), because
-# "I" and "one" are ordinary words everywhere else.
-_VOLUME_MARKERS = frozenset((
-    "vol", "volume", "part", "pt", "book", "bk", "no", "number", "issue",
-    "episode", "season", "chapter", "tome",
-))
-
-_NUMBER_WORDS = {
-    "one": 1, "two": 2, "three": 3, "four": 4, "five": 5, "six": 6,
-    "seven": 7, "eight": 8, "nine": 9, "ten": 10, "eleven": 11, "twelve": 12,
-    "thirteen": 13, "fourteen": 14, "fifteen": 15, "sixteen": 16,
-    "seventeen": 17, "eighteen": 18, "nineteen": 19, "twenty": 20,
-}
-
-_ROMAN_NUMERALS = {
-    "i": 1, "ii": 2, "iii": 3, "iv": 4, "v": 5, "vi": 6, "vii": 7, "viii": 8,
-    "ix": 9, "x": 10, "xi": 11, "xii": 12, "xiii": 13, "xiv": 14, "xv": 15,
-    "xvi": 16, "xvii": 17, "xviii": 18, "xix": 19, "xx": 20,
-}
-
-
-def _title_numbers(value):
-    """Volume-like numbers in a title, as a set of ints (digits anywhere, plus
-    roman numerals and number words right after a marker such as "vol" or
-    "part")."""
-    words = _normalize_title(value).split()
-    numbers = set()
-    for i, word in enumerate(words):
-        if word.isdigit():
-            numbers.add(int(word))
-        elif i and words[i - 1] in _VOLUME_MARKERS:
-            if word in _NUMBER_WORDS:
-                numbers.add(_NUMBER_WORDS[word])
-            elif word in _ROMAN_NUMERALS:
-                numbers.add(_ROMAN_NUMERALS[word])
-    return numbers
-
-
-def _volume_numbers_conflict(left, right):
-    """True when both titles carry volume numbers and they are not the same.
-    "One Piece, Vol. 12" and "Vol. 13" are 0.94 similar as text but are
-    different books, and the author is the same. A title with no number on one
-    side is left to the other checks."""
-    a, b = _title_numbers(left), _title_numbers(right)
-    return bool(a and b and a != b)
-
-
-def _title_similarity(left, right):
-    """0.0-1.0 similarity of two titles after normalization (NextGen #1164).
-
-    1.0 exactly when the identifying words are the same in the same order.
-    That is the only signal trusted to mean "the same book". Anything else is
-    scored on character similarity and must clear ``_TITLE_FUZZY_MATCH_MIN``,
-    which is set high enough that a sibling in the same series cannot pass.
-    """
-    a, b = _normalize_title(left), _normalize_title(right)
-    if not a or not b:
-        return 0.0
-    if a == b:
-        return 1.0
-    words_a, words_b = _title_content_words(left), _title_content_words(right)
-    if words_a and words_a == words_b:
-        return 1.0
-    if _volume_numbers_conflict(left, right):
-        return 0.0
-    return SequenceMatcher(None, a, b).ratio()
-
-
-_PLACEHOLDER_AUTHORS = frozenset(("", "unknown"))
-
-
-def _author_name_tokens(authors):
-    """Normalized name words for a book's or candidate's authors (NextGen #1164).
-
-    Every word is kept rather than just the last one, because name ORDER is not
-    dependable here: Calibre stores and sorts authors as "King, Stephen" while
-    providers return "Stephen King", so keying on the final word would make
-    those two disagree and reject a correct match for most of a library. Words
-    of one or two characters are dropped so initials ("J.") neither match nor
-    block.
-
-    Accepts ORM author objects and the plain strings providers return. A bare
-    string is wrapped rather than iterated, which would otherwise walk it one
-    character at a time.
-    """
-    if isinstance(authors, str):
-        authors = [authors]
-    tokens = set()
-    for author in (authors or []):
-        name = author if isinstance(author, str) else getattr(author, "name", "")
-        # Calibre's "Unknown" placeholder is not a name, same rule as
-        # _has_meaningful_authors. Counting it would make a book with no real
-        # author reject every candidate.
-        if (name or "").strip().lower() in _PLACEHOLDER_AUTHORS:
-            continue
-        tokens.update(w for w in _normalize_title(name).split() if len(w) > 2)
-    return tokens
-
-
-def _authors_agree(book_authors, candidate_authors):
-    """True when the book and candidate share any author name word (NextGen #1164).
-    Absence of author information on either side is not agreement.
-
-    Deliberately generous: this signal is only ever used to REJECT an otherwise
-    matching title, so a shared given name costing us a rejection is far cheaper
-    than a name-order mismatch costing every correct match in a library.
-    """
-    return bool(_author_name_tokens(book_authors) & _author_name_tokens(candidate_authors))
-
-
-def _select_metadata_result(results, book_isbn, book_title=None, book_authors=None):
-    """Pick the provider result that is actually the same book.
-
-    ISBN wins outright when the book carries one (NextGen #402). Otherwise (the
-    normal case for a freshly ingested EPUB, which has no ISBN) the candidates
-    are scored on title similarity and the BEST one is returned, but only if it
-    clears the confidence bar. ``None`` means "no candidate is plausibly this
-    book"; the caller must then apply nothing rather than fall back to a guess.
-
-    Before NextGen #1164 this fell through to ``results[0]`` whenever ISBN could not
-    decide, so whatever the provider ranked first was applied unconditionally,
-    which is how a search for "The Devils" overwrote the book with "The Heretics".
-
-    ``book_title``/``book_authors`` default to ``None`` for backwards
-    compatibility; when no title is supplied the legacy first-result behaviour is
-    kept, so the gate is only ever as strong as the caller. ``fetch_and_apply_
-    metadata`` always passes them and a test pins that call site.
-    """
-    if book_isbn:
-        target = _normalize_isbn(book_isbn)
-        for result in results:
-            identifiers = getattr(result, "identifiers", None) or {}
-            for key in ("isbn", "isbn13", "isbn_13", "isbn10"):
-                candidate = identifiers.get(key)
-                if candidate and _normalize_isbn(candidate) == target:
-                    return result
-
-    if not book_title:
-        return results[0]
-
-    best = None
-    best_score = 0.0
-    for result in results:
-        score = _title_similarity(book_title, getattr(result, "title", ""))
-        if score > best_score:
-            best, best_score = result, score
-
-    if best is None:
+def _cover_digest(book):
+    """Tells whether a downloaded cover is the one the book had. None: no cover here."""
+    if not book.has_cover:
         return None
-
-    if best_score < 1.0 and best_score < _TITLE_FUZZY_MATCH_MIN:
-        log.info(
-            "Rejected metadata for %r: closest candidate %r scored %.2f, below "
-            "the confidence bar, applying nothing rather than a different book",
-            book_title, getattr(best, "title", ""), best_score,
-        )
+    try:
+        with open(os.path.join(_library_path(), book.path, "cover.jpg"), "rb") as f:
+            return hashlib.sha256(f.read()).digest()
+    except OSError:
         return None
-
-    # Titles can collide across genuinely different books. When both sides name
-    # an author and none of them agree, that's a different book, not an edition.
-    candidate_authors = getattr(best, "authors", None)
-    if (_author_name_tokens(book_authors) and _author_name_tokens(candidate_authors)
-            and not _authors_agree(book_authors, candidate_authors)):
-        log.info(
-            "Rejected metadata for %r: candidate %r matches on title but its "
-            "author differs, applying nothing rather than a different book",
-            book_title, getattr(best, "title", ""),
-        )
-        return None
-
-    return best
 
 
 def _has_meaningful_authors(book):

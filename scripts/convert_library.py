@@ -5,27 +5,29 @@
 # See CONTRIBUTORS for full list of authors.
 
 import argparse
-import json
+import atexit
 import logging
 import os
 import re
+import signal
 import sys
 import shutil
+import tempfile
+from collections import deque
 from pathlib import Path
 import subprocess
-import tempfile
-import atexit
 from datetime import datetime
 import sqlite3
 
-import pwd
-import grp
-
 from cwa_db import CWA_DB
+from cwa_paths import paths
+import cwa_lock
+from cwa_writer import WriterError, library_writer
+from cwa_kepub_names import kepub_names
 from kindle_epub_fixer import EPUBFixer
 
 ### Global Variables
-convert_library_log_file = "/config/convert-library.log"
+convert_library_log_file = paths.config_path("convert-library.log")
 
 # Define the logger
 logger = logging.getLogger(__name__)
@@ -39,54 +41,86 @@ file_handler.setFormatter(formatter)
 # Add the handler to the logger
 logger.addHandler(file_handler)
 
-# Define user and group
-USER_NAME = "abc"
-GROUP_NAME = "abc"
-
-# Get UID and GID
-uid = pwd.getpwnam(USER_NAME).pw_uid
-gid = grp.getgrnam(GROUP_NAME).gr_gid
-
-# Set permissions for log file (skip on network shares)
-try:
-    nsm = os.getenv("NETWORK_SHARE_MODE", "false").strip().lower() in ("1", "true", "yes", "on")
-    if not nsm:
-        subprocess.run(["chown", f"{uid}:{gid}", convert_library_log_file], check=True)
-    else:
-        print(f"[convert-library] NETWORK_SHARE_MODE=true detected; skipping chown of {convert_library_log_file}", flush=True)
-except subprocess.CalledProcessError as e:
-    print(f"[convert-library] An error occurred while attempting to set ownership of {convert_library_log_file} to abc:abc. See the following error:\n{e}", flush=True)
-
 def print_and_log(string) -> None:
     """ Ensures the provided string is passed to STDOUT and stored in the runs log file """
     logger.info(string)
     print(string)
 
 
-# Creates a lock file unless one already exists meaning an instance of the script is
-# already running, then the script is closed, the user is notified and the program
-# exits with code 2
-try:
-    lock = open(tempfile.gettempdir() + '/convert_library.lock', 'x')
-    lock.close()
-except FileExistsError:
+# Only one conversion run at a time; exit with code 2 if another live run holds
+# the lock. The kernel releases it when the holder dies (see cwa_lock).
+if not cwa_lock.acquire("convert_library"):
     print_and_log("[convert-library]: CANCELLING... convert-library was initiated but is already running")
     logger.info(f"\nCWA Convert Library Service - Run Cancelled: {datetime.now()}")
     sys.exit(2)
 
-# Defining function to delete the lock on script exit
-def removeLock():
-    try:
-        os.remove(tempfile.gettempdir() + '/convert_library.lock')
-    except FileNotFoundError:
-        ...
+# The ebook-convert or kepubify process currently running, if any, so Cancel
+# (SIGTERM) can stop it instead of leaving it converting in the background.
+_current_child = None
 
-# Will automatically run when the script exits
-atexit.register(removeLock)
+# Each run works in its own directory beside the shared conversion_tmp_dir.
+# ingest_processor.py rmtree()s the shared one at the end of every import, and
+# Convert Library used to empty it after every book, under separate locks, so
+# each could delete the file the other was working on. Keep the prefix and the
+# "<prefix><pid>_" naming in sync with remove_convert_library_tmp_dirs() in
+# cps/cwa_functions.py.
+PRIVATE_TMP_PREFIX = ".cwa_convert_library_"
+
+
+def private_tmp_parents(shared_tmp_dir: str) -> list[str]:
+    """Where the working directory may live: beside the shared one, else the system temp dir."""
+    beside = os.path.dirname(os.path.normpath(shared_tmp_dir)) or "."
+    return list(dict.fromkeys([beside, tempfile.gettempdir()]))
+
+
+def make_private_tmp_dir(shared_tmp_dir: str) -> str:
+    """Create this run's working directory and return it with a trailing slash.
+
+    It goes beside the shared one, or in the system temp dir when that parent
+    can't be written to (a tmp dir mounted at /cwa-tmp has "/" as its parent).
+    The name carries this process's PID so Cancel can remove exactly this run's
+    directory. Leftovers from killed runs are removed first: the caller holds the
+    convert_library flock, so no other live run can be using them.
+    """
+    parents = private_tmp_parents(shared_tmp_dir)
+    for parent in parents:
+        for leftover in Path(parent).glob(PRIVATE_TMP_PREFIX + "*"):
+            shutil.rmtree(leftover, ignore_errors=True)
+    prefix = f"{PRIVATE_TMP_PREFIX}{os.getpid()}_"
+    path = None
+    for parent in parents:
+        try:
+            path = tempfile.mkdtemp(prefix=prefix, dir=parent)
+            break
+        except OSError as error:
+            print_and_log(f"[convert-library]: Could not create a working directory in {parent} ({error})")
+    if path is None:
+        raise OSError("no writable place for Convert Library's working directory")
+    atexit.register(shutil.rmtree, path, True)
+    return path + "/"
+
+
+def _stop_on_sigterm(signum, frame):
+    """Stop the running tool, then exit normally so atexit removes the working dir.
+
+    The web UI's Cancel sends SIGTERM. Python's default for SIGTERM exits without
+    running atexit and leaves the child running, so a cancelled run kept
+    converting in the background.
+    """
+    child = _current_child
+    if child is not None and child.poll() is None:
+        child.terminate()
+        try:
+            child.wait(timeout=10)
+        except subprocess.TimeoutExpired:
+            child.kill()
+    print_and_log("[convert-library]: Cancelled, stopping now...")
+    sys.exit(128 + signum)
+
 
 backup_destinations = {
         entry.name: entry.path
-        for entry in os.scandir("/config/processed_books")
+        for entry in os.scandir(paths.processed_books_dir())
         if entry.is_dir()
     }
 
@@ -122,15 +156,18 @@ class LibraryConverter:
             
         self.kindle_epub_fixer = self.cwa_settings['kindle_epub_fixer']
 
-        self.supported_book_formats = {'acsm', 'azw', 'azw3', 'azw4', 'cbz', 'cbr', 'cb7', 'cbc', 'chm', 'djvu', 'docx', 'epub', 'fb2', 'fbz', 'html', 'htmlz', 'lit', 'lrf', 'mobi', 'odt', 'pdf', 'prc', 'pdb', 'pml', 'rb', 'rtf', 'snb', 'tcr', 'txt', 'txtz', 'kfx', 'kfx-zip'}
-        self.hierarchy_of_success = {'epub', 'lit', 'mobi', 'azw', 'azw3', 'fb2', 'fbz', 'azw4', 'prc', 'odt', 'lrf', 'pdb',  'cbz', 'pml', 'rb', 'cbr', 'cb7', 'cbc', 'chm', 'djvu', 'snb', 'tcr', 'pdf', 'docx', 'rtf', 'html', 'htmlz', 'txtz', 'txt', 'kfx', 'kfx-zip'}
+        self.supported_book_formats = {'acsm', 'azw', 'azw3', 'azw4', 'cbz', 'cbr', 'cb7', 'cbc', 'chm', 'djv', 'djvu', 'docm', 'docx', 'epub', 'fb2', 'fbz', 'htm', 'html', 'htmlz', 'kepub', 'lit', 'lrf', 'markdown', 'md', 'mobi', 'odt', 'pdf', 'prc', 'pdb', 'pml', 'pmlz', 'rb', 'rtf', 'shtm', 'shtml', 'snb', 'tcr', 'text', 'textile', 'txt', 'txtz', 'xhtm', 'xhtml', 'kfx', 'kfx-zip'}
+        # Best source first. A list, not a set: a set's order changes from run to run,
+        # so the source picked for a book with several formats was random. KEPUB was
+        # missing, so KEPUB-only books never converted to EPUB (#1650).
+        self.hierarchy_of_success = ['epub', 'kepub', 'lit', 'mobi', 'azw', 'azw3', 'fb2', 'fbz', 'azw4', 'prc', 'odt', 'lrf', 'pdb', 'cbz', 'pml', 'pmlz', 'rb', 'cbr', 'cb7', 'cbc', 'chm', 'djvu', 'djv', 'snb', 'tcr', 'pdf', 'docx', 'docm', 'rtf', 'html', 'htm', 'xhtml', 'xhtm', 'shtml', 'shtm', 'htmlz', 'txtz', 'md', 'markdown', 'textile', 'txt', 'text', 'kfx', 'kfx-zip']
 
         self.current_book = 1
-        self.ingest_folder, self.library_dir, self.tmp_conversion_dir = self.get_dirs('/app/calibre-web-automated/dirs.json')
+        self.ingest_folder, self.library_dir, self.shared_tmp_dir = self.get_dirs()
+        self.tmp_conversion_dir = make_private_tmp_dir(self.shared_tmp_dir)
 
-        self.calibre_env = os.environ.copy()
-        # Enables Calibre plugins to be used from /config/plugins
-        self.calibre_env["HOME"] = "/config"
+        # HOME under the config dir (plugins); --no-sandbox when running as root
+        self.calibre_env = paths.calibre_env()
         # Gets split library info from app.db and sets library dir to the split dir if split library is enabled
         self.split_library = self.get_split_library()
         if self.split_library:
@@ -141,7 +178,7 @@ class LibraryConverter:
 
     def get_split_library(self) -> dict[str, str] | None:
         """Checks whether or not the user has split library enabled. Returns None if they don't and the path of the Split Library location if True."""
-        con = sqlite3.connect("/config/app.db", timeout=30)
+        con = sqlite3.connect(paths.app_db_path(), timeout=30)
         cur = con.cursor()
         split_library = cur.execute('SELECT config_calibre_split FROM settings;').fetchone()[0]
 
@@ -158,14 +195,10 @@ class LibraryConverter:
             return None
 
 
-    def get_dirs(self, dirs_json_path: str) -> tuple[str, str, str]:
-        dirs = {}
-        with open(dirs_json_path, 'r') as f:
-            dirs: dict[str, str] = json.load(f)
-
-        ingest_folder = f"{dirs['ingest_folder']}/"
-        library_dir = f"{dirs['calibre_library_dir']}/"
-        tmp_conversion_dir = f"{dirs['tmp_conversion_dir']}/"
+    def get_dirs(self) -> tuple[str, str, str]:
+        ingest_folder = f"{paths.ingest_dir()}/"
+        library_dir = f"{paths.library_dir()}/"
+        tmp_conversion_dir = f"{paths.conversion_tmp_dir()}/"
 
         return ingest_folder, library_dir, tmp_conversion_dir
 
@@ -174,83 +207,20 @@ class LibraryConverter:
         The key is the book ID and the value is a list of format paths."""
         if self.verbose:
             print_and_log(f"[convert-library]: Retrieving book format information from library: {self.library_dir}")
-            
         try:
-            args = ["calibredb", "list", "--fields=id,formats", f"--library-path={self.library_dir}", "--for-machine"]
-            
-            if self.verbose:
-                print_and_log(f"[convert-library]: Running command: {' '.join(args)}")
-                
-            cmd = subprocess.run(
-                args,
-                env=self.calibre_env,
-                capture_output=True,
-                check=True,
-                text=True,
-                encoding='utf-8',
-                timeout=300  # 5 minute timeout for large libraries
-            )
-
-            # Validate output before parsing
-            raw_output = cmd.stdout.strip()
-            if not raw_output:
-                print_and_log("[convert-library]: No books found in library database.")
-                return {}
-            
-            try:
-                books_data = json.loads(raw_output)
-            except json.JSONDecodeError as e:
-                print_and_log(f"[convert-library]: Failed to parse calibredb command output as JSON: {e}")
-                print_and_log(f"[convert-library]: Raw output: {raw_output}")
-                return {}
-            
-            if not isinstance(books_data, list):
-                print_and_log(f"[convert-library]: Unexpected JSON format from calibredb. Expected list, got {type(books_data)}")
-                return {}
-
-            book_formats = {}
-            for book in books_data:
-                if not isinstance(book, dict) or 'id' not in book:
-                    print_and_log(f"[convert-library]: Skipping malformed book entry: {book}")
-                    continue
-                    
-                try:
-                    book_id = int(book['id'])
-                    formats = book.get('formats', [])
-                    
-                    # Validate and clean format paths
-                    if formats and isinstance(formats, list):
-                        # Filter out None or invalid format entries
-                        valid_formats = [f for f in formats if f and isinstance(f, str)]
-                        book_formats[book_id] = valid_formats
-                    elif formats is None:
-                        book_formats[book_id] = []
-                    else:
-                        if self.verbose:
-                            print_and_log(f"[convert-library]: Unexpected formats data for book {book_id}: {formats}")
-                        book_formats[book_id] = []
-                        
-                except (ValueError, KeyError, TypeError) as e:
-                    print_and_log(f"[convert-library]: Error processing book entry {book}: {e}")
-                    continue
-            
-            if self.verbose:
-                print_and_log(f"[convert-library]: Found {len(book_formats)} books with format information")
-
-        except subprocess.TimeoutExpired:
-            print_and_log(f"[convert-library]: Timeout occurred while retrieving book formats from database. This may indicate a very large library or system performance issues.")
-            return {}
-
-        except subprocess.CalledProcessError as e:
-            print_and_log(f"[convert-library]: An error occurred while running calibredb command {' '.join(args)}: {e}")
-            print_and_log(f"[convert-library]: Return code: {e.returncode}")
-            if hasattr(e, 'stderr') and e.stderr:
-                print_and_log(f"[convert-library]: Error output: {e.stderr}")
+            book_formats = library_writer(self.library_dir, self.calibre_env).list_formats(paths=True)
+        except WriterError as e:
+            print_and_log(f"[convert-library]: Could not list the library's formats: {e}")
+            if e.output:
+                print_and_log(f"[convert-library]: calibredb output: {e.output}")
             return {}
         except Exception as e:
             print_and_log(f"[convert-library]: Unexpected error retrieving book formats: {e}")
             return {}
-
+        if not book_formats:
+            print_and_log("[convert-library]: No books found in library database.")
+        elif self.verbose:
+            print_and_log(f"[convert-library]: Found {len(book_formats)} books with format information")
         return book_formats
 
     def get_books_to_convert(self):
@@ -358,12 +328,16 @@ class LibraryConverter:
             print_and_log(f"[convert-library]: ERROR - The following error occurred when trying to copy {input_file} to {output_path}:\n{e}")
 
 
-    def convert_library(self):
+    def convert_library(self) -> int:
+        """Convert every book in to_convert; returns how many were converted and imported."""
+        converted = 0
         for file in self.to_convert:
             filename = os.path.basename(file)
             file_extension = Path(file).suffix
 
             print_and_log(f"[convert-library]: ({self.current_book}/{len(self.to_convert)}) Converting {filename} from {file_extension} format to {self.target_format} format...")
+            # Someone may have removed the working directory since the last book.
+            self.ensure_tmp_conversion_dir()
 
             try: # Get Calibre Library Book ID from the immediate book folder (e.g., "Title (6120)")
                 book_folder = os.path.basename(os.path.dirname(file))
@@ -390,19 +364,8 @@ class LibraryConverter:
             else:
                 try: # Convert Book to target format (target is not kepub)
                     target_filepath = f"{self.tmp_conversion_dir}{Path(file).stem}.{self.target_format}"
-                    with subprocess.Popen(
-                        ["ebook-convert", file, target_filepath],
-                        stdout=subprocess.PIPE,
-                        stderr=subprocess.STDOUT,
-                        env=self.calibre_env,
-                        text=True,
-                        encoding='utf-8'
-                    ) as process:
-                        for line in process.stdout: # Read from the combined stdout (which includes stderr)
-                            if self.verbose:
-                                print_and_log(line)
-                            else:
-                                print(line)
+                    self._run_streaming([paths.calibre_bin('ebook-convert'), file, target_filepath,
+                                         *paths.calibre_convert_args(target_filepath, file)], env=self.calibre_env)
 
                     if self.cwa_settings['auto_backup_conversions']:
                         self.backup(file, backup_type="converted")
@@ -414,7 +377,7 @@ class LibraryConverter:
 
                     print_and_log(f"[convert-library]: ({self.current_book}/{len(self.to_convert)}) Conversion of {os.path.basename(file)} to {self.target_format} format successful!") # Removed as of V3.0.0 - Removing old version from library...
                 except subprocess.CalledProcessError as e:
-                    print_and_log(f"[convert-library]: ({self.current_book}/{len(self.to_convert)}) Conversion of {os.path.basename(file)} was unsuccessful. See the following error:\n{e}")
+                    print_and_log(f"[convert-library]: ({self.current_book}/{len(self.to_convert)}) Conversion of {os.path.basename(file)} was unsuccessful. See the following error:\n{e}{self._output_tail(e)}")
                     self.current_book += 1
                     continue
 
@@ -426,19 +389,7 @@ class LibraryConverter:
                     print_and_log(f"[convert-library]: ({self.current_book}/{len(self.to_convert)}) An error occurred while processing {os.path.basename(target_filepath)} with the kindle-epub-fixer. See the following error:\n{e}")
 
             try: # Import converted book to library. As of V3.0.0, "add_format" is used instead of "add"
-                with subprocess.Popen(
-                    ["calibredb", "add_format", book_id, target_filepath, f"--library-path={self.library_dir}"],
-                    env=self.calibre_env,
-                    stdout=subprocess.PIPE,
-                    stderr=subprocess.STDOUT,
-                    text=True,
-                    encoding='utf-8'
-                ) as process:
-                    for line in process.stdout: # Read from the combined stdout (which includes stderr)
-                        if self.verbose:
-                            print_and_log(line)
-                        else:
-                            print(line)
+                library_writer(self.library_dir, self.calibre_env).add_format(book_id, target_filepath)
 
                 if self.cwa_settings['auto_backup_imports']:
                     self.backup(target_filepath, backup_type="imported")
@@ -447,25 +398,28 @@ class LibraryConverter:
                                         str(self.cwa_settings["auto_backup_imports"]))
 
                 print_and_log(f"[convert-library]: ({self.current_book}/{len(self.to_convert)}) Import of {os.path.basename(target_filepath)} successfully completed!")
-            except subprocess.CalledProcessError as e:
-                print_and_log(f"[convert-library]: ({self.current_book}/{len(self.to_convert)}) Import of {os.path.basename(target_filepath)} was not successfully completed. Converted file moved to /config/processed_books/failed/{os.path.basename(target_filepath)}. See the following error:\n{e}")
+            except WriterError as e:
+                print_and_log(f"[convert-library]: ({self.current_book}/{len(self.to_convert)}) Import of {os.path.basename(target_filepath)} was not successfully completed. Converted file moved to {paths.processed_books_dir("failed", os.path.basename(target_filepath))}. See the following error:\n{e}")
                 try:
-                    output_path = f"/config/processed_books/failed/{os.path.basename(target_filepath)}"
+                    output_path = paths.processed_books_dir("failed", os.path.basename(target_filepath))
                     shutil.move(target_filepath, output_path)
                 except Exception as e:
-                    print_and_log(f"[convert-library]: ERROR - The following error occurred when trying to copy {file} to {output_path}:\n{e}")
+                    print_and_log(f"[convert-library]: ERROR - The following error occurred when trying to move {target_filepath} to {output_path}:\n{e}")
                 self.current_book += 1
                 continue
 
-            self.set_library_permissions()
             self.empty_tmp_con_dir()
+            converted += 1
             self.current_book += 1
             continue
+
+        return converted
 
 
     def convert_to_kepub(self, filepath:str ,import_format:str) -> tuple[bool, str]:
         """Kepubify is limited in that it can only convert from epub to kepub, therefore any files not already in epub need to first be converted to epub, and then to kepub"""
-        if import_format == "epub":
+        # import_format is Path.suffix, so ".epub" with the dot; it is logged as is.
+        if import_format.lstrip(".").lower() == "epub":
             print_and_log(f"[convert-library]: ({self.current_book}/{len(self.to_convert)}) File already in epub format, converting directly to kepub...")
 
             if self.cwa_settings['auto_backup_conversions']:
@@ -477,18 +431,8 @@ class LibraryConverter:
             print_and_log(f"\n[convert-library]: ({self.current_book}/{len(self.to_convert)}) *** NOTICE TO USER: Kepubify is limited in that it can only convert from epubs. To get around this, CWA will automatically convert other supported formats to epub using the Calibre's conversion tools & then use Kepubify to produce your desired kepubs. Obviously multi-step conversions aren't ideal so if you notice issues with your converted files, bare in mind starting with epubs will ensure the best possible results***\n")
             try: # Convert book to epub format so it can then be converted to kepub
                 epub_filepath = f"{self.tmp_conversion_dir}{Path(filepath).stem}.epub"
-                with subprocess.Popen(
-                    ["ebook-convert", filepath, epub_filepath],
-                    stdout=subprocess.PIPE,
-                    stderr=subprocess.STDOUT,
-                    env=self.calibre_env,
-                    text=True
-                ) as process:
-                    for line in process.stdout: # Read from the combined stdout (which includes stderr)
-                        if self.verbose:
-                            print_and_log(line)
-                        else:
-                            print(line)
+                self._run_streaming([paths.calibre_bin('ebook-convert'), filepath, epub_filepath,
+                                     *paths.calibre_convert_args(epub_filepath, filepath)], env=self.calibre_env)
 
                 if self.cwa_settings['auto_backup_conversions']:
                     self.backup(filepath, backup_type="converted")
@@ -496,25 +440,17 @@ class LibraryConverter:
                 print_and_log(f"[convert-library]: ({self.current_book}/{len(self.to_convert)}) Intermediate conversion of {os.path.basename(filepath)} to epub from {import_format} successful, now converting to kepub...")
                 epub_ready = True
             except subprocess.CalledProcessError as e:
-                print_and_log(f"[convert-library]: ({self.current_book}/{len(self.to_convert)}) Intermediate conversion of {os.path.basename(filepath)} to epub was unsuccessful. Cancelling kepub conversion and moving on to next file. See the following error:\n{e}")
+                print_and_log(f"[convert-library]: ({self.current_book}/{len(self.to_convert)}) Intermediate conversion of {os.path.basename(filepath)} to epub was unsuccessful. Cancelling kepub conversion and moving on to next file. See the following error:\n{e}{self._output_tail(e)}")
                 return False, ""
 
         if epub_ready:
             epub_filepath = Path(epub_filepath)
             target_filepath = f"{self.tmp_conversion_dir}{epub_filepath.stem}.kepub"
             try:
-                with subprocess.Popen(
-                    ['kepubify', '--inplace', '--calibre', '--output', self.tmp_conversion_dir, epub_filepath],
-                    stdout=subprocess.PIPE,
-                    stderr=subprocess.STDOUT,
-                    text=True,
-                    encoding='utf-8'
-                ) as process:
-                    for line in process.stdout: # Read from the combined stdout (which includes stderr)
-                        if self.verbose:
-                            print_and_log(line)
-                        else:
-                            print(line)
+                source = kepub_names.plain_names(epub_filepath, self.tmp_conversion_dir)
+                self._run_streaming(
+                    [paths.tool_bin('kepubify', 'CWA_KEPUBIFY_PATH'), '--inplace', '--calibre', '--output', self.tmp_conversion_dir, source])
+                kepub_names.encoded_names(target_filepath, epub_filepath)
 
                 if self.cwa_settings['auto_backup_conversions']:
                     self.backup(filepath, backup_type="converted")
@@ -534,8 +470,70 @@ class LibraryConverter:
             return False, ""
 
 
+    def _run_streaming(self, args, env=None) -> None:
+        """Run a command, stream its combined output, and raise on a non-zero exit.
+
+        subprocess.Popen never raises CalledProcessError, so the handlers around
+        the old inline Popen blocks never ran and a failed conversion was logged
+        as a success.
+        """
+        global _current_child
+        args = [str(a) for a in args]
+        # Only the tail is needed to explain a failure; a verbose conversion of a
+        # large PDF can print tens of thousands of lines.
+        output_tail = deque(maxlen=200)
+        try:
+            with subprocess.Popen(
+                args,
+                stdout=subprocess.PIPE,
+                stderr=subprocess.STDOUT,
+                env=env,
+                text=True,
+                encoding='utf-8',
+                errors='replace',
+            ) as process:
+                _current_child = process
+                try:
+                    for line in process.stdout:  # combined stdout and stderr
+                        output_tail.append(line)
+                        if self.verbose:
+                            print_and_log(line)
+                        else:
+                            print(line)
+                finally:
+                    _current_child = None
+        except OSError as error:
+            # A missing or unexecutable tool fails this book, not the whole run.
+            raise subprocess.CalledProcessError(127, args, output=str(error), stderr=str(error)) from error
+
+        if process.returncode != 0:
+            output = ''.join(output_tail)
+            raise subprocess.CalledProcessError(process.returncode, args, output=output, stderr=output)
+
+
+    @staticmethod
+    def _output_tail(error, lines=20) -> str:
+        """The last lines a failed command printed, for the log file. Without
+        --verbose the tool's own output only reaches the container's stdout."""
+        output = (getattr(error, "output", None) or "").strip()
+        if not output:
+            return ""
+        return "\n" + "\n".join(output.splitlines()[-lines:])
+
+
+    def ensure_tmp_conversion_dir(self):
+        """Recreate the working directory if it has gone missing."""
+        if os.path.isdir(self.tmp_conversion_dir):
+            return
+        try:
+            Path(self.tmp_conversion_dir).mkdir(parents=True, exist_ok=True)
+        except OSError as error:
+            print_and_log(f"[convert-library]: WARN - Could not recreate the working directory {self.tmp_conversion_dir}: {error}")
+
+
     def empty_tmp_con_dir(self):
         try:
+            self.ensure_tmp_conversion_dir()
             files = os.listdir(self.tmp_conversion_dir)
             for file in files:
                 file_path = os.path.join(self.tmp_conversion_dir, file)
@@ -543,24 +541,6 @@ class LibraryConverter:
                     os.remove(file_path)
         except OSError:
             print_and_log(f"[convert-library]: ({self.current_book}/{len(self.to_convert)}) An error occurred while emptying {self.tmp_conversion_dir}.")
-
-
-    def set_library_permissions(self):
-        try:
-            nsm = os.getenv("NETWORK_SHARE_MODE", "false").strip().lower() in ("1", "true", "yes", "on")
-            if not nsm:
-                # Only touch entries whose ownership actually differs. A blanket
-                # "chown -R" issues an fchownat() for every inode in the library on
-                # every single book, which is O(library size) instead of O(new files).
-                # -h matches "chown -R", which uses AT_SYMLINK_NOFOLLOW.
-                subprocess.run(["find", self.library_dir,
-                                "(", "!", "-user", "abc", "-o", "!", "-group", "abc", ")",
-                                "-exec", "chown", "-h", "abc:abc", "{}", "+"], check=True)
-                print_and_log(f"[convert-library]: ({self.current_book}/{len(self.to_convert)}) Successfully set ownership of new files in {self.library_dir} to abc:abc.")
-            else:
-                print_and_log(f"[convert-library]: ({self.current_book}/{len(self.to_convert)}) NETWORK_SHARE_MODE=true detected; skipping chown of {self.library_dir}")
-        except subprocess.CalledProcessError as e:
-            print_and_log(f"[convert-library]: ({self.current_book}/{len(self.to_convert)}) An error occurred while attempting to recursively set ownership of {self.library_dir} to abc:abc. See the following error:\n{e}")
 
 
 def main():
@@ -572,16 +552,21 @@ def main():
     parser.add_argument('--verbose', '-v', action='store_true', required=False, dest='verbose', help='When passed, the output from the ebook-convert command will be included in what is shown to the user in the Web UI', default=False)
     args = parser.parse_args()
 
+    signal.signal(signal.SIGTERM, _stop_on_sigterm)
     logger.info(f"CWA Convert Library Service - Run Started: {datetime.now()}\n")
     converter = LibraryConverter(args)
     if len(converter.to_convert) > 0:
-        converter.convert_library()
+        converted = converter.convert_library()
     else:
         print_and_log(f'[convert-library]: No books found in library without a copy in the target format ({converter.target_format}). Exiting now...')
         logger.info(f"\nCWA Convert Library Service - Run Ended: {datetime.now()}")
         sys.exit(0)
 
-    print_and_log(f"\n[convert-library]: Library conversion complete! {len(converter.to_convert)} books converted! Exiting now...")
+    failed = len(converter.to_convert) - converted
+    if failed:
+        print_and_log(f"\n[convert-library]: Library conversion complete. {converted} of {len(converter.to_convert)} books converted; {failed} failed, see the errors above. Exiting now...")
+    else:
+        print_and_log(f"\n[convert-library]: Library conversion complete! {converted} books converted! Exiting now...")
     logger.info(f"\nCWA Convert Library Service - Run Ended: {datetime.now()}")
     sys.exit(0)
 

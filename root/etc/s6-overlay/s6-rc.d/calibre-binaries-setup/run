@@ -64,6 +64,11 @@ if [[ ! "$CALIBRE_INSTALLED_TEST" =~ calibredb.*calibre\ [0-9]+\.[0-9]+ ]]; then
         else
             echo "[calibre-binaries-setup] WARNING: Calibre installation may have issues (verification failed)"
         fi
+    elif timeout 10 calibredb --version >/dev/null 2>&1; then
+        # calibre_postinstall also registers desktop menus and shell completion; on a
+        # headless host xdg-desktop-menu exits 3 although every CLI tool installed.
+        # The tools work, so that is a warning, not a failed container start (#1224).
+        echo "[calibre-binaries-setup] WARNING: calibre_postinstall reported an error (desktop menu or shell completion on a headless host?), but the calibre tools work: $(timeout 10 calibredb --version 2>/dev/null)"
     else
         echo "[calibre-binaries-setup] ERROR: Calibre setup was unsuccessful or timed out after 5 minutes"
         echo "[calibre-binaries-setup] This may indicate a system compatibility issue or resource constraint"
@@ -73,5 +78,9 @@ if [[ ! "$CALIBRE_INSTALLED_TEST" =~ calibredb.*calibre\ [0-9]+\.[0-9]+ ]]; then
 else
     echo "[calibre-binaries-setup] Skipping setup, Calibre already installed: $CALIBRE_INSTALLED_TEST"
 fi
+
+# What ran as root above leaves this folder to root, and then calibredb can't import anything.
+# With NETWORK_SHARE_MODE nothing else hands it over; only what root made here changes hands.
+find /config/.config/calibre -user 0 -exec chown -h abc:abc {} + || echo "[calibre-binaries-setup] WARNING: could not hand over all of /config/.config/calibre"
 
 echo "[calibre-binaries-setup] Service completed successfully, exiting..."

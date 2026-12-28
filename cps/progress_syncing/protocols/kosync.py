@@ -13,15 +13,19 @@ This module provides a sync server compatible with KOReader's sync functionality
 allowing users to sync their reading progress across devices.
 
 Protocol Specification:
-    - Authentication: HTTP Basic Auth (RFC 7617)
+    - Authentication, either of:
+        * x-auth-user / x-auth-key headers, as KOReader's built-in Progress sync sends
+          them; the key is the MD5 of the user's sync password (see sync_password.py)
+        * HTTP Basic Auth (RFC 7617) with the account password or the sync password
     - Endpoints:
+        * POST /kosync/users/create - Refused: accounts are made in CWA
         * GET  /kosync/users/auth - Authenticate user
         * GET  /kosync/syncs/progress/<document> - Get reading progress
         * PUT  /kosync/syncs/progress - Update reading progress
         * GET  /kosync - Plugin download page
 
 Security:
-    - All API endpoints use HTTP Basic Authentication
+    - All API endpoints except users/create require authentication
     - Document identifiers validated to prevent injection attacks
     - Session management via SQLAlchemy with proper isolation
     - Rate limiting should be applied at reverse proxy level
@@ -37,22 +41,23 @@ Reference: https://github.com/koreader/koreader-sync-server
 """
 
 import base64
-from datetime import datetime, timezone
-from typing import Dict, Optional, Any, Tuple
+from datetime import datetime, timedelta, timezone
+from typing import Dict, Optional, Any
 
-from ...services import SyncToken as SyncToken, hardcover
+from ...services import SyncToken as SyncToken
 from ...kobo import push_reading_state_to_hardcover
 
-from flask import Blueprint, request, jsonify
+from flask import Blueprint, g, request, jsonify
 from flask_babel import gettext as _
-from werkzeug.security import check_password_hash
 from sqlalchemy import func, desc
 from sqlalchemy.exc import SQLAlchemyError
 
-from ... import logger, ub, csrf, config, constants, services, usermanagement
-from ...render_template import render_title_template
+from ... import logger, ub, csrf, config, constants, passwords, services, usermanagement
 from ..models import KOSyncProgress
 from ..settings import is_koreader_sync_enabled
+from .. import login_pacing, web_reader
+from ..positions import xpointer_to_cfi
+from ..sync_password import note_use, verify_sync_key, verify_sync_password
 
 log = logger.create()
 
@@ -66,6 +71,8 @@ ERROR_UNAUTHORIZED_USER = 2001
 ERROR_USER_EXISTS = 2002
 ERROR_INVALID_FIELDS = 2003
 ERROR_DOCUMENT_FIELD_MISSING = 2004
+ERROR_REGISTRATION_DISABLED = 2005
+ERROR_TOO_MANY_ATTEMPTS = 2006
 
 # Field names (constants for API contract)
 PROGRESS_FIELD = "progress"
@@ -128,23 +135,72 @@ def is_valid_key_field(field: Any, max_length: int = MAX_DOCUMENT_LENGTH) -> boo
     return is_valid_field(field) and ":" not in field and len(field) <= max_length
 
 
+def _find_user(username: str) -> Optional[ub.User]:
+    try:
+        return ub.session.query(ub.User).filter(
+            func.lower(ub.User.name) == username.lower()
+        ).first()
+    except SQLAlchemyError as e:
+        log.error(f"Database error during user lookup: {e}")
+        return None
+
+
+def _header_text(value: str) -> str:
+    """A header as the client meant it: WSGI decodes bytes as Latin-1, KOReader sends UTF-8."""
+    try:
+        return value.encode("latin-1").decode("utf-8")
+    except (UnicodeEncodeError, UnicodeDecodeError):
+        return value
+
+
+def _authenticate_with_key() -> Optional[ub.User]:
+    """The user named by KOReader's own x-auth-user / x-auth-key headers, if the key is right."""
+    username = _header_text(request.headers.get("x-auth-user", ""))
+    key = request.headers.get("x-auth-key", "")
+    if not key or not is_valid_key_field(username, max_length=MAX_DEVICE_LENGTH):
+        return None
+    if login_pacing.blocked(request.remote_addr, username):
+        raise KOSyncError(ERROR_TOO_MANY_ATTEMPTS, "Too many wrong passwords; wait a minute")
+    user = _find_user(username)
+    row = verify_sync_key(user.id, key) if user else None
+    if row:
+        g.kosync_password = row
+        return user
+    login_pacing.failed(request.remote_addr, username, key)
+    log.debug(f"Invalid sync key for user: {username}")
+    return None
+
+
 def authenticate_user() -> Optional[ub.User]:
     """
-    Authenticate user using HTTP Basic Authentication (RFC 7617).
+    Authenticate the user by KOReader's x-auth headers, else HTTP Basic Authentication.
 
-    Expects Authorization header with format: 'Basic <base64(username:password)>'
+    The x-auth key is the MD5 of the user's sync password. Basic takes the account
+    password or the sync password: 'Basic <base64(username:password)>'
 
     Security considerations:
-        - Uses constant-time password comparison via check_password_hash
+        - Uses constant-time password comparison via passwords.matches
         - Case-insensitive username lookup for consistency with Calibre-Web
         - Validates credential format before database lookup
 
     Returns:
         User object if authentication succeeds, None otherwise
+
+    The user becomes current_user for the rest of the request: book_filter hides books by it.
     """
+    user = _identify_user()
+    if user:
+        g._login_user = user
+    return user
+
+
+def _identify_user() -> Optional[ub.User]:
     if config.config_allow_reverse_proxy_header_login:
         if user := usermanagement.load_user_from_reverse_proxy_header(request):
             return user
+
+    if user := _authenticate_with_key():
+        return user
 
     auth_header = request.headers.get('Authorization')
 
@@ -168,23 +224,35 @@ def authenticate_user() -> Optional[ub.User]:
         log.warning(f"Failed to decode credentials: {str(e)}")
         return None
 
+    return check_credentials(username, password)
+
+
+def check_credentials(username: str, password: str) -> Optional[ub.User]:
+    """The user for a username and password, the account's or a sync password; else None.
+
+    Wrong passwords are paced per address and username: raises KOSyncError while blocked.
+    Sets ``g.kosync_password`` when a sync password matched.
+    """
     # Validate field formats before database lookup
     if not is_valid_field(password) or not is_valid_key_field(username, max_length=MAX_DEVICE_LENGTH):
         log.debug(f"Invalid username or password format")
         return None
 
-    # Find user by username (case-insensitive for Calibre-Web compatibility)
-    try:
-        user = ub.session.query(ub.User).filter(
-            func.lower(ub.User.name) == username.lower()
-        ).first()
-    except SQLAlchemyError as e:
-        log.error(f"Database error during user lookup: {e}")
-        return None
+    if login_pacing.blocked(request.remote_addr, username):
+        raise KOSyncError(ERROR_TOO_MANY_ATTEMPTS, "Too many wrong passwords; wait a minute")
 
+    # Find user by username (case-insensitive for Calibre-Web compatibility)
+    user = _find_user(username)
     if not user:
+        login_pacing.failed(request.remote_addr, username, password)
         log.debug(f"User not found: {username}")
         return None
+
+    # The sync password also works here, so accounts without a local password (OAuth) can sync
+    row = verify_sync_password(user.id, password)
+    if row:
+        g.kosync_password = row
+        return user
 
     # Check if LDAP authentication is enabled
     if config.config_login_type == constants.LOGIN_LDAP and services.ldap:
@@ -201,10 +269,11 @@ def authenticate_user() -> Optional[ub.User]:
 
     # Verify password using constant-time comparison
     # Check if user has a local password set before attempting verification
-    if user.password and check_password_hash(str(user.password), password):
+    if user.password and passwords.matches(user, password):
         log.info(f"User authenticated successfully: {username}")
         return user
 
+    login_pacing.failed(request.remote_addr, username, password)
     log.debug(f"Invalid password for user: {username}")
     return None
 
@@ -231,13 +300,18 @@ def handle_sync_error(error: KOSyncError) -> tuple:
         error: KOSyncError with error code and message
 
     Returns:
-        JSON error response with 400 status code
+        JSON error response: 401 for a failed login, 429 while pacing wrong
+        passwords, else 400
     """
     log.error(f"KOSync Error {error.error_code}: {error.message}")
-    return create_sync_response({
+    status = {ERROR_UNAUTHORIZED_USER: 401, ERROR_TOO_MANY_ATTEMPTS: 429}.get(error.error_code, 400)
+    resp = create_sync_response({
         "error": error.error_code,
         "message": error.message
-    }, 400)
+    }, status)
+    if status == 429:
+        resp[0].headers["Retry-After"] = str(int(login_pacing.WINDOW))
+    return resp
 
 
 def _as_utc(value: datetime) -> datetime:
@@ -247,7 +321,7 @@ def _as_utc(value: datetime) -> datetime:
     return value
 
 
-def get_book_by_checksum(document_checksum: str, version: str = None):
+def _book_by_stored_checksum(document_checksum: str, version: str = None):
     """
     Lookup a book in the Calibre library by its partial MD5 checksum.
 
@@ -280,7 +354,7 @@ def get_book_by_checksum(document_checksum: str, version: str = None):
             Books, BookFormatChecksum.book == Books.id
         ).filter(
             BookFormatChecksum.checksum == document_checksum
-        )
+        ).filter(calibre_db.not_held())
 
         # Optionally filter by version
         if version is not None:
@@ -311,6 +385,35 @@ def get_book_by_checksum(document_checksum: str, version: str = None):
         return None, None, None, None, None
 
 
+def get_book_by_checksum(document_checksum: str, version: str = None, by_filename: bool = True):
+    """The book behind a fingerprint: a stored checksum, else a file linked earlier by its
+    title and author (progress_syncing.document_links). Same tuple as the checksum lookup.
+
+    ``by_filename=False`` skips trying the fingerprint as the hash of a file name, which goes
+    through the whole library: for callers with many fingerprints."""
+    found = _book_by_stored_checksum(document_checksum, version)
+    if found[0] or version is not None:
+        return found
+    from ..document_links import linked_book
+    from ..filename_match import link_from_filename
+    # KOReader's "Filename" matching sends md5 of the file name instead of the file's.
+    linked = linked_book(document_checksum) or (link_from_filename(document_checksum) if by_filename else None)
+    if not linked:
+        return found
+    from ... import calibre_db
+    from ...db import Books
+    book_id, book_format = linked
+    try:
+        book = calibre_db.session.query(Books.title, Books.path).filter(Books.id == book_id).first()
+    except SQLAlchemyError as e:
+        log.error(f"Database error reading linked book {book_id}: {e}")
+        return found
+    if not book:
+        return found
+    log.debug(f"Found linked book: {book.title} (ID {book_id}) for {document_checksum}")
+    return book_id, book_format, book.title, book.path, "metadata"
+
+
 def enrich_response_with_book_info(response_data: Dict[str, Any], document_checksum: str) -> Dict[str, Any]:
     """
     Enrich a sync response with Calibre book information if the book is found.
@@ -334,6 +437,36 @@ def enrich_response_with_book_info(response_data: Dict[str, Any], document_check
         response_data["calibre_checksum_version"] = checksum_version
 
     return response_data, book_id, book_format, book_title, checksum_version
+
+
+def _mirror_to_read_column(book_id: int, finished: bool) -> None:
+    """Keep a linked calibre read column in step with KOReader (#1469)."""
+    from ... import helper
+    helper.mirror_read_status_to_column(book_id, finished)
+
+
+def _give_kobo_koreader_place(user_id: int, book_id: int, xpointer: str) -> None:
+    """Put KOReader's place on the Kobo bookmark as a KEPUB span. Commits.
+
+    update_book_read_status drops the Kobo's old span when the percentage moves;
+    with only a percentage the Kobo opens the book at its first page and sends
+    that page back on close. Read the xpointer against the library EPUB, as the
+    web reader does, and hand the Kobo the same place.
+    """
+    try:
+        if web_reader._kobo_mark(user_id, book_id) is None:
+            return  # no Kobo reads this book: nothing to place
+        path = web_reader.library_epub_path(book_id)
+        cfi = xpointer_to_cfi(path, xpointer) if path else None
+    except Exception as e:
+        log.debug(f"KOSync: no CFI for book {book_id} at {xpointer}: {e}")
+        return
+    if cfi:
+        web_reader._give_kobo_the_place(user_id, book_id, cfi)
+
+
+# How far (in percent) the place of a finished book must move before it counts as read again.
+_REOPEN_STEP = 1.0
 
 
 def update_book_read_status(user, book_id: int, percentage: float) -> None:
@@ -386,6 +519,14 @@ def update_book_read_status(user, book_id: int, percentage: float) -> None:
         old_status = book_read.read_status
         log.debug(f"Found existing ReadBook: old_status={old_status}, new_status={new_status}")
 
+        # A finished book is read again only when the place moves: a reader pushing the
+        # place it already had (Readest does, right after "Mark as finished") is not a re-read.
+        if old_status == ub.ReadBook.STATUS_FINISHED and new_status == ub.ReadBook.STATUS_IN_PROGRESS:
+            state = book_read.kobo_reading_state
+            known = state.current_bookmark.progress_percent if state and state.current_bookmark else None
+            if known is None or abs(known - percentage) < _REOPEN_STEP:
+                new_status = old_status
+
         # Increment times_started_reading when transitioning to IN_PROGRESS
         if new_status == ub.ReadBook.STATUS_IN_PROGRESS and old_status != ub.ReadBook.STATUS_IN_PROGRESS:
             book_read.times_started_reading += 1
@@ -396,17 +537,28 @@ def update_book_read_status(user, book_id: int, percentage: float) -> None:
         # Update status if changed
         if old_status != new_status:
             book_read.read_status = new_status
+            if ub.ReadBook.STATUS_FINISHED in (old_status, new_status):
+                _mirror_to_read_column(book_id, new_status == ub.ReadBook.STATUS_FINISHED)
             log.info(f"User {user_id} book {book_id} status changed: "
                     f"{old_status} -> {new_status} (progress: {percentage:.1f}%)")
         else:
             log.debug(f"ReadBook status unchanged: {old_status}")
 
-        book_read.last_modified = datetime.now(timezone.utc)
+        # For a finished book this is the day it was finished (the year recap goes by it), so
+        # opening it again must not move it.
+        if ub.ReadBook.STATUS_FINISHED not in (old_status, new_status) or old_status != new_status:
+            book_read.last_modified = datetime.now(timezone.utc)
 
         # Update KoboBookmark progress_percent if it exists
         if book_read.kobo_reading_state and book_read.kobo_reading_state.current_bookmark:
-            book_read.kobo_reading_state.current_bookmark.progress_percent = percentage
-            book_read.kobo_reading_state.current_bookmark.last_modified = datetime.now(timezone.utc)
+            mark = book_read.kobo_reading_state.current_bookmark
+            if mark.progress_percent is None or abs(mark.progress_percent - percentage) >= 0.01:
+                # The Kobo's span location named its own old place: drop it, so the
+                # Kobo goes by the new percentage and nobody maps the stale span (#1520).
+                mark.location_value = mark.location_type = mark.location_source = None
+                mark.content_source_progress_percent = None
+            mark.progress_percent = percentage
+            mark.last_modified = datetime.now(timezone.utc)
 
     else:
         # Create new ReadBook record
@@ -426,21 +578,49 @@ def update_book_read_status(user, book_id: int, percentage: float) -> None:
             log.info(f"User {user_id} started reading book {book_id} (new entry)")
 
         # Create associated KoboReadingState
-        kobo_reading_state = ub.KoboReadingState(
-            user_id=user_id,
-            book_id=book_id
-        )
-        kobo_reading_state.current_bookmark = ub.KoboBookmark()
-        kobo_reading_state.current_bookmark.progress_percent = percentage
-        kobo_reading_state.statistics = ub.KoboStatistics()
-        book_read.kobo_reading_state = kobo_reading_state
+        book_read.kobo_reading_state = ub.kobo_state_for(user_id, book_id)
+        mark = book_read.kobo_reading_state.current_bookmark
+        mark.location_value = mark.location_type = mark.location_source = None
+        mark.content_source_progress_percent = None
+        mark.progress_percent = percentage
 
         ub.session.add(book_read)
+        if new_status == ub.ReadBook.STATUS_FINISHED:
+            _mirror_to_read_column(book_id, True)
         log.info(f"User {user_id} book {book_id} created with status {new_status} "
                 f"(progress: {percentage:.1f}%)")
 
     # Merge the record (caller commits)
     ub.session.merge(book_read)
+
+
+KOBO_DEVICE_ID = "cwa-kobo-sync"  # device_id KOSync answers with for a Kobo's place
+
+# A Kobo bookmark written within this long of a KOSync save came from that save
+# (update_book_read_status stamps it too), not from the Kobo.
+_SAME_SAVE = timedelta(seconds=5)
+
+
+def _stale_push_over_newer_kobo(user_id, book_id, record, progress, device_id) -> bool:
+    """True when an app re-sends the exact position it last saved while the Kobo
+    has saved a different place since (#1520).
+
+    An unchanged position means the app has not moved; a real move backwards
+    (a different position) is always accepted.
+    """
+    if not book_id or record is None or record.progress != progress:
+        return False
+    if (record.device_id or "") != (device_id or ""):
+        return False
+    state = (ub.session.query(ub.KoboReadingState)
+             .filter(ub.KoboReadingState.user_id == user_id, ub.KoboReadingState.book_id == book_id)
+             .first())
+    mark = state.current_bookmark if state else None
+    if mark is None or mark.progress_percent is None or mark.last_modified is None:
+        return False
+    if abs((mark.progress_percent or 0) - (record.percentage or 0)) < 0.01:
+        return False
+    return _as_utc(mark.last_modified) > _as_utc(record.timestamp) + _SAME_SAVE
 
 
 def get_progress_record(user_id, document_checksum, book_id) -> KOSyncProgress:
@@ -473,26 +653,22 @@ def get_progress_record(user_id, document_checksum, book_id) -> KOSyncProgress:
 # API Endpoints
 ################################################################################
 
-@kosync.route("/kosync")
-def kosync_plugin_page():
-    """
-    Display the KOReader plugin download and installation page.
 
-    This page provides:
-        - Plugin download link
-        - Installation instructions
-        - Configuration guidance
-        - Troubleshooting tips
-
-    Returns:
-        Rendered HTML page
+@csrf.exempt
+@kosync.route("/kosync/users/create", methods=["POST"])
+def create_user():
     """
-    return render_title_template(
-        "kosync_plugin.html",
-        title=_("KOReader Sync Plugin"),
-        page="cwa-kosync",
-        kosync_enabled=is_koreader_sync_enabled()
-    )
+    Refuse registration (KOSync protocol). KOReader's login dialog has a Register button
+    beside Login and shows this message; accounts are made in CWA.
+    """
+    blocked = _require_kosync_enabled()
+    if blocked:
+        return blocked
+    return create_sync_response({
+        "error": ERROR_REGISTRATION_DISABLED,
+        "message": _("Use Login, not Register. Your username and sync password are on the "
+                     "KOReader sync page in CWA.")
+    }, 402)
 
 
 @csrf.exempt
@@ -517,8 +693,12 @@ def auth_user():
     if blocked:
         return blocked
 
-    user = authenticate_user()
+    try:
+        user = authenticate_user()
+    except KOSyncError as e:
+        return handle_sync_error(e)
     if user:
+        note_use(g.get("kosync_password"))
         return create_sync_response({"authorized": "OK"})
     else:
         return create_sync_response({
@@ -575,6 +755,7 @@ def get_progress(document: str):
 
         if not is_valid_key_field(document):
             raise KOSyncError(ERROR_DOCUMENT_FIELD_MISSING, "Invalid document field")
+        note_use(g.get("kosync_password"))
 
         # Create initial response with Calibre book information if available
         response_data, book_id, book_format, book_title, _ = enrich_response_with_book_info(
@@ -583,7 +764,32 @@ def get_progress(document: str):
 
         progress_record = get_progress_record(user.id, document, book_id)
 
+        from ..web_reader import kosync_place_from_kobo, usable_by
+        if book_id and (book_format or "").upper() == "EPUB":
+            # The Kobo read on since this app's last save: hand over its place (#1520).
+            # XPointers are computed against the library EPUB, so only an EPUB copy gets one.
+            try:
+                kobo = kosync_place_from_kobo(user.id, book_id, progress_record)
+            except Exception as e:
+                log.debug(endpoint + f" Kobo position not mapped: {e}")
+                kobo = None
+            if kobo:
+                log.info(f"KOSync: offering the Kobo's {'exact ' if kobo['exact'] else ''}place in book "
+                         f"{book_id} to user {user.id}")
+                return create_sync_response({**response_data,
+                    "document": document,
+                    "progress": kobo["progress"],
+                    "percentage": kobo["percentage"] / 100.0,
+                    "device": "Kobo",
+                    "device_id": KOBO_DEVICE_ID,
+                    "timestamp": int(kobo["at"].timestamp()),
+                })
+
         if not progress_record:
+            return create_sync_response({})
+
+        if not usable_by(progress_record, book_format):
+            log.debug(endpoint + f" Web reader position withheld from a {book_format or 'unknown'} file")
             return create_sync_response({})
 
         # KOReader expects percentage as a decimal fraction (0.9411 = 94.11%)
@@ -701,12 +907,13 @@ def update_progress():
             percentage_float = float(percentage)
             if percentage_float <= 1.0:
                 percentage_float *= 100.0
-            if percentage_float < 0 or percentage_float > 100:
+            if not 0 <= percentage_float <= 100:  # NaN too
                 raise ValueError("Percentage out of range")
         except (ValueError, TypeError) as e:
             raise KOSyncError(ERROR_INVALID_FIELDS, f"Invalid percentage value: {e}")
 
         timestamp = datetime.now(timezone.utc)
+        note_use(g.get("kosync_password"), device, device_id)
 
         response_data = {
             "document": document,
@@ -718,15 +925,35 @@ def update_progress():
             response_data, document
         )
 
+        # An unknown file: find the book from the title and author the app sent, if it did
+        if not book_id and data.get("metadata"):
+            from ..document_links import link_from_metadata
+            if link_from_metadata(document, data.get("metadata")):
+                response_data, book_id, book_format, book_title, _ = enrich_response_with_book_info(
+                    response_data, document
+                )
+
         # Check if progress record exists
         progress_record = get_progress_record(user.id, document, book_id)
 
+        if _stale_push_over_newer_kobo(user.id, book_id, progress_record, progress, device_id):
+            # The app is re-sending the place it already had (KOReader pushes on close
+            # and on suspend) while the Kobo has read on since. Saving it would move the
+            # Kobo, the read status and Hardcover back (#1520). Acknowledge, change nothing.
+            log.info(f"Kept newer Kobo progress for user {user.id}, book {book_id}: "
+                     f"{device} re-sent an unchanged position")
+            response_data["timestamp"] = int(_as_utc(progress_record.timestamp).timestamp())
+            return create_sync_response(response_data)
+
         # Prefer the book_id as the identifier (if we have it) to ensure that all documents associated with the same
         # Calibre book share the same progress record even if they have different checksums.
-        document = book_id or document
+        document = str(book_id) if book_id else document
 
         if progress_record:
-            # Update existing record
+            # Update existing record. A record kept under a fingerprint moves to the
+            # book once the book is known, so every reader finds it.
+            if book_id:
+                progress_record.document = str(book_id)
             progress_record.progress = progress
             progress_record.percentage = percentage_float
             progress_record.device = device
@@ -766,6 +993,8 @@ def update_progress():
                 ub.session.commit()
                 log.info(f"Updated ReadBook status: user={user.id}, book={book_id} "
                         f"({book_title}), status based on {percentage_float:.1f}%")
+                if (book_format or "").upper() == "EPUB":
+                    _give_kobo_koreader_place(user.id, book_id, progress)
 
                 # Push to Hardcover
                 from ... import calibre_db
@@ -832,3 +1061,6 @@ def handle_internal_error(error):
         "error": ERROR_INTERNAL,
         "message": "Internal server error"
     }, 500)
+
+# KOReader's exporter (Nextcloud Notes target) posts highlights here; its routes live on this blueprint.
+from . import notes, statistics_dav  # noqa: E402,F401

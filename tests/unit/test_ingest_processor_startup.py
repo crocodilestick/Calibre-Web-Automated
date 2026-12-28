@@ -69,14 +69,15 @@ def test_import_and_missing_target_skip_heavy_startup(tmp_path):
         assert not config_processed_books.exists()
 
 
-def test_failed_runtime_initialization_is_not_retried(monkeypatch, tmp_path):
+def test_a_held_lock_means_busy_and_is_tried_again_next_file(monkeypatch, tmp_path):
+    """A warm runner calls process() many times: a lock held by another process makes
+    one call return 2 (busy, retry later), and the next call tries the lock again."""
     scripts_dir = Path(__file__).resolve().parents[2] / "scripts"
     monkeypatch.syspath_prepend(str(scripts_dir))
     monkeypatch.setenv("TMPDIR", str(tmp_path))
     ingest_processor = importlib.import_module("ingest_processor")
-    ingest_processor._runtime_initialized = False
-    ingest_processor._runtime_init_attempted = False
-    ingest_processor.process_lock = None
+    monkeypatch.setattr(ingest_processor, "process_lock", None)
+    monkeypatch.setattr(ingest_processor, "_lock_depth", 0)
 
     acquire_calls = 0
 
@@ -90,14 +91,68 @@ def test_failed_runtime_initialization_is_not_retried(monkeypatch, tmp_path):
         def release(self):
             pass
 
-    monkeypatch.setattr(ingest_processor, "_ensure_project_root_on_path", lambda: None)
-    monkeypatch.setattr(ingest_processor, "_load_runtime_dependencies", lambda: None)
-    monkeypatch.setattr(ingest_processor, "_load_optional_cps_modules", lambda: None)
     monkeypatch.setattr(ingest_processor, "ProcessLock", ContendedLock)
+    book = tmp_path / "book.epub"
+    book.write_bytes(b"x")
 
-    assert ingest_processor.initialize_runtime() is False
-    assert ingest_processor.initialize_runtime() is False
-    assert acquire_calls == 1
+    assert ingest_processor.process(str(book)) == 2
+    assert ingest_processor.process(str(book)) == 2
+    assert acquire_calls == 2
+    assert book.exists()            # a busy file stays for the retry
+
+
+def test_the_lock_is_released_after_each_file(monkeypatch, tmp_path):
+    scripts_dir = Path(__file__).resolve().parents[2] / "scripts"
+    monkeypatch.syspath_prepend(str(scripts_dir))
+    monkeypatch.setenv("TMPDIR", str(tmp_path))
+    ingest_processor = importlib.import_module("ingest_processor")
+    monkeypatch.setattr(ingest_processor, "process_lock", None)
+    monkeypatch.setattr(ingest_processor, "_lock_depth", 0)
+    events = []
+
+    class Lock:
+        def acquire(self, timeout=5):
+            events.append("acquire")
+            return True
+
+        def release(self):
+            events.append("release")
+
+    class Boom(Exception):
+        pass
+
+    def broken_processor(path):
+        raise Boom()
+
+    monkeypatch.setattr(ingest_processor, "ProcessLock", Lock)
+    monkeypatch.setattr(ingest_processor, "initialize_runtime", lambda: True)
+    monkeypatch.setattr(ingest_processor, "NewBookProcessor", broken_processor)
+    book = tmp_path / "book.epub"
+    book.write_bytes(b"x")
+    with pytest.raises(Boom):
+        ingest_processor.process(str(book))
+    assert events == ["acquire", "release"]
+    assert ingest_processor._lock_depth == 0
+
+
+def test_plain_import_path_does_not_load_cps(monkeypatch, tmp_path):
+    """GDrive, metadata fetch and auto-send are the only steps that need the web app's
+    modules; with them off nothing imports cps."""
+    scripts_dir = Path(__file__).resolve().parents[2] / "scripts"
+    monkeypatch.syspath_prepend(str(scripts_dir))
+    ingest_processor = importlib.import_module("ingest_processor")
+    loaded = []
+    monkeypatch.setattr(ingest_processor, "_cps_loaded", False)
+    monkeypatch.setattr(ingest_processor, "_load_optional_cps_modules", lambda: loaded.append(True))
+    monkeypatch.setattr(ingest_processor, "_gdrive_enabled_in_app_db", lambda: False)
+    ingest_processor.gdrive_sync_if_enabled()
+    nbp = ingest_processor.NewBookProcessor.__new__(ingest_processor.NewBookProcessor)
+    nbp.cwa_settings = {"auto_metadata_fetch_enabled": 0}
+    nbp.fetch_metadata_if_enabled(book_id=1)
+    assert loaded == []
+    monkeypatch.setattr(ingest_processor, "_gdrive_enabled_in_app_db", lambda: True)
+    ingest_processor.gdrive_sync_if_enabled()
+    assert loaded == [True]
 
 
 def test_optional_cps_modules_retry_after_partial_load(monkeypatch, tmp_path):
@@ -109,3 +164,45 @@ def test_optional_cps_modules_retry_after_partial_load(monkeypatch, tmp_path):
 
     assert "if _GDRIVE_AVAILABLE and _CPS_AVAILABLE:" in source
     assert "if _GDRIVE_AVAILABLE or _CPS_AVAILABLE:" not in source
+
+
+@pytest.mark.parametrize("has_token_column,expected", [(True, "saved-token"), (False, None)])
+def test_saved_hardcover_token_reaches_the_import_process(monkeypatch, tmp_path, has_token_column, expected):
+    """Auto-fetch runs here, and the Hardcover provider reads its token from the config."""
+    import sqlite3
+    from types import SimpleNamespace
+    ingest_processor = importlib.import_module("ingest_processor")
+    db = tmp_path / "app.db"
+    columns = ("config_use_google_drive, config_google_drive_folder, config_calibre_dir, "
+               "config_certfile, config_keyfile")
+    with sqlite3.connect(db) as con:
+        con.execute(f"CREATE TABLE settings ({columns}{', config_hardcover_token' if has_token_column else ''})")
+        con.execute("INSERT INTO settings VALUES (0, NULL, '/books', NULL, NULL%s)"
+                    % (", 'saved-token'" if has_token_column else ""))
+    config = SimpleNamespace()
+    monkeypatch.setattr(ingest_processor, "_cps_config", config)
+    monkeypatch.setattr(ingest_processor, "get_app_db_path", lambda: str(db))
+    ingest_processor._load_cps_settings_from_app_db()
+    assert config.config_calibre_dir == "/books"
+    assert getattr(config, "config_hardcover_token", None) == expected
+
+
+@pytest.mark.parametrize("split,books_folder", [(0, "/library"), (1, "/files")])
+def test_the_import_process_knows_the_books_folder(monkeypatch, tmp_path, split, books_folder):
+    """Saving a fetched cover asks the config for it, and renaming a book for the file name rule."""
+    import sqlite3
+    from types import SimpleNamespace
+    from cps.config_sql import ConfigSQL
+    ingest_processor = importlib.import_module("ingest_processor")
+    db = tmp_path / "app.db"
+    with sqlite3.connect(db) as con:
+        con.execute("CREATE TABLE settings (config_use_google_drive, config_google_drive_folder, config_calibre_dir, "
+                    "config_certfile, config_keyfile, config_hardcover_token, config_calibre_split, "
+                    "config_calibre_split_dir, config_unicode_filename)")
+        con.execute("INSERT INTO settings VALUES (0, NULL, '/library', NULL, NULL, NULL, ?, '/files', 1)", (split,))
+    config = SimpleNamespace()
+    monkeypatch.setattr(ingest_processor, "_cps_config", config)
+    monkeypatch.setattr(ingest_processor, "get_app_db_path", lambda: str(db))
+    ingest_processor._load_cps_settings_from_app_db()
+    assert ConfigSQL.get_book_path(config) == books_folder
+    assert config.config_unicode_filename is True

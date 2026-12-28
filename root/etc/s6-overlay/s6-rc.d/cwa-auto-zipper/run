@@ -1,5 +1,12 @@
 #!/usr/bin/with-contenv bash
 
+# The job worker (cwa-ingest-service) runs this as its "auto-zipper" service now.
+# CWA_AUTOMATION=legacy brings back this bash version for one more release.
+if [ "${CWA_AUTOMATION:-worker}" != "legacy" ]; then
+    echo "[cwa-auto-zipper] handled by the CWA worker"
+    exec sleep infinity
+fi
+
 echo "[cwa-auto-zipper] Starting CWA-Auto-Zipper service..."
 echo "[cwa-auto-zipper] Matching internal localtime & timezone with the one provided..."
 

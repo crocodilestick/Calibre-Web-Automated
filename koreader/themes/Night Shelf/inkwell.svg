@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- bookshelf:overhang=0 -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 70 106" width="70" height="106">
+  <g transform="translate(0 6)">
+  <path d="M36 72 C38 44 46 20 62 6 C66 24 58 46 40 70 Z" fill="#9cae9f"/>
+  <path d="M37 74 C40 48 48 26 61 8" fill="none" stroke="#5b6b60" stroke-width="1.4"/>
+  <path d="M26 72 H46 V78 H26 Z" fill="#a87828"/>
+  <ellipse cx="36" cy="72" rx="10" ry="2.2" fill="#1a140a"/>
+  <path d="M36 74 L38 58" stroke="#5b6b60" stroke-width="2"/>
+  <path d="M24 78 H48 C56 80 58 86 58 95 A22 4.4 0 0 1 14 95 C14 86 16 80 24 78 Z" fill="#24506b"/>
+  <path d="M23 81 C18 84 18 89 18 95 L22 96.6 C22 90 23 85 27 81 Z" fill="#5b8cab"/>
+  </g>
+</svg>

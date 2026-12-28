@@ -1,11 +1,15 @@
 import importlib.util
 import pathlib
 import sys
+from contextlib import contextmanager, nullcontext
 from datetime import datetime, timezone
 from types import ModuleType, SimpleNamespace
 from unittest.mock import patch
 
 import pytest
+
+
+pytestmark = [pytest.mark.unit, pytest.mark.usefixtures("restore_modules")]
 
 
 def _install_stub(name, attrs=None):
@@ -115,23 +119,15 @@ def _clear_modules():
             sys.modules.pop(name, None)
 
 
-@pytest.fixture
-def preserve_stubbed_modules():
-    original_modules = {
-        name: module for name, module in sys.modules.items() if _is_stubbed_module(name)
-    }
-
-    try:
-        yield
-    finally:
-        _clear_modules()
-        sys.modules.update(original_modules)
-
-
 def _decorator(func=None, *args, **kwargs):
     if func is None:
         return lambda wrapped: wrapped
     return func
+
+
+@contextmanager
+def _whole_library():
+    yield
 
 
 def _install_common_web_stubs():
@@ -165,6 +161,7 @@ def _install_common_web_stubs():
     )
     _install_stub("werkzeug")
     _install_stub("werkzeug.utils", {"secure_filename": lambda value: value})
+    _install_stub("cps.book_filter", {"whole_library": _whole_library})
 
 
 def _load_editbooks_module(delete_key_calls):
@@ -172,13 +169,15 @@ def _load_editbooks_module(delete_key_calls):
     _install_common_web_stubs()
 
     cps = _install_stub("cps")
+    cps.__path__ = [str(pathlib.Path(__file__).resolve().parents[2] / "cps")]
+    cps.libraries = _install_stub("cps.libraries", {"delete_problem": lambda *args: None, "forget_book": lambda *args: None, "merged_into": lambda *args: None})
     logger = _install_stub("cps.logger", {"create": lambda: _Logger()})
     helper = _install_stub("cps.helper", {"delete_book": lambda *args, **kwargs: (True, None)})
     config = _install_stub("cps.config", {"get_book_path": lambda: "/library"})
     calls = []
     calibre_db = _install_stub(
         "cps.calibre_db",
-        {"get_book": lambda book_id: SimpleNamespace(id=book_id), "session": _Session(calls)},
+        {"session": _Session(calls)},
     )
     data_cls = SimpleNamespace(book=_Field(), format=_Field())
     db = _install_stub("cps.db", {"Data": data_cls})
@@ -198,17 +197,17 @@ def _load_editbooks_module(delete_key_calls):
     _install_stub(
         "cps.kobo_sync_status",
         {
-            "remove_synced_book": lambda *args, **kwargs: calls.append("kobo"),
+            "resend_books": lambda *args, **kwargs: calls.append("kobo"),
             "change_archived_books": lambda *args, **kwargs: None,
         },
     )
     _install_stub("cps.clean_html", {"clean_string": lambda value: value})
-    _install_stub("cps.services")
+    _install_stub("cps.services", {"hardcover_ids": None, "ingest_queue": None})
     _install_stub("cps.services.worker", {"WorkerThread": SimpleNamespace(get_instance=lambda: None)})
+    _install_stub("cps.library", {"plugin_store": None})
+    _install_stub("cps.progress_syncing", {"kobo_highlights": SimpleNamespace(book_deleted=lambda book: None)})
     _install_stub("cps.tasks")
     _install_stub("cps.tasks.upload", {"TaskUpload": object})
-    _install_stub("cps.render_template", {"render_title_template": lambda *args, **kwargs: ""})
-    _install_stub("cps.redirect", {"get_redirect_location": lambda location, endpoint: location or f"/{endpoint}"})
     _install_stub("cps.file_helper", {"validate_mime_type": lambda *args, **kwargs: True})
     _install_stub("cps.cwa_functions", {"get_ingest_dir": lambda: "/ingest"})
     _install_stub("cps.utils")
@@ -237,7 +236,8 @@ def _load_editbooks_module(delete_key_calls):
             "InvalidRequestError": Exception,
         },
     )
-    _install_stub("sqlalchemy.orm")
+    _install_stub("sqlalchemy", {"inspect": lambda *args, **kwargs: None})
+    _install_stub("sqlalchemy.orm", {"object_session": lambda *args: None})
     _install_stub("sqlalchemy.orm.exc", {"StaleDataError": Exception})
     _install_stub("sqlalchemy.sql")
     _install_stub("sqlalchemy.sql.expression", {"func": SimpleNamespace()})
@@ -248,7 +248,6 @@ def _load_editbooks_module(delete_key_calls):
     module.__package__ = "cps"
     sys.modules["cps.editbooks"] = module
     spec.loader.exec_module(module)
-    module.render_delete_book_result = lambda *args, **kwargs: "deleted"
     module.delete_whole_book = lambda book_id, book: calls.append(("whole", book_id))
     return module, calls
 
@@ -258,6 +257,15 @@ def _load_duplicates_module(delete_key_calls):
     _install_common_web_stubs()
 
     cps = _install_stub("cps")
+    cps.__path__ = [str(pathlib.Path(__file__).resolve().parents[2] / "cps")]
+    cps.libraries = _install_stub("cps.libraries", {"delete_problem": lambda *args: None, "forget_book": lambda *args: None, "merged_into": lambda *args: None})
+    # cps.paths has no cps imports of its own, so the real module is used
+    paths_spec = importlib.util.spec_from_file_location(
+        "cps.paths", pathlib.Path(__file__).resolve().parents[2] / "cps" / "paths.py"
+    )
+    cps.paths = importlib.util.module_from_spec(paths_spec)
+    sys.modules["cps.paths"] = cps.paths
+    paths_spec.loader.exec_module(cps.paths)
     logger = _install_stub("cps.logger", {"create": lambda: _Logger()})
     calls = []
     session = _Session(calls)
@@ -284,12 +292,13 @@ def _load_duplicates_module(delete_key_calls):
     cps.config = config
     cps.db = db
 
-    _install_stub("cps.ub", {"init_db_thread": lambda: calls.append("init-db-thread")})
+    _install_stub("cps.ub", {"init_db_thread": lambda: calls.append("init-db-thread"), "session": _Session(calls)})
+    _install_stub("cps.reader_data", {"move_reader_data": lambda from_id, to_id: calls.append(("moved", from_id, to_id))})
+    _install_stub("cps.libraries", {"keep_libraries": lambda removed, kept: None})
     _install_stub("cps.csrf", {"exempt": _decorator})
     _install_stub("cps.admin", {"admin_required": _decorator})
     _install_stub("cps.usermanagement", {"login_required_if_no_ano": _decorator})
     _install_stub("cps.internal_api", {"internal_only": _decorator})
-    _install_stub("cps.render_template", {"render_title_template": lambda *args, **kwargs: ""})
     _install_stub("cps.cw_login", {"current_user": current_user})
     _install_stub(
         "cps.services.worker",
@@ -308,6 +317,7 @@ def _load_duplicates_module(delete_key_calls):
         {
             "delete_book_keys": lambda ids: delete_key_calls.append(list(ids)),
             "get_duplicate_groups_from_index": lambda settings, include_dismissed=False: [],
+            "group_as_it_is_now": lambda group, book_ids, settings: group,
             "_current_max_book_id": lambda: 1,
         },
     )
@@ -330,17 +340,17 @@ def _load_duplicates_module(delete_key_calls):
     module.__package__ = "cps"
     sys.modules["cps.duplicates"] = module
     spec.loader.exec_module(module)
+    module.resolving = nullcontext
     return module, calibre_books, calls
 
 
-def test_delete_book_from_table_whole_book_deletes_duplicate_keys_and_refreshes_cache():
+def test_deleting_a_book_deletes_duplicate_keys_and_refreshes_cache():
     _CwaDB.instances = []
     delete_key_calls = []
     module, calls = _load_editbooks_module(delete_key_calls)
 
-    result = module.delete_book_from_table(12, "", True)
+    module.delete_book_or_format(SimpleNamespace(id=12), 12, "")
 
-    assert result == "deleted"
     assert ("whole", 12) in calls
     assert "commit" in calls
     assert delete_key_calls == [[12]]
@@ -348,18 +358,31 @@ def test_delete_book_from_table_whole_book_deletes_duplicate_keys_and_refreshes_
     assert _CwaDB.instances[-1].invalidated is False
 
 
-def test_delete_book_from_table_format_only_keeps_duplicate_keys_and_invalidates_cache():
+def test_deleting_a_format_keeps_duplicate_keys_and_invalidates_cache():
     _CwaDB.instances = []
     delete_key_calls = []
     module, calls = _load_editbooks_module(delete_key_calls)
 
-    result = module.delete_book_from_table(12, "EPUB", True)
+    module.delete_book_or_format(SimpleNamespace(id=12), 12, "EPUB")
 
-    assert result == "deleted"
     assert "format-delete" in calls
     assert "commit" in calls
     assert delete_key_calls == []
     assert _CwaDB.instances[-1].invalidated is True
+
+
+def test_a_bulk_deletion_refreshes_the_index_once_for_the_books_that_are_gone():
+    # Rebuilding the groups after every book blocked the server for the whole batch (#1095).
+    delete_key_calls = []
+    module, calls = _load_editbooks_module(delete_key_calls)
+    module.calibre_db.get_book = lambda book_id: SimpleNamespace(id=book_id) if book_id == 4 else None
+
+    for book_id in (3, 5):
+        module.delete_book_or_format(SimpleNamespace(id=book_id), book_id, "", refresh_duplicates=False)
+    assert delete_key_calls == []
+    module._refresh_duplicates_after_bulk_deletion(["3", 4, 5])
+
+    assert delete_key_calls == [[3, 5]]
 
 
 def test_auto_resolve_duplicates_deletes_duplicate_keys_and_refreshes_cache():
@@ -398,16 +421,13 @@ def test_auto_resolve_duplicates_deletes_duplicate_keys_and_refreshes_cache():
 
     assert result["success"] is True
     assert result["deleted_count"] == 1
-    assert ("whole", 2) in calls
+    assert calls.index(("moved", 2, 1)) < calls.index(("whole", 2))
     assert delete_key_calls == [[2]]
     assert _CwaDB.instances[-1].cache_updates == [([], 0, 1)]
     assert _CwaDB.instances[-1].invalidated is False
 
 
-@pytest.mark.unit
-def test_auto_resolve_duplicates_checks_split_book_path_for_backup(
-    preserve_stubbed_modules,
-):
+def test_auto_resolve_duplicates_checks_split_book_path_for_backup():
     _CwaDB.instances = []
     delete_key_calls = []
     module, calibre_books, _calls = _load_duplicates_module(delete_key_calls)

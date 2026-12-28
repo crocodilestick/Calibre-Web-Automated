@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CWA stats: The Stacks</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a librarian's quiet night report; few words, the data is the loud part.
+   IDEA: the stats page is a bookcase; every dataset is books standing, lying or missing on walnut planks.
+   PICTURE: thirty days of traffic as thirty cloth spines banded by event type, on a lit shelf.
+   COLOUR and TYPE: Night Shelf green ground, cream ink, brass; 8 bookbinding hues (validated); Instrument Serif + Space Grotesk.
+   LAYOUT: totals spines and service lamps, spine tabs, then a two-column grid of shelves that stacks under 820px. */
+:root{color-scheme:dark;--bg:#0e1a17;--s1:#15241f;--s2:#1b2d27;--s3:#23362f;--line:#2b4239;--fg:#ede4cf;--mu:#9db2a8;--sub:#7f978c;--brass:#e0b04a;--wood:#3a2a1c;--lip:#5a4129;--ok:#9cc3a5;--bad:#e5765f;--serif:'Instrument Serif',Georgia,serif}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:radial-gradient(1200px 600px at 70% -10%,#1a2e27 0,transparent 60%),var(--bg);color:var(--fg);font:15px/1.5 'Space Grotesk',system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:1240px;margin:0 auto;padding:24px max(3vw,14px) 64px}
+h1,h2,h3{font-family:var(--serif);font-weight:400;margin:0;line-height:1.05}
+h1{font-size:clamp(34px,5vw,52px)}h2{font-size:26px}h3{font-size:21px}
+.mu{color:var(--mu)}.sub{color:var(--sub);font-size:13px}.num{font-variant-numeric:tabular-nums}
+.top{display:flex;flex-wrap:wrap;gap:16px 24px;align-items:end;justify-content:space-between;margin-bottom:22px}
+.ctrl{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.seg{display:flex;background:var(--s1);border:1px solid var(--line);border-radius:10px;padding:3px}
+.seg button,.btn,select{font:inherit;color:var(--fg);background:none;border:0;border-radius:8px;padding:8px 12px;min-height:40px;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--s3);color:var(--brass)}
+select,.btn{background:var(--s1);border:1px solid var(--line)}
+button:focus-visible,select:focus-visible,a:focus-visible{outline:2px solid var(--brass);outline-offset:2px}
+.sample{font-size:13px;color:var(--sub);margin:-12px 0 18px}
+/* spines */
+.spine{--c:#2f4f6b;position:relative;background:linear-gradient(90deg,rgb(0 0 0/.32),rgb(255 255 255/.10) 22%,rgb(255 255 255/.02) 55%,rgb(0 0 0/.28)),var(--c);border-radius:3px 3px 1px 1px;box-shadow:inset 0 7px 0 -4px rgb(255 255 255/.12),inset 0 -9px 0 -5px rgb(0 0 0/.25),2px 0 3px rgb(0 0 0/.35)}
+.plank{height:12px;background:linear-gradient(var(--lip),var(--wood) 40%,#2a1d12);border-radius:2px;box-shadow:0 8px 16px rgb(0 0 0/.5)}
+/* totals */
+.totals{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:18px;margin-bottom:26px}
+.tshelf{background:var(--s1);border:1px solid var(--line);border-radius:14px;padding:18px 18px 0;overflow:hidden}
+.tbooks{display:flex;gap:6px;align-items:end;height:150px;padding:0 4px}
+.tb{flex:1;display:flex;flex-direction:column;justify-content:space-between;padding:12px 10px 14px;color:#fbf3df}
+.tb b{font:400 clamp(26px,3.3vw,40px)/1 var(--serif)}.tb span{font-size:12.5px;opacity:.88}
+.lamps{background:var(--s1);border:1px solid var(--line);border-radius:14px;padding:18px;display:grid;gap:10px;align-content:start}
+.lamp{display:flex;gap:10px;align-items:center;font-size:14px}.lamp i{width:10px;height:10px;border-radius:50%;flex:none;background:var(--sub)}
+.lamp i.on{background:var(--brass);box-shadow:0 0 0 3px rgb(224 176 74/.15),0 0 12px var(--brass)}.lamp i.ok{background:var(--ok)}
+.lamp em{font-style:normal;color:var(--mu);margin-left:auto;font-size:13px}
+/* tabs as spines */
+.tabs{display:flex;gap:4px;align-items:end;overflow-x:auto;padding:0 2px;margin-bottom:0}
+.tabs a{flex:none;text-decoration:none;color:#f6edd6;font:400 19px var(--serif);padding:10px 18px 8px;height:48px;display:flex;align-items:center;transition:height .2s}
+.tabs a[aria-selected=true]{height:60px;box-shadow:inset 0 3px 0 var(--brass),2px 0 3px rgb(0 0 0/.35)}
+.tabplank{margin-bottom:24px}
+section.tab{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:18px}
+.card{grid-column:span 6;background:var(--s1);border:1px solid var(--line);border-radius:14px;padding:18px;display:flex;flex-direction:column;gap:12px}
+.w12{grid-column:span 12}.w8{grid-column:span 8}.w4{grid-column:span 4}.w7{grid-column:span 7}.w5{grid-column:span 5}
+.hd{display:flex;justify-content:space-between;gap:12px;align-items:baseline;flex-wrap:wrap}
+/* kpis */
+.kpis{grid-column:span 12;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px}
+.kpi{background:var(--s1);border:1px solid var(--line);border-radius:12px;padding:14px 14px 10px;display:grid;gap:2px}
+.kpi b{font:400 34px/1 var(--serif)}.kpi .d{font-size:13px}.up{color:var(--ok)}.dn{color:var(--bad)}
+.kpi svg{width:100%;height:28px;margin-top:6px}
+/* day shelf */
+.days{display:flex;gap:3px;align-items:end;height:250px;padding:0 4px}
+.day{flex:1;display:flex;flex-direction:column-reverse;border-radius:3px 3px 1px 1px;overflow:hidden;box-shadow:2px 0 3px rgb(0 0 0/.35);cursor:default}
+.day i{display:block;border-top:1.5px solid var(--s1)}
+.day.we{transform:translateY(0)}
+.xaxis{display:flex;justify-content:space-between;font-size:12px;color:var(--sub);padding:6px 4px 0}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;color:var(--mu)}
+.legend button{display:flex;gap:6px;align-items:center;background:none;border:0;color:inherit;font:inherit;padding:4px 2px;cursor:pointer;min-height:32px}
+.legend button[aria-pressed=false]{opacity:.38}
+.sw{width:10px;height:14px;border-radius:2px;flex:none}
+.tip{position:fixed;pointer-events:none;z-index:9;background:#0b1513;border:1px solid var(--line);color:var(--fg);padding:8px 10px;border-radius:8px;font-size:13px;line-height:1.4;opacity:0;transition:opacity .12s;max-width:260px;box-shadow:0 10px 24px rgb(0 0 0/.5)}
+.tip b{font-weight:500}
+/* heat bookcase */
+.case{display:grid;grid-template-columns:34px repeat(24,minmax(0,1fr));gap:3px;background:#120c07;padding:8px;border-radius:8px;border:6px solid var(--wood);border-top-color:var(--lip)}
+.case .c{aspect-ratio:1/1.25;border-radius:2px;background:#16221e}
+.case .lab{font-size:11.5px;color:var(--sub);display:flex;align-items:center}
+.hrs{display:grid;grid-template-columns:34px repeat(24,minmax(0,1fr));gap:3px;padding:0 14px;font-size:11.5px;color:var(--sub)}
+.ramp{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--sub)}.ramp i{width:120px;height:8px;border-radius:4px;background:linear-gradient(90deg,#1b2d27,#f0c766)}
+/* covers */
+.covers{display:flex;gap:14px;align-items:end;overflow-x:auto;padding:16px 6px 0;scroll-snap-type:x mandatory}
+.cov{flex:none;width:112px;scroll-snap-align:start;position:relative}
+.cv{height:160px;border-radius:2px 5px 5px 2px;padding:12px 28px 12px 12px;display:flex;flex-direction:column;justify-content:space-between;color:#fbf3df;background:linear-gradient(90deg,rgb(0 0 0/.35) 0,rgb(0 0 0/.0) 7%,rgb(255 255 255/.08) 9%,transparent 14%),linear-gradient(transparent 40%,rgb(0 0 0/.28)),var(--c);box-shadow:3px 4px 10px rgb(0 0 0/.5)}
+.cv b{font:400 17px/1.05 var(--serif)}.cv small{font-size:10.5px;opacity:.85}
+.cv hr{border:0;border-top:1px solid rgb(255 255 255/.4);width:40%;margin:0}
+.rib{position:absolute;right:10px;top:30px;z-index:1;width:14px;background:var(--brass);clip-path:polygon(0 0,100% 0,100% 100%,50% 82%,0 100%)}
+.rank{position:absolute;left:-4px;top:-10px;font:400 22px var(--serif);color:var(--brass)}
+.covmeta{font-size:12.5px;color:var(--mu);padding:0 2px 8px;display:flex;gap:8px;align-items:baseline}
+/* lying books pile */
+.pile{display:grid;gap:5px}
+.lb{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:10px}
+.lbk{height:26px;border-radius:2px 4px 4px 2px;display:flex;align-items:center;padding:0 10px;color:#fbf3df;font-size:13px;white-space:nowrap;overflow:hidden;background:linear-gradient(rgb(255 255 255/.12),rgb(0 0 0/.0) 30%,rgb(0 0 0/.25)),var(--c);box-shadow:inset 6px 0 0 -3px rgb(0 0 0/.25),inset -6px 0 0 -3px rgb(255 255 255/.12)}
+.lb .v{font-size:13px;color:var(--mu);text-align:right;min-width:3.5em}
+/* donuts */
+.donuts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.dn-w{display:grid;gap:8px;justify-items:center;text-align:center}
+.dn-w svg{width:min(150px,100%);height:auto;overflow:visible}
+.dn-l{display:grid;gap:3px;font-size:12.5px;width:100%}.dn-l div{display:flex;gap:6px;align-items:center}.dn-l em{margin-left:auto;font-style:normal;color:var(--mu)}
+/* velocity piles */
+.vel{display:flex;gap:14px;align-items:end;height:170px;padding:0 6px}
+.vw{flex:1;display:flex;flex-direction:column-reverse;align-items:center;gap:2px}
+.vb{height:15px;border-radius:2px;box-shadow:inset 0 -3px 0 rgb(0 0 0/.25),inset 0 2px 0 rgb(255 255 255/.12)}
+/* generic */
+.bars{display:flex;gap:4px;align-items:end;height:130px}
+.bars i{flex:1;background:var(--c,var(--brass));border-radius:4px 4px 0 0;min-height:2px}
+.gauge{display:flex;gap:18px;align-items:center;flex-wrap:wrap}.gauge svg{width:170px;height:100px}
+.dv{display:grid;grid-template-columns:minmax(0,1fr) 110px minmax(0,1fr);gap:4px 8px;align-items:center;font-size:13px}
+.dv .l{display:flex;justify-content:flex-end}.dv .l i,.dv .r i{display:block;height:14px;border-radius:3px}
+table{width:100%;border-collapse:collapse;font-size:13.5px}td,th{padding:8px 6px;border-bottom:1px solid var(--line);text-align:left;font-weight:400}th{color:var(--sub);font-size:12.5px}
+td.n{text-align:right;font-variant-numeric:tabular-nums}
+.fig{position:relative;min-height:220px}.fig>svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+/* series */
+.ser{display:grid;grid-template-columns:150px minmax(0,1fr) 64px;gap:10px;align-items:end;font-size:13.5px}
+.ser .row{display:flex;gap:2px;align-items:end;height:38px;border-bottom:4px solid var(--wood)}
+.ser .row i{flex:1;max-width:14px;border-radius:2px 2px 0 0}
+.ser .row i.miss{border:1px dashed #4d655b;border-bottom:0;background:none}
+.yrs{display:flex;gap:1px;align-items:end;height:150px;border-bottom:6px solid var(--wood)}
+.yrs i{flex:1;background:var(--c);border-radius:1px 1px 0 0;min-height:1px}
+.stars{display:grid;grid-template-columns:74px minmax(0,1fr) 34px;gap:6px 10px;align-items:center;font-size:13px}
+.stars i{display:block;height:14px;border-radius:0 4px 4px 0;background:var(--brass)}
+.streams{display:grid;gap:10px}.srow{display:grid;grid-template-columns:120px minmax(0,1fr) 54px;gap:12px;align-items:center}
+.cells{display:grid;grid-template-columns:repeat(30,minmax(0,1fr));gap:2px}.cells i{aspect-ratio:1;border-radius:2px;background:#1b2d27}
+.log{display:grid;gap:0}.log div{display:grid;grid-template-columns:52px 12px minmax(0,1fr) auto;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line);font-size:13.5px}.log i{width:9px;height:9px;border-radius:50%}
+.hist{display:flex;flex-wrap:wrap;gap:6px;align-items:end}.hist a{text-decoration:none;color:#fbf3df;padding:12px 12px 10px;font:400 17px var(--serif);display:grid;gap:2px;min-width:130px}.hist a small{font:12px 'Space Grotesk';opacity:.85}
+details{background:var(--s1);border:1px solid var(--line);border-radius:14px;padding:14px 18px}summary{cursor:pointer;font:400 20px var(--serif)}
+@media(max-width:820px){.totals{grid-template-columns:1fr}.card,.w8,.w4,.w7,.w5{grid-column:span 12}.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.donuts{grid-template-columns:1fr 1fr}.case{grid-template-columns:26px repeat(24,minmax(0,1fr));gap:2px;padding:5px}.hrs{grid-template-columns:26px repeat(24,minmax(0,1fr));gap:2px;padding:0 11px}.ser{grid-template-columns:110px minmax(0,1fr) 50px}.tbooks{height:120px}}
+@media(max-width:520px){.tbooks .tb:nth-child(n+4){display:none}.days{height:190px;gap:2px}.ser{grid-template-columns:1fr 50px}.ser .row{grid-column:1/-1;order:3}.srow{grid-template-columns:minmax(0,1fr) 40px;row-gap:6px}.srow .cells,.srow .cells-x{grid-column:1/-1;grid-row:2}}
+@media(prefers-reduced-motion:no-preference){.day,.lbk,.vb,.yrs i{animation:rise .5s ease-out both}@keyframes rise{from{transform:scaleY(.2);transform-origin:bottom;opacity:0}}}
+</style></head><body><div class="wrap">
+<div class="top">
+ <div><div class="sub">Administration</div><h1>The Stacks</h1></div>
+ <div class="ctrl">
+  <div class="seg" role="group" aria-label="Range"><button aria-pressed="false">7 days</button><button aria-pressed="true">30 days</button><button aria-pressed="false">90 days</button><button aria-pressed="false">All time</button></div>
+  <select aria-label="User"><option>Everyone</option><option>jack</option><option>mira</option><option>theo</option><option>guest</option></select>
+  <button class="btn">Download CSV</button>
+ </div>
+</div>
+<p class="sample">Sample data for a 281-book household library, 10 Nov to 9 Dec 2026.</p>
+
+<div class="totals">
+ <div class="tshelf"><div class="hd" style="margin-bottom:12px"><h3>What CWA has done so far</h3><span class="sub">All time</span></div><div class="tbooks" id="tbooks"></div><div class="plank"></div></div>
+ <div class="lamps" id="lamps"></div>
+</div>
+
+<nav class="tabs" id="tabs"></nav><div class="plank tabplank"></div>
+
+<section class="tab" id="activity">
+ <div class="kpis" id="akpi"></div>
+ <div class="card w12"><div class="hd"><div><h2>Thirty days on the shelf</h2><div class="sub">One spine per day, banded by what people did. Weekends run tall.</div></div><div class="legend" id="evleg"></div></div>
+  <div class="days" id="days"></div><div class="plank"></div><div class="xaxis" id="dx"></div></div>
+ <div class="card w7"><div class="hd"><div><h2>When the lamps are on</h2><div class="sub" id="peak"></div></div><div class="ramp">fewer<i></i>more</div></div><div class="case" id="heat"></div><div class="hrs" id="hrs"></div></div>
+ <div class="card w5"><div class="hd"><h2>Who's reading</h2><span class="sub">events, 30 days</span></div><div class="pile" id="users"></div></div>
+ <div class="card w12"><div class="hd"><div><h2>Most opened</h2><div class="sub">Ribbon length is opens and downloads</div></div></div><div class="covers" id="covers"></div><div class="plank"></div></div>
+ <div class="card w8"><h2>How they got there</h2><div class="donuts" id="donuts"></div></div>
+ <div class="card w4"><div class="hd"><h2>Books finished</h2><span class="sub">per week</span></div><div class="vel" id="vel"></div><div class="plank"></div><div class="xaxis" id="velx"></div></div>
+ <div class="card w4"><div class="hd"><h2>Search</h2></div><div class="gauge" id="search"></div><div class="sub">Recent</div><table id="recent"></table></div>
+ <div class="card w4"><div class="hd"><h2>Session length</h2><span class="sub">minutes</span></div><div><b style="font:400 34px var(--serif)">23.4</b> <span class="mu">average · median 14</span></div><div class="bars" id="sess"></div><div class="xaxis" id="sessx"></div></div>
+ <div class="card w4"><div class="hd"><h2>Shelf traffic</h2><span class="sub">removed · added</span></div><div class="dv" id="shelves"></div><h3 style="margin-top:8px">Failed logins</h3><table id="fails"></table></div>
+</section>
+
+<section class="tab" id="library" hidden>
+ <div class="kpis" id="lkpi"></div>
+ <div class="card w8"><div class="hd"><div><h2>The library grows</h2><div class="sub">Total books, with each day's arrivals on the plank below</div></div></div><div class="fig" id="growth" style="min-height:200px"></div><div class="days" id="gdays" style="height:70px"></div><div class="plank"></div><div class="xaxis" id="gx"></div></div>
+ <div class="card w4"><div class="hd"><h2>Ratings</h2><span class="sub">68.6% unrated</span></div><div><b style="font:400 46px var(--serif);color:var(--brass)">4.0</b> <span class="up">+0.2</span> <span class="mu">vs previous 30 days</span></div><div class="stars" id="stars"></div></div>
+ <div class="card w7"><div class="hd"><div><h2>Series on the shelf</h2><div class="sub">Dashed slots are volumes you don't have yet</div></div></div><div class="ser" id="series"></div></div>
+ <div class="card w5"><div class="hd"><div><h2>How books arrive</h2><div class="sub">Import format to library format</div></div></div><div class="fig" id="flows" style="min-height:300px"></div></div>
+ <div class="card w12"><div class="hd"><div><h2>Publication years</h2><div class="sub" id="yrpeak"></div></div><div class="legend"><span>1937</span></div></div><div class="yrs" id="yrs"></div><div class="xaxis" id="yrx"></div></div>
+ <div class="card w5"><h2>Formats held</h2><div class="pile" id="fmts"></div><div class="sub">A book can hold several formats</div></div>
+ <div class="card w7"><div class="hd"><h2>Most fixed EPUBs</h2><span class="sub">EPUB fixer, all time</span></div><table id="fixed"></table><div class="sub">What the fixer fixes</div><div class="pile" id="fixtypes"></div></div>
+</section>
+
+<section class="tab" id="api" hidden>
+ <div class="kpis" id="pkpi"></div>
+ <div class="card w12"><div class="hd"><div><h2>Who knocks</h2><div class="sub">Requests by client, 30 days</div></div></div><div id="usage"></div></div>
+ <div class="card w7"><div class="hd"><div><h2>Busiest endpoints</h2><div class="sub">Lying books, longest on the bottom of the pile</div></div><div class="legend" id="catleg"></div></div><div class="pile" id="eps"></div></div>
+ <div class="card w5"><div class="hd"><div><h2>Request clock</h2><div class="sub">Kobo syncs overnight; OPDS after dinner</div></div></div><div class="case" id="apiheat"></div><div class="hrs" id="apihrs"></div><div class="ramp">fewer<i></i>more</div></div>
+</section>
+
+<section class="tab" id="system" hidden>
+ <div class="card w12"><div class="hd"><div><h2>The machinery, day by day</h2><div class="sub">Each square is a day; brighter means busier</div></div></div><div class="streams" id="streams"></div></div>
+ <div class="card w7"><div class="hd"><h2>Latest from the back room</h2><span class="sub">today</span></div><div class="log" id="log"></div></div>
+ <div class="card w5"><h2>Full history</h2><div class="hist" id="hist"></div><div class="sub">Each opens the paged table, newest first.</div></div>
+ <div class="w12"><details><summary>Diagnostics</summary><p class="mu">Event counts, JSON validity of the sample and raw records, as /cwa/stats-debug returns them.</p></details></div>
+</section>
+</div>
+<!--LIBS-->
+<script>{
+const S=STATS,A=S.activity,L=S.library,P=S.api;
+/* totals */
+const TT=[['Books in library',S.totals.total_books,PAL.brass,1],['EPUB fixes',S.totals.epub_fixes,'#6b3d5c',.92],['Imports',S.totals.imports,'#2f4f6b',.8],['Enforcements',S.totals.enforcement,'#3d5a3b',.86],['Conversions',S.totals.conversions,'#7a2e2a',.72]];
+$('#tbooks').innerHTML=TT.map(([l,v,c,h])=>`<div class="spine tb" style="--c:${c};height:${h*100}%"><b class="num">${fmt(v)}</b><span>${l}</span></div>`).join('');
+const st=S.status;
+$('#lamps').innerHTML=`<div class="hd"><h3>Services</h3><span class="sub">checked 1 min ago</span></div>`+[['Ingest service','on','watching'],['Metadata change detector','on','watching'],['Convert library','ok','finished'],['EPUB fixer','','idle'],['Duplicate scan','','idle'],['Ingest retry queue','','0 waiting']].map(([n,c,t])=>`<div class="lamp"><i class="${c}"></i>${n}<em>${t}</em></div>`).join('')+`<div class="sub">Last import: ${esc(st.ingest.last)}</div>`;
+const TABS=[['activity','Reading room','#3d5a3b'],['library','Library','#2f4f6b'],['api','API usage','#6b3d5c'],['system','Machinery','#7a5a22']];
+$('#tabs').innerHTML=TABS.map(([id,n,c])=>`<a href="#${id}" data-tab="${id}" class="spine" style="--c:${c}">${n}</a>`).join('');
+const spark=(arr,c=PAL.brass)=>{const m=Math.max(...arr),n=arr.length;return`<svg viewBox="0 0 100 28" preserveAspectRatio="none"><path d="M0,28 ${arr.map((v,i)=>`L${i/(n-1)*100},${26-v/m*24}`).join(' ')} L100,28Z" fill="${c}" fill-opacity=".18"/><polyline fill="none" stroke="${c}" stroke-width="1.6" vector-effect="non-scaling-stroke" points="${arr.map((v,i)=>`${i/(n-1)*100},${26-v/m*24}`).join(' ')}"/></svg>`};
+const kpis=(el,list)=>$(el).innerHTML=list.map(([l,v,d,arr,c])=>`<div class="kpi"><span class="sub">${l}</span><b class="num">${v}</b><span class="d ${String(d).startsWith('-')?'dn':'up'}">${d}</span>${arr?spark(arr,c):''}</div>`).join('');
+const series=k=>A.timeline.map(d=>d[k]);
+kpis('#akpi',[['Events',fmt(ACT_TOT.events),'+18% vs prior 30 days',A.timeline.map(d=>EV.reduce((s,[k])=>s+d[k],0)),PAL.brass],['Reads',fmt(ACT_TOT.reads),'+24%',series('READ'),PAL.verd],['Downloads',fmt(ACT_TOT.downloads),'+9%',series('DOWNLOAD'),PAL.brass],['Searches',fmt(ACT_TOT.searches),'-4%',series('SEARCH'),PAL.heather],['Active readers','5','+1',null]]);
+/* day shelf */
+const on=new Set(EV.map(e=>e[0]));
+const drawDays=()=>{const tot=d=>EV.filter(e=>on.has(e[0])).reduce((s,[k])=>s+d[k],0);const m=Math.max(...A.timeline.map(tot));
+ $('#days').innerHTML=A.timeline.map(d=>{const t=tot(d),we=[0,6].includes(d.date.getDay());return`<div class="day" style="height:${t/m*100}%" data-tip="<b>${d.date.toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'})}</b> · ${t} events<br>${EV.filter(e=>on.has(e[0])&&d[e[0]]).map(([k,n,c])=>`<span style='color:${c}'>■</span> ${n} ${d[k]}`).join('<br>')}">${EV.filter(e=>on.has(e[0])).map(([k,,c])=>d[k]?`<i style="height:${d[k]/t*100}%;background:linear-gradient(90deg,rgb(0 0 0/.25),rgb(255 255 255/.08) 30%,rgb(0 0 0/.2)),${c}"></i>`:'').join('')}</div>`}).join('')};
+$('#evleg').innerHTML=EV.map(([k,n,c])=>`<button aria-pressed="true" data-k="${k}"><span class="sw" style="background:${c}"></span>${n}</button>`).join('');
+$('#evleg').onclick=e=>{const b=e.target.closest('button');if(!b)return;const k=b.dataset.k;on.has(k)?on.delete(k):on.add(k);if(!on.size)on.add(k);b.setAttribute('aria-pressed',on.has(k));drawDays()};drawDays();
+$('#dx').innerHTML=[0,7,14,21,29].map(i=>`<span>${md(A.timeline[i].date)}</span>`).join('');
+/* heat bookcase */
+const heat=(el,hrs,grid)=>{const m=Math.max(...grid.flat());const order=[1,2,3,4,5,6,0];$(el).innerHTML=order.map(d=>`<span class="lab">${DOW[d]}</span>`+grid[d].map((v,h)=>`<i class="c" style="background:${v?lamp(v/m):'#16221e'};${v/m>.7?'box-shadow:0 0 10px rgb(240 199 102/.45)':''}" data-tip="<b>${DOW[d]} ${String(h).padStart(2,'0')}:00</b><br>${v} events"></i>`).join('')).join('');$(hrs).innerHTML='<span></span>'+[...Array(24)].map((_,h)=>`<span>${h%6?'':h}</span>`).join('')};
+heat('#heat','#hrs',A.hourly);
+{let b=[0,0,0];A.hourly.forEach((r,d)=>r.forEach((v,h)=>{if(v>b[0])b=[v,d,h]}));$('#peak').textContent=`Busiest: ${DOW[b[1]]} around ${b[2]}:00, ${b[0]} events. Mornings are for commuters.`}
+/* users pile */
+const um=Math.max(...A.users.map(u=>u.events));const UC=['#7a2e2a','#2f4f6b','#5a4a2a','#3d5a3b','#6b3d5c'];
+$('#users').innerHTML=A.users.map((u,i)=>`<div class="lb" data-tip="<b>${esc(u.name)}</b><br>${u.events} events"><div style="display:grid;grid-template-columns:minmax(0,1fr) 64px;gap:8px;align-items:center"><div class="lbk" style="--c:${UC[i]};width:${30+u.events/um*70}%">${esc(u.name)}</div>${spark(u.spark,'#9db2a8').replace('<svg','<svg style="height:22px;width:64px"')}</div><span class="v num">${u.events}</span></div>`).join('');
+/* covers */
+const hm=Math.max(...A.top_books.map(b=>b.hits));
+$('#covers').innerHTML=A.top_books.map((b,i)=>`<div class="cov" data-tip="<b>${esc(b.title)}</b><br>${esc(b.author)}<br>${b.hits} opens and downloads"><div class="covmeta"><span style="font:400 22px var(--serif);color:var(--brass)">${i+1}</span>  <span class="num" style="color:var(--fg)">${b.hits}</span> opens</div><span class="rib" style="height:${30+b.hits/hm*90}px"></span><div class="cv" style="--c:${b.color}"><b>${esc(b.title)}</b><hr><small>${esc(b.author)}</small></div></div>`).join('');
+/* donuts */
+const donut=(title,items,unit='%')=>{const tot=items.reduce((s,x)=>s+x[1],0);const a=arcs(items,70,46,.035);return`<div class="dn-w"><svg viewBox="-75 -75 150 150">${a.map(x=>`<path d="${x.d}" fill="${x.it[2]}" data-tip="<b>${esc(x.it[0])}</b><br>${Math.round(x.pct*100)}%"/>`).join('')}<text text-anchor="middle" y="-2" fill="#ede4cf" style="font:400 22px var(--serif)">${esc(items[0][0])}</text><text text-anchor="middle" y="16" fill="#9db2a8" style="font:12px 'Space Grotesk'">${Math.round(items[0][1]/tot*100)}%</text></svg><h3 style="font-size:18px">${title}</h3><div class="dn-l">${items.map(([n,v,c])=>`<div><span class="sw" style="background:${c};height:10px"></span>${n}<em>${Math.round(v/tot*100)}%</em></div>`).join('')}</div></div>`};
+$('#donuts').innerHTML=donut('Devices',A.devices)+donut('Discovery',A.discovery)+donut('Formats read',A.formats);
+/* velocity piles */
+const BK=SLOTS;let bi=0;
+$('#vel').innerHTML=A.velocity.map(([w,n])=>`<div class="vw" data-tip="<b>Week of ${w}</b><br>${n} books finished">${[...Array(n)].map(()=>`<i class="vb" style="width:${62+((bi*37)%30)}%;background:${BK[bi++%8]}"></i>`).join('')}</div>`).join('');
+$('#velx').innerHTML=A.velocity.map(([w])=>`<span style="flex:1;text-align:center">${w}</span>`).join('');$('#velx').style.justifyContent='space-around';
+/* search gauge */
+const sr=A.search.success_rate/100;const ga=Math.PI*(1-sr);
+$('#search').innerHTML=`<svg viewBox="0 0 170 100"><path d="M15,90 A70,70 0 0 1 155,90" fill="none" stroke="#23362f" stroke-width="14" stroke-linecap="round"/><path d="M15,90 A70,70 0 0 1 ${85+70*Math.cos(ga)},${90-70*Math.sin(ga)}" fill="none" stroke="${PAL.heather}" stroke-width="14" stroke-linecap="round"/><text x="85" y="78" text-anchor="middle" fill="#ede4cf" style="font:400 34px var(--serif)">${A.search.success_rate}%</text></svg><div><div>${A.search.successful_searches} of ${A.search.total_searches} searches</div><div class="sub">led to a read or download</div><div class="up" style="font-size:13px">+${A.search.trend} pts</div></div>`;
+$('#recent').innerHTML=A.recent_searches.slice(0,4).map(([q,u,t])=>`<tr><td>“${esc(q)}”</td><td class="mu">${esc(u)}</td><td class="n mu">${t}</td></tr>`).join('');
+/* session */
+const sm=Math.max(...A.session.distribution.map(x=>x[1]));
+$('#sess').innerHTML=A.session.distribution.map(([b,c])=>`<i style="height:${c/sm*100}%;--c:${PAL.lapis}" data-tip="<b>${b}+ min</b><br>${c} sessions"></i>`).join('');
+$('#sessx').innerHTML='<span>0</span><span>30</span><span>60</span><span>120+</span>';
+/* shelves diverging */
+const shm=Math.max(...A.shelves.flatMap(s=>[s[1],s[2]]));
+$('#shelves').innerHTML=A.shelves.map(([n,a,r])=>`<div class="l" data-tip="${esc(n)}: ${r} removed"><i style="width:${r/shm*100}%;background:${PAL.madder}"></i></div><div style="text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(n)}</div><div class="r" data-tip="${esc(n)}: ${a} added"><i style="width:${a/shm*100}%;background:${PAL.verd}"></i></div>`).join('');
+$('#fails').innerHTML=A.failed_logins.map(([ip,u,t,n])=>`<tr><td>${esc(u)}<div class="sub">${ip}</div></td><td class="mu">${t.slice(5)}</td><td class="n" style="color:${n>3?'var(--bad)':'inherit'}">${n}×</td></tr>`).join('');
+/* library */
+const cum=[];let run=S.totals.total_books-L.growth.reduce((s,d)=>s+d.added,0);L.growth.forEach(d=>{run+=d.added;cum.push(run)});
+kpis('#lkpi',[['Books',fmt(S.totals.total_books),`+${L.books_added.total} this month`,cum,PAL.brass],['Added',L.books_added.total,`+${L.books_added.trend}%`,L.growth.map(d=>d.added),PAL.verd],['Conversions OK',L.conversion.success_rate+'%',`${L.conversion.failed} failed of ${L.conversion.total}`,null],['Avg rating','4.0','+0.2',null],['Series tracked',L.series.length,'3 incomplete',null]]);
+fig($('#growth'),(W,H)=>{const lo=cum[0]-4,hi=cum.at(-1)+2,x=i=>8+i/(cum.length-1)*(W-16),y=v=>H-20-(v-lo)/(hi-lo)*(H-40);const pts=cum.map((v,i)=>`${x(i)},${y(v)}`).join(' ');
+ $('#growth').innerHTML=`<svg><defs><linearGradient id="g1" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="${PAL.brass}" stop-opacity=".35"/><stop offset="1" stop-color="${PAL.brass}" stop-opacity="0"/></linearGradient></defs>${[lo+4,Math.round((lo+hi)/2),hi-2].map(v=>`<line x1="0" x2="${W}" y1="${y(v)}" y2="${y(v)}" stroke="#2b4239"/><text x="2" y="${y(v)-5}" fill="#7f978c" font-size="11.5">${v}</text>`).join('')}<polygon points="${x(0)},${H-20} ${pts} ${x(cum.length-1)},${H-20}" fill="url(#g1)"/><polyline points="${pts}" fill="none" stroke="${PAL.brass}" stroke-width="2"/><circle cx="${x(cum.length-1)}" cy="${y(cum.at(-1))}" r="5" fill="${PAL.brass}" stroke="#15241f" stroke-width="2"/><text x="${x(cum.length-1)-10}" y="${y(cum.at(-1))-12}" text-anchor="end" fill="#ede4cf" style="font:400 22px var(--serif)">${cum.at(-1)} books</text></svg>`});
+const gm=Math.max(...L.growth.map(d=>d.added));
+$('#gdays').innerHTML=L.growth.map((d,i)=>`<div class="day" style="height:${d.added?d.added/gm*100:0}%;background:${SLOTS[i%8]}" data-tip="<b>${md(d.date)}</b><br>${d.added} added"></div>`).join('');
+$('#gx').innerHTML=[0,10,20,29].map(i=>`<span>${md(L.growth[i].date)}</span>`).join('');
+const rtot=L.rating.distribution.reduce((s,x)=>s+x[1],0),rm=Math.max(...L.rating.distribution.map(x=>x[1]));
+$('#stars').innerHTML=L.rating.distribution.slice().reverse().map(([s,c])=>`<span style="color:var(--brass);letter-spacing:1px">${'★'.repeat(s)}</span><i style="width:${c/rm*100}%;opacity:${.45+s/10}" data-tip="${s} stars: ${c} books"></i><span class="num mu">${c}</span>`).join('');
+$('#series').innerHTML=L.series.map(([n,have,hi],si)=>{const show=Math.min(hi,24);return`<span style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(n)}</span><div class="row" data-tip="<b>${esc(n)}</b><br>${have} of ${hi} volumes${hi>24?' (first 24 shown)':''}">${[...Array(show)].map((_,i)=>i<have*show/hi?`<i class="spine" style="--c:${SLOTS[si%8]};height:${78+((i*13+si*7)%22)}%"></i>`:`<i class="miss" style="height:${78+((i*13)%22)}%"></i>`).join('')}</div><span class="num ${have<hi?'':'mu'}" style="text-align:right">${have}/${hi}</span>`}).join('');
+/* flows sankey */
+fig($('#flows'),(W,H)=>{const F=L.flows,tot=F.reduce((s,f)=>s+f[2],0),gap=6,lx=70,rx=W-74,av=H-gap*(F.length-1)-10;let y0=5;const tw=14;let ty=H/2-av/2;
+ const p=F.map(([s,t,c])=>{const h=Math.max(10,c/tot*av*.86);const o={s,c,h,y:y0,ty};y0+=h+gap;ty+=c/tot*av;return o});
+ $('#flows').innerHTML=`<svg>${p.map(o=>{const col=L.flowColor[o.s];const th=o.c/tot*av;return`<path d="M${lx},${o.y} C${(lx+rx)/2},${o.y} ${(lx+rx)/2},${o.ty} ${rx},${o.ty} L${rx},${o.ty+th} C${(lx+rx)/2},${o.ty+th} ${(lx+rx)/2},${o.y+o.h} ${lx},${o.y+o.h}Z" fill="${col}" fill-opacity=".38" data-tip="<b>${o.s} → EPUB</b><br>${o.c} books"/><rect x="${lx-10}" y="${o.y}" width="10" height="${o.h}" fill="${col}" rx="1.5"/><text x="${lx-16}" y="${o.y+o.h/2+4}" text-anchor="end" fill="#ede4cf" font-size="12.5">${o.s} <tspan fill="#9db2a8">${o.c}</tspan></text>`}).join('')}<rect class="x" x="${rx}" y="${H/2-av/2}" width="${tw+6}" height="${av}" rx="3" fill="${PAL.brass}"/><text x="${rx+28}" y="${H/2}" fill="#ede4cf" style="font:400 20px var(--serif)">EPUB</text><text x="${rx+28}" y="${H/2+18}" fill="#9db2a8" font-size="12">${tot}</text></svg>`});
+/* years */
+const ym=Math.max(...L.pub_years.map(x=>x[1]));
+$('#yrs').innerHTML=L.pub_years.map(([y,c])=>`<i style="height:${c/ym*100}%;--c:${y>=2020?PAL.brass:y>=2000?PAL.verd:y>=1980?PAL.lapis:PAL.heather}" data-tip="<b>${y}</b><br>${c} books"></i>`).join('');
+$('#yrx').innerHTML=['1937','1960','1980','2000','2026'].map(t=>`<span>${t}</span>`).join('');
+{const b=L.pub_years.reduce((a,x)=>x[1]>a[1]?x:a);const since=L.pub_years.filter(x=>x[0]>=2015).reduce((s,x)=>s+x[1],0),all=L.pub_years.reduce((s,x)=>s+x[1],0);$('#yrpeak').textContent=`${Math.round(since/all*100)}% published since 2015; peak ${b[0]} with ${b[1]} books.`}
+$('#yrs').previousElementSibling.querySelector('.legend').innerHTML=[['Before 1980',PAL.heather],['1980s–90s',PAL.lapis],['2000s–10s',PAL.verd],['2020s',PAL.brass]].map(([n,c])=>`<span style="display:flex;gap:6px;align-items:center"><span class="sw" style="background:${c}"></span>${n}</span>`).join('');
+const pile=(el,items,max)=>$(el).innerHTML=items.map(([n,v,c])=>`<div class="lb" data-tip="<b>${esc(n)}</b><br>${fmt(v)}"><div class="lbk" style="--c:${c};width:${Math.max(18,v/max*100)}%">${esc(n)}</div><span class="v num">${fmt(v)}</span></div>`).join('');
+pile('#fmts',L.formats,L.formats[0][1]);
+$('#fixed').innerHTML=`<tr><th>Book</th><th class="n">Fixes</th><th class="n">Last</th></tr>`+L.most_fixed.map(([t,a,n,d])=>`<tr><td>${esc(t)}<div class="sub">${esc(a)}</div></td><td class="n">${n}</td><td class="n mu">${d}</td></tr>`).join('');
+pile('#fixtypes',L.fix_types,L.fix_types[0][1]);
+/* api */
+const ut=P.usage.reduce((s,x)=>s+x[1],0);
+kpis('#pkpi',[['Requests',fmt(ut),'+31%',P.timing.flat().slice(0,60),PAL.moss],['Kobo share',Math.round(P.usage[0][1]/ut*100)+'%','+6 pts',null],['OPDS',fmt(P.usage[2][1]),'+12%',null],['Sent to e-reader',P.usage[3][1],'-3',null],['Endpoints seen',P.endpoints.length,'',null]]);
+$('#usage').innerHTML=`<div style="display:flex;gap:3px;height:58px">${P.usage.map(([n,v,c])=>`<div class="spine" style="--c:${c};flex:${v};display:flex;align-items:end;padding:8px 10px;color:#fbf3df;white-space:nowrap;overflow:hidden" data-tip="<b>${n}</b><br>${fmt(v)} requests, ${Math.round(v/ut*100)}%"><span style="font:400 19px var(--serif)">${v/ut>.05?n:''}</span></div>`).join('')}</div><div class="plank"></div><div class="legend" style="margin-top:10px">${P.usage.map(([n,v,c])=>`<span style="display:flex;gap:6px;align-items:center"><span class="sw" style="background:${c}"></span>${n} <b class="num" style="color:var(--fg);font-weight:500">${fmt(v)}</b></span>`).join('')}</div>`;
+const eps=[...P.endpoints].sort((a,b)=>a[2]-b[2]);const em=eps.at(-1)[2];
+$('#eps').innerHTML=eps.map(([e,c,n,last])=>`<div class="lb" data-tip="<b>${esc(e)}</b><br>${c} · ${n} calls · last ${last}"><div class="lbk" style="--c:${P.catColor[c]};width:${Math.max(28,n/em*100)}%;margin-left:${(e.length*7)%4}%">${esc(e)}</div><span class="v num">${n}</span></div>`).join('');
+$('#catleg').innerHTML=Object.entries(P.catColor).map(([n,c])=>`<span style="display:flex;gap:6px;align-items:center"><span class="sw" style="background:${c}"></span>${n}</span>`).join('');
+heat('#apiheat','#apihrs',P.timing);
+/* system */
+$('#streams').innerHTML=S.system.streams.map(s=>{const m=Math.max(...s.days),t=s.days.reduce((a,b)=>a+b,0);return`<div class="srow"><span class="sl" style="display:flex;gap:8px;align-items:center"><span class="sw" style="background:${s.color}"></span>${s.name}</span><div class="cells">${s.days.map((v,i)=>`<i style="background:${v?s.color:'#1b2d27'};opacity:${v?.35+.65*v/m:1}" data-tip="<b>${s.name}</b> · ${md(DAYS[i])}<br>${v}"></i>`).join('')}</div><span class="num st" style="text-align:right">${t}</span></div>`}).join('')+`<div class="srow"><span></span><div class="xaxis cells-x" style="padding:0"><span>${md(DAYS[0])}</span><span>${md(DAYS[29])}</span></div><span></span></div>`;
+const SC={imports:PAL.brass,conversions:PAL.verd,enforcement:PAL.lapis,epub_fixer:PAL.heather};
+$('#log').innerHTML=S.system.log.map(([t,k,w,r])=>`<div><span class="mu num">${t}</span><i style="background:${SC[k]}"></i><span>${esc(w)}</span><span class="${r.startsWith('failed')?'dn':'mu'}" style="font-size:12.5px">${esc(r)}</span></div>`).join('');
+$('#hist').innerHTML=[['Imports',212,'#5a4a2a'],['Conversions',65,'#7a2e2a'],['Enforcement',146,'#2f4f6b'],['Enforcement paths',146,'#2c5a57'],['EPUB fixer',388,'#6b3d5c'],['Fixes applied',1342,'#46406b']].map(([n,c,col],i)=>`<a href="#system" class="spine" style="--c:${col};height:${84+(i*9)%26}px">${n}<small>${fmt(c)} rows</small></a>`).join('');
+$$('.seg button').forEach(b=>b.onclick=()=>$$('.seg button').forEach(x=>x.setAttribute('aria-pressed',x===b)));
+tabs();
+}</script></body></html>

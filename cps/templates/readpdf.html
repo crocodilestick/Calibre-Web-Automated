@@ -34,22 +34,35 @@ See https://github.com/adobe-type-tools/cmap-resources
     <link rel="apple-touch-icon" sizes="140x140" href="{{ url_for('static', filename='favicon.ico') }}">
     <link rel="shortcut icon" href="{{ url_for('static', filename='favicon.ico') }}"> 
     <link rel="stylesheet" href="{{ url_for('static', filename='css/libs/viewer.css') }}">
+    <style>
+      .in-app :is(.toolbar, #sidebarContainer, #findbar, #secondaryToolbar, .editorParamsToolbar) { display: none !important; }
+      .in-app #viewerContainer { inset: 0; }
+    </style>
 	  <!-- This snippet is used in production (included from viewer.html) -->
 	  <link rel="resource" type="application/l10n" href="{{ url_for('static', filename='locale/locale.json') }}">
 	  <script src="{{ url_for('static', filename='js/libs/pdf.mjs') }}" type="module"></script>
 
     <script type="text/javascript">
-    window.addEventListener('webviewerloaded', function() {
+    // PDF.js announces itself on the page that embeds it, when there is one.
+    (window.parent === window ? document : window.parent.document).addEventListener('webviewerloaded', function(event) {
+        if (event.detail.source !== window) return;
         PDFViewerApplicationOptions.set('disableAutoFetch', true);
         PDFViewerApplicationOptions.set('disableRange', false);
         PDFViewerApplicationOptions.set('disableStream', true);
         PDFViewerApplicationOptions.set('disablePreferences', true);
         PDFViewerApplicationOptions.set('cMapUrl', "{{ url_for('static', filename='cmaps/') }}");
         PDFViewerApplicationOptions.set('sidebarViewOnLoad', 0);
-        PDFViewerApplicationOptions.set('imageResourcesPath', "{{ url_for('static', filename='css/images/') }}");
+        if (window.parent !== window) {
+            PDFViewerApplicationOptions.set('viewOnLoad', 1);  // the app keeps the place, not PDF.js
+            PDFViewerApplicationOptions.set('externalLinkTarget', 2);  // a new tab, not over the app
+        }
+        PDFViewerApplicationOptions.set('imageResourcesPath', "{{ url_for('static', filename='css/libs/images/') }}");
         PDFViewerApplicationOptions.set('workerSrc', "{{ url_for('static', filename='js/libs/pdf.worker.mjs') }}");
         PDFViewerApplicationOptions.set('defaultUrl',"{{ url_for('web.serve_book', book_id=pdffile, book_format='pdf') }}")
     });
+    // The web app shows this page in a frame under its own bars (PdfReader.svelte) and
+    // works PDFViewerApplication from there, so the viewer's toolbar and sidebar go.
+    if (window.parent !== window) document.documentElement.classList.add('in-app');
     </script>
 
     <script src="{{ url_for('static', filename='js/libs/viewer.mjs') }}" type="module"></script>

@@ -1,7 +1,7 @@
 apiVersion: v1
 kind: PersistentVolumeClaim
 metadata:
-  name: cwa-config
+  name: calibre-web-automated-config # The name deployment.yaml mounts
   namespace: media # Make sure this matches your namespace
 spec:
   accessModes:

@@ -1,0 +1,19 @@
+{
+  "source": "KOReader v2026.07.1 on a Kobo Libra Colour (FW 4.46.23852), 22 Dec 2026: annotations from the book's metadata.epub.lua sidecar. Times are device-local.",
+  "partial_md5_checksum": "268a5a231fe8ec485fefe39e7418d2d4",
+  "annotations": [
+    {"chapter": "CHAPTER III. A Caucus-Race and a Long Tale", "color": "yellow", "datetime": "2026-12-22 08:49:48",
+     "drawer": "lighten", "page": "/body/DocFragment[5]/body/div/p[36]/text()[1].1", "pageno": 35,
+     "pos0": "/body/DocFragment[5]/body/div/p[36]/text()[1].1", "pos1": "/body/DocFragment[5]/body/div/p[36]/text()[2].18",
+     "text": "\u201cI had not!\u201d cried the Mouse,"},
+    {"chapter": "CHAPTER III. A Caucus-Race and a Long Tale", "color": "yellow", "datetime": "2026-12-22 08:50:24",
+     "datetime_updated": "2026-12-22 08:52:00", "drawer": "lighten", "note": "cwa note",
+     "page": "/body/DocFragment[5]/body/div/p[37]/text().1", "pageno": 35,
+     "pos0": "/body/DocFragment[5]/body/div/p[37]/text().1", "pos1": "/body/DocFragment[5]/body/div/p[37]/text().29",
+     "text": "\u201cA knot!\u201d said Alice, always"},
+    {"chapter": "CHAPTER III. A Caucus-Race and a Long Tale", "color": "yellow", "datetime": "2026-12-22 08:52:53",
+     "drawer": "lighten", "page": "/body/DocFragment[5]/body/div/p[37]/text().108", "pageno": 35,
+     "pos0": "/body/DocFragment[5]/body/div/p[37]/text().108", "pos1": "/body/DocFragment[5]/body/div/p[38]/text().27",
+     "text": "help to undo it!\u201d\n\u201cI shall do nothing of the"}
+  ]
+}

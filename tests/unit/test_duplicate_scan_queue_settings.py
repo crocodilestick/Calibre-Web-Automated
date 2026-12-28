@@ -6,6 +6,11 @@ import importlib.util
 import pathlib
 import sys
 
+import pytest
+
+
+pytestmark = [pytest.mark.unit, pytest.mark.usefixtures("restore_modules")]
+
 
 def _install_stub(name, attrs=None):
     module = ModuleType(name)
@@ -80,7 +85,8 @@ def _clear_modules():
 def _load_cwa_functions(monkeypatch, request):
     _clear_modules()
     cps = _install_stub("cps")
-    for name in ("config", "constants", "csrf", "helper", "ub", "calibre_db"):
+    cps.__path__ = [str(pathlib.Path(__file__).resolve().parents[2] / "cps")]
+    for name in ("config", "constants", "csrf", "helper", "schedule", "ub", "calibre_db"):
         module = _install_stub(f"cps.{name}")
         setattr(cps, name, module)
     cps.config.config_kobo_sync_magic_shelves = False
@@ -88,17 +94,18 @@ def _load_cwa_functions(monkeypatch, request):
     cps.helper.get_internal_api_url = lambda path: f"http://localhost{path}"
     cps.logger = _install_stub("cps.logger", {"create": lambda: _Logger()})
     cps.csrf.exempt = lambda fn: fn
+    cps.schedule.cwa_settings_saved = lambda *args, **kwargs: None
+    _install_stub("cps.internal_api", {"internal_only": lambda fn: fn})
 
     _install_stub(
         "cps.usermanagement",
         {"login_required_if_no_ano": lambda fn: fn, "user_login_required": lambda fn: fn},
     )
     _install_stub("cps.admin", {"admin_required": lambda fn: fn})
-    _install_stub("cps.render_template", {"render_title_template": lambda *args, **kwargs: {"template": args[0]}})
     _install_stub("cps.cw_login", {"current_user": SimpleNamespace(id=7), "login_user": None, "logout_user": None})
     _install_stub("cps.web", {"cwa_get_num_books_in_library": lambda: 0})
     _install_stub("cps.services")
-    _install_stub("cps.services.background_scheduler", {"BackgroundScheduler": lambda: None, "DateTrigger": object})
+    _install_stub("cps.services.background_scheduler", {"BackgroundScheduler": lambda: None, "CronTrigger": object, "DateTrigger": object})
     worker_module = _install_stub(
         "cps.services.worker",
         {
@@ -261,36 +268,3 @@ def test_direct_duplicate_queue_helper_defaults_to_settings(monkeypatch):
 
     assert response == {"success": True, "queued": True, "delay_seconds": 60}
     assert timers[0].delay == 60
-
-
-def test_cwa_settings_criteria_change_marks_duplicate_index_pending(monkeypatch):
-    pending_reasons.clear()
-    request = SimpleNamespace(
-        method="POST",
-        form={"submit_button": "Submit", "auto_convert_target_format": "epub", "duplicate_detection_title": "on"},
-    )
-    module = _load_cwa_functions(monkeypatch, request)
-    _SettingsCwaDB.instances = []
-
-    module.set_cwa_settings()
-
-    assert pending_reasons == ["duplicate criteria settings changed"]
-
-
-def test_cwa_settings_unchanged_criteria_does_not_mark_pending(monkeypatch):
-    pending_reasons.clear()
-    request = SimpleNamespace(
-        method="POST",
-        form={
-            "submit_button": "Submit",
-            "auto_convert_target_format": "epub",
-            "duplicate_detection_title": "on",
-            "duplicate_detection_author": "on",
-        },
-    )
-    module = _load_cwa_functions(monkeypatch, request)
-    _SettingsCwaDB.instances = []
-
-    module.set_cwa_settings()
-
-    assert pending_reasons == []

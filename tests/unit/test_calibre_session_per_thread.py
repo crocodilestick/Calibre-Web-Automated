@@ -6,7 +6,8 @@
 """
 The global calibre_db must hand each thread its own session and connection.
 
-With one session shared between the web thread and a worker thread, a request running a query that calls lower() and a duplicate scan
+Found by the soak harness (tests/soak): with one session shared between the web thread
+and a worker thread, a request running a query that calls lower() and a duplicate scan
 reading rows deadlock at 0% CPU. sqlite3 reads each fetched column while holding the
 GIL, and that takes the connection mutex; the other thread holds the mutex inside
 sqlite3_step and waits for the GIL to run lower(). Registering functions only once
@@ -87,7 +88,7 @@ def test_udf_query_and_row_reads_on_two_threads_do_not_deadlock():
 
 
 def test_one_session_shared_by_two_threads_deadlocks():
-    """Control: proves the child reproduces the freeze, so the test above means something."""
+    """Control: proves the child reproduces the soak-harness freeze."""
     with pytest.raises(subprocess.TimeoutExpired):
         _run_child("shared", timeout=15)
 

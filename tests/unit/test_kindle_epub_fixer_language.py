@@ -32,7 +32,6 @@ def _fixer(opf):
     fixer = object.__new__(EPUBFixer)
     fixer.files = {'META-INF/container.xml': CONTAINER, 'content.opf': opf}
     fixer.fixed_problems = []
-    fixer.aggressive_mode = False
     fixer.manually_triggered = False
     return fixer
 

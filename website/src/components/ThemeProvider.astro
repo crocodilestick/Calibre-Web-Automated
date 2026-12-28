@@ -1,0 +1,7 @@
+{/* Night Shelf is dark by default whatever the OS says, like the web app; daylight is a choice. */}
+<script is:inline>
+	(() => {
+		const stored = typeof localStorage !== 'undefined' && localStorage.getItem('starlight-theme');
+		document.documentElement.dataset.theme = stored === 'light' ? 'light' : 'dark';
+	})();
+</script>

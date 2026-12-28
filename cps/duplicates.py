@@ -4,33 +4,53 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # See CONTRIBUTORS for full list of authors.
 
-from flask import Blueprint, jsonify, request, abort
+from . import paths as cwa_paths
 from flask_babel import gettext as _
-from sqlalchemy import func, and_, case
+from sqlalchemy import and_
 from sqlalchemy.sql.expression import true, false
-from sqlalchemy.orm import joinedload
 from datetime import datetime, timezone
-from functools import wraps
+import contextlib
+import fcntl
 import hashlib
-import json
 import os
 import time
 from shutil import copyfile
 
-from . import db, calibre_db, logger, ub, csrf, config, helper
+from . import db, calibre_db, libraries, logger, ub, config, duplicate_restore, helper
 from .services.worker import WorkerThread, STAT_FINISH_SUCCESS, STAT_FAIL, STAT_ENDED, STAT_CANCELLED
-from .admin import admin_required  
-from .usermanagement import login_required_if_no_ano
-from .internal_api import internal_only
-from .render_template import render_title_template
 from .cw_login import current_user
 
 import sys
-sys.path.insert(1, '/app/calibre-web-automated/scripts/')
+sys.path.insert(1, cwa_paths.scripts_dir())
 from cwa_db import CWA_DB
+from format_tiers import DEFAULT_FORMAT_PRIORITY, best_format_rank, format_priority_from_settings
 
-duplicates = Blueprint('duplicates', __name__)
 log = logger.create()
+
+
+RESOLVE_LOCK_WAIT = 600  # a copy can hold gigabytes of audio, and all of it is backed up
+
+
+@contextlib.contextmanager
+def resolving():
+    """One merge or duplicate resolution at a time, in any worker. Two at once, each keeping
+    another copy, would delete both."""
+    from .services import generation
+    fd = os.open(os.path.join(generation.shared_dir(), ".cwa-duplicate-resolution.lock"),
+                 os.O_RDWR | os.O_CREAT, 0o666)
+    try:
+        deadline = time.monotonic() + RESOLVE_LOCK_WAIT
+        while True:
+            try:
+                fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
+                break
+            except BlockingIOError:
+                if time.monotonic() >= deadline:
+                    raise TimeoutError("another merge or duplicate resolution is still running")
+                time.sleep(0.1)
+        yield
+    finally:
+        os.close(fd)  # drops the lock
 
 
 def _duplicate_scan_transiently_pending():
@@ -78,18 +98,6 @@ _AWARE_MIN = datetime.min.replace(tzinfo=timezone.utc)
 _AWARE_MAX = datetime.max.replace(tzinfo=timezone.utc)
 
 
-def admin_or_edit_required(f):
-    """Decorator that allows access to admins or users with edit role"""
-    @wraps(f)
-    def decorated_function(*args, **kwargs):
-        if not current_user.is_authenticated:
-            abort(401)
-        if not (current_user.role_admin() or current_user.role_edit()):
-            abort(403)
-        return f(*args, **kwargs)
-    return decorated_function
-
-
 def generate_group_hash(title, author):
     """Generate MD5 hash for a duplicate group based on title and author
     
@@ -111,25 +119,24 @@ def generate_group_hash(title, author):
     return hashlib.md5(composite.encode('utf-8')).hexdigest()
 
 
-def normalize_title_for_duplicates(title, primary_author=None):
-    """Normalize title for duplicate detection.
-
-    If the title starts with the primary author (e.g., "Homer, the Iliad"),
-    strip the leading author prefix to avoid false negatives.
-    """
-    normalized = (title or "untitled").lower().strip()
-    if primary_author:
-        author_norm = str(primary_author).lower().strip()
-        author_prefix = f"{author_norm}, "
-        if normalized.startswith(author_prefix):
-            normalized = normalized[len(author_prefix):].strip()
-    return normalized
-
-
 def validate_resolution_strategy(strategy):
     """Validate that strategy is one of the allowed values"""
     valid_strategies = ['newest', 'oldest', 'merge', 'highest_quality_format', 'most_metadata', 'largest_file_size']
     return strategy in valid_strategies
+
+
+def _has_files(book):
+    """Whether any of the book's files is there."""
+    return any(helper.has_file(book, data) for data in book.data)
+
+
+def _followed_story_books():
+    try:
+        import cwa_web_stories
+        return cwa_web_stories.followed_books()
+    except Exception as e:
+        log.warning("[cwa-duplicates] Could not look up followed web stories: %s", e)
+        return set()
 
 
 def select_book_to_keep(books, strategy):
@@ -137,62 +144,56 @@ def select_book_to_keep(books, strategy):
     Select which book to keep from a duplicate group based on strategy.
     
     Args:
-        books: List of book objects from find_duplicate_books()
-        strategy: One of 'newest', 'highest_quality_format', 'most_metadata', 'largest_file_size'
+        books: List of book objects of one group
+        strategy: see validate_resolution_strategy
     
     Returns:
         The book object to keep
     """
     if not books:
         return None
+
+    # A copy whose files are gone (or that never had any) is not worth keeping over one with files.
+    books = [book for book in books if _has_files(book)] or books
+    # A followed web story keeps its own book: its updates would replace the file of another.
+    followed = _followed_story_books()
+    books = [book for book in books if book.id in followed] or books
+
+    def added(book):
+        # Books of one batch can share a timestamp; the higher id came later.
+        return _timestamp_or_default(book.timestamp, _AWARE_MIN), book.id
     
     if strategy == 'newest':
         # Keep the most recently added book
-        return max(books, key=lambda b: _timestamp_or_default(b.timestamp, _AWARE_MIN))
+        return max(books, key=added)
 
     elif strategy == 'oldest':
         # Keep the earliest added book
-        return min(books, key=lambda b: _timestamp_or_default(b.timestamp, _AWARE_MAX))
+        return min(books, key=lambda b: (_timestamp_or_default(b.timestamp, _AWARE_MAX), b.id))
 
     elif strategy == 'merge':
         # Merge into the newest book by default
         return max(books, key=lambda b: _timestamp_or_default(b.timestamp, _AWARE_MIN))
     
     elif strategy == 'highest_quality_format':
-        # Get format priority from settings
+        # Optionally rank converted formats as their source format, so a native EPUB beats one made from a MOBI
         try:
-            import json
             cwa_db = CWA_DB()
-            format_priority_json = cwa_db.cwa_settings.get('duplicate_format_priority', '{}')
-            format_priority = json.loads(format_priority_json)
+            format_priority = format_priority_from_settings(cwa_db.cwa_settings)
+            origins = {}
+            if cwa_db.cwa_settings.get('duplicate_rank_converted_as_source'):
+                origins = cwa_db.format_origins_for_books([b.id for b in books])
         except Exception as e:
             log.warning("[cwa-duplicates] Error loading format priority from settings, using defaults: %s", str(e))
-            # Fallback to default priority
-            format_priority = {
-                'EPUB': 100,
-                'KEPUB': 95,
-                'AZW3': 90,
-                'MOBI': 80,
-                'AZW': 75,
-                'PDF': 60,
-                'TXT': 40,
-                'CBZ': 35,
-                'CBR': 35,
-                'FB2': 30,
-                'DJVU': 25,
-                'HTML': 20,
-                'RTF': 15,
-                'DOC': 10,
-                'DOCX': 10,
-            }
-        
+            format_priority = dict(DEFAULT_FORMAT_PRIORITY)
+            origins = {}
+
         def get_best_format_score(book):
             """Calculate best format score for a book"""
             if not book.data:
                 return 0
-            scores = [format_priority.get(data.format.upper(), 0) for data in book.data if data.format]
-            return max(scores) if scores else 0
-        
+            return best_format_rank([data.format for data in book.data], format_priority, origins.get(book.id))
+
         # Keep book with highest quality format, fallback to newest if tie
         return max(books, key=lambda b: (get_best_format_score(b), _timestamp_or_default(b.timestamp, _AWARE_MIN)))
     
@@ -201,9 +202,12 @@ def select_book_to_keep(books, strategy):
         def metadata_score(book):
             score = 0
             
-            # Tags
+            # Tags, up to five: a long list says little about the rest
             if hasattr(book, 'tags') and book.tags:
-                score += len(book.tags) * 2
+                score += min(len(book.tags), 5) * 2
+
+            if getattr(book, 'has_cover', False):
+                score += 5
             
             # Series
             if hasattr(book, 'series') and book.series:
@@ -225,8 +229,8 @@ def select_book_to_keep(books, strategy):
             if hasattr(book, 'publishers') and book.publishers:
                 score += 2
             
-            # Published date
-            if hasattr(book, 'pubdate') and book.pubdate:
+            # Published date; calibre stores the year 101 when there is none
+            if getattr(book, 'pubdate', None) and book.pubdate.year > 101:
                 score += 2
             
             # Identifiers (ISBN, etc.)
@@ -257,27 +261,6 @@ def select_book_to_keep(books, strategy):
         return max(books, key=lambda b: _timestamp_or_default(b.timestamp, _AWARE_MIN))
 
 
-def get_unresolved_duplicate_count(user_id=None):
-    """Get count of unresolved duplicate groups for a user
-    
-    Args:
-        user_id: User ID (defaults to current_user.id)
-        
-    Returns:
-        Integer count of unresolved duplicate groups
-    """
-    if user_id is None:
-        user_id = current_user.id
-    
-    try:
-        # Get all duplicate groups
-        duplicate_groups = find_duplicate_books(include_dismissed=False, user_id=user_id)
-        return len(duplicate_groups)
-    except Exception as e:
-        log.error("[cwa-duplicates] Error counting unresolved duplicates: %s", str(e))
-        return 0
-
-
 def filter_dismissed_groups(duplicate_groups, user_id=None):
     """Filter dismissed duplicate groups for a given user."""
     if not duplicate_groups:
@@ -294,75 +277,81 @@ def filter_dismissed_groups(duplicate_groups, user_id=None):
         dismissed_groups = ub.session.query(ub.DismissedDuplicateGroup.group_hash)\
             .filter(ub.DismissedDuplicateGroup.user_id == user_id)\
             .all()
-        dismissed_hashes = {row[0] for row in dismissed_groups}
-        if not dismissed_hashes:
-            return duplicate_groups
-        return [group for group in duplicate_groups if group.get('group_hash') not in dismissed_hashes]
+        return _without_dismissed(duplicate_groups, {row[0] for row in dismissed_groups})
     except Exception as e:
         log.error("[cwa-duplicates] Error filtering dismissed groups: %s", str(e))
         return duplicate_groups
 
 
-@duplicates.route("/duplicates")
-@login_required_if_no_ano
-@admin_or_edit_required
-def show_duplicates():
-    """Display cached duplicate groups and prompt for the initial index scan."""
-    print("[cwa-duplicates] Loading duplicates page...", flush=True)
-    log.info("[cwa-duplicates] Loading duplicates page for user: %s", current_user.name)
-    
+def _without_dismissed(duplicate_groups, dismissed_hashes):
+    return [group for group in duplicate_groups
+            if not dismissed_hashes & {group.get('group_hash'), *(group.get('dismissed_by') or ())}]
+
+
+def groups_safe_to_auto_resolve(duplicate_groups):
+    """The groups CWA may delete from without anybody looking: sure matches that no user dismissed.
+
+    Raises when the dismissals can't be read, so that nothing is deleted then."""
+    dismissed = {row[0] for row in ub.session.query(ub.DismissedDuplicateGroup.group_hash).all()}
+    return _without_dismissed([group for group in duplicate_groups if not group.get('doubt')], dismissed)
+
+
+def load_duplicate_groups_for_user(settings, user_id):
+    """(duplicate_groups, needs_full_scan) as the Duplicates page shows them to user_id.
+
+    Groups come from the duplicate index, minus the user's dismissed groups and books
+    hidden by their filters; empty while the index still needs a manual full scan, and
+    while duplicate detection is off.
+    """
+    if not settings.get('duplicate_detection_enabled', 1):
+        return [], False
+    duplicate_groups = []
+    duplicate_index_needs_full_scan = True
+
     try:
-        cwa_db = CWA_DB()
-        settings = cwa_db.cwa_settings
-        duplicate_groups = []
-        duplicate_index_needs_full_scan = True
+        from cps.duplicate_index import (
+            duplicate_index_needs_manual_full_scan,
+            get_duplicate_groups_from_index,
+            library_has_books,
+        )
 
-        try:
-            from cps.duplicate_index import (
-                duplicate_index_needs_manual_full_scan,
-                get_duplicate_groups_from_index,
-                library_has_books,
+        duplicate_index_needs_full_scan = (
+            library_has_books()
+            and duplicate_index_needs_manual_full_scan(settings)
+            and not _duplicate_scan_transiently_pending()
+        )
+        if duplicate_index_needs_full_scan:
+            log.info("[cwa-duplicates] Duplicate index baseline missing; prompting for manual full scan")
+        else:
+            duplicate_groups = get_duplicate_groups_from_index(
+                settings,
+                include_dismissed=False,
+                user_id=user_id,
             )
+    except Exception as index_ex:
+        log.warning("[cwa-duplicates] Could not load duplicate index state: %s", str(index_ex))
+    return duplicate_groups, duplicate_index_needs_full_scan
 
-            duplicate_index_needs_full_scan = (
-                library_has_books()
-                and duplicate_index_needs_manual_full_scan(settings)
-                and not _duplicate_scan_transiently_pending()
-            )
-            if duplicate_index_needs_full_scan:
-                log.info("[cwa-duplicates] Duplicate index baseline missing; prompting for manual full scan")
-            else:
-                duplicate_groups = get_duplicate_groups_from_index(
-                    settings,
-                    include_dismissed=False,
-                    user_id=current_user.id if current_user else None,
-                )
-        except Exception as index_ex:
-            log.warning("[cwa-duplicates] Could not load duplicate index state: %s", str(index_ex))
 
-        # Compute next scheduled scan run
-        next_scan_run = get_next_duplicate_scan_run(settings)
-        
-        print(f"[cwa-duplicates] Found {len(duplicate_groups)} duplicate groups total", flush=True)
-        log.info("[cwa-duplicates] Found %s duplicate groups total", len(duplicate_groups))
-        
-        return render_title_template('duplicates.html', 
-                                     duplicate_groups=duplicate_groups,
-                                     duplicate_index_needs_full_scan=duplicate_index_needs_full_scan,
-                                     next_scan_run=next_scan_run,
-                                     title=_("Duplicate Books"), 
-                                     page="duplicates")
-                                     
-    except Exception as e:
-        print(f"[cwa-duplicates] Critical error loading duplicates page: {str(e)}", flush=True)
-        log.error("[cwa-duplicates] Critical error loading duplicates page: %s", str(e))
-        # Return empty page on error
-        return render_title_template('duplicates.html', 
-                                     duplicate_groups=[],
-                                     duplicate_index_needs_full_scan=False,
-                                     next_scan_run=None,
-                                     title=_("Duplicate Books"), 
-                                     page="duplicates")
+def load_dismissed_groups_for_user(settings, user_id):
+    """The groups user_id marked as not a duplicate, as long as the books are there."""
+    from cps.duplicate_index import get_duplicate_groups_from_index
+    if not (settings.get('duplicate_detection_enabled', 1)
+            and ub.session.query(ub.DismissedDuplicateGroup.id).filter_by(user_id=user_id).first()):
+        return []
+    groups = get_duplicate_groups_from_index(settings, include_dismissed=True, user_id=user_id)
+    shown = {group['group_hash'] for group in filter_dismissed_groups(groups, user_id)}
+    return [group for group in groups if group['group_hash'] not in shown]
+
+
+def count_duplicates_for_badge(user_id):
+    """How many groups the last scan left for user_id; 0 while notifications or detection are off."""
+    cwa_db = CWA_DB()
+    if not (cwa_db.cwa_settings.get('duplicate_detection_enabled', 1)
+            and cwa_db.cwa_settings.get('duplicate_notifications_enabled', 1)):
+        return 0
+    cached = cwa_db.get_duplicate_cache() or {}
+    return len(filter_dismissed_groups(cached.get('duplicate_groups') or [], user_id))
 
 
 def get_next_duplicate_scan_run(settings):
@@ -386,594 +375,6 @@ def get_next_duplicate_scan_run(settings):
         return None
 
 
-def find_duplicate_books(include_dismissed=False, user_id=None):
-    """Find books with duplicate combinations based on configurable criteria
-    
-    Args:
-        include_dismissed: If False, filter out dismissed groups for the user
-        user_id: User ID for dismissed filtering (defaults to current_user.id)
-    
-    Returns:
-        List of duplicate group dictionaries
-    """
-    import time
-    start_time = time.perf_counter()
-    
-    if user_id is None:
-        try:
-            if hasattr(current_user, 'id'):
-                user_id = current_user.id
-        except Exception:
-            # current_user may be unavailable outside a request context
-            user_id = None
-    
-    try:
-        # Get CWA settings for duplicate detection
-        cwa_db = CWA_DB()
-        settings = cwa_db.cwa_settings
-        
-        # Check if duplicate detection is enabled
-        detection_enabled = settings.get('duplicate_detection_enabled', 1)
-        if not detection_enabled:
-            print("[cwa-duplicates] Duplicate detection is disabled in settings", flush=True)
-            return []
-            
-    except Exception as e:
-        print(f"[cwa-duplicates] Error loading CWA settings: {str(e)}, falling back to defaults", flush=True)
-        log.error("[cwa-duplicates] Error loading CWA settings: %s, falling back to defaults", str(e))
-        # Fallback to safe defaults
-        settings = {
-            'duplicate_detection_enabled': 1,
-            'duplicate_detection_title': 1,
-            'duplicate_detection_author': 1,
-            'duplicate_detection_language': 1,
-            'duplicate_detection_series': 0,
-            'duplicate_detection_publisher': 0,
-            'duplicate_detection_format': 0,
-            'duplicate_detection_use_sql': 1,
-            'duplicate_scan_method': 'hybrid'
-        }
-    
-    # Extract duplicate detection criteria
-    use_title = settings.get('duplicate_detection_title', 1)
-    use_author = settings.get('duplicate_detection_author', 1) 
-    use_language = settings.get('duplicate_detection_language', 1)
-    use_series = settings.get('duplicate_detection_series', 0)
-    use_publisher = settings.get('duplicate_detection_publisher', 0)
-    use_format = settings.get('duplicate_detection_format', 0)
-    
-    # Check SQL method preference
-    use_sql = settings.get('duplicate_detection_use_sql', 1)
-    scan_method = settings.get('duplicate_scan_method', 'auto')
-    
-    # Ensure at least one criterion is selected (fallback to title+author if none selected)
-    if not any([use_title, use_author, use_language, use_series, use_publisher, use_format]):
-        print("[cwa-duplicates] Warning: No duplicate detection criteria selected, falling back to title+author", flush=True)
-        log.warning("[cwa-duplicates] No duplicate detection criteria selected, falling back to title+author")
-        use_title = 1
-        use_author = 1
-    
-    # Determine which method to use
-    method_to_use = 'python'  # Default fallback
-
-    if scan_method == 'python':
-        method_to_use = 'python'
-    elif scan_method == 'sql':
-        # SQL-only is available but still experimental
-        method_to_use = 'sql' if not use_format else 'hybrid'
-    elif scan_method == 'hybrid':
-        method_to_use = 'hybrid'
-    else:  # 'auto'
-        if use_sql:
-            # Prefer hybrid prefilter for safety unless SQL-only is explicitly chosen
-            method_to_use = 'hybrid'
-        else:
-            method_to_use = 'python'
-    
-    print(f"[cwa-duplicates] Using detection method: {method_to_use}", flush=True)
-    print(f"[cwa-duplicates] Using duplicate detection criteria: title={use_title}, author={use_author}, language={use_language}, series={use_series}, publisher={use_publisher}, format={use_format}", flush=True)
-    
-    # Call appropriate method
-    if method_to_use == 'sql':
-        duplicate_groups = find_duplicate_books_sql(
-            use_title, use_author, use_language, use_series, use_publisher,
-            include_dismissed, user_id
-        )
-    elif method_to_use == 'hybrid':
-        # Use SQL as a prefilter to get candidate book IDs, then Python for robust grouping
-        candidate_ids = find_duplicate_candidate_ids_sql(use_title, use_author, user_id=user_id)
-        if candidate_ids is None:
-            print("[cwa-duplicates] Hybrid prefilter unavailable, falling back to full Python scan", flush=True)
-            duplicate_groups = find_duplicate_books_python(
-                use_title, use_author, use_language, use_series, use_publisher, use_format,
-                include_dismissed, user_id
-            )
-        elif not candidate_ids:
-            duplicate_groups = []
-        else:
-            duplicate_groups = find_duplicate_books_python(
-                use_title, use_author, use_language, use_series, use_publisher, use_format,
-                include_dismissed, user_id, candidate_ids=candidate_ids
-            )
-        print("[cwa-duplicates] Hybrid prefilter applied (SQL candidates + Python validation)", flush=True)
-    else:
-        duplicate_groups = find_duplicate_books_python(
-            use_title, use_author, use_language, use_series, use_publisher, use_format,
-            include_dismissed, user_id
-        )
-    
-    duration = time.perf_counter() - start_time
-    print(f"[cwa-duplicates] Scan completed in {duration:.2f}s using {method_to_use} method", flush=True)
-    log.info("[cwa-duplicates] Scan completed in %.2fs using %s method", duration, method_to_use)
-    
-    # Get max book ID for incremental scanning (from calibre database, not cwa.db)
-    max_book_id = 0
-    try:
-        max_id_result = calibre_db.session.query(func.max(db.Books.id)).scalar()
-        max_book_id = max_id_result if max_id_result is not None else 0
-    except Exception as e:
-        log.warning("[cwa-duplicates] Could not get max book ID: %s", str(e))
-    
-    # Update cache with performance metrics
-    try:
-        cwa_db_update = CWA_DB()
-        cwa_db_update.cur.execute("""
-            UPDATE cwa_duplicate_cache 
-            SET scan_duration_seconds = ?, scan_method_used = ?, last_scanned_book_id = ?
-            WHERE id = 1
-        """, (duration, method_to_use, max_book_id))
-        cwa_db_update.con.commit()
-    except Exception as e:
-        log.warning("[cwa-duplicates] Failed to update performance metrics: %s", str(e))
-    
-    return duplicate_groups
-
-
-def find_duplicate_candidate_ids_sql(use_title, use_author, user_id=None, min_book_id=None):
-    """SQL-based candidate prefilter for hybrid mode.
-
-    Returns a set of book IDs that are likely part of duplicate groups.
-    Uses only title/author prefiltering to remain a safe superset.
-
-    Args:
-        use_title: Whether title criteria is enabled
-        use_author: Whether author criteria is enabled
-
-    Returns:
-        set of int book IDs, empty set if none, or None if prefilter should be skipped
-    """
-    # If neither title nor author is enabled, prefilter is too risky -> skip
-    if not use_title and not use_author:
-        return None
-
-    log.debug("[cwa-duplicates] Using SQL hybrid prefilter (candidate IDs)")
-
-    # Note: these GROUP BY fields are evaluated by SQLite at query time; they are not cached
-    # groupings in memory. We only use this query to prefilter candidate IDs.
-    group_by_fields = []
-
-    norm_title = None
-    primary_author = None
-
-    if use_author:
-        norm_author_sort = func.lower(func.trim(func.coalesce(db.Books.author_sort, 'unknown')))
-        primary_author = case(
-            (func.instr(norm_author_sort, '&') > 0,
-             func.substr(norm_author_sort, 1, func.instr(norm_author_sort, '&') - 1)),
-            else_=norm_author_sort
-        )
-        group_by_fields.append(primary_author)
-
-    if use_title:
-        norm_title = func.lower(func.trim(func.coalesce(db.Books.title, 'untitled')))
-        if primary_author is not None:
-            author_prefix = primary_author + ', '
-            norm_title = case(
-                (norm_title.like(author_prefix + '%'),
-                 func.trim(func.substr(norm_title, func.length(primary_author) + 3))),
-                else_=norm_title
-            )
-        group_by_fields.append(norm_title)
-
-    max_id_field = func.max(db.Books.id).label('max_book_id')
-
-    query = (calibre_db.session.query(
-                func.count(func.distinct(db.Books.id)).label('book_count'),
-                func.group_concat(func.distinct(db.Books.id)).label('book_ids_str'),
-                max_id_field
-            )
-            .select_from(db.Books)
-            .filter(get_common_filters(user_id=user_id))
-            .group_by(*group_by_fields)
-            .having(func.count(func.distinct(db.Books.id)) > 1))
-
-    if min_book_id is not None:
-        query = query.having(max_id_field >= int(min_book_id))
-
-    try:
-        log.debug("[cwa-duplicates] Executing SQL prefilter query (min_book_id=%s)...", min_book_id)
-        results = query.all()
-        log.debug("[cwa-duplicates] SQL prefilter query completed, got %s result rows", len(results))
-    except Exception as e:
-        log.error("[cwa-duplicates] Hybrid prefilter SQL failed: %s", str(e))
-        return None
-
-    candidate_ids = set()
-    for row in results:
-        if not row.book_ids_str:
-            continue
-        candidate_ids.update(int(bid) for bid in row.book_ids_str.split(',') if bid)
-
-    log.debug("[cwa-duplicates] Hybrid prefilter returned %s candidate books", len(candidate_ids))
-    return candidate_ids
-
-
-def find_duplicate_books_sql(use_title, use_author, use_language, use_series, use_publisher,
-                              include_dismissed=False, user_id=None):
-    """SQL-based duplicate detection using GROUP BY - experimental/WIP
-    
-    NOTE: This is experimental code, disabled by default. Needs refinement:
-    - Multi-author books create duplicate rows (handled by DISTINCT but not ideal)
-    - Relies on COALESCE for NULL handling which may not match Python behavior exactly
-    - Not thoroughly tested across all criteria combinations
-    
-    Use Python method (default) for production until this is properly tested.
-    
-    Args:
-        use_title, use_author, use_language, use_series, use_publisher: Boolean flags for criteria
-        include_dismissed: If False, filter out dismissed groups
-        user_id: User ID for dismissed filtering
-    
-    Returns:
-        List of duplicate group dictionaries
-    """
-    print("[cwa-duplicates] Using SQL-based duplicate detection", flush=True)
-    
-    # Build dynamic GROUP BY clause based on criteria
-    group_by_fields = []
-    select_fields = []
-    
-    if use_title:
-        group_by_fields.append(func.lower(db.Books.title))
-        select_fields.append(func.lower(db.Books.title).label('norm_title'))
-    
-    if use_author:
-        group_by_fields.append(func.lower(db.Authors.name))
-        select_fields.append(func.lower(db.Authors.name).label('norm_author'))
-    
-    if use_language:
-        # Use COALESCE to handle NULL languages (books without language)
-        group_by_fields.append(func.coalesce(func.lower(db.Languages.lang_code), 'unknown'))
-        select_fields.append(func.coalesce(func.lower(db.Languages.lang_code), 'unknown').label('norm_language'))
-    
-    if use_series:
-        # Use COALESCE to handle NULL series (books without series)
-        group_by_fields.append(func.coalesce(func.lower(db.Series.name), 'no_series'))
-        select_fields.append(func.coalesce(func.lower(db.Series.name), 'no_series').label('norm_series'))
-    
-    if use_publisher:
-        # Use COALESCE to handle NULL publishers (books without publisher)
-        group_by_fields.append(func.coalesce(func.lower(db.Publishers.name), 'unknown_publisher'))
-        select_fields.append(func.coalesce(func.lower(db.Publishers.name), 'unknown_publisher').label('norm_publisher'))
-    
-    # Add count and aggregated book IDs
-    # Use DISTINCT because LEFT JOINs can create duplicate rows for books with multiple languages/series/publishers
-    select_fields.extend([
-        func.count(func.distinct(db.Books.id)).label('book_count'),
-        func.group_concat(func.distinct(db.Books.id)).label('book_ids_str')
-    ])
-    
-    # Build query starting from Books table with explicit joins
-    query = calibre_db.session.query(*select_fields).select_from(db.Books)
-    
-    # Join required tables based on criteria
-    # Note: Books with multiple authors/languages/etc will create multiple rows - handled by DISTINCT in count
-    if use_author:
-        # Join to get author (books_authors_link has no ordering column, Python uses first from relationship)
-        query = query.join(db.books_authors_link, db.Books.id == db.books_authors_link.c.book)\
-                     .join(db.Authors, db.books_authors_link.c.author == db.Authors.id)
-    
-    if use_language:
-        # LEFT JOIN to include books without languages (handled by COALESCE)
-        query = query.outerjoin(db.books_languages_link, db.Books.id == db.books_languages_link.c.book)\
-                     .outerjoin(db.Languages, db.books_languages_link.c.lang_code == db.Languages.id)
-    
-    if use_series:
-        # LEFT JOIN to include books without series (handled by COALESCE)
-        query = query.outerjoin(db.books_series_link, db.Books.id == db.books_series_link.c.book)\
-                     .outerjoin(db.Series, db.books_series_link.c.series == db.Series.id)
-    
-    if use_publisher:
-        # LEFT JOIN to include books without publishers (handled by COALESCE)
-        query = query.outerjoin(db.books_publishers_link, db.Books.id == db.books_publishers_link.c.book)\
-                     .outerjoin(db.Publishers, db.books_publishers_link.c.publisher == db.Publishers.id)
-    
-    # Apply common filters for user permissions
-    query = query.filter(get_common_filters(user_id=user_id))
-    
-    # Group by selected criteria
-    query = query.group_by(*group_by_fields)
-    
-    # Only get groups with 2+ books (duplicates)
-    query = query.having(func.count(func.distinct(db.Books.id)) > 1)
-    
-    # Execute query
-    try:
-        results = query.all()
-        print(f"[cwa-duplicates] SQL query returned {len(results)} duplicate groups", flush=True)
-    except Exception as e:
-        log.error("[cwa-duplicates] SQL query failed: %s, falling back to Python method", str(e))
-        print(f"[cwa-duplicates] SQL query failed: {str(e)}, falling back to Python method", flush=True)
-        return find_duplicate_books_python(
-            use_title, use_author, use_language, use_series, use_publisher, False,
-            include_dismissed, user_id
-        )
-    
-    # Process results into duplicate groups
-    duplicate_groups = []
-    
-    for result in results:
-        # Parse book IDs from group_concat result
-        book_ids_str = result.book_ids_str
-        book_ids = [int(bid) for bid in book_ids_str.split(',')]
-        
-        # Load full book objects for these IDs with eager loading
-        books = (calibre_db.session.query(db.Books)
-                .options(joinedload(db.Books.data))
-                .options(joinedload(db.Books.authors))
-                .filter(db.Books.id.in_(book_ids))
-                .filter(get_common_filters(user_id=user_id))
-                .order_by(db.Books.timestamp.desc())
-                .all())
-        
-        if len(books) < 2:
-            continue  # Safety check
-        
-        # Prepare display data
-        for book in books:
-            # Ensure we have ordered authors
-            if not hasattr(book, 'ordered_authors') or not book.ordered_authors:
-                book.ordered_authors = calibre_db.order_authors([book])
-            
-            # Handle potential missing authors
-            if book.ordered_authors and len(book.ordered_authors) > 0:
-                book.author_names = ', '.join([author.name.replace('|', ',') for author in book.ordered_authors if author.name])
-            else:
-                book.author_names = 'Unknown'
-            
-            # Add cover URL
-            if hasattr(book, 'has_cover') and book.has_cover:
-                book.cover_url = f"/cover/{book.id}"
-            else:
-                book.cover_url = "/static/generic_cover.svg"
-        
-        # Get safe title and author for display
-        display_title = books[0].title if books[0].title else 'Untitled'
-        display_author = 'Unknown'
-        if hasattr(books[0], 'author_names') and books[0].author_names:
-            display_author = books[0].author_names.split(',')[0].strip()
-        
-        # Generate group hash for dismiss tracking
-        group_hash = generate_group_hash(display_title, display_author)
-        
-        duplicate_groups.append({
-            'title': display_title,
-            'author': display_author,
-            'count': len(books),
-            'books': books,
-            'group_hash': group_hash
-        })
-        
-        print(f"[cwa-duplicates] Found duplicate group: '{display_title}' by {display_author} ({len(books)} copies) - IDs: {book_ids}", flush=True)
-        log.info("[cwa-duplicates] Found duplicate group: '%s' by %s (%s copies) - IDs: %s", 
-                display_title, display_author, len(books), book_ids)
-    
-    # Filter out dismissed groups if requested
-    if not include_dismissed and user_id:
-        try:
-            dismissed_hashes = set()
-            dismissed_groups = ub.session.query(ub.DismissedDuplicateGroup.group_hash)\
-                .filter(ub.DismissedDuplicateGroup.user_id == user_id)\
-                .all()
-            dismissed_hashes = {row[0] for row in dismissed_groups}
-            
-            if dismissed_hashes:
-                original_count = len(duplicate_groups)
-                duplicate_groups = [group for group in duplicate_groups 
-                                  if group['group_hash'] not in dismissed_hashes]
-                filtered_count = original_count - len(duplicate_groups)
-                if filtered_count > 0:
-                    print(f"[cwa-duplicates] Filtered out {filtered_count} dismissed groups for user {user_id}", flush=True)
-                    log.info("[cwa-duplicates] Filtered out %s dismissed groups for user %s", 
-                            filtered_count, user_id)
-        except Exception as e:
-            log.error("[cwa-duplicates] Error filtering dismissed groups: %s", str(e))
-    
-    # Sort by title, then author for consistent display
-    duplicate_groups.sort(key=lambda x: (x['title'].lower(), x['author'].lower()))
-    
-    print(f"[cwa-duplicates] Found {len(duplicate_groups)} duplicate groups total", flush=True)
-    
-    return duplicate_groups
-
-
-def find_duplicate_books_python(use_title, use_author, use_language, use_series, use_publisher, use_format,
-                                 include_dismissed=False, user_id=None, candidate_ids=None):
-    """Original Python-based duplicate detection - fallback for complex scenarios
-    
-    Args:
-        use_title, use_author, use_language, use_series, use_publisher, use_format: Boolean flags
-        include_dismissed: If False, filter out dismissed groups
-        user_id: User ID for dismissed filtering
-    
-    Returns:
-        List of duplicate group dictionaries
-    """
-    print("[cwa-duplicates] Using Python-based duplicate detection", flush=True)
-    
-    # Get all books with proper user filtering - this is much simpler and more reliable
-    # than trying to do complex joins for duplicate detection
-    books_query = (calibre_db.session.query(db.Books)
-                   .filter(get_common_filters(user_id=user_id))  # Respect user permissions and library filtering
-                   .order_by(db.Books.title, db.Books.timestamp.desc()))
-
-    if candidate_ids is not None:
-        if not candidate_ids:
-            print("[cwa-duplicates] No candidate IDs provided, returning empty duplicate set", flush=True)
-            return []
-        books_query = books_query.filter(db.Books.id.in_(list(candidate_ids)))
-    
-    all_books = books_query.all()
-    print(f"[cwa-duplicates] Retrieved {len(all_books)} books with user filtering applied", flush=True)
-    
-    # Safety check for very large libraries (optional performance warning)
-    if len(all_books) > 50000:
-        print(f"[cwa-duplicates] Warning: Processing {len(all_books)} books may take some time", flush=True)
-        log.warning("[cwa-duplicates] Processing large library: %s books", len(all_books))
-    
-    # Group books by configurable criteria combination (case-insensitive)
-    grouped_books = {}
-    
-    for book in all_books:
-        # Build key based on selected criteria
-        key_parts = []
-
-        primary_author = None
-        if use_author:
-            # Ensure authors are loaded and not empty
-            if book.authors and len(book.authors) > 0:
-                # Get primary author (use Calibre-Web's standard approach)
-                book.ordered_authors = calibre_db.order_authors([book])
-                primary_author = book.ordered_authors[0].name if book.ordered_authors and len(book.ordered_authors) > 0 else "unknown"
-            else:
-                primary_author = "unknown"
-        
-        if use_title:
-            # Handle potential None title
-            title = book.title if book.title else "untitled"
-            key_parts.append(normalize_title_for_duplicates(title, primary_author))
-
-        if use_author:
-            key_parts.append(primary_author.lower().strip() if primary_author else "unknown")
-        
-        if use_language:
-            # Get primary language code
-            if book.languages and len(book.languages) > 0:
-                primary_language = book.languages[0].lang_code if book.languages[0].lang_code else "unknown"
-                key_parts.append(primary_language.lower().strip())
-            else:
-                key_parts.append("unknown")
-        
-        if use_series:
-            # Get series name
-            if book.series and len(book.series) > 0:
-                series_name = book.series[0].name if book.series[0].name else "no_series"
-                key_parts.append(series_name.lower().strip())
-            else:
-                key_parts.append("no_series")
-        
-        if use_publisher:
-            # Get publisher name
-            if book.publishers and len(book.publishers) > 0:
-                publisher_name = book.publishers[0].name if book.publishers[0].name else "unknown_publisher"
-                key_parts.append(publisher_name.lower().strip())
-            else:
-                key_parts.append("unknown_publisher")
-        
-        if use_format:
-            # Get file formats (consider books with same formats as potentially duplicate)
-            if book.data and len(book.data) > 0:
-                formats = sorted([data.format.lower() for data in book.data if data.format])
-                format_str = ",".join(formats) if formats else "no_format"
-                key_parts.append(format_str)
-            else:
-                key_parts.append("no_format")
-        
-        # Create composite key
-        key = tuple(key_parts)
-        
-        if key not in grouped_books:
-            grouped_books[key] = []
-        grouped_books[key].append(book)
-    
-    print(f"[cwa-duplicates] Grouped books into {len(grouped_books)} unique combinations based on selected criteria", flush=True)
-    
-    # Filter to only groups with duplicates and prepare display data
-    duplicate_groups = []
-    for key, books in grouped_books.items():
-        if len(books) > 1:
-            # Sort books by timestamp (newest first)
-            books.sort(key=lambda x: _timestamp_or_default(x.timestamp, _AWARE_MIN), reverse=True)
-            
-            # Add additional information for display
-            for book in books:
-                # Ensure we have ordered authors
-                if not hasattr(book, 'ordered_authors') or not book.ordered_authors:
-                    book.ordered_authors = calibre_db.order_authors([book])
-                
-                # Handle potential missing authors
-                if book.ordered_authors and len(book.ordered_authors) > 0:
-                    book.author_names = ', '.join([author.name.replace('|', ',') for author in book.ordered_authors if author.name])
-                else:
-                    book.author_names = 'Unknown'
-                
-                # Add cover URL
-                if hasattr(book, 'has_cover') and book.has_cover:
-                    book.cover_url = f"/cover/{book.id}"
-                else:
-                    book.cover_url = "/static/generic_cover.svg"
-            
-            # Get safe title and author for display
-            display_title = books[0].title if books[0].title else 'Untitled'
-            display_author = 'Unknown'
-            if hasattr(books[0], 'author_names') and books[0].author_names:
-                display_author = books[0].author_names.split(',')[0].strip()
-            
-            # Generate group hash for dismiss tracking
-            group_hash = generate_group_hash(display_title, display_author)
-            
-            duplicate_groups.append({
-                'title': display_title,
-                'author': display_author,
-                'count': len(books),
-                'books': books,
-                'group_hash': group_hash
-            })
-            
-            book_ids = [book.id for book in books]
-            print(f"[cwa-duplicates] Found duplicate group: '{display_title}' by {display_author} ({len(books)} copies) - IDs: {book_ids}", flush=True)
-            log.info("[cwa-duplicates] Found duplicate group: '%s' by %s (%s copies) - IDs: %s", 
-                    display_title, display_author, len(books), book_ids)
-    
-    # Filter out dismissed groups if requested
-    if not include_dismissed and user_id:
-        try:
-            dismissed_hashes = set()
-            dismissed_groups = ub.session.query(ub.DismissedDuplicateGroup.group_hash)\
-                .filter(ub.DismissedDuplicateGroup.user_id == user_id)\
-                .all()
-            dismissed_hashes = {row[0] for row in dismissed_groups}
-            
-            if dismissed_hashes:
-                original_count = len(duplicate_groups)
-                duplicate_groups = [group for group in duplicate_groups 
-                                  if group['group_hash'] not in dismissed_hashes]
-                filtered_count = original_count - len(duplicate_groups)
-                if filtered_count > 0:
-                    print(f"[cwa-duplicates] Filtered out {filtered_count} dismissed groups for user {user_id}", flush=True)
-                    log.info("[cwa-duplicates] Filtered out %s dismissed groups for user %s", 
-                            filtered_count, user_id)
-        except Exception as e:
-            log.error("[cwa-duplicates] Error filtering dismissed groups: %s", str(e))
-    
-    # Sort by title, then author for consistent display
-    duplicate_groups.sort(key=lambda x: (x['title'].lower(), x['author'].lower()))
-    
-    print(f"[cwa-duplicates] Found {len(duplicate_groups)} duplicate groups total", flush=True)
-    
-    return duplicate_groups
-
-
 def get_common_filters(user_id=None, allow_show_archived=False, return_all_languages=False):
     """Build common filters using either current_user or a specific user_id.
 
@@ -984,13 +385,13 @@ def get_common_filters(user_id=None, allow_show_archived=False, return_all_langu
             return calibre_db.common_filters(allow_show_archived=allow_show_archived,
                                              return_all_languages=return_all_languages)
     except Exception:
-        # No request context; fall back to permissive filter
-        return true()
+        # No request context: every book except the ones waiting for review
+        return calibre_db.not_held()
 
     try:
         user = ub.session.query(ub.User).filter(ub.User.id == int(user_id)).first()
         if not user:
-            return true()
+            return calibre_db.not_held()
 
         if not allow_show_archived:
             archived_books = (ub.session.query(ub.ArchivedBook)
@@ -1002,319 +403,86 @@ def get_common_filters(user_id=None, allow_show_archived=False, return_all_langu
         else:
             archived_filter = true()
 
-        if user.filter_language() == "all" or return_all_languages:
-            lang_filter = true()
-        else:
-            lang_filter = db.Books.languages.any(db.Languages.lang_code == user.filter_language())
-
-        negtags_list = user.list_denied_tags()
-        postags_list = user.list_allowed_tags()
-        neg_content_tags_filter = false() if negtags_list == [''] else db.Books.tags.any(db.Tags.name.in_(negtags_list))
-        pos_content_tags_filter = true() if postags_list == [''] else db.Books.tags.any(db.Tags.name.in_(postags_list))
-
-        if config.config_restricted_column:
-            try:
-                pos_cc_list = (user.allowed_column_value or '').split(',')
-                pos_content_cc_filter = true() if pos_cc_list == [''] else \
-                    getattr(db.Books, 'custom_column_' + str(config.config_restricted_column)). \
-                    any(db.cc_classes[config.config_restricted_column].value.in_(pos_cc_list))
-                neg_cc_list = (user.denied_column_value or '').split(',')
-                neg_content_cc_filter = false() if neg_cc_list == [''] else \
-                    getattr(db.Books, 'custom_column_' + str(config.config_restricted_column)). \
-                    any(db.cc_classes[config.config_restricted_column].value.in_(neg_cc_list))
-            except Exception:
-                pos_content_cc_filter = false()
-                neg_content_cc_filter = true()
-        else:
-            pos_content_cc_filter = true()
-            neg_content_cc_filter = false()
-
-        return and_(lang_filter, pos_content_tags_filter, ~neg_content_tags_filter,
-                    pos_content_cc_filter, ~neg_content_cc_filter, archived_filter)
-    except Exception:
-        return true()
+        return and_(calibre_db._restrictions(user, return_all_languages, notify=False), archived_filter,
+                    calibre_db.not_held())
+    except Exception as ex:
+        log.error("[cwa-duplicates] Could not build the book restrictions of user %s, hiding all books: %s",
+                  user_id, ex)
+        return false()
 
 
-@duplicates.route("/duplicates/status")
-@login_required_if_no_ano
-@admin_or_edit_required
-def get_duplicate_status():
-    """API endpoint to get unresolved duplicate count and sample groups
-    
-    Returns JSON with:
-        - enabled: Whether notifications are enabled
-        - count: Number of unresolved duplicate groups
-        - preview: List of up to 3 sample duplicate groups
+def _dismissal_hashes(user, group_hash):
+    """The hashes to store: the group's own, which stands for its title and author, and one for
+    each two of its books, which still knows them once they have another title."""
+    hashes = {group_hash}
+    try:
+        from cps.duplicate_index import get_duplicate_groups_from_index, pair_hash
+        for group in get_duplicate_groups_from_index(CWA_DB().cwa_settings, include_dismissed=True, user_id=user.id):
+            if group["group_hash"] == group_hash:
+                ids = sorted(book.id for book in group["books"])
+                hashes.update(pair_hash(one, other) for one, other in zip(ids, ids[1:]))
+    except Exception as ex:
+        log.warning("[cwa-duplicates] Could not look up the books of group %s: %s", group_hash, ex)
+    return hashes
+
+
+def dismiss_duplicate_group_for_user(user, group_hash):
+    """Record that `user` dismissed the group. False when it already was."""
+    hashes = _dismissal_hashes(user, group_hash)
+    known = {row[0] for row in ub.session.query(ub.DismissedDuplicateGroup.group_hash)
+             .filter(ub.DismissedDuplicateGroup.user_id == user.id)
+             .filter(ub.DismissedDuplicateGroup.group_hash.in_(hashes))}
+    for missing in sorted(hashes - known):
+        ub.session.add(ub.DismissedDuplicateGroup(user_id=user.id, group_hash=missing))
+    ub.session.commit()
+    if group_hash in known:
+        return False
+
+    log.info("[cwa-duplicates] User %s dismissed duplicate group %s",
+            user.name, group_hash)
+    return True
+
+
+def undismiss_duplicate_group_for_user(user, group_hash):
+    """Remove `user`'s dismissal of the group. False when it was not dismissed."""
+    hashes = {group_hash}
+    try:
+        # It may have been dismissed under another copy's hash.
+        for group in load_dismissed_groups_for_user(CWA_DB().cwa_settings, user.id):
+            if group['group_hash'] == group_hash:
+                hashes.update(group.get('dismissed_by') or ())
+    except Exception as e:
+        log.warning("[cwa-duplicates] Could not look up the dismissed group %s: %s", group_hash, e)
+    deleted = ub.session.query(ub.DismissedDuplicateGroup)\
+        .filter(ub.DismissedDuplicateGroup.user_id == user.id)\
+        .filter(ub.DismissedDuplicateGroup.group_hash.in_(hashes))\
+        .delete(synchronize_session=False)
+
+    ub.session.commit()
+
+    if deleted:
+        log.info("[cwa-duplicates] User %s un-dismissed duplicate group %s",
+                user.name, group_hash)
+    return bool(deleted)
+
+
+def trigger_duplicate_scan(allow_sync_fallback=True):
+    """Queue a manual full duplicate scan for current_user. Returns (payload, status).
+
+    When the worker cannot take the task the index is rebuilt synchronously, unless
+    allow_sync_fallback is False (then 503).
     """
-    try:
-        # Check if duplicate detection is enabled
-        cwa_db = CWA_DB()
-        detection_enabled = cwa_db.cwa_settings.get('duplicate_detection_enabled', 1)
-        
-        if not detection_enabled:
-            return jsonify({
-                'success': True,
-                'enabled': False,
-                'count': 0,
-                'preview': []
-            })
-        
-        # Check if notifications are enabled
-        notifications_enabled = cwa_db.cwa_settings.get('duplicate_notifications_enabled', 1)
-        
-        try:
-            from cps.duplicate_index import library_has_books
-            duplicate_library_has_books = library_has_books()
-        except Exception as index_ex:
-            log.warning("[cwa-duplicates] Could not check duplicate library size in status endpoint: %s", str(index_ex))
-            duplicate_library_has_books = True
-
-        # Try to get cached results first
-        cache_data = cwa_db.get_duplicate_cache()
-        duplicate_index_needs_full_scan = (
-            duplicate_library_has_books
-            and (bool(cache_data.get('scan_pending')) if cache_data else True)
-        )
-        if cache_data and duplicate_library_has_books:
-            try:
-                from cps.duplicate_index import (
-                    duplicate_index_needs_manual_full_scan,
-                )
-
-                duplicate_index_needs_full_scan = (
-                    duplicate_library_has_books
-                    and duplicate_index_needs_manual_full_scan(cwa_db.cwa_settings)
-                    and not _duplicate_scan_transiently_pending()
-                )
-            except Exception as index_ex:
-                log.warning("[cwa-duplicates] Could not check duplicate index baseline in status endpoint: %s", str(index_ex))
-                duplicate_index_needs_full_scan = True
-        
-        if cache_data and cache_data.get('duplicate_groups') is not None:
-            if duplicate_index_needs_full_scan:
-                return jsonify({
-                    'success': True,
-                    'enabled': bool(notifications_enabled),
-                    'count': 0,
-                    'preview': [],
-                    'cached': False,
-                    'stale': True,
-                    'needs_scan': True,
-                    'needs_full_scan': True
-                })
-
-            # Cache is available; use it even if scan is pending
-            duplicate_groups = cache_data['duplicate_groups']
-            
-            # Filter out dismissed groups for this user
-            duplicate_groups = filter_dismissed_groups(
-                duplicate_groups,
-                current_user.id if current_user and current_user.id else None
-            )
-            
-            count = len(duplicate_groups)
-            
-            # Get preview of first 3 groups
-            preview = []
-            for group in duplicate_groups[:3]:
-                preview.append({
-                    'title': group['title'],
-                    'author': group['author'],
-                    'count': group['count'],
-                    'hash': group['group_hash']
-                })
-
-            return jsonify({
-                'success': True,
-                'enabled': bool(notifications_enabled),
-                'count': count,
-                'preview': preview,
-                'cached': True,
-                'stale': bool(cache_data.get('scan_pending')),
-                'needs_scan': duplicate_index_needs_full_scan,
-                'needs_full_scan': duplicate_index_needs_full_scan
-            })
-        
-        # Cache is missing - DO NOT trigger scan here!
-        # This endpoint is called on every page load via duplicate-notifier.js
-        # Scans should ONLY be triggered by:
-        # 1. Manual "Trigger Scan" button on /duplicates page (via /duplicates/trigger-scan)
-        # 2. After ingest operations (via cache invalidation + manual trigger)
-        # 3. Scheduled background scans (Phase 2 - not yet implemented)
-        log.debug("[cwa-duplicates] Cache invalid/pending in status check, returning empty (no auto-scan)")
-        
-        return jsonify({
-            'success': True,
-            'enabled': bool(notifications_enabled),
-            'count': 0,
-            'preview': [],
-            'cached': False,
-            'needs_scan': duplicate_index_needs_full_scan,  # Frontend can optionally show "scan needed" message
-            'needs_full_scan': duplicate_index_needs_full_scan
-        })
-    except Exception as e:
-        log.error("[cwa-duplicates] Error getting duplicate status: %s", str(e))
-        return jsonify({
-            'success': False,
-            'error': str(e),
-            'count': 0,
-            'preview': []
-        }), 500
-
-
-@duplicates.route("/duplicates/dismiss-setup-notice", methods=['POST'])
-@login_required_if_no_ano
-@admin_or_edit_required
-def dismiss_duplicate_scan_setup_notice():
-    """Remember that the current duplicate-index setup notice was dismissed."""
-    try:
-        notice_file = f"/config/cwa_duplicate_index_setup_notice_{getattr(current_user, 'id', 'unknown')}"
-        with open(notice_file, 'w') as f:
-            f.write("dismissed\n")
-        return jsonify({"success": True})
-    except Exception as e:
-        log.error("[cwa-duplicates] Failed to dismiss duplicate setup notice: %s", str(e))
-        return jsonify({"success": False, "error": str(e)}), 500
-
-
-@duplicates.route("/duplicates/dismiss/<group_hash>", methods=['POST'])
-@login_required_if_no_ano
-@admin_or_edit_required
-def dismiss_duplicate_group(group_hash):
-    """API endpoint to dismiss a duplicate group
-    
-    Args:
-        group_hash: MD5 hash of the duplicate group
-        
-    Returns:
-        JSON response with success status and new count
-    """
-    try:
-        # Check if already dismissed
-        existing = ub.session.query(ub.DismissedDuplicateGroup)\
-            .filter(ub.DismissedDuplicateGroup.user_id == current_user.id)\
-            .filter(ub.DismissedDuplicateGroup.group_hash == group_hash)\
-            .first()
-        
-        if existing:
-            return jsonify({
-                'success': True,
-                'message': _('Duplicate group already dismissed'),
-                'count': get_unresolved_duplicate_count()
-            })
-        
-        # Create dismissal record
-        dismissal = ub.DismissedDuplicateGroup(
-            user_id=current_user.id,
-            group_hash=group_hash
-        )
-        ub.session.add(dismissal)
-        ub.session.commit()
-        
-        log.info("[cwa-duplicates] User %s dismissed duplicate group %s", 
-                current_user.name, group_hash)
-        
-        # Get new count
-        new_count = get_unresolved_duplicate_count()
-        
-        return jsonify({
-            'success': True,
-            'message': _('Duplicate group dismissed'),
-            'count': new_count
-        })
-        
-    except Exception as e:
-        ub.session.rollback()
-        log.error("[cwa-duplicates] Error dismissing duplicate group: %s", str(e))
-        return jsonify({
-            'success': False,
-            'error': str(e)
-        }), 500
-
-
-@duplicates.route("/duplicates/undismiss/<group_hash>", methods=['POST'])
-@login_required_if_no_ano
-@admin_or_edit_required
-def undismiss_duplicate_group(group_hash):
-    """API endpoint to un-dismiss a duplicate group
-    
-    Args:
-        group_hash: MD5 hash of the duplicate group
-        
-    Returns:
-        JSON response with success status and new count
-    """
-    try:
-        # Find and delete dismissal record
-        deleted = ub.session.query(ub.DismissedDuplicateGroup)\
-            .filter(ub.DismissedDuplicateGroup.user_id == current_user.id)\
-            .filter(ub.DismissedDuplicateGroup.group_hash == group_hash)\
-            .delete()
-        
-        ub.session.commit()
-        
-        if deleted:
-            log.info("[cwa-duplicates] User %s un-dismissed duplicate group %s", 
-                    current_user.name, group_hash)
-            message = _('Duplicate group restored')
-        else:
-            message = _('Duplicate group was not dismissed')
-        
-        # Get new count
-        new_count = get_unresolved_duplicate_count()
-        
-        return jsonify({
-            'success': True,
-            'message': message,
-            'count': new_count
-        })
-        
-    except Exception as e:
-        ub.session.rollback()
-        log.error("[cwa-duplicates] Error un-dismissing duplicate group: %s", str(e))
-        return jsonify({
-            'success': False,
-            'error': str(e)
-        }), 500
-
-
-@duplicates.route("/duplicates/invalidate-cache", methods=['POST'])
-@csrf.exempt
-@internal_only
-def invalidate_cache():
-    """Internal endpoint to invalidate duplicate cache (called after ingest)"""
-    try:
-        cwa_db = CWA_DB()
-        success = cwa_db.invalidate_duplicate_cache()
-        
-        if success:
-            log.info("[cwa-duplicates] Cache invalidated - will refresh on next status check")
-            return jsonify({'success': True, 'message': 'Cache invalidated'})
-        else:
-            return jsonify({'success': False, 'error': 'Failed to invalidate cache'}), 500
-            
-    except Exception as e:
-        log.error("[cwa-duplicates] Error invalidating cache: %s", str(e))
-        return jsonify({'success': False, 'error': str(e)}), 500
-
-
-@duplicates.route("/duplicates/trigger-scan", methods=['POST'])
-@csrf.exempt
-@login_required_if_no_ano
-@admin_or_edit_required
-def trigger_scan():
-    """Manually trigger a duplicate scan"""
     try:
         try:
             from cps.duplicate_index import ingest_batch_follow_up_pending
             if ingest_batch_follow_up_pending():
                 log.info("[cwa-duplicates] Manual full scan blocked while ingest is active")
-                return jsonify({
+                return {
                     'success': False,
                     'blocked': True,
                     'reason': 'ingest_in_progress',
                     'message': _('Import is in progress. Run a full duplicate scan after ingest finishes.'),
-                }), 409
+                }, 409
         except Exception as ex:
             log.warning("[cwa-duplicates] Could not check ingest state before manual scan: %s", str(ex))
 
@@ -1332,13 +500,20 @@ def trigger_scan():
                     current_user.name, task.id)
             print(f"[cwa-duplicates] Manual scan queued for user {current_user.name}, task_id={task.id}", flush=True)
 
-            return jsonify({
+            return {
                 'success': True,
                 'message': _('Duplicate scan queued'),
                 'task_id': str(task.id),
                 'queued': True
-            })
+            }, 200
         except Exception as e:
+            if not allow_sync_fallback:
+                log.error("[cwa-duplicates] Failed to queue scan task: %s", str(e))
+                return {
+                    'success': False,
+                    'queued': False,
+                    'error': str(e)
+                }, 503
             log.error("[cwa-duplicates] Failed to queue scan task, falling back to sync scan: %s", str(e))
             print(f"[cwa-duplicates] Failed to queue task, using fallback: {str(e)}", flush=True)
 
@@ -1373,7 +548,7 @@ def trigger_scan():
                             strategy=auto_resolve_strategy,
                             dry_run=False,
                             user_id=current_user.id if current_user else None,
-                            trigger_type='manual',
+                            trigger_type='automatic',
                             duplicate_groups=duplicate_groups
                         )
                         
@@ -1401,132 +576,56 @@ def trigger_scan():
                     log.error("[cwa-duplicates] Error during fallback auto-resolution: %s", str(ex))
                     print(f"[cwa-duplicates] Fallback auto-resolution error: {str(ex)}", flush=True)
 
-            return jsonify({
+            return {
                 'success': True,
                 'message': _('Duplicate scan completed (fallback)'),
                 'count': len(duplicate_groups),
                 'fallback': True,
                 'queued': False,
                 'fallback_reason': str(e)
-            })
+            }, 200
         
     except Exception as e:
         log.error("[cwa-duplicates] Error triggering scan: %s", str(e))
-        return jsonify({
+        return {
             'success': False,
             'error': str(e)
-        }), 500
+        }, 500
 
 
-@duplicates.route("/duplicates/preview-resolution", methods=["POST"])
-@login_required_if_no_ano
-@admin_required
-def preview_resolution():
-    """Preview auto-resolution without executing"""
-    print("[cwa-duplicates] Preview resolution endpoint called", flush=True)
-    log.info("[cwa-duplicates] Preview resolution endpoint called")
+def restore_removed_copies(user, entry):
+    """Put the copies one resolution deleted back in the library. Returns their new ids.
+
+    The group is marked "Not a duplicate" for `user`, before the books are back, so that no scan
+    removes them again. Raises when a copy can't be added; those already back stay.
+    """
+    from cps.duplicate_index import get_duplicate_groups_from_index, merge_affected_groups_into_cache
+    newly = dismiss_duplicate_group_for_user(user, entry["group_hash"])
+    restored = []
     try:
-        from flask import request
-        strategy = request.json.get('strategy', 'newest')
-        print(f"[cwa-duplicates] Preview strategy: {strategy}", flush=True)
-        log.info("[cwa-duplicates] Preview strategy: %s", strategy)
-        
-        if not validate_resolution_strategy(strategy):
-            error_msg = f'Invalid resolution strategy: {strategy}'
-            print(f"[cwa-duplicates] {error_msg}", flush=True)
-            log.error("[cwa-duplicates] %s", error_msg)
-            return jsonify({
-                'success': False,
-                'error': _(error_msg)
-            }), 400
-        
-        print("[cwa-duplicates] Calling auto_resolve_duplicates in dry_run mode...", flush=True)
-        duplicate_groups = _get_duplicate_groups_for_resolution(current_user.id)
-        result = auto_resolve_duplicates(
-            strategy=strategy,
-            dry_run=True,
-            user_id=current_user.id,
-            trigger_type='manual',
-            duplicate_groups=duplicate_groups
-        )
-        if 'preview' not in result:
-            result['preview'] = []
-        
-        print(f"[cwa-duplicates] Preview result: {result.get('success', False)}, resolved_count={result.get('resolved_count', 0)}", flush=True)
-        return jsonify(result)
-        
-    except Exception as e:
-        import traceback
-        error_trace = traceback.format_exc()
-        print(f"[cwa-duplicates] Error previewing resolution: {e}\n{error_trace}", flush=True)
-        log.error("[cwa-duplicates] Error previewing resolution: %s\n%s", str(e), error_trace)
-        return jsonify({
-            'success': False,
-            'error': str(e)
-        }), 500
-
-
-@duplicates.route("/duplicates/execute-resolution", methods=["POST"])
-@login_required_if_no_ano
-@admin_required
-def execute_resolution():
-    """Execute auto-resolution"""
-    try:
-        from flask import request
-        strategy = request.json.get('strategy', 'newest')
-        
-        if not validate_resolution_strategy(strategy):
-            return jsonify({
-                'success': False,
-                'error': _('Invalid resolution strategy')
-            }), 400
-
-        try:
-            from cps.duplicate_index import ingest_batch_follow_up_pending
-            if ingest_batch_follow_up_pending():
-                log.info("[cwa-duplicates] Auto-resolution blocked while ingest is active")
-                return jsonify({
-                    'success': False,
-                    'blocked': True,
-                    'reason': 'ingest_in_progress',
-                    'message': _('Import is in progress. Execute duplicate resolution after ingest finishes.'),
-                }), 409
-        except Exception as ex:
-            log.warning("[cwa-duplicates] Could not check ingest state before auto-resolution: %s", str(ex))
-        
-        duplicate_groups = _get_duplicate_groups_for_resolution(current_user.id)
-        result = auto_resolve_duplicates(
-            strategy=strategy,
-            dry_run=False,
-            user_id=current_user.id,
-            trigger_type='manual',
-            duplicate_groups=duplicate_groups
-        )
-        
-        return jsonify(result)
-        
-    except Exception as e:
-        log.error("[cwa-duplicates] Error executing resolution: %s", str(e))
-        return jsonify({
-            'success': False,
-            'error': str(e)
-        }), 500
+        for folder in duplicate_restore.backups(entry)[0]:
+            restored.append(duplicate_restore.restore_folder(folder, entry["kept_book_id"]))
+            log.info("[cwa-duplicates] User %s restored %s as book %s", user.name, folder, restored[-1])
+    except Exception:
+        if newly and not restored:
+            undismiss_duplicate_group_for_user(user, entry["group_hash"])
+        raise
+    finally:
+        if restored:
+            try:
+                settings = CWA_DB().cwa_settings
+                merge_affected_groups_into_cache(restored, settings)
+                # Details edited since can give the group another hash.
+                for group in get_duplicate_groups_from_index(settings, candidate_book_ids=restored):
+                    dismiss_duplicate_group_for_user(user, group["group_hash"])
+            except Exception as ex:
+                log.warning("[cwa-duplicates] Could not index restored books %s: %s", restored, ex)
+    return restored
 
 
 def _get_duplicate_groups_for_resolution(user_id=None):
-    """Use the same indexed duplicate source as the Duplicates page."""
-    try:
-        from cps.duplicate_index import get_duplicate_groups_from_index
-
-        cwa_db = CWA_DB()
-        return get_duplicate_groups_from_index(
-            cwa_db.cwa_settings,
-            include_dismissed=False,
-            user_id=user_id,
-        )
-    except Exception as ex:
-        log.warning("[cwa-duplicates] Failed to load indexed groups for resolution, falling back to legacy scan: %s", str(ex))
-        return find_duplicate_books(include_dismissed=False, user_id=user_id)
+    """The groups the Duplicates page lists: what is not on the page is not deleted."""
+    return load_duplicate_groups_for_user(CWA_DB().cwa_settings, user_id)[0]
 
 
 def _refresh_duplicate_cache_after_resolution(cwa_db):
@@ -1546,16 +645,35 @@ def _refresh_duplicate_cache_after_resolution(cwa_db):
             log.warning("[cwa-duplicates] Failed to invalidate cache after resolution: %s", str(invalidate_ex))
 
 
+def _still_to_resolve(duplicate_groups, settings, trigger_type, errors):
+    """Each group as it is now, one at a time and with the lock held until the caller asks for the
+    next one. Leaves out those that changed since the scan so that nothing may be deleted."""
+    from cps.duplicate_index import group_as_it_is_now
+    # Noted first: a book that is gone by the time of its turn can't be asked for its id any more.
+    for group, book_ids in [(group, [book.id for book in group['books']]) for group in duplicate_groups]:
+        title = group.get('title', 'unknown')
+        try:
+            with resolving():
+                now = group_as_it_is_now(group, book_ids, settings)
+                if now is None or (trigger_type == 'automatic' and not groups_safe_to_auto_resolve([now])):
+                    log.info("[cwa-duplicates] Left '%s' alone: it changed since the scan", title)
+                    continue
+                yield now
+        except Exception as ex:
+            log.error("[cwa-duplicates] Could not resolve duplicate group '%s': %s", title, ex)
+            errors.append(f"Group '{title}': {ex}")
+
+
 def auto_resolve_duplicates(strategy='newest', dry_run=False, user_id=None, trigger_type='manual', duplicate_groups=None):
     """
     Automatically resolve duplicate books by keeping one and deleting others.
     
     Args:
-        strategy: Resolution strategy ('newest', 'highest_quality_format', 'most_metadata', 'largest_file_size')
+        strategy: see validate_resolution_strategy
         dry_run: If True, return preview without actually deleting
         user_id: User ID triggering the resolution (for audit), None for system-initiated
         trigger_type: 'manual', 'scheduled', or 'automatic'
-        duplicate_groups: Pre-scanned duplicate groups (avoids re-scanning). If None, will scan.
+        duplicate_groups: Pre-scanned duplicate groups. If None, those on the Duplicates page.
     
     Returns:
         dict with keys:
@@ -1567,7 +685,6 @@ def auto_resolve_duplicates(strategy='newest', dry_run=False, user_id=None, trig
             'preview': list of dicts (if dry_run=True) with 'group', 'kept_book', 'deleted_books'
     """
     try:
-        import time
         start_time = time.time()
         
         log.info("[cwa-duplicates] Starting auto-resolution (strategy=%s, dry_run=%s, trigger=%s, pre_scanned=%s)", 
@@ -1587,7 +704,7 @@ def auto_resolve_duplicates(strategy='newest', dry_run=False, user_id=None, trig
         # Disk space check (strategy-dependent thresholds)
         try:
             import shutil as shutil_disk
-            stat = shutil_disk.disk_usage('/config')
+            stat = shutil_disk.disk_usage(cwa_paths.config_dir())
             available_gb = stat.free / (1024**3)
             
             # Merge strategy needs more space (copies formats before deletion)
@@ -1617,16 +734,13 @@ def auto_resolve_duplicates(strategy='newest', dry_run=False, user_id=None, trig
         if not validate_resolution_strategy(strategy):
             return {'success': False, 'errors': [f'Invalid strategy: {strategy}']}
         
-        # Get duplicate groups (exclude dismissed)
-        # If groups were passed in, use them (avoids expensive re-scan)
         if duplicate_groups is None:
-            log.debug("[cwa-duplicates] No groups provided, scanning for duplicates...")
-            print("[cwa-duplicates] auto_resolve received None groups - will scan", flush=True)
-            duplicate_groups = find_duplicate_books(include_dismissed=False)
-        else:
-            log.debug("[cwa-duplicates] Using %d pre-scanned duplicate groups", len(duplicate_groups))
-            print(f"[cwa-duplicates] auto_resolve using {len(duplicate_groups)} pre-scanned groups (type: {type(duplicate_groups).__name__})", 
-                  flush=True)
+            duplicate_groups = _get_duplicate_groups_for_resolution(user_id)
+        if trigger_type == 'automatic':
+            found = len(duplicate_groups)
+            duplicate_groups = groups_safe_to_auto_resolve(duplicate_groups)
+            if len(duplicate_groups) < found:
+                log.info("[cwa-duplicates] Left %d dismissed or unsure group(s) for review", found - len(duplicate_groups))
         
         if not duplicate_groups:
             return {
@@ -1649,7 +763,9 @@ def auto_resolve_duplicates(strategy='newest', dry_run=False, user_id=None, trig
         
         cwa_db = CWA_DB()
         
-        for group in duplicate_groups:
+        groups = duplicate_groups if dry_run else _still_to_resolve(
+            duplicate_groups, cwa_db.cwa_settings, trigger_type, result['errors'])
+        for group in groups:
             try:
                 # Select book to keep
                 book_to_keep = select_book_to_keep(group['books'], strategy)
@@ -1711,29 +827,43 @@ def auto_resolve_duplicates(strategy='newest', dry_run=False, user_id=None, trig
                 book_to_keep = book_to_keep_ref
 
                 deleted_ids = []
-                backup_dir = f"/config/processed_books/duplicate_resolutions/{datetime.now().strftime('%Y%m%d_%H%M%S')}_group_{group['group_hash'][:8]}"
-                os.makedirs(backup_dir, exist_ok=True)
+                backup_dir = cwa_paths.processed_books_dir("duplicate_resolutions", f"{datetime.now().strftime('%Y%m%d_%H%M%S')}_group_{group['group_hash'][:8]}")
 
                 if strategy == 'merge':
                     try:
                         merge_duplicate_group(book_to_keep, books_to_delete)
                     except Exception as e:
+                        # or the formats added so far are saved with the next group
+                        calibre_db.session.rollback()
                         log.error("[cwa-duplicates] Error merging books for group '%s': %s", group.get('title', 'unknown'), e)
                         result['errors'].append(f"Group '{group.get('title', 'unknown')}': merge failed: {str(e)}")
                         continue
                 
                 # Backup and delete each duplicate
                 for book in books_to_delete:
+                    book_id = book.id  # can't be read from the book any more once a query failed
                     try:
                         print(f"[cwa-duplicates-auto] Starting deletion of book {book.id}...", flush=True)
                         
                         # Backup book files
                         book_path = os.path.join(config.get_book_path(), book.path)
+                        if (book.data and not getattr(config, 'config_use_google_drive', False)
+                                and not os.path.isdir(book_path)):
+                            # Moved, or the disk it is on isn't there: nothing could be backed up.
+                            raise Exception(f"its folder is missing: {book_path}")
                         if os.path.exists(book_path):
                             backup_path = os.path.join(backup_dir, f"book_{book.id}")
                             print(f"[cwa-duplicates-auto] Backing up book {book.id} to {backup_path}...", flush=True)
+                            os.makedirs(backup_dir, exist_ok=True)
                             shutil.copytree(book_path, backup_path)
+                            duplicate_restore.write_metadata(book, backup_path)
+                            duplicate_restore.write_libraries(book, backup_path)
                             log.info("[cwa-duplicates] Backed up book %s to %s", book.id, backup_path)
+
+                        # Shelves, read status, progress and highlights of the copy go to the one that stays
+                        from cps.reader_data import move_reader_data
+                        libraries.merged_into(book, book_to_keep)
+                        move_reader_data(book.id, book_to_keep.id)
                         
                         print(f"[cwa-duplicates-auto] Deleting book {book.id} from library...", flush=True)
                         # Delete from Calibre library (bypass user permission check for automatic resolution)
@@ -1780,8 +910,10 @@ def auto_resolve_duplicates(strategy='newest', dry_run=False, user_id=None, trig
                         print(f"[cwa-duplicates-auto] Book {book.id} deletion complete", flush=True)
                         
                     except Exception as e:
-                        log.error("[cwa-duplicates] Error deleting book %s: %s", book.id, e)
-                        result['errors'].append(f"Failed to delete book {book.id}: {str(e)}")
+                        calibre_db.session.rollback()
+                        ub.session.rollback()
+                        log.error("[cwa-duplicates] Error deleting book %s: %s", book_id, e)
+                        result['errors'].append(f"Failed to delete book {book_id}: {str(e)}")
                 
                 if deleted_ids:
                     try:
@@ -1858,7 +990,8 @@ def merge_duplicate_group(book_to_keep, books_to_merge):
     if not to_book:
         raise ValueError("Target book not found for merge")
 
-    existing_formats = [file.format for file in to_book.data] if to_book.data else []
+    existing_formats = [file.format for file in to_book.data if helper.has_file(to_book, file)]
+    had_formats = len(existing_formats)
     author_name = "unknown"
     if to_book.authors:
         author_name = to_book.authors[0].name
@@ -1868,18 +1001,28 @@ def merge_duplicate_group(book_to_keep, books_to_merge):
         from_book = calibre_db.get_book(source.id)
         if not from_book:
             continue
+        copied_formats = []
         for element in from_book.data:
+            listed = next((file for file in to_book.data if file.format == element.format), None)
+            if listed and not helper.has_file(from_book, element):
+                continue  # neither copy has the file
             if element.format not in existing_formats:
-                filepath_new = os.path.normpath(os.path.join(config.get_book_path(),
-                                                             to_book.path,
-                                                             to_name + "." + element.format.lower()))
-                filepath_old = os.path.normpath(os.path.join(config.get_book_path(),
-                                                             from_book.path,
-                                                             element.name + "." + element.format.lower()))
-                copyfile(filepath_old, filepath_new)
-                to_book.data.append(db.Data(to_book.id,
-                                            element.format,
-                                            element.uncompressed_size,
-                                            to_name))
+                # A format that is listed but whose file is gone gets its file back.
+                filepath_new = os.path.normpath(os.path.join(
+                    config.get_book_path(), to_book.path,
+                    (listed.name if listed else to_name) + "." + element.format.lower()))
+                copyfile(helper.file_path(from_book, element), filepath_new)
+                if listed:
+                    listed.uncompressed_size = element.uncompressed_size
+                else:
+                    to_book.data.append(db.Data(to_book.id,
+                                                element.format,
+                                                element.uncompressed_size,
+                                                to_name))
                 existing_formats.append(element.format)
+                copied_formats.append(element.format)
+        from cps.editbooks import copy_format_origins
+        copy_format_origins(from_book.id, to_book.id, copied_formats)
+    if len(existing_formats) > had_formats:
+        to_book.last_modified = datetime.now(timezone.utc)  # so a Kobo hears of the new format
     calibre_db.session.commit()

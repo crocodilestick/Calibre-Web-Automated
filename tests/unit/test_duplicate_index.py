@@ -15,6 +15,9 @@ import sys
 import pytest
 
 
+pytestmark = [pytest.mark.unit, pytest.mark.usefixtures("restore_modules")]
+
+
 def _install_stub(name, attrs=None):
     module = ModuleType(name)
     if attrs:
@@ -32,6 +35,7 @@ def _load_duplicate_index_module():
             sys.modules.pop(name, None)
 
     cps = _install_stub("cps")
+    cps.__path__ = [str(pathlib.Path(__file__).resolve().parents[2] / "cps")]
 
     class _Logger:
         def info(self, *args, **kwargs):
@@ -56,20 +60,13 @@ def _load_duplicate_index_module():
         languages = object()
         series = object()
         publishers = object()
+        identifiers = object()
 
     db = _install_stub("cps.db", {"Books": _Books})
-    calibre_db = _install_stub("cps.calibre_db", {"session": None, "order_authors": lambda books: books[0].authors})
+    calibre_db = _install_stub("cps.calibre_db", {"session": None, "not_held": lambda: True, "order_authors": lambda books: books[0].authors})
     cps.db = db
     cps.calibre_db = calibre_db
     cps.logger = logger
-
-    def _normalize_title(title, primary_author=None):
-        normalized = (title or "untitled").lower().strip()
-        if primary_author:
-            prefix = f"{primary_author.lower().strip()}, "
-            if normalized.startswith(prefix):
-                normalized = normalized[len(prefix):].strip()
-        return normalized
 
     def _group_hash(title, author):
         import hashlib
@@ -89,7 +86,6 @@ def _load_duplicate_index_module():
             ],
             "generate_group_hash": _group_hash,
             "get_common_filters": lambda user_id=None: True,
-            "normalize_title_for_duplicates": _normalize_title,
         },
     )
     cps.duplicates = duplicates
@@ -107,6 +103,7 @@ def _load_duplicate_index_module():
 
 class _FakeCwaDB:
     _connection = None
+    cwa_settings = {}
 
     def __init__(self):
         self.con = self.__class__._connection
@@ -384,7 +381,9 @@ def test_cache_merge_keeps_serialization_shape(duplicate_index):
 
     assert result["updated"] is True
     assert cache["total_count"] == 1
-    assert set(cache["duplicate_groups"][0]) == {"title", "author", "count", "group_hash", "book_ids"}
+    assert set(cache["duplicate_groups"][0]) == {
+        "title", "author", "count", "group_hash", "book_ids", "dismissed_by",
+    }
     assert cache["duplicate_groups"][0]["book_ids"] == [2, 1]
 
 
@@ -676,6 +675,7 @@ def test_schema_contains_duplicate_book_key_table():
 
 def test_duplicate_index_is_empty_only_for_a_library_with_books_and_no_keys(duplicate_index):
     settings = {"duplicate_detection_title": 1, "duplicate_detection_author": 1, "duplicate_detection_language": 0}
+    duplicate_index.CWA_DB.cwa_settings = settings
 
     duplicate_index.calibre_db.session = _Session([])
     assert duplicate_index.duplicate_index_is_empty() is False   # no books: nothing to build
@@ -686,3 +686,16 @@ def test_duplicate_index_is_empty_only_for_a_library_with_books_and_no_keys(dupl
 
     duplicate_index.upsert_book_keys({1}, settings)
     assert duplicate_index.duplicate_index_is_empty() is False   # built (even partly): incremental rules apply
+
+
+def test_many_groups_are_read_with_one_query(duplicate_index, monkeypatch):
+    # A query for each group took half a minute for 700 groups, on every deleted book.
+    books = [_book(i, f"Title {i // 2}", "Writer") for i in range(2, 30)]
+    duplicate_index.calibre_db.session = _Session(books)
+    settings = {"duplicate_detection_title": 1, "duplicate_detection_author": 1, "duplicate_detection_language": 0}
+    duplicate_index.upsert_book_keys(set(range(2, 30)), settings)
+    load, calls = duplicate_index._load_books_by_ids, []
+    monkeypatch.setattr(duplicate_index, "_load_books_by_ids", lambda *a, **k: calls.append(a) or load(*a, **k))
+
+    assert len(duplicate_index.get_duplicate_groups_from_index(settings, include_dismissed=True)) == 14
+    assert len(calls) == 1

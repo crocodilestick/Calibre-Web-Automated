@@ -11,16 +11,9 @@ import sqlite3
 import importlib
 from collections import OrderedDict
 
-import flask
-from flask import redirect, url_for
-from flask_babel import gettext as _
 
-from . import db, calibre_db, converter, uploader, dep_check
-from .render_template import render_title_template
-from .usermanagement import user_login_required
+from . import converter, uploader, dep_check
 
-
-about = flask.Blueprint('about', __name__)
 
 modules = dict()
 req = dep_check.load_dependencies(False)
@@ -35,11 +28,8 @@ sorted_modules = OrderedDict((sorted(modules.items(), key=lambda x: x[0].casefol
 
 
 def collect_stats():
-    try:
-        with open("/app/CWA_RELEASE", "r") as f:
-            cwa_version = f.read()
-    except Exception:
-        cwa_version = "Unknown"
+    from .admin import cwa_release_version
+    cwa_version = cwa_release_version()
 
     _VERSIONS = {'Calibre-Web Automated': cwa_version}
     _VERSIONS.update(OrderedDict(
@@ -54,18 +44,3 @@ def collect_stats():
     return _VERSIONS
 
 
-@about.route("/package-versions")
-@user_login_required
-def package_versions():
-    counter = calibre_db.session.query(db.Books).count()
-    authors = calibre_db.session.query(db.Authors).count()
-    categories = calibre_db.session.query(db.Tags).count()
-    series = calibre_db.session.query(db.Series).count()
-    return render_title_template('stats.html', bookcounter=counter, authorcounter=authors, versions=collect_stats(),
-                                 categorycounter=categories, seriecounter=series, title=_("Statistics"), page="stat")
-
-
-@about.route("/stats")
-@user_login_required
-def stats():
-    return redirect(url_for('cwa_stats.cwa_stats_show'), code=301)

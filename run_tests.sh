@@ -82,7 +82,7 @@ print_header() {
     echo "║                                                            ║"
     echo "╚════════════════════════════════════════════════════════════╝"
     echo "Setup Guide:"
-    echo "https://github.com/crocodilestick/Calibre-Web-Automated/wiki/Testing-Quick-Setup"
+    echo "https://calibre-web-automated.org/docs/contribute/develop/"
     echo -e "${NC}"
 }
 
@@ -397,8 +397,7 @@ show_info() {
     
     echo -e "${BOLD}Documentation:${NC}"
     echo "  • tests/DOCKER_VOLUMES.md - Volume mode details"
-    echo "  • HYBRID_DOCKER_IMPLEMENTATION.md - Implementation notes"
-    echo "  • DIND_MODE_COMPLETE.md - Completion summary"
+    echo "  • tests/README.md - Running and writing tests"
     echo ""
     
     read -p "Press Enter to continue..."

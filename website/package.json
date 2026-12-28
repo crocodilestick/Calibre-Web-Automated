@@ -1,0 +1,27 @@
+{
+  "name": "cwa-website",
+  "private": true,
+  "type": "module",
+  "version": "0.1.0",
+  "scripts": {
+    "dev": "astro dev",
+    "translate": "node i18n/build.mjs",
+    "build": "npm run translate && astro build",
+    "preview": "astro preview"
+  },
+  "dependencies": {
+    "@astrojs/sitemap": "^3.7.8",
+    "@astrojs/starlight": "^0.43.3",
+    "@fontsource-variable/fraunces": "^5.3.2",
+    "@fontsource/instrument-serif": "^5.3.1",
+    "@fontsource/literata": "^6.0.1",
+    "@fontsource/noto-serif": "^6.0.1",
+    "@fontsource/space-grotesk": "^5.3.1",
+    "astro": "^7.5.2",
+    "github-slugger": "^2.0.0",
+    "sharp": "^0.35.6"
+  },
+  "devDependencies": {
+    "wrangler": "^4.176.0"
+  }
+}

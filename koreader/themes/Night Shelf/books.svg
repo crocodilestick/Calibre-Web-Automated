@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- bookshelf:overhang=0 -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 92 106" width="92" height="106">
+  <g transform="translate(0 9)">
+  <path d="M8 84 H80 V97 H8 Z" fill="#7a2a2a"/>
+  <path d="M80 85.6 H84 V95.4 H80 Z" fill="#cbbd9c"/>
+  <path d="M16 84 V97 M70 84 V97" stroke="#e0b04a" stroke-width="1.6"/>
+  <path d="M14 72 H86 V84 H14 Z" fill="#2f6b58"/>
+  <path d="M10 73.6 H14 V82.4 H10 Z" fill="#cbbd9c"/>
+  <path d="M24 72 V84 M78 72 V84" stroke="#e0b04a" stroke-width="1.6"/>
+  <path d="M12 61 H74 V72 H12 Z" fill="#d8b25a"/>
+  <path d="M74 62.6 H78 V70.4 H74 Z" fill="#cbbd9c"/>
+  <path d="M20 61 V72 M66 61 V72" stroke="#5a4129" stroke-width="1.6"/>
+  <path d="M30 42 H56 V52 A13 8 0 0 1 30 52 Z" fill="#c98d8a"/>
+  <path d="M56 44 H60 A5 5 0 0 1 60 54 H55" fill="none" stroke="#c98d8a" stroke-width="2"/>
+  <ellipse cx="43" cy="42" rx="13" ry="2.8" fill="#6b4426"/>
+  </g>
+</svg>

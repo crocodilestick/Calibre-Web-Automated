@@ -1,0 +1,8 @@
+#!/bin/sh
+# Container entrypoint. tini (PID 1) reaps orphans and runs cwa-supervisor,
+# which starts and restarts CWA's processes (scripts/cwa_supervisor.py).
+# CWA_INIT=s6 brings back s6-overlay as PID 1 for one more release.
+if [ "${CWA_INIT:-supervisor}" = "s6" ]; then
+    exec /init "$@"
+fi
+exec /usr/bin/tini -- python3 /app/calibre-web-automated/scripts/cwa_supervisor.py "$@"

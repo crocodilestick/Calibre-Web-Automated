@@ -4,17 +4,14 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # See CONTRIBUTORS for full list of authors.
 
-from flask import Blueprint, redirect, flash, url_for, request, send_from_directory, abort, jsonify, current_app
+from . import paths as cwa_paths
+from flask import Blueprint, request, jsonify, current_app
 from flask_babel import gettext as _, lazy_gettext as _l
 
-from . import logger, config, constants, csrf, helper, ub, calibre_db
-from .usermanagement import login_required_if_no_ano, user_login_required
-from .admin import admin_required
-from .render_template import render_title_template
-from .cw_login import login_user, logout_user, current_user
+from . import logger, config, csrf, schedule, ub, calibre_db
 
 import subprocess
-import sqlite3
+import time
 from pathlib import Path
 from time import sleep
 
@@ -26,30 +23,19 @@ import tempfile
 from datetime import datetime, timedelta
 import re
 import shutil
-import base64
-from werkzeug.utils import secure_filename
 
 from .web import cwa_get_num_books_in_library
 
 import sys
-sys.path.insert(1, '/app/calibre-web-automated/scripts/')
+sys.path.insert(1, cwa_paths.scripts_dir())
 from cwa_db import CWA_DB
 from .services.background_scheduler import BackgroundScheduler, DateTrigger
-from .services.worker import WorkerThread, STAT_FINISH_SUCCESS, STAT_FAIL, STAT_ENDED, STAT_CANCELLED
+from .services.worker import WorkerThread
 from .tasks.database import TaskReconnectDatabase
 from .tasks.auto_send import TaskAutoSend
 from .tasks.ops import TaskConvertLibraryRun, TaskEpubFixerRun
 from .internal_api import internal_only
 
-switch_theme = Blueprint('switch_theme', __name__)
-library_refresh = Blueprint('library_refresh', __name__)
-convert_library = Blueprint('convert_library', __name__)
-epub_fixer = Blueprint('epub_fixer', __name__)
-cwa_stats = Blueprint('cwa_stats', __name__)
-cwa_check_status = Blueprint('cwa_check_status', __name__)
-cwa_settings = Blueprint('cwa_settings', __name__)
-cwa_logs = Blueprint('cwa_logs', __name__)
-profile_pictures = Blueprint('profile_pictures', __name__)
 cwa_internal = Blueprint('cwa_internal', __name__)
 
 log = logger.create()
@@ -57,13 +43,18 @@ log = logger.create()
 ##——————————————————————————————GLOBAL VARIABLES——————————————————————————————##
 
 # Folder where the log files are stored
-LOG_ARCHIVE = "/config/log_archive"
-DIRS_JSON = "/app/calibre-web-automated/dirs.json"
+LOG_ARCHIVE = cwa_paths.config_path("log_archive")
+# Current-run logs of the Convert Library and EPUB Fixer services
+CONVERT_LIBRARY_LOG = cwa_paths.config_path("convert-library.log")
+EPUB_FIXER_LOG = cwa_paths.config_path("epub-fixer.log")
+CWA_SERVICES_CHECK_SCRIPT = os.path.join(cwa_paths.scripts_dir(), "check-cwa-services.sh")
 
 # Debounced duplicate scan timer (web process)
 _duplicate_scan_timer = None
 _duplicate_scan_lock = Lock()
-_duplicate_scan_book_ids = set()
+_duplicate_scan_book_ids = set()  # imported books to check
+_duplicate_scan_edited_ids = set()  # edited books: duplicates are listed, never resolved automatically
+_duplicate_scan_new_books = False  # an import that didn't name its books: check every new one
 
 ##———————————————————————————END OF GLOBAL VARIABLES——————————————————————————##
 
@@ -80,7 +71,7 @@ def _duplicate_full_scan_running():
         log.debug("[cwa-duplicates] Could not check duplicate full-scan worker state: %s", str(ex))
     return False
 ##                                                                            ##
-##                               CWA SWITCH THEME                             ##
+##                               CWA SCHEDULING                               ##
 ##                                                                            ##
 ##————————————————————————————————————————————————————————————————————————————##
 
@@ -94,7 +85,6 @@ def parse_metadata_providers_enabled(raw_value):
     Returns:
         dict: Provider ID to enabled status mapping. Empty dict on error.
     """
-    import json
     
     try:
         # Handle None/null values
@@ -131,49 +121,7 @@ def parse_metadata_providers_enabled(raw_value):
     except (json.JSONDecodeError, ValueError, TypeError, AttributeError):
         return {}
 
-def validate_and_cleanup_provider_enabled_map(enabled_map, available_provider_ids):
-    """
-    Validate and cleanup the provider enabled map.
-    
-    Args:
-        enabled_map (dict): Current provider enabled map
-        available_provider_ids (list): List of valid provider IDs
-        
-    Returns:
-        dict: Cleaned up enabled map with only valid providers
-    """
-    if not isinstance(enabled_map, dict):
-        return {}
-    
-    if not isinstance(available_provider_ids, (list, tuple, set)):
-        return {}
-    
-    # Keep only valid provider IDs and boolean values
-    cleaned_map = {}
-    for provider_id, enabled in enabled_map.items():
-        if (isinstance(provider_id, str) and 
-            provider_id.strip() and  # Non-empty string
-            provider_id in available_provider_ids):
-            # Convert to boolean, handling various truthy/falsy values
-            cleaned_map[provider_id] = bool(enabled)
-    
-    return cleaned_map
 
-@switch_theme.route("/cwa-switch-theme", methods=["GET", "POST"])
-@login_required_if_no_ano
-def cwa_switch_theme():
-    # Theme switching temporarily disabled for v5.0.0 frontend development
-    flash(_("Theme switching is temporarily disabled until v5.0.0"), category="warning")
-    target = request.referrer or url_for("web.index")
-    # Basic safety: only allow same-host redirects
-    try:
-        from urllib.parse import urlparse
-        ref_p = urlparse(target)
-        if ref_p.netloc and ref_p.netloc != request.host:
-            target = url_for("web.index")
-    except Exception:
-        target = url_for("web.index")
-    return redirect(target, code=302)
     
     # Original theme switching logic (disabled)
     # try:
@@ -197,14 +145,12 @@ def cwa_switch_theme():
 ##————————————————————————————————————————————————————————————————————————————##
 
 def get_ingest_dir():
-    with open(DIRS_JSON, 'r') as f:
-        dirs = json.load(f)
-        return dirs['ingest_folder']
+    return cwa_paths.ingest_dir()
 
 def get_ingest_status():
     """Read the current ingest service status"""
     try:
-        with open('/config/cwa_ingest_status', 'r') as f:
+        with open(cwa_paths.config_path('cwa_ingest_status'), 'r') as f:
             status_line = f.read().strip()
             if ':' in status_line:
                 parts = status_line.split(':')
@@ -238,7 +184,7 @@ def _coerce_book_ids(raw_book_ids):
 def get_ingest_queue_size():
     """Get the number of files in the retry queue"""
     try:
-        with open('/config/cwa_ingest_retry_queue', 'r') as f:
+        with open(cwa_paths.config_path('cwa_ingest_retry_queue'), 'r') as f:
             return len([line for line in f if line.strip()])
     except (FileNotFoundError, IOError):
         return 0
@@ -246,7 +192,7 @@ def get_ingest_queue_size():
 def refresh_library(app):
     with app.app_context():  # Create app context for session
         ingest_dir = get_ingest_dir()
-        result = subprocess.run(['python3', '/app/calibre-web-automated/scripts/ingest_processor.py', ingest_dir])
+        result = subprocess.run([sys.executable, os.path.join(cwa_paths.scripts_dir(), 'ingest_processor.py'), ingest_dir])
         return_code = result.returncode
 
         # Add empty list for messages in app context if a list doesn't already exist
@@ -265,34 +211,28 @@ def refresh_library(app):
         # Print result to docker log (force English by casting within temporary locale guard if desired)
         print(str(message).replace('Library Refresh 🔄', '[library-refresh]'), flush=True)
 
-@csrf.exempt
-@library_refresh.route("/cwa-library-refresh", methods=["GET", "POST"])
-@login_required_if_no_ano
-def cwa_library_refresh():
+def start_library_refresh(app):
+    """Clear the pending refresh messages and run refresh_library() in a background thread."""
     print("[library-refresh] Library refresh manually triggered by user...", flush=True)
-    app = current_app._get_current_object()  # Get actual app instance
 
-    current_app.config["library_refresh_messages"] = []
+    app.config["library_refresh_messages"] = []
 
     # Run refresh_library() in a background thread
     library_refresh_thread = Thread(target=refresh_library, args=(app,))
     library_refresh_thread.start()
 
-    return jsonify({"message": _("Library Refresh 🔄 Checking for any books that may have been missed, please wait...")}), 200
 
-@csrf.exempt
-@library_refresh.route("/cwa-library-refresh/messages", methods=["GET"])
-@login_required_if_no_ano
-def get_library_refresh_messages():
-    messages = current_app.config.get("library_refresh_messages", [])
+def pop_library_refresh_messages(app):
+    """The refresh messages collected so far, as strings; clears them."""
+    messages = app.config.get("library_refresh_messages", [])
 
     # Convert lazy messages to strings (translation occurs here)
     rendered = [str(m) for m in messages]
 
     # Clear messages after they have been retrieved
-    current_app.config["library_refresh_messages"] = []
+    app.config["library_refresh_messages"] = []
+    return rendered
 
-    return jsonify({"messages": rendered})
 
 ##————————————————————————————————————————————————————————————————————————————##
 ##                                                                            ##
@@ -450,8 +390,12 @@ def cwa_internal_duplicate_scan_status():
         return jsonify({"success": False, "error": str(e)}), 500
 
 
-def queue_debounced_duplicate_scan(delay_seconds=None, book_ids=None):
-    """Debounce and queue an incremental duplicate scan in the web process."""
+def queue_debounced_duplicate_scan(delay_seconds=None, book_ids=None, edited_ids=None):
+    """Debounce and queue an incremental duplicate scan in the web process.
+
+    book_ids: books that were imported. edited_ids: books that were changed or whose copies
+    were. With neither, every book added since the last scan.
+    """
     db = CWA_DB()
     enabled = bool(db.cwa_settings.get('duplicate_scan_enabled', 0))
     frequency = db.cwa_settings.get('duplicate_scan_frequency', 'manual')
@@ -463,7 +407,9 @@ def queue_debounced_duplicate_scan(delay_seconds=None, book_ids=None):
     if not enabled or frequency != 'after_import':
         return {"success": True, "skipped": True, "reason": "disabled_or_manual"}
 
-    global _duplicate_scan_timer, _duplicate_scan_book_ids
+    global _duplicate_scan_timer, _duplicate_scan_new_books
+    edits_only = edited_ids is not None and not book_ids
+    edited_ids = _coerce_book_ids(edited_ids)
     with _duplicate_scan_lock:
         if _duplicate_scan_timer is not None:
             try:
@@ -472,19 +418,29 @@ def queue_debounced_duplicate_scan(delay_seconds=None, book_ids=None):
                 pass
 
         _duplicate_scan_book_ids.update(book_ids)
+        _duplicate_scan_edited_ids.update(edited_ids)
+        if not book_ids and not edits_only:
+            _duplicate_scan_new_books = True
 
         def _enqueue_scan():
+            global _duplicate_scan_new_books
             try:
                 log.debug("[cwa-duplicates] Timer fired, attempting to import TaskDuplicateScan...")
                 from .tasks.duplicate_scan import TaskDuplicateScan
                 log.debug("[cwa-duplicates] TaskDuplicateScan imported successfully, creating task...")
                 with _duplicate_scan_lock:
                     queued_book_ids = sorted(_duplicate_scan_book_ids) if _duplicate_scan_book_ids else None
+                    queued_edited_ids = sorted(_duplicate_scan_edited_ids)
+                    include_new = _duplicate_scan_new_books
                     _duplicate_scan_book_ids.clear()
+                    _duplicate_scan_edited_ids.clear()
+                    _duplicate_scan_new_books = False
                 task = TaskDuplicateScan(
                     full_scan=False,
                     trigger_type='after_import',
                     book_ids=queued_book_ids,
+                    edited_ids=queued_edited_ids,
+                    include_new=include_new,
                 )
                 log.debug("[cwa-duplicates] Task created, adding to WorkerThread...")
                 WorkerThread.add('System', task, hidden=False)
@@ -608,80 +564,104 @@ def cwa_internal_reconnect_db():
         return jsonify({"error": str(e)}), 500
 
 @csrf.exempt
-@cwa_stats.route('/cwa-scheduled/cancel', methods=["POST"])
-@login_required_if_no_ano
-@admin_required
-def cwa_scheduled_cancel():
-    """Cancel a pending scheduled auto-send by id.
+@cwa_internal.route('/cwa-internal/external-download-imported', methods=["POST"])
+@internal_only
+def cwa_internal_external_download_imported():
+    """A book requested from a download source is in the library: shelve it and email it if asked.
 
-    Payload JSON: {id:int}
+    Security: CWA's own processes only (@internal_only).
+    Payload JSON: {client_ref:str}, or {check_open:true} after an import without a manifest, to
+    bring open requests up to date (sources such as Shelfmark write no manifest).
     """
-    try:
-        data = request.get_json(force=True, silent=True) or {}
-        sid = int(data.get('id'))
-    except Exception:
-        return jsonify({"error": "Invalid id"}), 400
-
-    try:
-        from cwa_db import CWA_DB
-        db = CWA_DB()
-        row = db.scheduled_get_by_id(sid)
-        if not row:
-            return jsonify({"error": "Not found"}), 404
-
-        # Attempt to remove scheduled APScheduler job
-        job_id = (row.get('scheduler_job_id') or '').strip()
+    data = request.get_json(force=True, silent=True) or {}
+    if data.get('check_open') is True:
         try:
-            scheduler = BackgroundScheduler()
-            if scheduler and job_id:
-                scheduler.remove_job(job_id)
-        except Exception:
-            # Ignore removal errors (job may have already run or been removed)
-            pass
-
-        # Mark as cancelled regardless of job removal result
-        db.scheduled_mark_cancelled(sid)
-        return jsonify({"status": "cancelled", "id": sid}), 200
+            from .api.download_sources import check_open_requests
+            return jsonify({"in_library": check_open_requests()}), 200
+        except Exception as e:
+            log.exception("Checking open download requests failed")
+            return jsonify({"error": str(e)}), 500
+    client_ref = data.get('client_ref')
+    if not isinstance(client_ref, str) or not client_ref:
+        return jsonify({"error": "client_ref is required"}), 400
+    try:
+        from .api.download_sources import deliver_pending, match_asked
+        done = deliver_pending(client_ref)
+        match_asked()  # someone else may have asked for the same book by title
+        return jsonify({"delivered": bool(done)}), 200
     except Exception as e:
-        log.error(f"Error cancelling scheduled auto-send: {e}")
+        log.exception("Post-import steps for download request %s failed", client_ref)
         return jsonify({"error": str(e)}), 500
 
+
+def cancel_scheduled_job(sid, db=None):
+    """Remove a scheduled job's APScheduler entry and mark its cwa.db row cancelled.
+
+    Returns the row as it was before cancelling, or None when there is no such row.
+    """
+    db = db or CWA_DB()
+    row = db.scheduled_get_by_id(sid)
+    if not row:
+        return None
+
+    # Attempt to remove scheduled APScheduler job
+    job_id = (row.get('scheduler_job_id') or '').strip()
+    try:
+        scheduler = BackgroundScheduler()
+        if scheduler and job_id:
+            scheduler.remove_job(job_id)
+    except Exception:
+        # Ignore removal errors (job may have already run or been removed)
+        pass
+
+    # Mark as cancelled regardless of job removal result
+    db.scheduled_mark_cancelled(sid)
+    return row
+
+
 ##————————————————————————————————————————————————————————————————————————————##
 ##                                                                            ##
-##                              CWA SETTINGS PAGE                             ##
+##                              CWA SETTINGS                                  ##
 ##                                                                            ##
 ##————————————————————————————————————————————————————————————————————————————##
 
-@csrf.exempt
-@cwa_settings.route("/cwa-settings", methods=["GET", "POST"])
-@login_required_if_no_ano
-@admin_required
-def set_cwa_settings():
-    cwa_db = CWA_DB()
-    cwa_default_settings = cwa_db.cwa_default_settings
-    cwa_settings = cwa_db.cwa_settings
-    previous_koreader_enabled = bool(cwa_settings.get('koreader_sync_enabled', 0))
+CWA_IGNORABLE_FORMATS = ['acsm', 'azw', 'azw3', 'azw4', 'cbz',
+                         'cbr', 'cb7', 'cbc', 'chm',
+                         'djv', 'djvu', 'docm', 'docx', 'epub', 'fb2',
+                         'fbz', 'htm', 'html', 'htmlz', 'kepub', 'lit',
+                         'lrf', 'markdown', 'md', 'mobi', 'odt', 'pdf',
+                         'prc', 'pdb', 'pml', 'pmlz', 'rb',
+                         'rtf', 'shtm', 'shtml', 'snb', 'tcr', 'text', 'textile',
+                         'txt', 'txtz', 'xhtm', 'xhtml',
+                         'kfx', 'kfx-zip']
+# Audiobooks are ingested too, so ingest can skip them (#835); they never convert.
+CWA_AUDIOBOOK_FORMATS = ['m4b', 'm4a', 'mp4']
+CWA_INGEST_IGNORABLE_FORMATS = CWA_IGNORABLE_FORMATS + CWA_AUDIOBOOK_FORMATS
+CWA_TARGET_FORMATS = ['epub', 'azw3', 'kepub', 'mobi', 'pdf']
+CWA_AUTOMERGE_OPTIONS = ['ignore', 'overwrite', 'new_record']
+CWA_AUTOINGEST_OPTIONS = ['ignore', 'overwrite', 'new_record']
+CWA_INTEGER_SETTINGS = ['ingest_timeout_minutes', 'ingest_stale_temp_minutes', 'ingest_stale_temp_interval', 'auto_send_delay_minutes', 'hardcover_auto_fetch_batch_size', 'hardcover_auto_fetch_schedule_hour', 'duplicate_scan_hour', 'duplicate_scan_chunk_size', 'duplicate_scan_debounce_seconds', 'duplicate_auto_resolve_cooldown_minutes', 'archived_cleanup_schedule_hour', 'cover_download_max_mb', 'backup_keep_days']  # Special handling for integer settings
+CWA_FLOAT_SETTINGS = ['hardcover_auto_fetch_min_confidence', 'hardcover_auto_fetch_rate_limit']  # Special handling for float settings
+CWA_JSON_SETTINGS = ['metadata_provider_hierarchy', 'metadata_providers_enabled', 'duplicate_format_priority']  # Special handling for JSON settings
+CWA_STORE_SETTINGS = ['metadata_amazon_stores', 'metadata_kobo_stores']  # Space-separated stores, may be empty; the classic page has no field for them
+CWA_SKIP_SETTINGS = ['auto_convert_ignored_formats', 'auto_ingest_ignored_formats', 'auto_convert_retained_formats']  # Handled through individual format checkboxes
 
-    ignorable_formats = ['acsm', 'azw', 'azw3', 'azw4', 'cbz',
-                        'cbr', 'cb7', 'cbc', 'chm',
-                        'djvu', 'docx', 'epub', 'fb2',
-                        'fbz', 'html', 'htmlz', 'kepub', 'lit',
-                        'lrf', 'mobi', 'odt', 'pdf',
-                        'prc', 'pdb', 'pml', 'rb',
-                        'rtf', 'snb', 'tcr', 'txt', 'txtz',
-                        'kfx', 'kfx-zip']
-    target_formats = ['epub', 'azw3', 'kepub', 'mobi', 'pdf']
-    automerge_options = ['ignore', 'overwrite', 'new_record']
-    autoingest_options = ['ignore', 'overwrite', 'new_record']
 
+def classify_cwa_settings(cwa_default_settings):
+    """(boolean_settings, string_settings): the form fields the CWA settings page posts.
+
+    string_settings includes the per-format checkbox names (ignore_ingest_<fmt>,
+    ignore_convert_<fmt>, convert_retained_<fmt>).
+    """
+    ignorable_formats = CWA_IGNORABLE_FORMATS
+    integer_settings = CWA_INTEGER_SETTINGS
+    float_settings = CWA_FLOAT_SETTINGS
+    json_settings = CWA_JSON_SETTINGS
+    skip_settings = CWA_SKIP_SETTINGS
     boolean_settings = []
     string_settings = []
     list_settings = []
-    integer_settings = ['ingest_timeout_minutes', 'ingest_stale_temp_minutes', 'ingest_stale_temp_interval', 'auto_send_delay_minutes', 'hardcover_auto_fetch_batch_size', 'hardcover_auto_fetch_schedule_hour', 'duplicate_scan_hour', 'duplicate_scan_chunk_size', 'duplicate_scan_debounce_seconds', 'duplicate_auto_resolve_cooldown_minutes', 'archived_cleanup_schedule_hour', 'cover_download_max_mb']  # Special handling for integer settings
-    float_settings = ['hardcover_auto_fetch_min_confidence', 'hardcover_auto_fetch_rate_limit']  # Special handling for float settings
-    json_settings = ['metadata_provider_hierarchy', 'metadata_providers_enabled', 'duplicate_format_priority']  # Special handling for JSON settings
-    skip_settings = ['auto_convert_ignored_formats', 'auto_ingest_ignored_formats', 'auto_convert_retained_formats']  # Handled through individual format checkboxes
-    
+
     for setting in cwa_default_settings:
         if setting in integer_settings or setting in float_settings or setting in json_settings or setting in skip_settings:
             continue  # Handle separately
@@ -699,6 +679,9 @@ def set_cwa_settings():
     # Ensure sentinel is treated as a string even if default is empty
     if 'auto_metadata_ignore_sentinel' not in string_settings:
         string_settings.append('auto_metadata_ignore_sentinel')
+    for stores in CWA_STORE_SETTINGS:
+        if stores not in string_settings:
+            string_settings.append(stores)
 
     # Ensure archived cleanup schedule fields are treated as strings
     if 'archived_cleanup_schedule' not in string_settings:
@@ -710,304 +693,324 @@ def set_cwa_settings():
         string_settings.append(f"ignore_ingest_{format}")
         string_settings.append(f"ignore_convert_{format}")
         string_settings.append(f"convert_retained_{format}")
-
-    if request.method == 'POST':
-        if request.form['submit_button'] == "Submit":
-            result = {"auto_convert_ignored_formats":[], "auto_ingest_ignored_formats":[], "auto_convert_retained_formats":[]}
-            # set boolean_settings
-            for setting in boolean_settings:
-                value = request.form.get(setting)
-                if value is None:
-                    value = 0
-                else:
-                    value = 1
-                result |= {setting:value}
-            # set string settings
-            for setting in string_settings:
-                value = request.form.get(setting)
-                if setting[:14] == "ignore_convert":
-                    if value is not None:
-                        result["auto_convert_ignored_formats"].append(value)
-                    continue
-                elif setting[:13] == "ignore_ingest":
-                    if value is not None:
-                        result["auto_ingest_ignored_formats"].append(value)
-                    continue
-                elif setting.startswith("convert_retained"):
-                    if value is not None:
-                        result["auto_convert_retained_formats"].append(value)
-                    continue
-                elif setting == "auto_convert_target_format":
-                    if value is None:
-                        value = cwa_db.cwa_settings['auto_convert_target_format']
-
-                result |= {setting:value}
-            
-            # Prevent ignoring of target format
-            if result['auto_convert_target_format'] in result['auto_convert_ignored_formats']:
-                result['auto_convert_ignored_formats'].remove(result['auto_convert_target_format'])
-            if result['auto_convert_target_format'] in result['auto_ingest_ignored_formats']:
-                result['auto_ingest_ignored_formats'].remove(result['auto_convert_target_format'])
-
-            # Prevent retaining of ignored ingest formats (create a copy to avoid modification during iteration)
-            for ignored_format in result['auto_ingest_ignored_formats'][:]:
-                if ignored_format in result['auto_convert_retained_formats']:
-                    result['auto_convert_retained_formats'].remove(ignored_format)
-
-            # Force target format to be retained (ensure it's not already there to avoid duplicates)
-            if result['auto_convert_target_format'] not in result['auto_convert_retained_formats']:
-                result['auto_convert_retained_formats'].append(result['auto_convert_target_format'])
-
-            # Handle integer settings
-            for setting in integer_settings:
-                value = request.form.get(setting)
-                if value is not None:
-                    try:
-                        int_value = int(value)
-                        # Validate range
-                        if setting == 'ingest_timeout_minutes':
-                            int_value = max(5, min(120, int_value))  # Clamp between 5 and 120 minutes
-                        elif setting == 'ingest_stale_temp_minutes':
-                            int_value = max(0, min(10080, int_value))  # Clamp between 0 and 10080 minutes (7 days)
-                        elif setting == 'ingest_stale_temp_interval':
-                            int_value = max(0, min(86400, int_value))  # Clamp between 0 and 86400 seconds (24 hours)
-                        elif setting == 'auto_send_delay_minutes':
-                            int_value = max(1, min(60, int_value))  # Clamp between 1 and 60 minutes
-                        elif setting == 'hardcover_auto_fetch_batch_size':
-                            int_value = max(10, min(200, int_value))  # Clamp between 10 and 200
-                        elif setting == 'hardcover_auto_fetch_schedule_hour':
-                            int_value = max(0, min(23, int_value))  # Clamp between 0 and 23 hours
-                        elif setting == 'archived_cleanup_schedule_hour':
-                            int_value = max(0, min(23, int_value))  # Clamp between 0 and 23 hours
-                        elif setting == 'duplicate_scan_hour':
-                            int_value = max(0, min(23, int_value))
-                        elif setting == 'duplicate_scan_chunk_size':
-                            int_value = max(500, min(50000, int_value))
-                        elif setting == 'duplicate_scan_debounce_seconds':
-                            int_value = max(5, min(600, int_value))
-                        elif setting == 'cover_download_max_mb':
-                            int_value = max(1, min(200, int_value))
-                        result[setting] = int_value
-                    except (ValueError, TypeError):
-                        # Use current value if conversion fails
-                        if setting == 'ingest_timeout_minutes':
-                            result[setting] = cwa_db.cwa_settings.get(setting, 15)  # Default to 15 minutes
-                        elif setting == 'ingest_stale_temp_minutes':
-                            result[setting] = cwa_db.cwa_settings.get(setting, 120)  # Default to 120 minutes
-                        elif setting == 'ingest_stale_temp_interval':
-                            result[setting] = cwa_db.cwa_settings.get(setting, 600)  # Default to 600 seconds
-                        elif setting == 'auto_send_delay_minutes':
-                            result[setting] = cwa_db.cwa_settings.get(setting, 5)  # Default to 5 minutes
-                        elif setting == 'hardcover_auto_fetch_batch_size':
-                            result[setting] = cwa_db.cwa_settings.get(setting, 50)  # Default to 50
-                        elif setting == 'hardcover_auto_fetch_schedule_hour':
-                            result[setting] = cwa_db.cwa_settings.get(setting, 2)  # Default to 2 AM
-                        elif setting == 'archived_cleanup_schedule_hour':
-                            result[setting] = cwa_db.cwa_settings.get(setting, 3)  # Default to 3 AM
-                        elif setting == 'duplicate_scan_debounce_seconds':
-                            result[setting] = cwa_db.cwa_settings.get(setting, 60)
-                        elif setting == 'cover_download_max_mb':
-                            result[setting] = cwa_db.cwa_settings.get(setting, 15)  # Default to 15 MB
-                else:
-                    if setting == 'ingest_timeout_minutes':
-                        result[setting] = cwa_db.cwa_settings.get(setting, 15)  # Default to 15 minutes
-                    elif setting == 'ingest_stale_temp_minutes':
-                        result[setting] = cwa_db.cwa_settings.get(setting, 120)  # Default to 120 minutes
-                    elif setting == 'ingest_stale_temp_interval':
-                        result[setting] = cwa_db.cwa_settings.get(setting, 600)  # Default to 600 seconds
-                    elif setting == 'auto_send_delay_minutes':
-                        result[setting] = cwa_db.cwa_settings.get(setting, 5)  # Default to 5 minutes
-                    elif setting == 'hardcover_auto_fetch_batch_size':
-                        result[setting] = cwa_db.cwa_settings.get(setting, 50)  # Default to 50
-                    elif setting == 'hardcover_auto_fetch_schedule_hour':
-                        result[setting] = cwa_db.cwa_settings.get(setting, 2)  # Default to 2 AM
-                    elif setting == 'archived_cleanup_schedule_hour':
-                        result[setting] = cwa_db.cwa_settings.get(setting, 3)  # Default to 3 AM
-                    elif setting == 'duplicate_scan_debounce_seconds':
-                        result[setting] = cwa_db.cwa_settings.get(setting, 60)
-                    elif setting == 'cover_download_max_mb':
-                        result[setting] = cwa_db.cwa_settings.get(setting, 15)  # Default to 15 MB
-
-            # Handle float settings
-            for setting in float_settings:
-                value = request.form.get(setting)
-                if value is not None:
-                    try:
-                        float_value = float(value)
-                        # Validate range
-                        if setting == 'hardcover_auto_fetch_min_confidence':
-                            float_value = max(0.5, min(1.0, float_value))  # Clamp between 0.5 and 1.0
-                        elif setting == 'hardcover_auto_fetch_rate_limit':
-                            float_value = max(0.0, min(60.0, float_value))  # Clamp between 0 and 60 seconds
-                        result[setting] = float_value
-                    except (ValueError, TypeError):
-                        # Use current value if conversion fails
-                        if setting == 'hardcover_auto_fetch_min_confidence':
-                            result[setting] = cwa_db.cwa_settings.get(setting, 0.85)  # Default to 0.85
-                        elif setting == 'hardcover_auto_fetch_rate_limit':
-                            result[setting] = cwa_db.cwa_settings.get(setting, 5.0)  # Default to 5.0 seconds
-                else:
-                    if setting == 'hardcover_auto_fetch_min_confidence':
-                        result[setting] = cwa_db.cwa_settings.get(setting, 0.85)  # Default to 0.85
-                    elif setting == 'hardcover_auto_fetch_rate_limit':
-                        result[setting] = cwa_db.cwa_settings.get(setting, 5.0)  # Default to 5.0 seconds
+    return boolean_settings, string_settings
 
 
-            # Handle JSON settings
-            for setting in json_settings:
-                value = request.form.get(setting)
-                if value is not None:
-                    try:
-                        # Try to parse as JSON
-                        import json
-                        json_value = json.loads(value)
-                        if setting == 'metadata_provider_hierarchy':
-                            # Validate that it's a list of strings (provider IDs)
-                            if isinstance(json_value, list) and all(isinstance(provider, str) for provider in json_value):
-                                result[setting] = json.dumps(json_value)  # Store as JSON string
-                            else:
-                                # Use current value if validation fails
-                                result[setting] = cwa_db.cwa_settings.get(setting, '["ibdb","google","dnb"]')
-                        elif setting == 'metadata_providers_enabled':
-                            # Validate dict mapping provider_id -> bool
-                            if isinstance(json_value, dict):
-                                # Just validate the basic structure - provider validation happens at runtime
-                                cleaned_map = {}
-                                for k, v in json_value.items():
-                                    if isinstance(k, str) and isinstance(v, bool):
-                                        cleaned_map[k] = v
-                                result[setting] = json.dumps(cleaned_map)
-                            else:
-                                result[setting] = cwa_db.cwa_settings.get(setting, '{}')
-                        else:
-                            result[setting] = json.dumps(json_value)
-                    except (json.JSONDecodeError, ValueError, TypeError):
-                        # Use current value if JSON parsing fails
-                        if setting == 'metadata_provider_hierarchy':
-                            result[setting] = cwa_db.cwa_settings.get(setting, '["ibdb","google","dnb"]')
-                        elif setting == 'metadata_providers_enabled':
-                            result[setting] = cwa_db.cwa_settings.get(setting, '{}')
-                        else:
-                            result[setting] = cwa_db.cwa_settings.get(setting, '[]')
-                else:
-                    # Use current value if not provided
-                    if setting == 'metadata_provider_hierarchy':
-                        result[setting] = cwa_db.cwa_settings.get(setting, '["ibdb","google","dnb"]')
-                    elif setting == 'metadata_providers_enabled':
-                        result[setting] = cwa_db.cwa_settings.get(setting, '{}')
+def build_cwa_settings_result(form, cwa_db, boolean_settings, string_settings):
+    """Coerce and validate a CWA settings form into the dict update_cwa_settings() takes.
+
+    `form` is anything with .get() and `in` (request.form, or a dict the JSON API builds).
+    Returns (result, errors); errors are user-facing messages (an invalid cron expression
+    is reverted to its previous value and reported).
+    """
+    integer_settings = CWA_INTEGER_SETTINGS
+    float_settings = CWA_FLOAT_SETTINGS
+    json_settings = CWA_JSON_SETTINGS
+    errors = []
+
+    result = {"auto_convert_ignored_formats":[], "auto_ingest_ignored_formats":[], "auto_convert_retained_formats":[]}
+    # set boolean_settings
+    for setting in boolean_settings:
+        value = form.get(setting)
+        if value is None:
+            value = 0
+        else:
+            value = 1
+        result |= {setting:value}
+    # set string settings
+    for setting in string_settings:
+        value = form.get(setting)
+        if setting[:14] == "ignore_convert":
+            if value is not None:
+                result["auto_convert_ignored_formats"].append(value)
+            continue
+        elif setting[:13] == "ignore_ingest":
+            if value is not None:
+                result["auto_ingest_ignored_formats"].append(value)
+            continue
+        elif setting.startswith("convert_retained"):
+            if value is not None:
+                result["auto_convert_retained_formats"].append(value)
+            continue
+        elif setting == "auto_convert_target_format":
+            if value is None:
+                value = cwa_db.cwa_settings['auto_convert_target_format']
+        elif setting in CWA_STORE_SETTINGS and value is None:
+            # the classic settings page has no field for it: keep what the new UI saved
+            value = cwa_db.cwa_settings.get(setting) or ""
+
+        result |= {setting:value}
+
+    # Prevent ignoring of target format
+    if result['auto_convert_target_format'] in result['auto_convert_ignored_formats']:
+        result['auto_convert_ignored_formats'].remove(result['auto_convert_target_format'])
+    if result['auto_convert_target_format'] in result['auto_ingest_ignored_formats']:
+        result['auto_ingest_ignored_formats'].remove(result['auto_convert_target_format'])
+
+    # Prevent retaining of ignored ingest formats (create a copy to avoid modification during iteration)
+    for ignored_format in result['auto_ingest_ignored_formats'][:]:
+        if ignored_format in result['auto_convert_retained_formats']:
+            result['auto_convert_retained_formats'].remove(ignored_format)
+
+    # Force target format to be retained (ensure it's not already there to avoid duplicates)
+    if result['auto_convert_target_format'] not in result['auto_convert_retained_formats']:
+        result['auto_convert_retained_formats'].append(result['auto_convert_target_format'])
+
+    # Handle integer settings
+    for setting in integer_settings:
+        value = form.get(setting)
+        if value is not None:
+            try:
+                int_value = int(value)
+                # Validate range
+                if setting == 'ingest_timeout_minutes':
+                    int_value = max(5, min(120, int_value))  # Clamp between 5 and 120 minutes
+                elif setting == 'ingest_stale_temp_minutes':
+                    int_value = max(0, min(10080, int_value))  # Clamp between 0 and 10080 minutes (7 days)
+                elif setting == 'ingest_stale_temp_interval':
+                    int_value = max(0, min(86400, int_value))  # Clamp between 0 and 86400 seconds (24 hours)
+                elif setting == 'auto_send_delay_minutes':
+                    int_value = max(1, min(60, int_value))  # Clamp between 1 and 60 minutes
+                elif setting == 'hardcover_auto_fetch_batch_size':
+                    int_value = max(10, min(200, int_value))  # Clamp between 10 and 200
+                elif setting == 'hardcover_auto_fetch_schedule_hour':
+                    int_value = max(0, min(23, int_value))  # Clamp between 0 and 23 hours
+                elif setting == 'archived_cleanup_schedule_hour':
+                    int_value = max(0, min(23, int_value))  # Clamp between 0 and 23 hours
+                elif setting == 'duplicate_scan_hour':
+                    int_value = max(0, min(23, int_value))
+                elif setting == 'duplicate_scan_chunk_size':
+                    int_value = max(500, min(50000, int_value))
+                elif setting == 'duplicate_scan_debounce_seconds':
+                    int_value = max(5, min(600, int_value))
+                elif setting == 'cover_download_max_mb':
+                    int_value = max(1, min(200, int_value))
+                elif setting == 'backup_keep_days':
+                    int_value = max(0, min(3650, int_value))
+                result[setting] = int_value
+            except (ValueError, TypeError):
+                # Use current value if conversion fails
+                if setting == 'ingest_timeout_minutes':
+                    result[setting] = cwa_db.cwa_settings.get(setting, 15)  # Default to 15 minutes
+                elif setting == 'ingest_stale_temp_minutes':
+                    result[setting] = cwa_db.cwa_settings.get(setting, 120)  # Default to 120 minutes
+                elif setting == 'ingest_stale_temp_interval':
+                    result[setting] = cwa_db.cwa_settings.get(setting, 600)  # Default to 600 seconds
+                elif setting == 'auto_send_delay_minutes':
+                    result[setting] = cwa_db.cwa_settings.get(setting, 5)  # Default to 5 minutes
+                elif setting == 'hardcover_auto_fetch_batch_size':
+                    result[setting] = cwa_db.cwa_settings.get(setting, 50)  # Default to 50
+                elif setting == 'hardcover_auto_fetch_schedule_hour':
+                    result[setting] = cwa_db.cwa_settings.get(setting, 2)  # Default to 2 AM
+                elif setting == 'archived_cleanup_schedule_hour':
+                    result[setting] = cwa_db.cwa_settings.get(setting, 3)  # Default to 3 AM
+                elif setting == 'duplicate_scan_debounce_seconds':
+                    result[setting] = cwa_db.cwa_settings.get(setting, 60)
+                elif setting == 'cover_download_max_mb':
+                    result[setting] = cwa_db.cwa_settings.get(setting, 15)  # Default to 15 MB
+        elif setting == 'backup_keep_days':  # the classic page has no field for it
+            result[setting] = cwa_db.cwa_settings.get(setting, 0)
+        else:
+            if setting == 'ingest_timeout_minutes':
+                result[setting] = cwa_db.cwa_settings.get(setting, 15)  # Default to 15 minutes
+            elif setting == 'ingest_stale_temp_minutes':
+                result[setting] = cwa_db.cwa_settings.get(setting, 120)  # Default to 120 minutes
+            elif setting == 'ingest_stale_temp_interval':
+                result[setting] = cwa_db.cwa_settings.get(setting, 600)  # Default to 600 seconds
+            elif setting == 'auto_send_delay_minutes':
+                result[setting] = cwa_db.cwa_settings.get(setting, 5)  # Default to 5 minutes
+            elif setting == 'hardcover_auto_fetch_batch_size':
+                result[setting] = cwa_db.cwa_settings.get(setting, 50)  # Default to 50
+            elif setting == 'hardcover_auto_fetch_schedule_hour':
+                result[setting] = cwa_db.cwa_settings.get(setting, 2)  # Default to 2 AM
+            elif setting == 'archived_cleanup_schedule_hour':
+                result[setting] = cwa_db.cwa_settings.get(setting, 3)  # Default to 3 AM
+            elif setting == 'duplicate_scan_debounce_seconds':
+                result[setting] = cwa_db.cwa_settings.get(setting, 60)
+            elif setting == 'cover_download_max_mb':
+                result[setting] = cwa_db.cwa_settings.get(setting, 15)  # Default to 15 MB
+
+    # Handle float settings
+    for setting in float_settings:
+        value = form.get(setting)
+        if value is not None:
+            try:
+                float_value = float(value)
+                # Validate range
+                if setting == 'hardcover_auto_fetch_min_confidence':
+                    float_value = max(0.5, min(1.0, float_value))  # Clamp between 0.5 and 1.0
+                elif setting == 'hardcover_auto_fetch_rate_limit':
+                    float_value = max(0.0, min(60.0, float_value))  # Clamp between 0 and 60 seconds
+                result[setting] = float_value
+            except (ValueError, TypeError):
+                # Use current value if conversion fails
+                if setting == 'hardcover_auto_fetch_min_confidence':
+                    result[setting] = cwa_db.cwa_settings.get(setting, 0.85)  # Default to 0.85
+                elif setting == 'hardcover_auto_fetch_rate_limit':
+                    result[setting] = cwa_db.cwa_settings.get(setting, 5.0)  # Default to 5.0 seconds
+        else:
+            if setting == 'hardcover_auto_fetch_min_confidence':
+                result[setting] = cwa_db.cwa_settings.get(setting, 0.85)  # Default to 0.85
+            elif setting == 'hardcover_auto_fetch_rate_limit':
+                result[setting] = cwa_db.cwa_settings.get(setting, 5.0)  # Default to 5.0 seconds
+
+
+    # Handle JSON settings
+    for setting in json_settings:
+        value = form.get(setting)
+        if value is not None:
+            try:
+                # Try to parse as JSON
+                import json
+                json_value = json.loads(value)
+                if setting == 'metadata_provider_hierarchy':
+                    # Validate that it's a list of strings (provider IDs)
+                    if isinstance(json_value, list) and all(isinstance(provider, str) for provider in json_value):
+                        result[setting] = json.dumps(json_value)  # Store as JSON string
                     else:
-                        result[setting] = cwa_db.cwa_settings.get(setting, '[]')
+                        # Use current value if validation fails
+                        result[setting] = cwa_db.cwa_settings.get(setting, '["hardcover","ibdb","google"]')
+                elif setting == 'metadata_providers_enabled':
+                    # Validate dict mapping provider_id -> bool
+                    if isinstance(json_value, dict):
+                        # Just validate the basic structure - provider validation happens at runtime
+                        cleaned_map = {}
+                        for k, v in json_value.items():
+                            if isinstance(k, str) and isinstance(v, bool):
+                                cleaned_map[k] = v
+                        result[setting] = json.dumps(cleaned_map)
+                    else:
+                        result[setting] = cwa_db.cwa_settings.get(setting, '{}')
+                else:
+                    result[setting] = json.dumps(json_value)
+            except (json.JSONDecodeError, ValueError, TypeError):
+                # Use current value if JSON parsing fails
+                if setting == 'metadata_provider_hierarchy':
+                    result[setting] = cwa_db.cwa_settings.get(setting, '["hardcover","ibdb","google"]')
+                elif setting == 'metadata_providers_enabled':
+                    result[setting] = cwa_db.cwa_settings.get(setting, '{}')
+                else:
+                    result[setting] = cwa_db.cwa_settings.get(setting, '[]')
+        else:
+            # Use current value if not provided
+            if setting == 'metadata_provider_hierarchy':
+                result[setting] = cwa_db.cwa_settings.get(setting, '["hardcover","ibdb","google"]')
+            elif setting == 'metadata_providers_enabled':
+                result[setting] = cwa_db.cwa_settings.get(setting, '{}')
+            else:
+                result[setting] = cwa_db.cwa_settings.get(setting, '[]')
 
-            # Validate cron expression if provided
-            cron_expr = result.get('duplicate_scan_cron', '')
-            if cron_expr:
+    # Validate cron expression if provided
+    cron_expr = result.get('duplicate_scan_cron', '')
+    if cron_expr:
+        try:
+            from apscheduler.triggers.cron import CronTrigger
+            CronTrigger.from_crontab(cron_expr)
+        except Exception:
+            # Revert to previous value and notify user
+            result['duplicate_scan_cron'] = cwa_db.cwa_settings.get('duplicate_scan_cron', '')
+            errors.append(_("Invalid cron expression for duplicate scans. Changes were not saved."))
+    return result, errors
+
+
+def _queue_checksum_backfill():
+    """Fingerprint the books already in the library, so copies that didn't come from CWA are
+    recognised at once and not only after the next restart. Imports go first."""
+    from .services import task_jobs
+    jobs = task_jobs._jobs_module()
+    # The kind and key of cwa_automation_jobs, which queues the same job at every start.
+    task_jobs.store().enqueue("checksum_backfill", {}, lane=jobs.LANE_WRITER, dedupe_key="checksum_backfill",
+                              priority=-5, created_by="settings")
+
+
+def save_cwa_settings_result(cwa_db, cwa_settings, previous_koreader_enabled, result, kobo_sync_magic_shelves):
+    """Persist a build_cwa_settings_result() dict and run the post-save actions.
+
+    Returns the settings as stored afterwards.
+    """
+
+    # Save Kobo Sync Magic Shelves setting (stored in app.db, not cwa.db)
+    config.config_kobo_sync_magic_shelves = bool(kobo_sync_magic_shelves)
+    config.save()
+
+    duplicate_criteria_changed = False
+    try:
+        from .duplicate_index import get_criteria_fingerprint
+        submitted_settings = dict(cwa_settings)
+        submitted_settings.update(result)
+        duplicate_criteria_changed = (
+            get_criteria_fingerprint(cwa_settings) != get_criteria_fingerprint(submitted_settings)
+        )
+    except Exception as e:
+        log.warning("[cwa-duplicates] Could not compare duplicate criteria settings: %s", str(e))
+
+    before = dict(cwa_db.get_cwa_settings())
+    cwa_db.update_cwa_settings(result)
+    cwa_settings = cwa_db.get_cwa_settings()
+    schedule.cwa_settings_saved(before, cwa_settings)
+
+    if duplicate_criteria_changed:
+        try:
+            from .duplicate_index import mark_duplicate_index_pending
+            mark_duplicate_index_pending("duplicate criteria settings changed")
+        except Exception as e:
+            log.warning("[cwa-duplicates] Could not mark duplicate index pending: %s", str(e))
+
+    # If KOReader sync was just enabled, ensure required tables exist
+    if not previous_koreader_enabled and bool(cwa_settings.get('koreader_sync_enabled', 0)):
+        log.warning(
+            "KOReader sync enabled: checksum backfill runs now and may temporarily lock metadata.db. "
+            "Disable and restart the container to stop a running backfill."
+        )
+        try:
+            from .progress_syncing.models import ensure_calibre_db_tables, ensure_app_db_tables
+            from .progress_syncing.settings import is_koreader_sync_enabled
+            if is_koreader_sync_enabled():
                 try:
-                    from apscheduler.triggers.cron import CronTrigger
-                    CronTrigger.from_crontab(cron_expr)
-                except Exception:
-                    # Revert to previous value and notify user
-                    result['duplicate_scan_cron'] = cwa_db.cwa_settings.get('duplicate_scan_cron', '')
-                    flash(_("Invalid cron expression for duplicate scans. Changes were not saved."), category="error")
-
-            # DEBUGGING
-            # with open("/config/post_request" ,"w") as f:
-            #     for key in result.keys():
-            #         if key == "auto_convert_ignored_formats" or key == "auto_ingest_ignored_formats":
-            #             f.write(f"{key} - {', '.join(result[key])}\n")
-            #         else:
-            #             f.write(f"{key} - {result[key]}\n")
-
-            # Save Kobo Sync Magic Shelves setting (stored in app.db, not cwa.db)
-            config.config_kobo_sync_magic_shelves = 'config_kobo_sync_magic_shelves' in request.form
-            config.save()
-
-            duplicate_criteria_changed = False
-            try:
-                from .duplicate_index import get_criteria_fingerprint
-                submitted_settings = dict(cwa_settings)
-                submitted_settings.update(result)
-                duplicate_criteria_changed = (
-                    get_criteria_fingerprint(cwa_settings) != get_criteria_fingerprint(submitted_settings)
-                )
-            except Exception as e:
-                log.warning("[cwa-duplicates] Could not compare duplicate criteria settings: %s", str(e))
-
-            cwa_db.update_cwa_settings(result)
-            cwa_settings = cwa_db.get_cwa_settings()
-
-            if duplicate_criteria_changed:
-                try:
-                    from .duplicate_index import mark_duplicate_index_pending
-                    mark_duplicate_index_pending("duplicate criteria settings changed")
+                    with calibre_db.engine.connect() as conn:
+                        ensure_calibre_db_tables(conn)
+                    _queue_checksum_backfill()
                 except Exception as e:
-                    log.warning("[cwa-duplicates] Could not mark duplicate index pending: %s", str(e))
+                    log.error(f"Failed to initialize KOReader checksum tables: {e}")
 
-            # If KOReader sync was just enabled, ensure required tables exist
-            if not previous_koreader_enabled and bool(cwa_settings.get('koreader_sync_enabled', 0)):
-                log.warning(
-                    "KOReader sync enabled: checksum backfill runs at startup and may temporarily lock metadata.db. "
-                    "Disable and restart the container to stop a running backfill."
-                )
                 try:
-                    from .progress_syncing.models import ensure_calibre_db_tables, ensure_app_db_tables
-                    from .progress_syncing.settings import is_koreader_sync_enabled
-                    if is_koreader_sync_enabled():
-                        try:
-                            with calibre_db.engine.connect() as conn:
-                                ensure_calibre_db_tables(conn)
-                        except Exception as e:
-                            log.error(f"Failed to initialize KOReader checksum tables: {e}")
-
-                        try:
-                            if ub.session and ub.session.bind is not None:
-                                ensure_app_db_tables(ub.session.bind.raw_connection())
-                        except Exception as e:
-                            log.error(f"Failed to initialize KOReader progress tables: {e}")
+                    if ub.session and ub.session.bind is not None:
+                        ensure_app_db_tables(ub.session.bind.raw_connection())
                 except Exception as e:
-                    log.error(f"Failed to enable KOReader sync tables: {e}")
-            elif previous_koreader_enabled and not bool(cwa_settings.get('koreader_sync_enabled', 0)):
-                log.warning(
-                    "KOReader sync disabled: checksum backfill will stop after container restart."
-                )
-
-        elif request.form['submit_button'] == "Apply Default Settings":
-            cwa_db = CWA_DB()
-            duplicate_criteria_changed = False
-            try:
-                from .duplicate_index import get_criteria_fingerprint
-                previous_fingerprint = get_criteria_fingerprint(cwa_settings)
-                default_settings = dict(cwa_db.cwa_default_settings)
-                duplicate_criteria_changed = previous_fingerprint != get_criteria_fingerprint(default_settings)
-            except Exception as e:
-                log.warning("[cwa-duplicates] Could not compare duplicate criteria defaults: %s", str(e))
-            cwa_db.set_default_settings(force=True)
-            cwa_settings = cwa_db.get_cwa_settings()
-            if duplicate_criteria_changed:
-                try:
-                    from .duplicate_index import mark_duplicate_index_pending
-                    mark_duplicate_index_pending("duplicate criteria settings changed")
-                except Exception as e:
-                    log.warning("[cwa-duplicates] Could not mark duplicate index pending: %s", str(e))
-
-    elif request.method == 'GET':
-        cwa_db = CWA_DB()
-        cwa_settings = cwa_db.get_cwa_settings()
-
-    # Check if Hardcover token is available
-    from os import getenv
-    hardcover_token_available = bool(
-        getattr(config, "config_hardcover_token", None) or 
-        getenv("HARDCOVER_TOKEN")
-    )
+                    log.error(f"Failed to initialize KOReader progress tables: {e}")
+        except Exception as e:
+            log.error(f"Failed to enable KOReader sync tables: {e}")
+    elif previous_koreader_enabled and not bool(cwa_settings.get('koreader_sync_enabled', 0)):
+        log.warning(
+            "KOReader sync disabled: checksum backfill will stop after container restart."
+        )
+    return cwa_settings
 
 
-    next_scan_run = get_next_duplicate_scan_run(cwa_settings)
+def apply_default_cwa_settings(cwa_settings):
+    """Reset every CWA setting to its default. Returns the settings as stored afterwards."""
+    cwa_db = CWA_DB()
 
-    return render_title_template("cwa_settings.html", title=_("Calibre-Web Automated User Settings"), page="cwa-settings",
-                                    cwa_settings=cwa_settings, ignorable_formats=ignorable_formats, target_formats=target_formats,
-                                    automerge_options=automerge_options, autoingest_options=autoingest_options,
-                                    hardcover_token_available=hardcover_token_available,
-                                    next_duplicate_scan_run=next_scan_run, config=config)
+    duplicate_criteria_changed = False
+    try:
+        from .duplicate_index import get_criteria_fingerprint
+        previous_fingerprint = get_criteria_fingerprint(cwa_settings)
+        default_settings = dict(cwa_db.cwa_default_settings)
+        duplicate_criteria_changed = previous_fingerprint != get_criteria_fingerprint(default_settings)
+    except Exception as e:
+        log.warning("[cwa-duplicates] Could not compare duplicate criteria defaults: %s", str(e))
+    before = dict(cwa_db.get_cwa_settings())
+    cwa_db.set_default_settings(force=True)
+    cwa_settings = cwa_db.get_cwa_settings()
+    schedule.cwa_settings_saved(before, cwa_settings)
+    if duplicate_criteria_changed:
+        try:
+            from .duplicate_index import mark_duplicate_index_pending
+            mark_duplicate_index_pending("duplicate criteria settings changed")
+        except Exception as e:
+            log.warning("[cwa-duplicates] Could not mark duplicate index pending: %s", str(e))
+
+    return cwa_settings
 
 
 def get_next_duplicate_scan_run(settings):
@@ -1033,7 +1036,7 @@ def get_next_duplicate_scan_run(settings):
 
 ##————————————————————————————————————————————————————————————————————————————##
 ##                                                                            ##
-##                               CWA SHOW HISTORY                             ##
+##                               CWA RUN LOGS                                 ##
 ##                                                                            ##
 ##————————————————————————————————————————————————————————————————————————————##
 
@@ -1045,90 +1048,13 @@ def get_cwa_stats() -> dict[str,int]:
 
     return totals
 
-### TABLE HEADERS
-headers = {
-    "enforcement":{
-        "no_paths":[
-            _("Timestamp"), _("Book ID"), _("Book Title"), _("Book Author"), _("Trigger Type")],
-        "with_paths":[
-            _("Timestamp"), _("Book ID"), _("Filepath")]
-        },
-    "epub_fixer":{
-        "no_fixes":[
-            _("Timestamp"), _("Filename"), _("Manual?"), _("No. Fixes"), _("Original Backed Up?")],
-        "with_fixes":[
-            _("Timestamp"), _("Filename"), _("Filepath"), _("Fixes Applied")]
-        },
-    "imports":[
-        _("Timestamp"), _("Filename"), _("Original Backed Up?")],
-    "conversions":[
-        _("Timestamp"), _("Filename"), _("Original Format"), _("End Format"), _("Original Backed Up?")],
-}
 
-@cwa_stats.route("/cwa-stats-show", methods=["GET", "POST"])
-@login_required_if_no_ano
-@admin_required
-def cwa_stats_show():
-    from datetime import datetime, timedelta
-    
-    # Check which tab to show (default to user activity)
-    active_tab = request.args.get('tab', 'activity')
-    
-    # Parse date range parameters
-    start_date = request.args.get('start_date')
-    end_date = request.args.get('end_date')
-    days_param = request.args.get('days')
-    
-    # Initialize defaults
-    date_range_label = None
-    show_warning = False
-    today = datetime.now().strftime('%Y-%m-%d')
-    
-    # Handle 'all' as a special string value, otherwise parse as int
-    if days_param == 'all':
-        days = None  # None means all time
-        date_range_label = "All Time"
-    else:
-        days = int(days_param) if days_param else None
-    
-    user_id = request.args.get('user_id', type=int)
-    
-    # Set default label if not set
-    if not date_range_label:
-        date_range_label = "Last 30 days"
-    
-    if start_date and end_date:
-        try:
-            start_dt = datetime.strptime(start_date, '%Y-%m-%d')
-            end_dt = datetime.strptime(end_date, '%Y-%m-%d')
-            
-            # Calculate range in days
-            range_days = (end_dt - start_dt).days
-            
-            # Show warning if range > 1 year
-            if range_days > 365:
-                show_warning = True
-            
-            date_range_label = f"{start_date} to {end_date}"
-        except ValueError:
-            # Invalid date format, fall back to 30 days
-            start_date = None
-            end_date = None
-            days = 30
-            date_range_label = "Last 30 days"
-    elif days:
-        if date_range_label != "All Time":
-            date_range_label = f"Last {days} days"
-        if days > 365:
-            show_warning = True
-    elif days is None and date_range_label != "All Time":
-        # Default to 30 days if no parameters provided
-        days = 30
-        date_range_label = "Last 30 days"
-    
-    cwa_db = CWA_DB()
-    
-    # Get list of active users for dropdown (resolve names via app.db)
+def get_stats_active_users(cwa_db):
+    """(active_users, unknown_user_ids) for the stats user filter.
+
+    active_users is a name-sorted list of (user_id, display name); users without a
+    resolvable name collapse into one (-1, "Unknown User") entry whose ids are
+    unknown_user_ids."""
     active_users_raw = cwa_db.get_active_users()
     active_user_ids = [row[0] for row in active_users_raw if row and row[0] is not None]
     user_name_map = {}
@@ -1170,631 +1096,262 @@ def cwa_stats_show():
         active_users.append((-1, _("Unknown User")))
 
     active_users.sort(key=lambda item: (item[1] or "").lower())
+    return active_users, unknown_user_ids
 
-    user_id_filter = user_id
-    if user_id == -1:
-        user_id_filter = list(unknown_user_ids)
-    
-    # Get user activity dashboard stats with date range and optional user filter
-    if start_date and end_date:
-        dashboard_stats = cwa_db.get_dashboard_stats(start_date=start_date, end_date=end_date, user_id=user_id_filter)
-        hourly_heatmap = cwa_db.get_hourly_activity_heatmap(start_date=start_date, end_date=end_date, user_id=user_id_filter)
-        reading_velocity = cwa_db.get_reading_velocity(start_date=start_date, end_date=end_date, user_id=user_id_filter)
-        format_preferences = cwa_db.get_format_preferences(start_date=start_date, end_date=end_date, user_id=user_id_filter)
-        discovery_sources = cwa_db.get_discovery_sources(start_date=start_date, end_date=end_date, user_id=user_id_filter)
-        device_breakdown = cwa_db.get_device_breakdown(start_date=start_date, end_date=end_date, user_id=user_id_filter)
-        failed_logins = cwa_db.get_failed_logins(start_date=start_date, end_date=end_date)
-    else:
-        dashboard_stats = cwa_db.get_dashboard_stats(days=days, user_id=user_id_filter)
-        hourly_heatmap = cwa_db.get_hourly_activity_heatmap(days=days, user_id=user_id_filter)
-        reading_velocity = cwa_db.get_reading_velocity(days=days, user_id=user_id_filter)
-        format_preferences = cwa_db.get_format_preferences(days=days, user_id=user_id_filter)
-        discovery_sources = cwa_db.get_discovery_sources(days=days, user_id=user_id_filter)
-        device_breakdown = cwa_db.get_device_breakdown(days=days, user_id=user_id_filter)
-        failed_logins = cwa_db.get_failed_logins(days=days)
-    
-    # Get library stats (for Library tab)
-    if start_date and end_date:
-        library_growth = cwa_db.get_library_growth(start_date=start_date, end_date=end_date)
-        library_formats = cwa_db.get_library_formats(start_date=start_date, end_date=end_date)
-        conversion_stats = cwa_db.get_conversion_success_rate(start_date=start_date, end_date=end_date)
-        books_added_stats = cwa_db.get_books_added_count(start_date=start_date, end_date=end_date)
-    else:
-        library_growth = cwa_db.get_library_growth(days=days)
-        library_formats = cwa_db.get_library_formats(days=days)
-        conversion_stats = cwa_db.get_conversion_success_rate(days=days)
-        books_added_stats = cwa_db.get_books_added_count(days=days)
-    
-    # Get additional library stats (not time-dependent)
-    series_completion = cwa_db.get_series_completion_stats(limit=10)
-    publication_years = cwa_db.get_publication_year_distribution()
-    most_fixed_books = cwa_db.get_most_fixed_books(limit=10)
-    
-    # Get Sprint 6 advanced library metrics
-    if start_date and end_date:
-        rating_statistics = cwa_db.get_rating_statistics(start_date=start_date, end_date=end_date)
-    else:
-        rating_statistics = cwa_db.get_rating_statistics(days=days)
-    
-    top_enforced_books = cwa_db.get_top_enforced_books(limit=10)
-    import_source_flows = cwa_db.get_import_source_flows(limit=15)
-    
-    # Get Sprint 5 user activity enhancements
-    if start_date and end_date:
-        session_duration = cwa_db.get_session_duration_stats(start_date=start_date, end_date=end_date, user_id=user_id_filter)
-        search_success = cwa_db.get_search_success_rate(start_date=start_date, end_date=end_date, user_id=user_id_filter)
-        shelf_activity = cwa_db.get_shelf_activity_stats(start_date=start_date, end_date=end_date, user_id=user_id_filter, limit=10)
-        api_usage_breakdown = cwa_db.get_api_usage_breakdown(start_date=start_date, end_date=end_date, user_id=user_id_filter)
-        endpoint_frequency = cwa_db.get_endpoint_frequency_grouped(start_date=start_date, end_date=end_date, user_id=user_id_filter, limit=20)
-        api_timing = cwa_db.get_api_timing_heatmap(start_date=start_date, end_date=end_date, user_id=user_id_filter)
-    else:
-        session_duration = cwa_db.get_session_duration_stats(days=days, user_id=user_id_filter)
-        search_success = cwa_db.get_search_success_rate(days=days, user_id=user_id_filter)
-        shelf_activity = cwa_db.get_shelf_activity_stats(days=days, user_id=user_id_filter, limit=10)
-        api_usage_breakdown = cwa_db.get_api_usage_breakdown(days=days, user_id=user_id_filter)
-        endpoint_frequency = cwa_db.get_endpoint_frequency_grouped(days=days, user_id=user_id_filter, limit=20)
-        api_timing = cwa_db.get_api_timing_heatmap(days=days, user_id=user_id_filter)
-    
-    # Get system logs data
-    data_enforcement = cwa_db.enforce_show(paths=False, verbose=False, web_ui=True)
-    data_enforcement_with_paths = cwa_db.enforce_show(paths=True, verbose=False, web_ui=True)
-    data_imports = cwa_db.get_import_history(verbose=False)
-    data_conversions = cwa_db.get_conversion_history(verbose=False)
-    data_epub_fixer = cwa_db.get_epub_fixer_history(fixes=False, verbose=False)
-    data_epub_fixer_with_fixes = cwa_db.get_epub_fixer_history(fixes=True, verbose=False)
 
-    # Get Hardcover auto-fetch stats
-    hardcover_stats = None
-    try:
-        # Get total stats from hardcover_auto_fetch_stats table
-        total_processed = cwa_db.execute_read(
-            "SELECT SUM(books_processed) FROM hardcover_auto_fetch_stats"
-        )
-        total_auto_matched = cwa_db.execute_read(
-            "SELECT SUM(auto_matched) FROM hardcover_auto_fetch_stats"
-        )
-        
-        # Get pending review count
-        pending_review = ub.session.query(ub.HardcoverMatchQueue).filter(
-            ub.HardcoverMatchQueue.reviewed == 0
-        ).count()
-        
-        # Get manually reviewed count
-        manually_reviewed = ub.session.query(ub.HardcoverMatchQueue).filter(
-            ub.HardcoverMatchQueue.reviewed == 1,
-            ub.HardcoverMatchQueue.review_action == 'accept'
-        ).count()
-        
-        hardcover_stats = {
-            'total_processed': total_processed[0][0] if total_processed and total_processed[0][0] else 0,
-            'total_auto_matched': total_auto_matched[0][0] if total_auto_matched and total_auto_matched[0][0] else 0,
-            'pending_review': pending_review,
-            'manually_reviewed': manually_reviewed
-        }
-    except Exception as e:
-        log.debug(f"Error fetching Hardcover stats: {e}")
-        hardcover_stats = None
-
-    return render_title_template("cwa_stats_tabs.html", title=_("Calibre-Web Automated Stats & Activity"),
-                                page="cwa-stats",
-                                active_tab=active_tab,
-                                dashboard_stats=dashboard_stats,
-                                hourly_heatmap=hourly_heatmap,
-                                reading_velocity=reading_velocity,
-                                format_preferences=format_preferences,
-                                discovery_sources=discovery_sources,
-                                device_breakdown=device_breakdown,
-                                failed_logins=failed_logins,
-                                session_duration=session_duration,
-                                search_success=search_success,
-                                shelf_activity=shelf_activity,
-                                api_usage_breakdown=api_usage_breakdown,
-                                endpoint_frequency=endpoint_frequency,
-                                api_timing=api_timing,
-                                library_growth=library_growth,
-                                library_formats=library_formats,
-                                conversion_stats=conversion_stats,
-                                books_added_stats=books_added_stats,
-                                series_completion=series_completion,
-                                publication_years=publication_years,
-                                most_fixed_books=most_fixed_books,
-                                rating_statistics=rating_statistics,
-                                top_enforced_books=top_enforced_books,
-                                import_source_flows=import_source_flows,
-                                date_range_label=date_range_label,
-                                show_warning=show_warning,
-                                start_date=start_date,
-                                end_date=end_date,
-                                days=days,
-                                today=today,
-                                is_admin=current_user.role_admin(),
-                                active_users=active_users,
-                                selected_user_id=user_id,
-                                cwa_stats=get_cwa_stats(),
-                                hardcover_stats=hardcover_stats,
-                                data_enforcement=data_enforcement, headers_enforcement=headers["enforcement"]["no_paths"], 
-                                data_enforcement_with_paths=data_enforcement_with_paths, headers_enforcement_with_paths=headers["enforcement"]["with_paths"], 
-                                data_imports=data_imports, headers_import=headers["imports"],
-                                data_conversions=data_conversions, headers_conversion=headers["conversions"],
-                                data_epub_fixer=data_epub_fixer, headers_epub_fixer=headers["epub_fixer"]["no_fixes"],
-                                data_epub_fixer_with_fixes=data_epub_fixer_with_fixes, headers_epub_fixer_with_fixes=headers["epub_fixer"]["with_fixes"])
-
-@cwa_stats.route("/cwa-stats-export-csv/<tab_name>", methods=["GET"])
-@login_required_if_no_ano
-@admin_required
-def export_stats_csv(tab_name):
-    """Export stats data as CSV for the specified tab."""
+def build_stats_csv(cwa_db, tab_name, start_date, end_date, days, user_id):
+    """CSV text of a stats tab export (activity, library or api); unknown tabs get an error row."""
     import csv
     from io import StringIO
-    from flask import make_response
-    from datetime import datetime
-    
-    # Parse same filter parameters as main stats route
-    start_date = request.args.get('start_date')
-    end_date = request.args.get('end_date')
-    days_param = request.args.get('days')
-    user_id = request.args.get('user_id', type=int)
-    
-    # Handle 'all' as special value
-    if days_param == 'all':
-        days = None
-    else:
-        days = int(days_param) if days_param else 30
-    
-    cwa_db = CWA_DB()
     output = StringIO()
     writer = csv.writer(output)
-    
-    try:
-        if tab_name == 'activity':
-            # User Activity Tab Export
-            writer.writerow(['=== USER ACTIVITY STATISTICS ==='])
-            writer.writerow([])
-            
-            # Dashboard stats
-            if start_date and end_date:
-                dashboard_stats = cwa_db.get_dashboard_stats(start_date=start_date, end_date=end_date, user_id=user_id)
-            else:
-                dashboard_stats = cwa_db.get_dashboard_stats(days=days, user_id=user_id)
-            
-            writer.writerow(['Metric', 'Value'])
-            for key, value in dashboard_stats.get('totals', {}).items():
-                writer.writerow([key, value])
-            writer.writerow([])
-            
-            # Top users or most active days
-            top_users = dashboard_stats.get('top_users', [])
-            if user_id:
-                writer.writerow(['=== MOST ACTIVE DAYS ==='])
-                writer.writerow(['Date', 'Activity Count'])
-                for day, count in top_users:
-                    writer.writerow([day, count])
-            else:
-                writer.writerow(['=== TOP USERS ==='])
-                writer.writerow(['User ID', 'Username', 'Event Count'])
-                for uid, username, count in top_users:
-                    writer.writerow([uid, username, count])
-            writer.writerow([])
-            
-            # Format distribution
-            writer.writerow(['=== FORMAT DISTRIBUTION ==='])
-            writer.writerow(['Format', 'Download Count'])
-            for format_name, count in dashboard_stats.get('format_distribution', []):
-                writer.writerow([format_name, count])
-            writer.writerow([])
-            
-            # Discovery sources
-            writer.writerow(['=== DISCOVERY SOURCES ==='])
-            writer.writerow(['Source', 'Access Count'])
-            if start_date and end_date:
-                discovery = cwa_db.get_discovery_sources(start_date=start_date, end_date=end_date, user_id=user_id)
-            else:
-                discovery = cwa_db.get_discovery_sources(days=days, user_id=user_id)
-            for source, count in discovery:
-                writer.writerow([source, count])
-            writer.writerow([])
-            
-            # Device breakdown
-            writer.writerow(['=== DEVICE BREAKDOWN ==='])
-            writer.writerow(['Device', 'Access Count'])
-            if start_date and end_date:
-                devices = cwa_db.get_device_breakdown(start_date=start_date, end_date=end_date, user_id=user_id)
-            else:
-                devices = cwa_db.get_device_breakdown(days=days, user_id=user_id)
-            for device, count in devices:
-                writer.writerow([device, count])
-            
-        elif tab_name == 'library':
-            # Library Stats Tab Export
-            writer.writerow(['=== LIBRARY STATISTICS ==='])
-            writer.writerow([])
-            
-            # Summary stats
-            cwa_stats = get_cwa_stats()
-            writer.writerow(['Total Books', cwa_stats['total_books']])
-            if start_date and end_date:
-                books_added = cwa_db.get_books_added_count(start_date=start_date, end_date=end_date)
-                conversions = cwa_db.get_conversion_success_rate(start_date=start_date, end_date=end_date)
-            else:
-                books_added = cwa_db.get_books_added_count(days=days)
-                conversions = cwa_db.get_conversion_success_rate(days=days)
-            writer.writerow(['Books Added', books_added.get('total', 0)])
-            writer.writerow(['Conversions', conversions.get('total', 0)])
-            writer.writerow([])
-            
-            # Library growth
-            writer.writerow(['=== LIBRARY GROWTH ==='])
-            writer.writerow(['Date', 'Books Added'])
-            if start_date and end_date:
-                growth = cwa_db.get_library_growth(start_date=start_date, end_date=end_date)
-            else:
-                growth = cwa_db.get_library_growth(days=days)
-            for date, count in growth:
-                writer.writerow([date, count])
-            writer.writerow([])
-            
-            # Format distribution
-            writer.writerow(['=== FORMAT DISTRIBUTION ==='])
-            writer.writerow(['Format', 'Book Count'])
-            if start_date and end_date:
-                formats = cwa_db.get_library_formats(start_date=start_date, end_date=end_date)
-            else:
-                formats = cwa_db.get_library_formats(days=days)
-            for format_name, count in formats:
-                writer.writerow([format_name, count])
-            writer.writerow([])
-            
-            # Series completion
-            writer.writerow(['=== SERIES STATISTICS ==='])
-            writer.writerow(['Series Name', 'Book Count', 'Highest Index'])
-            series = cwa_db.get_series_completion_stats(limit=50)
-            for series_name, book_count, highest_index in series:
-                writer.writerow([series_name, book_count, highest_index])
-            writer.writerow([])
-            
-            # Rating statistics
-            writer.writerow(['=== RATING STATISTICS ==='])
-            if start_date and end_date:
-                ratings = cwa_db.get_rating_statistics(start_date=start_date, end_date=end_date)
-            else:
-                ratings = cwa_db.get_rating_statistics(days=days)
-            writer.writerow(['Average Rating', ratings.get('average_rating', 0)])
-            writer.writerow(['Unrated Percentage', ratings.get('unrated_percentage', 0)])
-            writer.writerow([])
-            writer.writerow(['Stars', 'Book Count'])
-            for stars, count in ratings.get('rating_distribution', []):
-                writer.writerow([stars, count])
-            writer.writerow([])
-            
-            # Top enforced books
-            writer.writerow(['=== TOP ENFORCED BOOKS ==='])
-            writer.writerow(['Book Title', 'Enforcement Count', 'Last Enforced'])
-            top_enforced = cwa_db.get_top_enforced_books(limit=20)
-            for book_id, title, count, last_enforced in top_enforced:
-                writer.writerow([title, count, last_enforced])
-            
-        elif tab_name == 'api':
-            # API Usage Tab Export
-            writer.writerow(['=== API USAGE STATISTICS ==='])
-            writer.writerow([])
-            
-            # API usage breakdown
-            writer.writerow(['=== USAGE BREAKDOWN ==='])
-            writer.writerow(['Category', 'Access Count'])
-            if start_date and end_date:
-                breakdown = cwa_db.get_api_usage_breakdown(start_date=start_date, end_date=end_date, user_id=user_id)
-            else:
-                breakdown = cwa_db.get_api_usage_breakdown(days=days, user_id=user_id)
-            for category, count in breakdown:
-                writer.writerow([category, count])
-            writer.writerow([])
-            
-            # Endpoint frequency
-            writer.writerow(['=== ENDPOINT ACCESS FREQUENCY ==='])
-            writer.writerow(['Endpoint', 'Category', 'Access Count', 'Last Accessed'])
-            if start_date and end_date:
-                endpoints = cwa_db.get_endpoint_frequency_grouped(start_date=start_date, end_date=end_date, user_id=user_id, limit=50)
-            else:
-                endpoints = cwa_db.get_endpoint_frequency_grouped(days=days, user_id=user_id, limit=50)
-            for endpoint, category, count, last_accessed in endpoints:
-                writer.writerow([endpoint, category, count, last_accessed])
-        
+
+    if tab_name == 'activity':
+        # User Activity Tab Export
+        writer.writerow(['=== USER ACTIVITY STATISTICS ==='])
+        writer.writerow([])
+
+        # Dashboard stats
+        if start_date and end_date:
+            dashboard_stats = cwa_db.get_dashboard_stats(start_date=start_date, end_date=end_date, user_id=user_id)
         else:
-            # Unknown tab
-            writer.writerow(['Error: Unknown tab name'])
-        
-        # Create response
-        output.seek(0)
-        csv_data = output.getvalue()
-        response = make_response(csv_data)
-        response.headers['Content-Type'] = 'text/csv; charset=utf-8'
-        
-        # Generate filename with timestamp
-        timestamp = datetime.now().strftime('%Y%m%d_%H%M%S')
-        filename = f'cwa_stats_{tab_name}_{timestamp}.csv'
-        response.headers['Content-Disposition'] = f'attachment; filename="{filename}"'
-        
-        return response
-        
-    except Exception as e:
-        log.error(f"Error generating CSV export for tab {tab_name}: {e}")
-        import traceback
-        traceback.print_exc()
-        
-        # Return error CSV
-        output = StringIO()
-        writer = csv.writer(output)
-        writer.writerow(['Error generating export'])
-        writer.writerow([str(e)])
-        output.seek(0)
-        response = make_response(output.getvalue())
-        response.headers['Content-Type'] = 'text/csv; charset=utf-8'
-        response.headers['Content-Disposition'] = 'attachment; filename="error.csv"'
-        return response
+            dashboard_stats = cwa_db.get_dashboard_stats(days=days, user_id=user_id)
+
+        writer.writerow(['Metric', 'Value'])
+        for key, value in dashboard_stats.get('totals', {}).items():
+            writer.writerow([key, value])
+        writer.writerow([])
+
+        # Top users or most active days
+        top_users = dashboard_stats.get('top_users', [])
+        if user_id:
+            writer.writerow(['=== MOST ACTIVE DAYS ==='])
+            writer.writerow(['Date', 'Activity Count'])
+            for day, count in top_users:
+                writer.writerow([day, count])
+        else:
+            writer.writerow(['=== TOP USERS ==='])
+            writer.writerow(['User ID', 'Username', 'Event Count'])
+            for uid, username, count in top_users:
+                writer.writerow([uid, username, count])
+        writer.writerow([])
+
+        # Format distribution
+        writer.writerow(['=== FORMAT DISTRIBUTION ==='])
+        writer.writerow(['Format', 'Download Count'])
+        for format_name, count in dashboard_stats.get('format_distribution', []):
+            writer.writerow([format_name, count])
+        writer.writerow([])
+
+        # Discovery sources
+        writer.writerow(['=== DISCOVERY SOURCES ==='])
+        writer.writerow(['Source', 'Access Count'])
+        if start_date and end_date:
+            discovery = cwa_db.get_discovery_sources(start_date=start_date, end_date=end_date, user_id=user_id)
+        else:
+            discovery = cwa_db.get_discovery_sources(days=days, user_id=user_id)
+        for source, count in discovery:
+            writer.writerow([source, count])
+        writer.writerow([])
+
+        # Device breakdown
+        writer.writerow(['=== DEVICE BREAKDOWN ==='])
+        writer.writerow(['Device', 'Access Count'])
+        if start_date and end_date:
+            devices = cwa_db.get_device_breakdown(start_date=start_date, end_date=end_date, user_id=user_id)
+        else:
+            devices = cwa_db.get_device_breakdown(days=days, user_id=user_id)
+        for device, count in devices:
+            writer.writerow([device, count])
+
+    elif tab_name == 'library':
+        # Library Stats Tab Export
+        writer.writerow(['=== LIBRARY STATISTICS ==='])
+        writer.writerow([])
+
+        # Summary stats
+        cwa_stats = get_cwa_stats()
+        writer.writerow(['Total Books', cwa_stats['total_books']])
+        if start_date and end_date:
+            books_added = cwa_db.get_books_added_count(start_date=start_date, end_date=end_date)
+            conversions = cwa_db.get_conversion_success_rate(start_date=start_date, end_date=end_date)
+        else:
+            books_added = cwa_db.get_books_added_count(days=days)
+            conversions = cwa_db.get_conversion_success_rate(days=days)
+        writer.writerow(['Books Added', books_added.get('total', 0)])
+        writer.writerow(['Conversions', conversions.get('total', 0)])
+        writer.writerow([])
+
+        # Library growth
+        writer.writerow(['=== LIBRARY GROWTH ==='])
+        writer.writerow(['Date', 'Books Added'])
+        if start_date and end_date:
+            growth = cwa_db.get_library_growth(start_date=start_date, end_date=end_date)
+        else:
+            growth = cwa_db.get_library_growth(days=days)
+        for date, count in growth:
+            writer.writerow([date, count])
+        writer.writerow([])
+
+        # Format distribution
+        writer.writerow(['=== FORMAT DISTRIBUTION ==='])
+        writer.writerow(['Format', 'Book Count'])
+        if start_date and end_date:
+            formats = cwa_db.get_library_formats(start_date=start_date, end_date=end_date)
+        else:
+            formats = cwa_db.get_library_formats(days=days)
+        for format_name, count in formats:
+            writer.writerow([format_name, count])
+        writer.writerow([])
+
+        # Series completion
+        writer.writerow(['=== SERIES STATISTICS ==='])
+        writer.writerow(['Series Name', 'Book Count', 'Highest Index'])
+        series = cwa_db.get_series_completion_stats(limit=50)
+        for series_name, book_count, highest_index in series:
+            writer.writerow([series_name, book_count, highest_index])
+        writer.writerow([])
+
+        # Rating statistics
+        writer.writerow(['=== RATING STATISTICS ==='])
+        if start_date and end_date:
+            ratings = cwa_db.get_rating_statistics(start_date=start_date, end_date=end_date)
+        else:
+            ratings = cwa_db.get_rating_statistics(days=days)
+        writer.writerow(['Average Rating', ratings.get('average_rating', 0)])
+        writer.writerow(['Unrated Percentage', ratings.get('unrated_percentage', 0)])
+        writer.writerow([])
+        writer.writerow(['Stars', 'Book Count'])
+        for stars, count in ratings.get('rating_distribution', []):
+            writer.writerow([stars, count])
+        writer.writerow([])
+
+        # Top enforced books
+        writer.writerow(['=== TOP ENFORCED BOOKS ==='])
+        writer.writerow(['Book Title', 'Enforcement Count', 'Last Enforced'])
+        top_enforced = cwa_db.get_top_enforced_books(limit=20)
+        for book_id, title, count, last_enforced in top_enforced:
+            writer.writerow([title, count, last_enforced])
+
+    elif tab_name == 'api':
+        # API Usage Tab Export
+        writer.writerow(['=== API USAGE STATISTICS ==='])
+        writer.writerow([])
+
+        # API usage breakdown
+        writer.writerow(['=== USAGE BREAKDOWN ==='])
+        writer.writerow(['Category', 'Access Count'])
+        if start_date and end_date:
+            breakdown = cwa_db.get_api_usage_breakdown(start_date=start_date, end_date=end_date, user_id=user_id)
+        else:
+            breakdown = cwa_db.get_api_usage_breakdown(days=days, user_id=user_id)
+        for category, count in breakdown:
+            writer.writerow([category, count])
+        writer.writerow([])
+
+        # Endpoint frequency
+        writer.writerow(['=== ENDPOINT ACCESS FREQUENCY ==='])
+        writer.writerow(['Endpoint', 'Category', 'Access Count', 'Last Accessed'])
+        if start_date and end_date:
+            endpoints = cwa_db.get_endpoint_frequency_grouped(start_date=start_date, end_date=end_date, user_id=user_id, limit=50)
+        else:
+            endpoints = cwa_db.get_endpoint_frequency_grouped(days=days, user_id=user_id, limit=50)
+        for endpoint, category, count, last_accessed in endpoints:
+            writer.writerow([endpoint, category, count, last_accessed])
+
+    else:
+        # Unknown tab
+        writer.writerow(['Error: Unknown tab name'])
+
+    output.seek(0)
+    return output.getvalue()
 
 
-@cwa_stats.route("/cwa-stats-debug", methods=["GET"])
-@login_required_if_no_ano
-@admin_required
-def debug_stats_data():
-    """Debug endpoint to inspect raw activity data and diagnose parsing issues."""
-    try:
-        cwa_db = CWA_DB()
-        import json as json_module
-        
-        # Get sample of recent activity records WITHOUT json_extract to avoid errors
-        cwa_db.cur.execute("""
-            SELECT 
-                timestamp,
-                user_name,
-                event_type,
-                item_title,
-                extra_data
-            FROM cwa_user_activity
-            WHERE event_type IN ('DOWNLOAD', 'READ', 'EMAIL', 'LOGIN')
-            ORDER BY timestamp DESC
-            LIMIT 100
-        """)
-        
-        records = []
-        json_valid = 0
-        json_invalid = 0
-        
-        for row in cwa_db.cur.fetchall():
-            extra_data_raw = row[4]
-            is_valid_json = False
-            parsed_data = None
-            error_msg = None
-            
-            # Try to parse as JSON
-            if extra_data_raw:
-                try:
-                    parsed_data = json_module.loads(extra_data_raw)
-                    is_valid_json = True
-                    json_valid += 1
-                except Exception as e:
-                    is_valid_json = False
-                    json_invalid += 1
-                    error_msg = str(e)
-            
-            records.append({
-                'timestamp': row[0],
-                'user': row[1],
-                'event': row[2],
-                'item': row[3],
-                'raw_extra_data': extra_data_raw,
-                'is_valid_json': is_valid_json,
-                'parsed_data': parsed_data,
-                'parse_error': error_msg
-            })
-        
-        # Get basic counts
-        cwa_db.cur.execute("""
-            SELECT 
-                event_type,
-                COUNT(*) as count,
-                COUNT(extra_data) as with_extra_data
-            FROM cwa_user_activity
-            GROUP BY event_type
-            ORDER BY count DESC
-        """)
-        
-        event_counts = [{'event_type': row[0], 'total': row[1], 'with_extra_data': row[2]} 
-                       for row in cwa_db.cur.fetchall()]
-        
-        # Try to get valid JSON count (might fail, that's okay)
-        json_stats = {
-            'valid_in_sample': json_valid,
-            'invalid_in_sample': json_invalid,
-            'sample_size': len(records)
-        }
-        
-        return jsonify({
-            'event_counts': event_counts,
-            'json_stats': json_stats,
-            'sample_records': records[:20]  # Only return first 20 to keep response size manageable
-        })
-        
-    except Exception as e:
-        import traceback
-        return jsonify({
-            'error': str(e),
-            'traceback': traceback.format_exc()
-        }), 500
+SCHEDULED_OP_TYPES = ('convert_library', 'epub_fixer')
 
 
-@cwa_stats.route('/cwa-scheduled/upcoming', methods=["GET"])
-@login_required_if_no_ano
-@admin_required
-def cwa_scheduled_upcoming():
-    try:
-        from cwa_db import CWA_DB
-        db = CWA_DB()
-        rows = db.scheduled_get_upcoming_autosend(limit=100)
-        return jsonify({"items": rows}), 200
-    except Exception as e:
-        log.error(f"Error fetching upcoming scheduled sends: {e}")
-        return jsonify({"items": []}), 200
+def get_upcoming_scheduled_ops(db=None):
+    """Upcoming scheduled operations (non auto-send), e.g. convert_library, epub_fixer, soonest first."""
+    db = db or CWA_DB()
+    ops = []
+    for jt in SCHEDULED_OP_TYPES:
+        ops.extend(db.scheduled_get_upcoming_by_type(jt, limit=100))
+    # sort by time ascending
+    ops.sort(key=lambda r: r.get('run_at_utc') or '')
+    return ops
 
-@cwa_stats.route('/cwa-scheduled/upcoming-ops', methods=["GET"])
-@login_required_if_no_ano
-@admin_required
-def cwa_scheduled_upcoming_ops():
-    """Return upcoming scheduled operations (non auto-send), e.g., convert_library, epub_fixer."""
-    try:
-        db = CWA_DB()
-        ops = []
-        for jt in ('convert_library', 'epub_fixer'):
-            ops.extend(db.scheduled_get_upcoming_by_type(jt, limit=100))
-        # sort by time ascending
-        ops.sort(key=lambda r: r.get('run_at_utc') or '')
-        return jsonify({"items": ops}), 200
-    except Exception as e:
-        log.error(f"Error fetching upcoming scheduled ops: {e}")
-        return jsonify({"items": []}), 200
+
                                     
-@cwa_stats.route("/cwa-stats-show/full-enforcement", methods=["GET", "POST"])
-@login_required_if_no_ano
-@admin_required
-def show_full_enforcement():
-    cwa_db = CWA_DB()
-    data = cwa_db.enforce_show(paths=False, verbose=True, web_ui=True)
-    return render_title_template("cwa_stats_full.html", title=_("Calibre-Web Automated - Full Enforcement History"), page="cwa-stats-full",
-                                    table_headers=headers["enforcement"]["no_paths"], data=data)
 
-@cwa_stats.route("/cwa-stats-show/full-enforcement-with-paths", methods=["GET", "POST"])
-@login_required_if_no_ano
-@admin_required
-def show_full_enforcement_path():
-    cwa_db = CWA_DB()
-    data = cwa_db.enforce_show(paths=True, verbose=True, web_ui=True)
-    return render_title_template("cwa_stats_full.html", title=_("Calibre-Web Automated - Full Enforcement History (w/ Paths)"), page="cwa-stats-full",
-                                    table_headers=headers["enforcement"]["with_paths"], data=data)
-
-@cwa_stats.route("/cwa-stats-show/full-imports", methods=["GET", "POST"])
-@login_required_if_no_ano
-@admin_required
-def show_full_imports():
-    cwa_db = CWA_DB()
-    data = cwa_db.get_import_history(verbose=True)
-    return render_title_template("cwa_stats_full.html", title=_("Calibre-Web Automated - Full Import History"), page="cwa-stats-full",
-                                    table_headers=headers["imports"], data=data)
-
-@cwa_stats.route("/cwa-stats-show/full-conversions", methods=["GET", "POST"])
-@login_required_if_no_ano
-@admin_required
-def show_full_conversions():
-    cwa_db = CWA_DB()
-    data = cwa_db.get_conversion_history(verbose=True)
-    return render_title_template("cwa_stats_full.html", title=_("Calibre-Web Automated - Full Conversion History"), page="cwa-stats-full",
-                                    table_headers=headers["conversions"], data=data)
-
-@cwa_stats.route("/cwa-stats-show/full-epub-fixer", methods=["GET", "POST"])
-@login_required_if_no_ano
-@admin_required
-def show_full_epub_fixer():
-    cwa_db = CWA_DB()
-    data = cwa_db.get_epub_fixer_history(fixes=False, verbose=True)
-    return render_title_template("cwa_stats_full.html", title=_("Calibre-Web Automated - Full EPUB Fixer History (w/out Paths & Fixes)"), page="cwa-stats-full",
-                                    table_headers=headers["epub_fixer"]["no_fixes"], data=data)
-
-@cwa_stats.route("/cwa-stats-show/full-epub-fixer-with-paths-fixes", methods=["GET", "POST"])
-@login_required_if_no_ano
-@admin_required
-def show_full_epub_fixer_with_paths_fixes():
-    cwa_db = CWA_DB()
-    data = cwa_db.get_epub_fixer_history(fixes=True, verbose=True)
-    return render_title_template("cwa_stats_full.html", title=_("Calibre-Web Automated - Full EPUB Fixer History (w/ Paths & Fixes)"), page="cwa-stats-full",
-                                    table_headers=headers["epub_fixer"]["with_fixes"], data=data)
 
 ##————————————————————————————————————————————————————————————————————————————##
 ##                                                                            ##
-##                               CWA CHECK STATUS                             ##
+##                               CWA SERVICES                                 ##
 ##                                                                            ##
 ##————————————————————————————————————————————————————————————————————————————##
 
-@cwa_check_status.route("/cwa-check-monitoring", methods=["GET", "POST"])
-@login_required_if_no_ano
-@admin_required
-def cwa_flash_status():
-    result = subprocess.run(['/app/calibre-web-automated/scripts/check-cwa-services.sh'])
-    services_status = result.returncode
+WORKER_STALE_SECONDS = 30      # cwa_jobs.WORKER_STALE_SECONDS: heartbeats come every few seconds
+WORKER_STARTING_SECONDS = 20   # a worker this young may not have started its services yet
 
-    match services_status:
-        case 0:
-            flash(_("✅ All Monitoring Services are running as intended! 👍"), category="cwa_refresh")
-        case 1:
-            flash(_("🔴 The Ingest Service is running but the Metadata Change Detector is not"), category="cwa_refresh")
-        case 2:
-            flash(_("🔴 The Metadata Change Detector is running but the Ingest Service is not"), category="cwa_refresh")
-        case 3:
-            flash(_("⛔ Neither the Ingest Service or the Metadata Change Detector are running"), category="cwa_refresh")
-        case _:
-            flash(_("An Error has occurred"), category="cwa_refresh")
 
-    return redirect(url_for('admin.admin'))
+def _legacy_automation() -> bool:
+    """CWA_AUTOMATION=legacy: the old s6 bash services instead of the job worker."""
+    return os.environ.get("CWA_AUTOMATION", "worker").strip().lower() == "legacy"
 
-##————————————————————————————————————————————————————————————————————————————##
-##                                                                            ##
-##                                 CWA LOGS                                   ##
-##                                                                            ##
-##————————————————————————————————————————————————————————————————————————————##
 
-@cwa_logs.route('/cwa-logs/download/<log_filename>')
-@login_required_if_no_ano
-@admin_required
-def download_log(log_filename):
+def cwa_services_status() -> dict:
+    """Are imports and metadata-change handling running?
+
+    The job worker (the default since 5.0) runs both as services and lists the running
+    ones in its heartbeat. Only CWA_AUTOMATION=legacy still asks s6. ``code``: 0 both
+    running, 1 only ingest, 2 only the change detector, 3 neither, 4 no job worker.
+    """
+    if _legacy_automation():
+        try:
+            code = subprocess.run([CWA_SERVICES_CHECK_SCRIPT], capture_output=True, timeout=10).returncode
+        except (OSError, subprocess.SubprocessError):
+            code = None
+        ingest, detector = {0: (True, True), 1: (True, False), 2: (False, True), 3: (False, False)}.get(
+            code, (None, None))
+        return {"mode": "legacy", "code": code, "ingest": ingest, "metadata_change_detector": detector,
+                "worker": None}
+    from .services import task_jobs
+    now = time.time()
     try:
-        # Secure the filename to prevent directory traversal (e.g., '..')
-        safe_filename = secure_filename(log_filename)
-        
-        # Join the logs directory with the filename and get the absolute path
-        file_path = os.path.abspath(os.path.join(LOG_ARCHIVE, safe_filename))
-        
-        # Check if the file path is within the allowed directory
-        if not file_path.startswith(os.path.abspath(LOG_ARCHIVE)):
-            abort(403)  # Forbidden if it's not within the logs directory
-
-        # Check if the file exists
-        if not os.path.exists(file_path):
-            abort(404)  # Return a 404 if the file does not exist
-
-        # Send the file as an attachment (to trigger a download)
-        return send_from_directory(LOG_ARCHIVE, safe_filename, as_attachment=True)
-    
+        workers = task_jobs.store().workers()
     except Exception as e:
-        # Handle any other errors
-        abort(400)  # Bad request for malformed or unsafe file paths
+        log.warning("Could not read the job worker's status: %s", e)
+        return {"mode": "worker", "code": None, "ingest": None, "metadata_change_detector": None, "worker": None}
+    alive = [w for w in workers if w.get("heartbeat_at") and now - w["heartbeat_at"] <= WORKER_STALE_SECONDS]
+    if not alive:
+        last = max((w.get("heartbeat_at") or 0 for w in workers), default=0)
+        return {"mode": "worker", "code": 4, "ingest": False, "metadata_change_detector": False,
+                "worker": {"alive": False, "last_seen": last or None}}
+    services = set()
+    for w in alive:
+        services.update(s for s in (w.get("services") or "").split(",") if s)
+    newest = max(alive, key=lambda w: w.get("started_at") or 0)
+    starting = not services and now - (newest.get("started_at") or 0) < WORKER_STARTING_SECONDS
+    ingest = True if starting else "ingest-watcher" in services
+    detector = True if starting else "metadata-change-watcher" in services
+    code = {(True, True): 0, (True, False): 1, (False, True): 2, (False, False): 3}[(ingest, detector)]
+    return {"mode": "worker", "code": code, "ingest": ingest, "metadata_change_detector": detector,
+            "worker": {"alive": True, "starting": starting, "pid": newest.get("pid"),
+                       "started_at": newest.get("started_at"), "jobs_done": newest.get("jobs_done"),
+                       "services": sorted(services)}}
 
-@cwa_logs.route('/cwa-logs/read/<log_filename>')
-@login_required_if_no_ano
-@admin_required
-def read_log(log_filename):
-    try:
-        # Secure the filename to prevent directory traversal (e.g., '..')
-        safe_filename = secure_filename(log_filename)
-        
-        # Join the logs directory with the filename and get the absolute path
-        file_path = os.path.abspath(os.path.join(LOG_ARCHIVE, safe_filename))
-        
-        # Check if the file path is within the allowed directory
-        if not file_path.startswith(os.path.abspath(LOG_ARCHIVE)):
-            abort(403)  # Forbidden if it's not within the logs directory
 
-        # Check if the file exists
-        if not os.path.exists(file_path):
-            abort(404)  # Return a 404 if the file does not exist
+def cwa_services_message(code) -> str:
+    return {
+        0: _("✅ All Monitoring Services are running as intended! 👍"),
+        1: _("🔴 The Ingest Service is running but the Metadata Change Detector is not"),
+        2: _("🔴 The Metadata Change Detector is running but the Ingest Service is not"),
+        3: _("⛔ Neither the Ingest Service or the Metadata Change Detector are running"),
+        4: _("⛔ The job worker is not running, so new books are not imported and edits are not "
+             "written into book files. Check the CWA log."),
+    }.get(code, _("An Error has occurred"))
 
-        # Send the file as an attachment (to trigger a download)
-        with open(file_path, 'r') as f:
-            log = f.read()
 
-        return render_title_template('cwa_read_log.html', title=_(f"Calibre-Web Automated - Log Archive - Read Log - {log_filename}"), page="cwa-log-read",
-                                    log_filename=log_filename, log=log)
-    
-    except Exception as e:
-        # Handle any other errors
-        abort(400)  # Bad request for malformed or unsafe file paths
 
 ##————————————————————————————————————————————————————————————————————————————##
 ##                                                                            ##
@@ -1822,50 +1379,45 @@ def archive_run_log(log_path):
     except Exception as e:
         print(f"[cwa-functions] The following error occurred when trying to back up {log_path} at {datetime.now()}:\n{e}")
 
-def get_logs_from_archive(log_name) -> dict[str,str]:
-    logs = {}
-    logs_in_archive = [os.path.join(dirpath,f) for (dirpath, dirnames, filenames) in os.walk(LOG_ARCHIVE) for f in filenames]
-    for log in logs_in_archive:
-        if log_name in log:
-            logs |= {os.path.basename(log):log}
-
-    return logs
-
-def get_log_dates(logs) -> dict[str,str]:
-    log_dates = {}
-    for log in logs:
-        log_date, time = re.findall(r"([0-9]{4}-[0-9]{2}-[0-9]{2})-([0-9]+)+", log)[0]
-        log_time = f"{time[:2]}:{time[2:4]}:{time[-2:]}"
-        log_dates |= {log:{"date":log_date,
-                            "time":log_time}}
-    return log_dates
 
 ##———————————————————END OF SHARED VARIABLES & FUNCTIONS———————————————————————##
 
 def convert_library_start(queue):
-    cl_process = subprocess.Popen(['python3', '/app/calibre-web-automated/scripts/convert_library.py'])
+    cl_process = subprocess.Popen([sys.executable, os.path.join(cwa_paths.scripts_dir(), 'convert_library.py')])
     queue.put(cl_process)
 
-def get_tmp_conversion_dir() -> str:
-    dirs = {}
-    with open(DIRS_JSON, 'r') as f:
-        dirs: dict[str, str] = json.load(f)
-    tmp_conversion_dir = f"{dirs['tmp_conversion_dir']}/"
+def remove_convert_library_tmp_dirs(tmp_conversion_dir, pid) -> None:
+    """Remove the working dirs of one Convert Library run, which sit beside the shared one.
 
-    return tmp_conversion_dir
+    Only the run with this PID is touched. The shared conversion dir itself is
+    left alone, since an ingest may be converting a book in it. Convert Library
+    falls back to the system temp dir when it can't write beside the shared one,
+    so both places are checked. The name matches make_private_tmp_dir() in
+    scripts/convert_library.py.
+    """
+    beside = Path(os.path.normpath(tmp_conversion_dir)).parent
+    for parent in {beside, Path(tempfile.gettempdir())}:
+        for path in parent.glob(f".cwa_convert_library_{pid}_*"):
+            shutil.rmtree(path, ignore_errors=True)
 
-def empty_tmp_con_dir(tmp_conversion_dir) -> None:
+def stop_convert_library(cl_process, wait_seconds=20) -> None:
+    """Stop a Convert Library run and wait until it has gone.
+
+    SIGTERM makes the script stop its tool, remove its working dir and exit,
+    which takes up to 10 s. It holds its flock until then, so a new run can't
+    start meanwhile. Whatever a run killed outright left behind is removed once
+    it is gone, and only that run's dirs.
+    """
+    cl_process.terminate()
     try:
-        files = os.listdir(tmp_conversion_dir)
-        for file in files:
-            file_path = os.path.join(tmp_conversion_dir, file)
-            if os.path.isfile(file_path):
-                os.remove(file_path)
-    except Exception as e:
-        print(f"[cwa-functions]: An error occurred while emptying {tmp_conversion_dir}. See the following error: {e}")
+        cl_process.wait(timeout=wait_seconds)
+    except subprocess.TimeoutExpired:
+        cl_process.kill()
+        cl_process.wait()
+    remove_convert_library_tmp_dirs(cwa_paths.conversion_tmp_dir(), cl_process.pid)
 
 def is_convert_library_finished() -> bool:
-    log_path = "/config/convert-library.log"
+    log_path = CONVERT_LIBRARY_LOG
     with open(log_path, 'r') as log:
         if "CWA Convert Library Service - Run Ended: " in log.read():
             return True
@@ -1874,20 +1426,13 @@ def is_convert_library_finished() -> bool:
 
 def kill_convert_library(queue):
     trigger_file = Path(tempfile.gettempdir() + "/.kill_convert_library_trigger")
-    log_path = "/config/convert-library.log"
+    log_path = CONVERT_LIBRARY_LOG
     while True:
         sleep(0.05) # Required to prevent high cpu usage
         if trigger_file.exists():
-            # Kill the convert_library process
-            cl_process = queue.get()
-            cl_process.terminate()
-            # Remove any potentially left over lock files
-            try:
-                os.remove(tempfile.gettempdir() + '/convert_library.lock')
-            except FileNotFoundError:
-                ...
-            # Empty tmp conversion dir of half finished files
-            empty_tmp_con_dir(get_tmp_conversion_dir())
+            # Stop the run and remove its own working dir. The shared conversion
+            # dir is left alone: an ingest may be using it.
+            stop_convert_library(queue.get())
             # Remove the trigger file that triggered this block
             try:
                 os.remove(trigger_file)
@@ -1903,64 +1448,6 @@ def kill_convert_library(queue):
             archive_run_log(log_path)
             break
 
-@convert_library.route('/cwa-convert-library-overview', methods=["GET"])
-@login_required_if_no_ano
-@admin_required
-def show_convert_library_page():
-    return render_title_template('cwa_convert_library.html', title=_("Calibre-Web Automated - Convert Library"), page="cwa-library-convert",
-                                target_format=CWA_DB().cwa_settings['auto_convert_target_format'].upper())
-
-@convert_library.route('/cwa-convert-library/schedule/<int:delay>', methods=["GET"])
-@login_required_if_no_ano
-@admin_required
-def schedule_convert_library(delay: int):
-    # Clamp delay to sane range
-    delay = max(0, min(60, int(delay)))
-    try:
-        # Called directly: an HTTP request from the web process to itself blocks the gevent server.
-        username = getattr(current_user, 'name', 'System') or 'System'
-        _schedule_library_op('convert_library', 'Convert Library', TaskConvertLibraryRun, delay, username)
-        flash(_(f"Convert Library scheduled in {delay} minute(s)."), category="success")
-    except Exception as e:
-        flash(_(f"Failed to schedule Convert Library: {e}"), category="error")
-    return redirect(url_for('convert_library.show_convert_library_page'))
-
-@convert_library.route('/cwa-convert-library/log-archive', methods=["GET"])
-@login_required_if_no_ano
-@admin_required
-def show_convert_library_logs():
-    logs=get_logs_from_archive("convert-library")
-    log_dates = get_log_dates(logs)
-    return render_title_template('cwa_list_logs.html', title=_("Calibre-Web Automated - Convert Library"), page="cwa-library-convert-logs",
-                                logs=logs, log_dates=log_dates)
-
-@convert_library.route('/cwa-convert-library/download-current-log/<log_filename>')
-@login_required_if_no_ano
-@admin_required
-def download_current_log(log_filename):
-    log_filename = "convert-library.log"
-    LOG_DIR = "/config"
-    try:
-        # Secure the filename to prevent directory traversal (e.g., '..')
-        safe_filename = secure_filename(log_filename)
-        
-        # Join the logs directory with the filename and get the absolute path
-        file_path = os.path.abspath(os.path.join(LOG_DIR, safe_filename))
-        
-        # Check if the file path is within the allowed directory
-        if not file_path.startswith(os.path.abspath(LOG_DIR)):
-            abort(403)  # Forbidden if it's not within the logs directory
-
-        # Check if the file exists
-        if not os.path.exists(file_path):
-            abort(404)  # Return a 404 if the file does not exist
-
-        # Send the file as an attachment (to trigger a download)
-        return send_from_directory(LOG_DIR, safe_filename, as_attachment=True)
-    
-    except Exception as e:
-        # Handle any other errors
-        abort(400)  # Bad request for malformed or unsafe file paths
 
 def start_convert_library_run():
     """Start a full Convert Library run in background threads.
@@ -1968,7 +1455,7 @@ def start_convert_library_run():
     Called by the admin route and directly by TaskConvertLibraryRun (scheduled runs).
     """
     # Wipe conversion log from previous runs
-    open('/config/convert-library.log', 'w').close()
+    open(CONVERT_LIBRARY_LOG, 'w').close()
     # Remove any left over kill file
     try:
         os.remove(tempfile.gettempdir() + "/.kill_convert_library_trigger")
@@ -1987,33 +1474,6 @@ def request_convert_library_cancel():
     # Create kill trigger file
     open(tempfile.gettempdir() + "/.kill_convert_library_trigger", 'w').close()
 
-@convert_library.route('/cwa-convert-library-start', methods=["GET"])
-@login_required_if_no_ano
-@admin_required
-def start_conversion():
-    start_convert_library_run()
-    return redirect(url_for('convert_library.show_convert_library_page'))
-
-@convert_library.route('/convert-library-cancel', methods=["GET"])
-@login_required_if_no_ano
-@admin_required
-def cancel_convert_library():
-    request_convert_library_cancel()
-    return redirect(url_for('convert_library.show_convert_library_page'))
-
-@convert_library.route('/convert-library-status', methods=["GET"])
-@login_required_if_no_ano
-@admin_required
-def get_status():
-    try:
-        with open("/config/convert-library.log", 'r') as f:
-            status = f.read()
-    except FileNotFoundError:  # no run yet on this install
-        status = ""
-    progress = extract_progress(status)
-    statusList = {'status':status,
-                  'progress':progress}
-    return json.dumps(statusList)
 
 
 ##————————————————————————————————————————————————————————————————————————————##
@@ -2024,13 +1484,13 @@ def get_status():
 
 def epub_fixer_start(queue, input_file: str | None = None):
     if input_file:
-        ef_process = subprocess.Popen(['python3', '/app/calibre-web-automated/scripts/kindle_epub_fixer.py', '--input_file', input_file])
+        ef_process = subprocess.Popen([sys.executable, os.path.join(cwa_paths.scripts_dir(), 'kindle_epub_fixer.py'), '--input_file', input_file])
     else:
-        ef_process = subprocess.Popen(['python3', '/app/calibre-web-automated/scripts/kindle_epub_fixer.py', '--all'])
+        ef_process = subprocess.Popen([sys.executable, os.path.join(cwa_paths.scripts_dir(), 'kindle_epub_fixer.py'), '--all'])
     queue.put(ef_process)
 
 def is_epub_fixer_finished() -> bool:
-    log_path = "/config/epub-fixer.log"
+    log_path = EPUB_FIXER_LOG
     with open(log_path, 'r') as log:
         if "CWA Kindle EPUB Fixer Service - Run Ended: " in log.read():
             return True
@@ -2039,18 +1499,14 @@ def is_epub_fixer_finished() -> bool:
 
 def kill_epub_fixer(queue):
     trigger_file = Path(tempfile.gettempdir() + "/.kill_epub_fixer_trigger")
-    log_path = "/config/epub-fixer.log"
+    log_path = EPUB_FIXER_LOG
     while True:
         sleep(0.05) # Required to prevent high cpu usage
         if trigger_file.exists():
             # Kill the epub_fixer process
             fl_process = queue.get()
             fl_process.terminate()
-            # Remove any potentially left over lock files
-            try:
-                os.remove(tempfile.gettempdir() + '/kindle_epub_fixer.lock')
-            except FileNotFoundError:
-                ...
+            # Its flock lock is released by the kernel when the process exits.
             # Remove the trigger file that triggered this block
             try:
                 os.remove(trigger_file)
@@ -2066,62 +1522,6 @@ def kill_epub_fixer(queue):
             archive_run_log(log_path)
             break
 
-@epub_fixer.route('/cwa-epub-fixer-overview', methods=["GET"])
-@login_required_if_no_ano
-@admin_required
-def show_epub_fixer_page():
-    return render_title_template('cwa_epub_fixer.html', title=_("Calibre-Web Automated - EPUB Fixer Service"), page="cwa-epub-fixer")
-
-@epub_fixer.route('/cwa-epub-fixer/schedule/<int:delay>', methods=["GET"])
-@login_required_if_no_ano
-@admin_required
-def schedule_epub_fixer(delay: int):
-    delay = max(0, min(60, int(delay)))
-    try:
-        # Called directly: an HTTP request from the web process to itself blocks the gevent server.
-        username = getattr(current_user, 'name', 'System') or 'System'
-        _schedule_library_op('epub_fixer', 'EPUB Fixer', TaskEpubFixerRun, delay, username)
-        flash(_(f"EPUB Fixer scheduled in {delay} minute(s)."), category="success")
-    except Exception as e:
-        flash(_(f"Failed to schedule EPUB Fixer: {e}"), category="error")
-    return redirect(url_for('epub_fixer.show_epub_fixer_page'))
-
-@epub_fixer.route('/cwa-epub-fixer/log-archive', methods=["GET"])
-@login_required_if_no_ano
-@admin_required
-def show_epub_fixer_logs():
-    logs = get_logs_from_archive("epub-fixer")
-    log_dates = get_log_dates(logs)
-    return render_title_template('cwa_list_logs.html', title=_("Calibre-Web Automated - EPUB Fixer Service"), page="cwa-epub-fixer-logs",
-                                logs=logs, log_dates=log_dates)
-
-@epub_fixer.route('/cwa-epub-fixer/download-current-log/<log_filename>')
-@login_required_if_no_ano
-@admin_required
-def download_current_log(log_filename):
-    log_filename = "epub-fixer.log"
-    LOG_DIR = "/config"
-    try:
-        # Secure the filename to prevent directory traversal (e.g., '..')
-        safe_filename = secure_filename(log_filename)
-        
-        # Join the logs directory with the filename and get the absolute path
-        file_path = os.path.abspath(os.path.join(LOG_DIR, safe_filename))
-        
-        # Check if the file path is within the allowed directory
-        if not file_path.startswith(os.path.abspath(LOG_DIR)):
-            abort(403)  # Forbidden if it's not within the logs directory
-
-        # Check if the file exists
-        if not os.path.exists(file_path):
-            abort(404)  # Return a 404 if the file does not exist
-
-        # Send the file as an attachment (to trigger a download)
-        return send_from_directory(LOG_DIR, safe_filename, as_attachment=True)
-    
-    except Exception as e:
-        # Handle any other errors
-        abort(400)  # Bad request for malformed or unsafe file paths
 
 def start_epub_fixer_run():
     """Start a full-library EPUB Fixer run in background threads.
@@ -2129,7 +1529,7 @@ def start_epub_fixer_run():
     Called by the admin route and directly by TaskEpubFixerRun (scheduled runs).
     """
     # Wipe conversion log from previous runs
-    open('/config/epub-fixer.log', 'w').close()
+    open(EPUB_FIXER_LOG, 'w').close()
     # Remove any left over kill file
     try:
         os.remove(tempfile.gettempdir() + "/.kill_epub_fixer_trigger")
@@ -2151,199 +1551,36 @@ def request_epub_fixer_cancel():
         subprocess.run([
             "pkill",
             "-f",
-            "/app/calibre-web-automated/scripts/kindle_epub_fixer.py"
+            os.path.join(cwa_paths.scripts_dir(), "kindle_epub_fixer.py")
         ], check=False)
     except Exception as e:
         log.error(f"Failed to terminate epub fixer process: {e}")
 
-@epub_fixer.route('/cwa-epub-fixer-start', methods=["GET"])
-@login_required_if_no_ano
-@admin_required
-def start_epub_fixer():
-    start_epub_fixer_run()
-    return redirect(url_for('epub_fixer.show_epub_fixer_page'))
+
+def get_book_epub_path(book):
+    """Path of the book's EPUB (else EPUB3) file, or None when it has neither format."""
+    data = calibre_db.get_book_format(book.id, "EPUB")
+    if not data:
+        data = calibre_db.get_book_format(book.id, "EPUB3")
+    if not data:
+        return None
+    return os.path.join(config.get_book_path(), book.path, f"{data.name}.{data.format.lower()}")
 
 
-@epub_fixer.route('/cwa-epub-fixer/run-book', methods=["POST"])
-@csrf.exempt
-@login_required_if_no_ano
-def run_epub_fixer_for_book():
-    # Rewrites the book's files, so require edit rights (anonymous browsing passes the login check).
-    if not (current_user.role_edit() or current_user.role_admin()):
-        abort(403)
-    if config.config_use_google_drive:
-        return jsonify({"success": False, "error": _("Single-book EPUB Fixer is not supported with Google Drive libraries.")}), 400
-
-    payload = request.get_json(silent=True) or {}
-    book_id = payload.get("book_id") or request.form.get("book_id")
+def start_epub_fixer_for_file(epub_path):
+    """Start an EPUB Fixer run on one file in background threads (the run-book route's run)."""
+    # Wipe conversion log from previous runs
+    open(EPUB_FIXER_LOG, 'w').close()
+    # Remove any left over kill file
     try:
-        book_id = int(book_id)
-    except (TypeError, ValueError):
-        return jsonify({"success": False, "error": _("Invalid book selection.")}), 400
+        os.remove(tempfile.gettempdir() + "/.kill_epub_fixer_trigger")
+    except FileNotFoundError:
+        ...
 
-    try:
-        calibre_db.ensure_session()
-        book = calibre_db.get_book(book_id)
-        if not book:
-            return jsonify({"success": False, "error": _("Book not found.")}), 404
-
-        data = calibre_db.get_book_format(book_id, "EPUB")
-        if not data:
-            data = calibre_db.get_book_format(book_id, "EPUB3")
-        if not data:
-            return jsonify({"success": False, "error": _("Selected book has no EPUB format.")}), 400
-
-        epub_path = os.path.join(config.get_book_path(), book.path, f"{data.name}.{data.format.lower()}")
-        if not os.path.exists(epub_path):
-            return jsonify({"success": False, "error": _("EPUB file not found on disk.")}), 404
-
-        # Wipe conversion log from previous runs
-        open('/config/epub-fixer.log', 'w').close()
-        # Remove any left over kill file
-        try:
-            os.remove(tempfile.gettempdir() + "/.kill_epub_fixer_trigger")
-        except FileNotFoundError:
-            ...
-
-        process_queue = queue.Queue()
-        ef_thread = Thread(target=epub_fixer_start, args=(process_queue, epub_path))
-        ef_thread.start()
-        ef_kill_thread = Thread(target=kill_epub_fixer, args=(process_queue,))
-        ef_kill_thread.start()
-        return jsonify({"success": True, "message": _("EPUB Fixer started for selected book.")})
-    except Exception as e:
-        log.error(f"Failed to start EPUB Fixer for book {book_id}: {e}")
-        return jsonify({"success": False, "error": _("Failed to start EPUB Fixer for selected book.")}), 500
-
-@epub_fixer.route('/epub-fixer-cancel', methods=["GET"])
-@login_required_if_no_ano
-@admin_required
-def cancel_epub_fixer():
-    request_epub_fixer_cancel()
-    return redirect(url_for('epub_fixer.show_epub_fixer_page'))
-
-@epub_fixer.route('/epub-fixer-status', methods=["GET"])
-@login_required_if_no_ano
-@admin_required
-def get_status():
-    try:
-        with open("/config/epub-fixer.log", 'r') as f:
-            status = f.read()
-    except FileNotFoundError:  # no run yet on this install
-        status = ""
-    progress = extract_progress(status)
-    statusList = {'status':status,
-                  'progress':progress}
-    return json.dumps(statusList)
+    process_queue = queue.Queue()
+    ef_thread = Thread(target=epub_fixer_start, args=(process_queue, epub_path))
+    ef_thread.start()
+    ef_kill_thread = Thread(target=kill_epub_fixer, args=(process_queue,))
+    ef_kill_thread.start()
 
 
-# ################################### Profile Pictures ###################################################
-
-@profile_pictures.route("/user_profiles.json")
-@user_login_required
-def user_profiles_json():
-    try:
-        json_path = "/config/user_profiles.json"
-        with open(json_path, "r") as file:
-            data = json.load(file)
-        return jsonify(data)
-    except Exception as e:
-        log.error(f"Error reading user_profiles.json: {str(e)}")
-        return jsonify({}), 500
-
-@profile_pictures.route("/me/profile-picture", methods=["GET", "POST"])
-@user_login_required
-def set_profile_picture():
-    log.debug("Accessed /me/profile-picture route.")
-
-    # Check if the user is an admin
-    if not current_user.role_admin():
-        flash(_("You must be an admin to access this page."), category="error")
-        log.warning(f"Unauthorized access attempt by user: {current_user.name}")
-        return redirect(url_for('web.profile'))
-
-    if request.method == "POST":
-        log.debug("POST request received on profile_pictures page.")
-
-        # Get the form data (username and image data)
-        username = request.form.get("username")
-        image_data = request.form.get("image_data")
-
-        log.debug(f"Form data received - Username: {username}, Image Data Length: {len(image_data) if image_data else 'None'}")
-
-        # Validate form fields
-        if not username or not image_data:
-            flash(_("Both username and image data are required."), category="error")
-            log.warning("Form submission missing username or image_data.")
-            return redirect(url_for('profile_pictures.set_profile_picture'))
-
-        # Validate Base64 image data format
-        try:
-            # Check if image_data starts with a valid data URI scheme
-            if not image_data.startswith('data:image/'):
-                flash(_("Invalid image data format. Must be a valid image."), category="error")
-                log.warning(f"Invalid image data format from user: {username}")
-                return redirect(url_for('profile_pictures.set_profile_picture'))
-            
-            # Verify it's a supported image type (PNG or JPEG)
-            if not (image_data.startswith('data:image/png;base64,') or 
-                    image_data.startswith('data:image/jpeg;base64,') or
-                    image_data.startswith('data:image/jpg;base64,')):
-                flash(_("Unsupported image type. Only PNG and JPEG are allowed."), category="error")
-                log.warning(f"Unsupported image type from user: {username}")
-                return redirect(url_for('profile_pictures.set_profile_picture'))
-            
-            # Extract and validate the Base64 portion
-            if ';base64,' in image_data:
-                base64_part = image_data.split(';base64,')[1]
-                # Try to decode to verify it's valid Base64
-                try:
-                    decoded = base64.b64decode(base64_part, validate=True)
-                    # Check size (limit to 500KB decoded)
-                    if len(decoded) > 512000:
-                        flash(_("Image is too large. Please use an image smaller than 500KB."), category="error")
-                        log.warning(f"Image too large from user: {username}, size: {len(decoded)} bytes")
-                        return redirect(url_for('profile_pictures.set_profile_picture'))
-                except Exception as decode_error:
-                    flash(_("Invalid Base64 image data."), category="error")
-                    log.warning(f"Invalid Base64 data from user: {username}, error: {str(decode_error)}")
-                    return redirect(url_for('profile_pictures.set_profile_picture'))
-            else:
-                flash(_("Invalid image data format."), category="error")
-                log.warning(f"Invalid image data format (no base64 marker) from user: {username}")
-                return redirect(url_for('profile_pictures.set_profile_picture'))
-                
-        except Exception as validation_error:
-            flash(_("Error validating image data."), category="error")
-            log.error(f"Image validation error: {str(validation_error)}")
-            return redirect(url_for('profile_pictures.set_profile_picture'))
-
-        try:
-            # Path to the JSON file
-            json_path = "/config/user_profiles.json"
-            log.debug(f"Opening JSON file at: {json_path}")
-
-            # Read the existing data from the JSON file and update it
-            with open(json_path, "r+") as file:
-                user_data = json.load(file)
-                user_data[username] = image_data  # Add new or update existing entry
-                file.seek(0)  # Move to the start of the file for writing
-                json.dump(user_data, file, indent=4)  # Write back the updated data
-                file.truncate()  # Ensure there is no leftover content
-
-            # Success feedback and logging
-            flash(_("Profile picture updated successfully."), category="success")
-            log.info(f"Profile picture updated for user: {username}")
-
-        except Exception as e:
-            # Error handling in case of an issue
-            flash(f"Error: {str(e)}", category="error")
-            log.error(f"Exception while updating profile picture JSON: {str(e)}")
-
-        return redirect(url_for('profile_pictures.set_profile_picture'))
-
-    # Handle the GET request and render the page
-    log.debug("Rendering GET view for profile_pictures page.")
-    return render_title_template("profile_pictures.html", 
-                                title=_("CWA Profile Picture Management (WIP)"), 
-                                page="profile-picture")

@@ -1,0 +1,13 @@
+# Keep Cloudflare's own addresses (*.workers.dev, *.pages.dev and their preview links)
+# out of search engines, so only calibre-web-automated.org gets indexed.
+https://:sub.workers.dev/*
+  X-Robots-Tag: noindex
+
+https://:version.:sub.workers.dev/*
+  X-Robots-Tag: noindex
+
+https://:project.pages.dev/*
+  X-Robots-Tag: noindex
+
+https://:version.:project.pages.dev/*
+  X-Robots-Tag: noindex

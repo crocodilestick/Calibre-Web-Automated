@@ -16,7 +16,8 @@ Handles database tables for progress syncing functionality:
 
 from datetime import datetime, timezone
 import time
-from sqlalchemy import Column, Integer, String, TIMESTAMP, ForeignKey, Float, text
+from sqlalchemy import (Boolean, Column, DateTime, Float, ForeignKey, Index, Integer, String, Text, TIMESTAMP,
+                        UniqueConstraint, text)
 
 from .. import logger
 from ..db import Base as CalibreBase  # For metadata.db tables (books)
@@ -477,3 +478,219 @@ class KOSyncProgress(AppBase):
 
     def __repr__(self):
         return f'<KOSyncProgress user={self.user_id} doc={self.document}>'
+
+
+class KOSyncDocumentLink(AppBase):
+    """A file fingerprint CWA has no checksum for, tied to a library book by its title and author.
+
+    KOSync apps (KOReader 2026.05+, Readest) can send the book's title, authors and
+    filename with a progress update. When the fingerprint matches no stored checksum,
+    the book found from that metadata is remembered here, so later GETs and PUTs for
+    the same file need no metadata. Kept in app.db so a read-only library still works.
+    """
+    __tablename__ = 'kosync_document_link'
+
+    id = Column(Integer, primary_key=True)
+    document = Column(String, nullable=False, unique=True)
+    book_id = Column(Integer, nullable=False, index=True)
+    book_format = Column(String)
+    created = Column(TIMESTAMP, default=lambda: datetime.now(timezone.utc))
+
+    def __repr__(self):
+        return f'<KOSyncDocumentLink doc={self.document} book={self.book_id}>'
+
+
+class KOSyncAppPassword(AppBase):
+    """One sync password per reading device, named by the user and revocable on its own.
+
+    ``key_hash`` is sha256 of the MD5 KOReader sends as x-auth-key, so a copy of app.db
+    holds no usable key. ``last_device`` is the name the app sent with its last sync.
+    """
+    __tablename__ = 'kosync_app_password'
+
+    id = Column(Integer, primary_key=True)
+    user_id = Column(Integer, ForeignKey('user.id', ondelete='CASCADE'), nullable=False, index=True)
+    name = Column(String, nullable=False)
+    key_hash = Column(String, nullable=False, unique=True)
+    created = Column(TIMESTAMP, default=lambda: datetime.now(timezone.utc))
+    last_used = Column(TIMESTAMP)
+    last_device = Column(String)
+    last_device_id = Column(String)
+
+    def __repr__(self):
+        return f'<KOSyncAppPassword user={self.user_id} name={self.name!r}>'
+
+
+class SyncPairing(AppBase):
+    """A reading device waiting to be paired by QR code (progress_syncing.pairing).
+
+    The device holds the poll token; the user types or scans the code while signed in.
+    Only hashes of both are kept. On approval the new sync password is kept here until
+    the device fetches it once, then the row is deleted. Rows expire after 10 minutes.
+    """
+    __tablename__ = 'sync_pairing'
+
+    id = Column(Integer, primary_key=True)
+    code_hash = Column(String, nullable=False, unique=True)
+    poll_hash = Column(String, nullable=False, unique=True)
+    device = Column(String, nullable=False, default='')
+    device_id = Column(String)
+    address = Column(String)
+    user_id = Column(Integer, ForeignKey('user.id', ondelete='CASCADE'))
+    password = Column(String)  # set on approval, cleared when the device fetches it
+    status = Column(String, nullable=False, default='pending')  # pending | approved | refused
+    created = Column(TIMESTAMP, default=lambda: datetime.now(timezone.utc))
+    expires = Column(TIMESTAMP, nullable=False, index=True)
+
+    def __repr__(self):
+        return f'<SyncPairing {self.status} device={self.device!r}>'
+
+
+class ReadingSession(AppBase):
+    """One sitting with a book: who, which book, when and for how long.
+
+    ``source`` is web, readest, koreader or kobo. ``key`` is the source's own id for the
+    sitting, so a report sent twice, or a longer one for the same sitting, changes the row
+    it made before. A Kobo only says how many minutes its total grew since the last sync, so
+    its rows know the day and not the hour (``timed`` is False).
+    """
+    __tablename__ = 'reading_session'
+    __table_args__ = (UniqueConstraint('user_id', 'source', 'key', name='uq_reading_session_key'),
+                      Index('ix_reading_session_user_started', 'user_id', 'started'))
+
+    id = Column(Integer, primary_key=True)
+    user_id = Column(Integer, ForeignKey('user.id', ondelete='CASCADE'), nullable=False)
+    # None for a book the device has and the library doesn't: its hours still count.
+    book_id = Column(Integer, index=True)
+    source = Column(String, nullable=False)
+    key = Column(String, nullable=False)
+    started = Column(DateTime, nullable=False)  # naive UTC, like the rest of app.db
+    ended = Column(DateTime, nullable=False)
+    seconds = Column(Integer, nullable=False, default=0)
+    timed = Column(Boolean, nullable=False, default=True)
+    start_percent = Column(Float)
+    end_percent = Column(Float)
+
+    def __repr__(self):
+        return f'<ReadingSession user={self.user_id} book={self.book_id} {self.source} {self.seconds}s>'
+
+
+class ReaderAnnotation(AppBase):
+    """A highlight, note or bookmark made in a reading app, kept for two-way sync.
+
+    Positions are EPUB CFIs, the scheme foliate-js uses in the web reader and in apps
+    built on it (Readest), so the same selection gives the same CFI everywhere.
+    A delete keeps the row with ``deleted`` set, so other devices learn of it.
+    """
+    __tablename__ = 'reader_annotation'
+
+    id = Column(Integer, primary_key=True)
+    user_id = Column(Integer, ForeignKey('user.id', ondelete='CASCADE'), nullable=False, index=True)
+    book_id = Column(Integer, nullable=False, index=True)
+    kind = Column(String, nullable=False, default='highlight')  # highlight | bookmark
+    cfi = Column(String, nullable=False)
+    text = Column(Text, nullable=False, default='')
+    note = Column(Text, nullable=False, default='')
+    color = Column(String, nullable=False, default='')
+    style = Column(String, nullable=False, default='')
+    chapter = Column(String, nullable=False, default='')
+    device = Column(String, nullable=False, default='')
+    # Highlights from a Kobo carry no CFI: source 'kobo', the Kobo's own id, and where in
+    # the book they are (0-100) for ordering. The sync APIs list only those with a CFI.
+    # Highlights from KOReader's exporter have no place at all: source 'koreader_export', and
+    # the note they came in as source_id (progress_syncing.highlights). Their book_id is
+    # NO_BOOK while no library book matches. On any other row source_id is the id a Kobo was
+    # given for it.
+    source = Column(String, nullable=False, default='')
+    source_id = Column(String, index=True)
+    position = Column(Float)
+    # A Kobo highlight as the Kobo sent it (JSON), handed back when the Kobo asks for the
+    # book's annotations: firmware deletes uploaded highlights the answer leaves out.
+    # For KOReader's exporter: the note's title and category, and the page and time it gave.
+    # On any other row: its place in the KEPUB, and which file that is for (kobo_highlights).
+    device_data = Column(Text)
+    # KOReader's start and end XPointers, kept so KOReader devices can place a highlight
+    # without the EPUB being parsed on every sync, and so highlights in chapters the CFI
+    # conversion cannot map exactly still sync between KOReader devices (cfi stays '').
+    pos0 = Column(String)
+    pos1 = Column(String)
+    # A highlight made in the web reader on another file of the book than the one CFIs refer
+    # to (its AZW3 when the library also has an EPUB, or no EPUB at all): that file's format
+    # and the CFI there. cfi stays '', since other apps would place it wrongly.
+    format = Column(String, nullable=False, default='')
+    format_cfi = Column(String)
+    # The app's own id for the annotation: a retried create (offline queue) finds it.
+    client_id = Column(String, index=True)
+    created = Column(TIMESTAMP, default=lambda: datetime.now(timezone.utc))
+    updated = Column(TIMESTAMP, default=lambda: datetime.now(timezone.utc), index=True)
+    deleted = Column(TIMESTAMP)
+
+    def __repr__(self):
+        return f'<ReaderAnnotation user={self.user_id} book={self.book_id} kind={self.kind}>'
+
+
+class KoboUnknownAnnotation(AppBase):
+    """A Kobo's highlight in a book CWA doesn't have: one from another server, or one deleted
+    here. The Kobo deletes every highlight CWA doesn't hand back, so CWA keeps it as it came
+    (kobo_highlights.keep_unknown). It moves to reader_annotation once the book is here."""
+    __tablename__ = 'kobo_unknown_annotation'
+
+    user_id = Column(Integer, ForeignKey('user.id', ondelete='CASCADE'), primary_key=True)
+    content_id = Column(String, primary_key=True)  # the book's uuid, as the Kobo gives it
+    annotation_id = Column(String, primary_key=True)
+    device_data = Column(Text, nullable=False)
+
+    def __repr__(self):
+        return f'<KoboUnknownAnnotation user={self.user_id} content={self.content_id}>'
+
+
+KOBO_SOURCE = 'kobo'
+EXPORT_SOURCE = 'koreader_export'
+# Highlights another device owns and sends again: reading apps and the web reader leave them alone.
+READ_ONLY_SOURCES = (KOBO_SOURCE, EXPORT_SOURCE)
+NO_BOOK = 0
+_reader_annotation_ready = False
+
+
+def create_table(table, bind) -> None:
+    """Create the table unless it is there. Several requests, in several web workers, can need
+    a new table first at the same moment; the ones that lose that race find it made."""
+    from sqlalchemy.exc import OperationalError
+    try:
+        table.create(bind=bind, checkfirst=True)
+    except OperationalError as e:
+        if "already exists" not in str(e):
+            raise
+
+
+def ensure_reader_annotation_table(bind) -> None:
+    """Create reader_annotation, or add the columns later versions gave it."""
+    global _reader_annotation_ready
+    if _reader_annotation_ready:
+        return
+    from sqlalchemy import inspect
+    from sqlalchemy.exc import OperationalError
+    create_table(ReaderAnnotation.__table__, bind)
+    create_table(KoboUnknownAnnotation.__table__, bind)
+    have = {c['name'] for c in inspect(bind).get_columns('reader_annotation')}
+    added = (("source", "VARCHAR NOT NULL DEFAULT ''"), ("source_id", "VARCHAR"), ("position", "FLOAT"),
+             ("device_data", "TEXT"), ("pos0", "VARCHAR"), ("pos1", "VARCHAR"), ("client_id", "VARCHAR"),
+             ("format", "VARCHAR NOT NULL DEFAULT ''"), ("format_cfi", "VARCHAR"))
+    try:
+        with bind.begin() as conn:
+            for name, ddl in added:
+                if name not in have:
+                    conn.execute(text(f"ALTER TABLE reader_annotation ADD COLUMN {name} {ddl}"))
+            if "source_id" not in have:
+                conn.execute(text("CREATE INDEX IF NOT EXISTS ix_reader_annotation_source_id "
+                                  "ON reader_annotation (source_id)"))
+            if "client_id" not in have:
+                conn.execute(text("CREATE INDEX IF NOT EXISTS ix_reader_annotation_client_id "
+                                  "ON reader_annotation (client_id)"))
+    except OperationalError as e:
+        # Another web worker added them all while this one waited for the database.
+        if "duplicate column" not in str(e):
+            raise
+    from .old_notes import move_old_notes
+    move_old_notes(bind)
+    _reader_annotation_ready = True

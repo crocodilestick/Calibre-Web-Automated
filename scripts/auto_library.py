@@ -4,12 +4,34 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # See CONTRIBUTORS for full list of authors.
 
-import json
 import os
 import shutil
 import sqlite3
 import sys
-import subprocess
+
+from cwa_paths import paths
+
+
+def _give_to_app_user(path: str) -> None:
+    """chown one file this script just created to the app user (abc).
+
+    Only the new file: walking the whole config dir or library on every boot
+    is what made start-up slow on large and network-mounted libraries.
+    That is why NETWORK_SHARE_MODE doesn't skip it: a metadata.db left to root is
+    read-only for the app, and no book can be imported. A share that refuses is logged.
+    No-op unless running as root with abc present.
+    """
+    if not hasattr(os, "geteuid") or os.geteuid() != 0:
+        return
+    try:
+        import pwd
+        entry = pwd.getpwnam("abc")
+    except (ImportError, KeyError):
+        return
+    try:
+        os.chown(path, entry.pw_uid, entry.pw_gid)
+    except OSError as e:
+        print(f"[cwa-auto-library] Could not set ownership of {path} to abc: {e}", flush=True)
 
 
 def main():
@@ -27,13 +49,12 @@ def main():
 
 class AutoLibrary:
     def __init__(self):
-        self.config_dir = "/config"
-        self.library_dir = "/calibre-library"
-        self.dirs_path = "/app/calibre-web-automated/dirs.json"
-        self.app_db = "/config/app.db"
+        self.config_dir = paths.config_dir()
+        self.library_dir = paths.library_mount_dir()
+        self.app_db = paths.app_db_path()
 
-        self.empty_appdb = "/app/calibre-web-automated/empty_library/app.db"
-        self.empty_metadb = "/app/calibre-web-automated/empty_library/metadata.db"
+        self.empty_appdb = os.path.join(paths.empty_library_dir(), "app.db")
+        self.empty_metadb = os.path.join(paths.empty_library_dir(), "metadata.db")
 
         self.metadb_path = None
         self.lib_path = None
@@ -51,21 +72,14 @@ class AutoLibrary:
             self._metadb_path = path
             self.lib_path = os.path.dirname(path)
 
-    # Checks config_dir for an existing app.db, if one doesn't already exist it copies an empty one from /app/calibre-web-automated/empty_library/app.db and sets the permissions
+    # Checks config_dir for an existing app.db, if one doesn't already exist it copies the empty one shipped in empty_library/ and sets its owner
     def check_for_app_db(self):
         files_in_config = [os.path.join(dirpath,f) for (dirpath, dirnames, filenames) in os.walk(self.config_dir) for f in filenames]
         db_files = [f for f in files_in_config if "app.db" in f]
         if len(db_files) == 0:
-            print(f"[cwa-auto-library] No app.db found in {self.config_dir}, copying from /app/calibre-web-automated/empty_library/app.db")
-            shutil.copyfile(self.empty_appdb, f"{self.config_dir}/app.db")
-            try:
-                nsm = os.getenv("NETWORK_SHARE_MODE", "false").strip().lower() in ("1", "true", "yes", "on")
-                if not nsm:
-                    subprocess.run(["chown", "-R", "abc:abc", self.config_dir], check=True)
-                else:
-                    print(f"[cwa-auto-library] NETWORK_SHARE_MODE=true detected; skipping chown of {self.config_dir}", flush=True)
-            except subprocess.CalledProcessError as e:
-                print(f"[cwa-auto-library] An error occurred while attempting to recursively set ownership of {self.config_dir} to abc:abc. See the following error:\n{e}", flush=True)
+            print(f"[cwa-auto-library] No app.db found in {self.config_dir}, copying from {self.empty_appdb}")
+            shutil.copyfile(self.empty_appdb, self.app_db)
+            _give_to_app_user(self.app_db)
             print(f"[cwa-auto-library] app.db successfully copied to {self.config_dir}")
         else:
             return
@@ -74,7 +88,11 @@ class AutoLibrary:
     # and True if one does exist, while also updating metadb_path to the path of the found metadata.db file
     # In the case of multiple metadata.db files, the user is notified and the one with the largest filesize is chosen
     def check_for_existing_library(self) -> bool: 
-        files_in_library = [os.path.join(dirpath,f) for (dirpath, dirnames, filenames) in os.walk(self.library_dir) for f in filenames]
+        files_in_library = []
+        for dirpath, dirnames, filenames in os.walk(self.library_dir):
+            # Synology @eaDir copies (metadata.db@SynoEAStream) and recycle bins are not libraries (#431)
+            dirnames[:] = [d for d in dirnames if d.lower() not in ("@eadir", "#recycle", "#snapshot", "@recycle")]
+            files_in_library.extend(os.path.join(dirpath, f) for f in filenames if "@syno" not in f.lower())
         # Consider metadata.db files across subfolders, but ignore SQLite sidecars created by WAL/journal modes
         db_files = []
         for f in files_in_library:
@@ -93,15 +111,14 @@ class AutoLibrary:
             index_of_biggest_db = max(range(len(db_sizes)), key=db_sizes.__getitem__)
             self.metadb_path = db_files[index_of_biggest_db]
             print(f"\n[cwa-auto-library]: Automatically mounting the largest database using the following db file - {db_files[index_of_biggest_db]} ...")
-            print("\n[cwa-auto-library]: If this is unwanted, please ensure only 1 metadata.db file / only your desired Calibre Database exists in '/calibre-library', then restart the container")
+            print(f"\n[cwa-auto-library]: If this is unwanted, please ensure only 1 metadata.db file / only your desired Calibre Database exists in '{self.library_dir}', then restart the container")
             return True
         else:
             return False
 
-    # Sets the library's location in both dirs.json and the CW db
+    # Sets the library's location in the web app's settings (app.db)
     def set_library_location(self):
         if self.metadb_path is not None and os.path.exists(self.metadb_path):
-            self.update_dirs_json()
             self.update_calibre_web_db()
             return
         else:
@@ -115,7 +132,7 @@ class AutoLibrary:
                 print("[cwa-auto-library]: Updating Settings Database with library location...")
                 con = sqlite3.connect(self.app_db, timeout=30)
                 cur = con.cursor()
-                cur.execute(f'UPDATE settings SET config_calibre_dir="{self.lib_path}";')
+                cur.execute("UPDATE settings SET config_calibre_dir = ?", (self.lib_path,))
                 con.commit()
                 return
             except Exception as e:
@@ -126,34 +143,12 @@ class AutoLibrary:
             print(f"[cwa-auto-library]: ERROR: app.db in {self.app_db} not found")
             sys.exit(1)
 
-    # Update the dirs.json file with the new library location (lib_path))
-    def update_dirs_json(self):
-        """Updates the location of the calibre library stored in dirs.json with the found library"""
-        try:
-            print("[cwa-auto-library] Updating dirs.json with new library location...")
-            with open(self.dirs_path) as f:
-                dirs = json.load(f)
-            dirs["calibre_library_dir"] = self.lib_path
-            with open(self.dirs_path, 'w') as f:
-                json.dump(dirs, f, indent=4)
-            return
-        except Exception as e:
-            print("[cwa-auto-library]: ERROR: Could not update dirs.json")
-            print(e)
-            sys.exit(1)
-
-    # Uses the empty metadata.db in /app/calibre-web-automated to create a new library
+    # Uses the empty metadata.db shipped in empty_library/ to create a new library
     def make_new_library(self):
         print("[cwa-auto-library]: No existing library found. Creating new library...")
-        shutil.copyfile(self.empty_metadb, f"{self.library_dir}/metadata.db")
-        try:
-            nsm = os.getenv("NETWORK_SHARE_MODE", "false").strip().lower() in ("1", "true", "yes", "on")
-            if not nsm:
-                subprocess.run(["chown", "-R", "abc:abc", self.library_dir], check=True)
-            else:
-                print(f"[cwa-auto-library] NETWORK_SHARE_MODE=true detected; skipping chown of {self.library_dir}", flush=True)
-        except subprocess.CalledProcessError as e:
-            print(f"[cwa-auto-library] An error occurred while attempting to recursively set ownership of {self.library_dir} to abc:abc. See the following error:\n{e}", flush=True)
+        new_db = os.path.join(self.library_dir, "metadata.db")
+        shutil.copyfile(self.empty_metadb, new_db)
+        _give_to_app_user(new_db)
         self.metadb_path = f"{self.library_dir}/metadata.db"
         return
 

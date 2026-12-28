@@ -1566,24 +1566,23 @@ msgid ""
 "Login failed: OAuth token validation error. This may be due to scope "
 "configuration mismatch. Please check your OAuth scopes configuration or "
 "contact your administrator."
-msgstr ""
+msgstr "فشل تسجيل الدخول: خطأ في التحقق من رمز OAuth. قد يكون السبب عدم تطابق في إعدادات النطاقات. يرجى التحقق من إعدادات نطاقات OAuth أو الاتصال بالمسؤول."
 
 #: cps/oauth_bb.py:259
 msgid "Login failed: OAuth token expired. Please try logging in again."
-msgstr ""
+msgstr "فشل تسجيل الدخول: انتهت صلاحية رمز OAuth. يرجى محاولة تسجيل الدخول مرة أخرى."
 
 #: cps/oauth_bb.py:263
 msgid ""
 "Login failed: Could not connect to the OAuth provider's user info endpoint. "
 "Please try again or contact your administrator."
-msgstr ""
+msgstr "فشل تسجيل الدخول: تعذر الاتصال بنقطة معلومات المستخدم لدى مزود OAuth. يرجى المحاولة مرة أخرى أو الاتصال بالمسؤول."
 
 #: cps/oauth_bb.py:268
-#, fuzzy
 msgid ""
 "Login failed: The OAuth provider returned invalid user profile data. Please "
 "contact your administrator."
-msgstr "عفوًا! خادم البريد الإلكتروني غير مهيأ، يرجى الاتصال بمسؤول النظام."
+msgstr "فشل تسجيل الدخول: أرجع مزود OAuth بيانات ملف شخصي غير صالحة. يرجى الاتصال بالمسؤول."
 
 #: cps/oauth_bb.py:290
 #, python-format
@@ -1591,16 +1590,16 @@ msgid ""
 "Login failed: OAuth provider response is missing required fields: "
 "%(fields)s. Please check your OAuth configuration or contact your "
 "administrator."
-msgstr ""
+msgstr "فشل تسجيل الدخول: تنقص استجابة مزود OAuth حقول مطلوبة: %(fields)s. يرجى التحقق من إعدادات OAuth أو الاتصال بالمسؤول."
 
 #: cps/oauth_bb.py:316 cps/oauth_bb.py:560
 msgid "Failed to link OAuth account. Please try again."
-msgstr ""
+msgstr "فشل ربط حساب OAuth. يرجى المحاولة مرة أخرى."
 
 #: cps/oauth_bb.py:531
 msgid ""
 "OAuth error: Provider returned invalid user information. Please try again."
-msgstr ""
+msgstr "خطأ OAuth: أرجع المزود معلومات مستخدم غير صالحة. يرجى المحاولة مرة أخرى."
 
 #: cps/oauth_bb.py:544 cps/remotelogin.py:149
 #, python-format
@@ -1618,16 +1617,15 @@ msgid ""
 "Login failed: No user account is linked to your %(provider)s account. Please "
 "contact your administrator to create an account or link your existing "
 "account."
-msgstr ""
+msgstr "فشل تسجيل الدخول: لا يوجد حساب مستخدم مرتبط بحسابك على %(provider)s. يرجى الاتصال بالمسؤول لإنشاء حساب أو ربط حسابك الحالي."
 
 #: cps/oauth_bb.py:570
 msgid "OAuth authentication failed. Please try again or contact administrator."
-msgstr ""
+msgstr "فشلت مصادقة OAuth. يرجى المحاولة مرة أخرى أو الاتصال بالمسؤول."
 
 #: cps/oauth_bb.py:574
-#, fuzzy
 msgid "OAuth system error. Please contact administrator."
-msgstr "عفوًا! خادم البريد الإلكتروني غير مهيأ، يرجى الاتصال بمسؤول النظام."
+msgstr "خطأ في نظام OAuth. يرجى الاتصال بالمسؤول."
 
 #: cps/oauth_bb.py:607
 #, python-format
@@ -1661,19 +1659,18 @@ msgid "Failed to fetch user info from Google."
 msgstr "فشل جلب معلومات المستخدم من Google."
 
 #: cps/oauth_bb.py:881
-#, fuzzy
 msgid "Failed to log in with Generic OAuth."
-msgstr "فشل تسجيل الدخول باستخدام GitHub."
+msgstr "فشل تسجيل الدخول باستخدام OAuth العام."
 
 #: cps/oauth_bb.py:897
 msgid "OAuth authentication failed: Token validation error. Please try again."
-msgstr ""
+msgstr "فشلت مصادقة OAuth: خطأ في التحقق من الرمز. يرجى المحاولة مرة أخرى."
 
 #: cps/oauth_bb.py:901
 msgid ""
 "OAuth authentication failed due to an unexpected error. Please contact "
 "administrator."
-msgstr ""
+msgstr "فشلت مصادقة OAuth بسبب خطأ غير متوقع. يرجى الاتصال بالمسؤول."
 
 #: cps/oauth_bb.py:909 cps/oauth_bb.py:927 cps/oauth_bb.py:945
 msgid ""
@@ -1701,9 +1698,9 @@ msgid "Google Oauth error: {}"
 msgstr "خطأ في OAuth الخاص بـ Google: {}"
 
 #: cps/oauth_bb.py:1081 cps/oauth_bb.py:1089
-#, fuzzy, python-brace-format
+#, python-brace-format
 msgid "OAuth error: {}"
-msgstr "خطأ في OAuth الخاص بـ GitHub: {}"
+msgstr "خطأ OAuth: {}"
 
 #: cps/opds.py:483
 #, python-brace-format
@@ -5901,11 +5898,10 @@ msgid "Failed to skip match"
 msgstr ""
 
 #: cps/templates/http_error.html:34
-#, fuzzy
 msgid ""
 "Calibre-Web Automated Instance is unconfigured, please contact your "
 "administrator"
-msgstr "مثيل Calibre-Web غير مهيأ، يرجى الاتصال بمسؤول النظام"
+msgstr "لم يتم إعداد Calibre-Web Automated بعد، يرجى الاتصال بالمسؤول"
 
 #: cps/templates/http_error.html:44
 msgid "Create Issue"
@@ -7146,7 +7142,295 @@ msgstr "مزامنة الرفوف المختارة مع Kobo"
 msgid "Show Read/Unread Section"
 msgstr "إظهار قسم المقروء/غير المقروء"
 
+#, python-format
+msgid "Signing in with %(provider)s is turned off on this server."
+msgstr "تسجيل الدخول باستخدام %(provider)s متوقف على هذا الخادم."
+
+#, python-format
+msgid "%(provider)s refused the return address. Set the Redirect host under Settings > Sign-in, and register the same address with %(provider)s."
+msgstr "رفض %(provider)s عنوان العودة. اضبط مضيف إعادة التوجيه ضمن الإعدادات > تسجيل الدخول، وسجّل العنوان نفسه لدى %(provider)s."
+
+#, python-format
+msgid "The %(provider)s sign-in didn't finish. Please try again."
+msgstr "لم يكتمل تسجيل الدخول باستخدام %(provider)s. يرجى المحاولة مرة أخرى."
+
+#, python-format
+msgid "The %(provider)s sign-in was cancelled or refused."
+msgstr "أُلغي تسجيل الدخول باستخدام %(provider)s أو رُفض."
+
+#, python-format
+msgid "%(provider)s reported a problem: %(reason)s"
+msgstr "أبلغ %(provider)s عن مشكلة: %(reason)s"
+
+#, python-format
+msgid "This %(provider)s account is already linked to another CWA account."
+msgstr "حساب %(provider)s هذا مرتبط بالفعل بحساب CWA آخر."
+
+msgid "Another CWA account uses this login's email address, so it can't be linked here."
+msgstr "يستخدم حساب CWA آخر عنوان البريد الإلكتروني الخاص بتسجيل الدخول هذا، لذا لا يمكن ربطه هنا."
+
+msgid "Something went wrong"
+msgstr "حدث خطأ ما"
+
+msgid "The server hit an error. Try again in a moment. The details are in the CWA log."
+msgstr "واجه الخادم خطأ. حاول مرة أخرى بعد قليل. التفاصيل موجودة في سجل CWA."
+
+msgid "Back to the library"
+msgstr "العودة إلى المكتبة"
+
+msgid "Technical details (only administrators see this)"
+msgstr "تفاصيل تقنية (لا يراها إلا المسؤولون)"
+
+msgid "Recently Added"
+msgstr "أضيفت مؤخرًا"
+
+msgid "Highly Rated"
+msgstr "ذات تقييم عالٍ"
+
+msgid "Currently Reading"
+msgstr "قيد القراءة"
+
+msgid "Yet to Read"
+msgstr "لم تُقرأ بعد"
+
+msgid "Recent Publications"
+msgstr "إصدارات حديثة"
+
+msgid "Skipped: the book isn't in this account's library"
+msgstr "تم التخطي: الكتاب ليس في مكتبة هذا الحساب"
+
+#, python-format
+msgid "“%(title)s” by %(author)s"
+msgstr "«%(title)s» تأليف %(author)s"
+
+#, python-format
+msgid "“%(title)s”"
+msgstr "«%(title)s»"
+
+msgid "Request approved"
+msgstr "تمت الموافقة على الطلب"
+
+#, python-format
+msgid "Your request for %(book)s was approved."
+msgstr "تمت الموافقة على طلبك للكتاب %(book)s."
+
+msgid "Your book is here"
+msgstr "وصل كتابك"
+
+#, python-format
+msgid "%(book)s is in the library."
+msgstr "الكتاب %(book)s موجود في المكتبة."
+
+msgid "Request declined"
+msgstr "تم رفض الطلب"
+
+msgid "Request failed"
+msgstr "فشل الطلب"
+
+#, python-format
+msgid "%(name)s asks for %(book)s."
+msgstr "%(name)s يطلب الكتاب %(book)s."
+
+msgid "New book request"
+msgstr "طلب كتاب جديد"
+
+#, python-format
+msgid "%(book)s, requested by %(name)s."
+msgstr "%(book)s، بطلب من %(name)s."
+
+msgid "Requested book failed"
+msgstr "فشل كتاب مطلوب"
+
+msgid "There is no backup left to restore"
+msgstr "لم تبق أي نسخة احتياطية لاستعادتها"
+
+msgid "The library is busy with an import. Try again in a moment"
+msgstr "المكتبة مشغولة بعملية استيراد. أعد المحاولة بعد قليل"
+
+msgid "Could not restore the book. Settings > Logs has the reason"
+msgstr "تعذرت استعادة الكتاب. السبب مذكور في الإعدادات > السجلات"
+
 #, fuzzy
+
+#: cps/admin.py:237
+msgid "Invalid Subtitle Column"
+msgstr "عمود العنوان الفرعي غير صالح"
+
+#: cps/admin.py:848
+msgid "Cloudflare Access verification needs both a team domain and an AUD tag"
+msgstr "يحتاج التحقق عبر Cloudflare Access إلى نطاق الفريق ووسم AUD معًا"
+
+#: cps/admin.py:855
+#, python-format
+msgid "Could not get signing keys from that Cloudflare Access team domain: %(error)s"
+msgstr "تعذّر الحصول على مفاتيح التوقيع من نطاق فريق Cloudflare Access هذا: %(error)s"
+
+#: cps/admin.py:878
+#, python-format
+msgid "This certificate and key can't be used: %(error)s"
+msgstr "لا يمكن استخدام هذه الشهادة وهذا المفتاح: %(error)s"
+
+#: cps/admin.py:1225
+#, python-format
+msgid "Restore stopped and nothing was changed. Books without a readable metadata.opf file would be lost: %(count)s. They are listed in %(dir)s/restore.log."
+msgstr "توقفت الاستعادة ولم يتغير شيء. الكتب التي ليس لها ملف metadata.opf قابل للقراءة وكانت ستُفقد: %(count)s. قائمتها في %(dir)s/restore.log."
+
+#: cps/admin.py:1260
+#, python-format
+msgid "Books left out because they had no readable metadata.opf file: %(count)s. They are listed in the restore log."
+msgstr "الكتب التي استُبعدت لعدم وجود ملف metadata.opf قابل للقراءة: %(count)s. قائمتها في سجل الاستعادة."
+
+#: cps/cwa_functions.py:1339
+msgid "⛔ The job worker is not running, so new books are not imported and edits are not written into book files. Check the CWA log."
+msgstr "⛔ خدمة المهام لا تعمل، لذلك لا تُستورد الكتب الجديدة ولا تُكتب التعديلات في ملفات الكتب. راجع سجل CWA."
+
+#: cps/helper.py:108
+#, python-format
+msgid "%(format)s is not a book format"
+msgstr "%(format)s ليس تنسيق كتاب"
+
+#: cps/helper.py:111
+#, python-format
+msgid "Book not found: %(book)s"
+msgstr "لم يُعثر على الكتاب: %(book)s"
+
+#: cps/helper.py:1667
+msgid "Unar binary file not found"
+msgstr "لم يُعثر على ملف برنامج Unar"
+
+#: cps/helper.py:1678
+msgid "Error executing Unar"
+msgstr "خطأ أثناء تشغيل Unar"
+
+#: cps/oauth_bb.py:572
+msgid "This login matches an administrator account it isn't linked to. Sign in with your password, then link it under Profile, Linked accounts."
+msgstr "يطابق تسجيل الدخول هذا حساب مسؤول غير مرتبط به. سجّل الدخول بكلمة مرورك، ثم اربطه من الملف الشخصي، الحسابات المرتبطة."
+
+#: cps/opds.py:251
+msgid "Your shelf"
+msgstr "رفّك"
+
+#: cps/progress_syncing/protocols/kosync.py:671
+msgid "Use Login, not Register. Your username and sync password are on the KOReader sync page in CWA."
+msgstr "استخدم Login وليس Register. اسم المستخدم وكلمة مرور المزامنة موجودان في صفحة مزامنة KOReader في CWA."
+
+#: cps/services/gmail.py:80
+#, python-format
+msgid "Google reports: %(error)s"
+msgstr "أفادت Google: %(error)s"
+
+#: cps/services/gmail.py:82
+msgid "This address has no sign-in code. Copy the whole address, starting with http://localhost"
+msgstr "لا يحتوي هذا العنوان على رمز تسجيل دخول. انسخ العنوان كاملًا بدءًا من http://localhost"
+
+#: cps/services/gmail.py:84
+msgid "This address belongs to another sign-in. Start again"
+msgstr "يخص هذا العنوان عملية تسجيل دخول أخرى. ابدأ من جديد"
+
+#: cps/services/gmail.py:90
+msgid "Allow every permission Google lists, including sending email"
+msgstr "اسمح بكل الأذونات التي تعرضها Google، بما فيها إرسال البريد الإلكتروني"
+
+#: cps/services/notification_events.py:80
+#, python-format
+msgid "%(count)s new book"
+msgid_plural "%(count)s new books"
+msgstr[0] "%(count)s كتاب جديد"
+msgstr[1] "كتاب جديد واحد (%(count)s)"
+msgstr[2] "كتابان جديدان (%(count)s)"
+msgstr[3] "%(count)s كتب جديدة"
+msgstr[4] "%(count)s كتاب جديد"
+msgstr[5] "%(count)s كتابًا جديدًا"
+
+#: cps/services/notification_events.py:83
+msgid "News about your series"
+msgstr "أخبار عن سلاسلك"
+
+#: cps/services/notification_events.py:85
+msgid "Import failed"
+msgstr "فشل الاستيراد"
+
+#: cps/services/notification_events.py:86
+#, python-format
+msgid "%(count)s file could not be imported or converted:"
+msgid_plural "%(count)s files could not be imported or converted:"
+msgstr[0] "تعذّر استيراد أو تحويل %(count)s ملف:"
+msgstr[1] "تعذّر استيراد أو تحويل ملف واحد (%(count)s):"
+msgstr[2] "تعذّر استيراد أو تحويل ملفين (%(count)s):"
+msgstr[3] "تعذّر استيراد أو تحويل %(count)s ملفات:"
+msgstr[4] "تعذّر استيراد أو تحويل %(count)s ملف:"
+msgstr[5] "تعذّر استيراد أو تحويل %(count)s ملفًا:"
+
+#: cps/services/notification_events.py:88
+msgid "CWA keeps a copy in processed_books/failed."
+msgstr "يحتفظ CWA بنسخة في processed_books/failed."
+
+#: cps/services/notification_events.py:90
+msgid "Books to review"
+msgstr "كتب للمراجعة"
+
+#: cps/services/notification_events.py:90
+#, python-format
+msgid "%(count)s new book waits in Review."
+msgid_plural "%(count)s new books wait in Review."
+msgstr[0] "%(count)s كتاب جديد ينتظر في المراجعة."
+msgstr[1] "كتاب جديد واحد (%(count)s) ينتظر في المراجعة."
+msgstr[2] "كتابان جديدان (%(count)s) ينتظران في المراجعة."
+msgstr[3] "%(count)s كتب جديدة تنتظر في المراجعة."
+msgstr[4] "%(count)s كتاب جديد ينتظر في المراجعة."
+msgstr[5] "%(count)s كتابًا جديدًا ينتظر في المراجعة."
+
+#: cps/services/notification_events.py:94
+#, python-format
+msgid "CWA %(version)s is out"
+msgstr "صدر CWA %(version)s"
+
+#: cps/services/notification_events.py:95
+#, python-format
+msgid "This server runs %(installed)s."
+msgstr "يعمل هذا الخادم بالإصدار %(installed)s."
+
+#: cps/services/notification_events.py:103
+#, python-format
+msgid "%(book)s, no date yet"
+msgstr "%(book)s، لا تاريخ بعد"
+
+#: cps/services/notification_events.py:106
+#, python-format
+msgid "%(book)s, out now"
+msgstr "%(book)s، صدر الآن"
+
+#: cps/services/notification_events.py:107
+#, python-format
+msgid "%(book)s, out %(date)s"
+msgstr "%(book)s، الصدور: %(date)s"
+
+#: cps/services/notification_events.py:138
+#, python-format
+msgid "and %(count)s more"
+msgstr "و%(count)s أخرى"
+
+#: cps/tasks/duplicate_scan.py:99
+msgid "Duplicate scan skipped: duplicate detection is off"
+msgstr "جرى تخطي فحص التكرارات: كشف التكرارات متوقف"
+
+#: cps/tasks/mail.py:361
+msgid "sent with its original title: calibre's ebook-meta is missing or failed"
+msgstr "أُرسل بعنوانه الأصلي: أداة ebook-meta من calibre مفقودة أو فشلت"
+
+#: cps/tasks/move_in.py:20
+msgid "Moving in from another book server"
+msgstr "الانتقال من خادم كتب آخر"
+
+#: cps/tasks/move_in.py:63
+msgid "Move in"
+msgstr "الانتقال"
+
+#: cps/templates/feed.xml:83
+#, python-format
+msgid "All books in %(series)s"
+msgstr "كل الكتب في %(series)s"
+
 #~ msgid "title"
 #~ msgstr "العنوان"
 
@@ -7283,3 +7567,43 @@ msgstr "إظهار قسم المقروء/غير المقروء"
 
 #~ msgid "Return to Database config"
 #~ msgstr "العودة إلى تهيئة قاعدة البيانات"
+
+#, fuzzy
+msgid "Enable KOReader Sync"
+msgstr "تمكين مزامنة Kobo"
+
+#, fuzzy
+msgid "Loading…"
+msgstr "جاري التحميل..."
+
+#, fuzzy
+msgid "Previous page"
+msgstr "الصفحة السابقة"
+
+#, fuzzy
+msgid "Next page"
+msgstr "الصفحة التالية"
+
+#, fuzzy
+msgid "Contents"
+msgstr "التعليقات"
+
+#, fuzzy
+msgid "Reader Settings"
+msgstr "الإعدادات"
+
+#, fuzzy
+msgid "Serif"
+msgstr "السلاسل"
+
+#, fuzzy
+msgid "Font size"
+msgstr "أحجام الخطوط"
+
+#, fuzzy
+msgid "Scroll"
+msgstr "شريط التمرير"
+
+#, fuzzy
+msgid "Page"
+msgstr "الصفحة التالية"

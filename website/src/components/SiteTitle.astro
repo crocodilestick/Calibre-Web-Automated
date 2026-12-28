@@ -1,0 +1,43 @@
+---
+// The CWA wordmark: the C4L mark, then "Calibre-Web" with "Automated" in brass italic,
+// the same lockup as the web app's sidebar.
+import mark from '../assets/mark.svg';
+const { siteTitleHref, locale } = Astro.locals.starlightRoute;
+// The landing page is in English only, so a translated page leads to the start of its docs.
+const home = locale ? `/${locale}/docs/start/what-is-cwa/` : siteTitleHref;
+---
+
+<a href={home} class="cwa-title">
+	<img src={mark.src} alt="" width="36" height="36" />
+	<span class="word" translate="no">Calibre&#8209;Web <em>Automated</em></span>
+</a>
+
+<style>
+	.cwa-title {
+		display: flex;
+		align-items: center;
+		gap: 0.6rem;
+		text-decoration: none;
+		color: var(--sl-color-white);
+		white-space: nowrap;
+		min-width: 0;
+	}
+	img {
+		width: 2.25rem;
+		height: 2.25rem;
+		border-radius: 0.5rem;
+		box-shadow: 0 0 0 1px var(--sl-color-gray-5);
+		flex: none;
+	}
+	.word {
+		font-family: 'Fraunces Variable', Georgia, serif;
+		font-variation-settings: 'SOFT' 100, 'WONK' 0;
+		font-weight: 420;
+		font-size: 1.3rem;
+		overflow: hidden;
+		text-overflow: ellipsis;
+	}
+	em {
+		color: var(--sl-color-accent);
+	}
+</style>

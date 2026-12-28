@@ -3,10 +3,13 @@
 # Copyright (C) 2024-2026 Calibre-Web Automated contributors
 # SPDX-License-Identifier: GPL-3.0-or-later
 
+import pytest
 import requests
 
 from cps.metadata_provider import ibdb
 from cps.metadata_provider.ibdb import IBDb
+
+pytestmark = pytest.mark.unit
 
 
 class _FakeResponse:
@@ -95,7 +98,7 @@ def test_search_parses_results_on_success(monkeypatch):
                         "title": "Dune",
                         "authors": [{"name": "Frank Herbert"}],
                         "isbn13": "9780441013593",
-                        "publishedDate": "1965-08-01",
+                        "publicationDate": "1965-08-01",
                     }
                 ]
             },
@@ -108,4 +111,21 @@ def test_search_parses_results_on_success(monkeypatch):
     assert results[0].title == "Dune"
     assert results[0].authors == ["Frank Herbert"]
     assert results[0].url == IBDb.BOOK_URL + "abc123"
+    assert results[0].publishedDate == "1965-08-01"
     assert results[0].identifiers == {"ibdb": "abc123", "isbn": "9780441013593"}
+
+
+@pytest.mark.parametrize("sent,kept", [
+    ("1990-09-01", "1990-09-01"), ("2003-05", "2003-05-01"), ("2003", "2003-01-01"),
+    ("sometime", ""), ("", ""), (None, ""),
+])
+def test_publication_date_formats(sent, kept):
+    assert IBDb._parse_date(sent) == kept
+
+
+@pytest.mark.parametrize("sent,kept", [
+    ("null", ""), (None, ""), ("One.&lt;br&gt;&lt;br/&gt;Two &lt;3", "One.<br><br/>Two &lt;3"),
+])
+def test_description(monkeypatch, sent, kept):
+    _patch_get(monkeypatch, _FakeResponse(200, payload={"books": [{"id": "a", "title": "Dune", "synopsis": sent}]}))
+    assert IBDb().search("dune")[0].description == kept

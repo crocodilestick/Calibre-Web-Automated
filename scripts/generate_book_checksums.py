@@ -18,7 +18,7 @@ Usage:
     python generate_book_checksums.py [--library-path /path/to/calibre/library] [--books-path /path/to/books] [--force]
 
 Options:
-    --library-path  Path to Calibre library directory (defaults to /calibre-library)
+    --library-path  Path to Calibre library directory (defaults to the configured library)
     --books-path    Path to books directory (defaults to config_calibre_split_dir setting with --library-path fallback)
     --force         Regenerate checksums even if they already exist
     --batch-size    Number of books to process before committing (default: 100)
@@ -35,6 +35,7 @@ from datetime import datetime, timezone
 sys.path.insert(0, os.path.dirname(os.path.dirname(__file__)))
 from cps.progress_syncing.checksums import calculate_koreader_partial_md5, CHECKSUM_VERSION
 from cps.progress_syncing.settings import is_koreader_sync_enabled
+from cwa_paths import paths
 
 
 def _flush_batch(metadata_db: str, batch_rows):
@@ -184,7 +185,7 @@ def get_books_path():
         otherwise None to indicate the library path should be used.
     """
     try:
-        conn = sqlite3.connect("/config/app.db", timeout=30)
+        conn = sqlite3.connect(paths.app_db_path(), timeout=30)
         cur = conn.cursor()
 
         # Check if split mode is enabled and get split path
@@ -219,8 +220,8 @@ def main():
 
     parser.add_argument(
         '--library-path',
-        default='/calibre-library',
-        help='Path to Calibre library directory (default: /calibre-library)'
+        default=paths.library_dir(),
+        help='Path to Calibre library directory (default: the configured library, /calibre-library in Docker)'
     )
 
     parser.add_argument(

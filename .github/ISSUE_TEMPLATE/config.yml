@@ -6,8 +6,8 @@ contact_links:
   - name: Feature ideas
     url: https://github.com/crocodilestick/Calibre-Web-Automated/discussions/categories/ideas
     about: Suggest a feature or vote on existing ideas. Ideas become issues once they are accepted.
-  - name: Documentation (wiki)
-    url: https://github.com/crocodilestick/Calibre-Web-Automated/wiki
+  - name: Documentation
+    url: https://calibre-web-automated.org/docs/
     about: Install guides, configuration and known fixes.
   - name: Discord
     url: https://discord.gg/EjgSeek94R

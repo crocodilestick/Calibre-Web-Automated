@@ -21,8 +21,8 @@ body:
     id: version
     attributes:
       label: CWA version and image tag
-      description: Shown in the web UI (About / Stats page). Include the image tag you pull, for example `latest`, `dev` or a version number.
-      placeholder: "v4.0.6 (crocodilestick/calibre-web-automated:latest)"
+      description: Shown in the web app under Settings → Server. Include the image tag you pull, for example `latest`, `dev` or a version number.
+      placeholder: "v5.0.0 (crocodilestick/calibre-web-automated:latest)"
     validations:
       required: true
   - type: dropdown
@@ -95,7 +95,7 @@ body:
     id: logs
     attributes:
       label: Logs
-      description: Paste the relevant part of `docker logs <container>` and `/config/calibre-web.log`. Remove passwords and API keys.
+      description: Paste the relevant part of `docker logs <container>`, or of Settings → Logs in the web app. Remove passwords and API keys.
       render: shell
   - type: textarea
     id: extra

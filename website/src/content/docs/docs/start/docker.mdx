@@ -1,0 +1,93 @@
+---
+title: Install with Docker
+description: Run CWA with Docker Compose in about five minutes, on amd64 or arm64.
+---
+
+import { Steps } from '@astrojs/starlight/components';
+
+Docker Compose is the recommended install. The image runs on Linux, macOS and Windows, on `amd64` and `arm64`, and is about 450 MB to download.
+
+<Steps>
+
+1. Make a folder for CWA and download the compose file into it:
+
+   ```sh
+   mkdir -p ~/cwa && cd ~/cwa
+   curl -OL https://raw.githubusercontent.com/crocodilestick/Calibre-Web-Automated/main/docker-compose.yml
+   ```
+
+2. Open `docker-compose.yml` and set your timezone and the four folders described below. Every option is explained in the file.
+
+3. Start it:
+
+   ```sh
+   docker compose up -d
+   ```
+
+4. Open `http://<your-server>:8083`, sign in as **admin** with password **admin123**, and change the password straight away.
+
+5. Drop a book into your ingest folder. It should appear in the library within a few seconds. Then carry on with [First run](/docs/start/first-run/).
+
+</Steps>
+
+## The minimum compose file
+
+```yaml
+services:
+  calibre-web-automated:
+    image: crocodilestick/calibre-web-automated:latest
+    container_name: calibre-web-automated
+    environment:
+      - PUID=1000
+      - PGID=1000
+      - TZ=Europe/London
+    volumes:
+      - /path/to/config:/config
+      - /path/to/ingest:/cwa-book-ingest
+      - /path/to/originals:/cwa-originals
+      - /path/to/calibre/library:/calibre-library
+    ports:
+      - 8083:8083
+    restart: unless-stopped
+```
+
+## The four folders
+
+| Folder in the container | What it's for |
+| --- | --- |
+| `/config` | Settings, users, logs and backups. |
+| `/cwa-book-ingest` | Drop new books here. **Files are deleted after import**, so never point this at your library. |
+| `/cwa-originals` | Books you want to keep as they are, or a folder you already have. CWA imports copies and never changes or removes the files. You can leave it out: CWA then creates `originals` in `/config`. [More](/docs/use/adding-books/#keep-the-original-file-where-it-is). |
+| `/calibre-library` | Your Calibre library, the folder with `metadata.db`. If it's empty, CWA creates a new library there. |
+
+:::caution
+Keep the folders separate, not one inside another, and make sure the user in `PUID`/`PGID` owns them, not `root`. Run `id` on the host to find your user's numbers.
+:::
+
+If your library or config sits on a NAS share, read [Network shares](/docs/reference/network-shares/) before you start. Every variable is listed in [Environment variables](/docs/reference/environment/).
+
+## Moving from Calibre-Web
+
+<Steps>
+
+1. Stop Calibre-Web.
+2. Mount its config folder (or a copy of it) as `/config`, and its books folder as `/calibre-library`.
+3. Start CWA. Users, settings, shelves and Kobo tokens come across.
+
+</Steps>
+
+## Updating
+
+```sh
+docker compose pull && docker compose up -d
+```
+
+The Updates page in Settings shows what's new since your version before you update. Coming from 4.x? Read [Upgrading from 4.x](/docs/start/upgrading/) first.
+
+## Calibre plugins
+
+Open **Settings → Integrations → Calibre plugins**, press **Browse plugins** to install from Calibre's own list, or **Add a file** for a plugin's `.zip` as you downloaded it. No restart needed.
+
+Moving from Calibre on a computer? In Calibre, open **Preferences → Miscellaneous → Open Calibre configuration folder**, zip the `plugins` folder and drop that zip in the same place. Your plugins come along with their settings files.
+
+Which plugins work, and copying them in by hand: [Calibre plugins](/docs/settings/integrations/#calibre-plugins).

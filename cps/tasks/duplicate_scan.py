@@ -5,6 +5,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # See CONTRIBUTORS for full list of authors.
 
+from .. import paths as cwa_paths
 import sys
 from datetime import datetime
 from sqlalchemy import func
@@ -25,28 +26,50 @@ from cps.services.worker import CalibreTask, STAT_CANCELLED, STAT_ENDED
 from cps.ub import init_db_thread
 
 # Access CWA DB (scripts path)
-if '/app/calibre-web-automated/scripts/' not in sys.path:
-    sys.path.insert(1, '/app/calibre-web-automated/scripts/')
+if cwa_paths.scripts_dir() not in sys.path:
+    sys.path.insert(1, cwa_paths.scripts_dir())
 from cwa_db import CWA_DB
 
 log = logger.create()
 
 
 class TaskDuplicateScan(CalibreTask):
-    def __init__(self, full_scan=True, task_message=None, trigger_type='manual', user_id=None, book_ids=None):
+    def __init__(self, full_scan=True, task_message=None, trigger_type='manual', user_id=None, book_ids=None,
+                 edited_ids=None, include_new=None):
+        """An after-import scan checks book_ids (imported) and edited_ids, and every book added
+        since the last scan with include_new, which is the default when neither is given."""
         super(TaskDuplicateScan, self).__init__(task_message or N_('Duplicate scan'))
         self.full_scan = full_scan
         self.trigger_type = trigger_type
         self.result_count = 0
         self.user_id = user_id
-        self.book_ids = []
-        for book_id in book_ids or []:
+        self.book_ids = self._ids(book_ids)
+        self.edited_ids = self._ids(edited_ids)
+        self.include_new = bool(include_new) or not (self.book_ids or self.edited_ids)
+
+    @staticmethod
+    def _ids(values):
+        ids = []
+        for value in values or []:
             try:
-                parsed_book_id = int(book_id)
+                parsed = int(value)
             except (TypeError, ValueError):
                 continue
-            if parsed_book_id > 0:
-                self.book_ids.append(parsed_book_id)
+            if parsed > 0:
+                ids.append(parsed)
+        return ids
+
+    @staticmethod
+    def _fetched_since(cwa_db, last_scan):
+        """{book id: source} of the books that automatic metadata changed since the last scan."""
+        try:
+            since = datetime.fromisoformat(last_scan).timestamp() - 60  # changed while that scan ran
+            return dict(cwa_db.cur.execute(
+                "SELECT book_id, source FROM cwa_metadata_fetches WHERE outcome = 'applied' AND fetched_at > ?"
+                " ORDER BY fetched_at", (since,)).fetchall())
+        except Exception as ex:
+            log.warning("[cwa-duplicates] Could not look up books with new metadata: %s", ex)
+            return {}
 
     @property
     def name(self):
@@ -71,10 +94,20 @@ class TaskDuplicateScan(CalibreTask):
                 return
 
             cwa_db = CWA_DB()
+            if not cwa_db.cwa_settings.get('duplicate_detection_enabled', 1):
+                self.progress = 1
+                self.message = N_('Duplicate scan skipped: duplicate detection is off')
+                self._handleSuccess()
+                return
+
             cache_data = cwa_db.get_duplicate_cache() or {}
+            last_scanned_book_id = int(cache_data.get('last_scanned_book_id') or 0)
 
             if self.stat in (STAT_CANCELLED, STAT_ENDED):
                 return
+
+            after_import = not self.full_scan
+            imported_ids = set(self.book_ids)
 
             # An after-import scan can't build the index, it only extends it. When the index
             # has never been built (a library upgraded from a version without it), every
@@ -142,11 +175,9 @@ class TaskDuplicateScan(CalibreTask):
             else:
                 # Incremental after-import work must stay bounded to changed candidate groups.
                 settings = cwa_db.cwa_settings
-                last_scanned_book_id = int(cache_data.get('last_scanned_book_id') or 0)
-                if self.book_ids:
-                    candidate_ids = list(dict.fromkeys(self.book_ids))
-                else:
-                    candidate_ids = [
+                candidate_ids = list(dict.fromkeys(self.book_ids + self.edited_ids))
+                if self.include_new:
+                    new_ids = [
                         int(row[0])
                         for row in (
                             calibre_db.session.query(db.Books.id)
@@ -157,6 +188,10 @@ class TaskDuplicateScan(CalibreTask):
                         )
                         if row[0] is not None
                     ]
+                    # Metadata found online often arrives after the first scan, with the real title.
+                    fetched = self._fetched_since(cwa_db, cache_data.get('scan_timestamp'))
+                    imported_ids.update(new_ids, (i for i, source in fetched.items() if source == 'import'))
+                    candidate_ids = list(dict.fromkeys(candidate_ids + new_ids + list(fetched)))
                     if len(candidate_ids) > MAX_INCREMENTAL_BOOK_IDS:
                         mark_duplicate_index_pending("after_import incremental book set too large")
                         self.result_count = 0
@@ -249,7 +284,16 @@ class TaskDuplicateScan(CalibreTask):
             log.debug("[cwa-duplicates] Scan complete. result_count=%s, trigger_type=%s",
                      self.result_count, self.trigger_type)
 
-            if self.result_count > 0:  # Only if duplicates were found
+            groups = getattr(self, 'found_duplicate_groups', None) or []
+            if after_import:
+                # Only what this import brought in: an edit lists its duplicates and deletes nothing,
+                # and neither does the first index of a library that had books before.
+                if self.full_scan and self.include_new and last_scanned_book_id:
+                    imported_ids.update(book.id for group in groups for book in group['books']
+                                        if book.id > last_scanned_book_id)
+                groups = [group for group in groups if imported_ids & {book.id for book in group['books']}]
+
+            if groups:
                 try:
                     auto_resolve_enabled = cwa_db.cwa_settings.get('duplicate_auto_resolve_enabled', 0)
                     auto_resolve_strategy = cwa_db.cwa_settings.get('duplicate_auto_resolve_strategy', 'newest')
@@ -285,17 +329,12 @@ class TaskDuplicateScan(CalibreTask):
 
                         from cps.duplicates import auto_resolve_duplicates
 
-                        # Pass the pre-scanned duplicate groups to avoid re-scanning
-                        groups_to_pass = getattr(self, 'found_duplicate_groups', None)
-                        log.debug("[cwa-duplicates] Passing %s groups to auto_resolve (type: %s)",
-                                 len(groups_to_pass) if groups_to_pass else 'None', type(groups_to_pass).__name__)
-
                         result = auto_resolve_duplicates(
                             strategy=auto_resolve_strategy,
                             dry_run=False,
                             user_id=None,
                             trigger_type='automatic',
-                            duplicate_groups=groups_to_pass
+                            duplicate_groups=groups
                         )
 
                         if result['success']:
@@ -312,7 +351,7 @@ class TaskDuplicateScan(CalibreTask):
                 except Exception as ex:
                     log.error("[cwa-duplicates] Exception during auto-resolution check: %s", str(ex))
             else:
-                log.debug("[cwa-duplicates] No duplicates found, skipping auto-resolution")
+                log.debug("[cwa-duplicates] No duplicates to resolve automatically")
 
         except Exception as ex:
             log.error("[cwa-duplicates] Duplicate scan task failed: %s", str(ex))

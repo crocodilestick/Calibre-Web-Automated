@@ -8,6 +8,13 @@
 #  database schema has been properly initialized by the Flask app before we try to insert checksums.
 #------------------------------------------------------------------------------------------------------------------------
 
+# The job worker queues a "checksum_backfill" job at start instead; it waits for
+# the table itself. CWA_AUTOMATION=legacy brings back this script for one release.
+if [ "${CWA_AUTOMATION:-worker}" != "legacy" ]; then
+  echo "[cwa-checksum-backfill] handled by the CWA worker"
+  exit 0
+fi
+
 echo "[cwa-checksum-backfill] Waiting for CWA service to be ready..."
 
 # Poll for database schema to be initialized (up to 30 seconds)

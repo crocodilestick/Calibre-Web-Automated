@@ -13,13 +13,19 @@ from .cw_login import login_required
 from flask import request, g
 from flask_httpauth import HTTPBasicAuth
 from werkzeug.datastructures import Authorization
-from werkzeug.security import check_password_hash
 
-from . import lm, ub, config, logger, limiter, constants, services, cloudflare_access
+from . import lm, ub, config, logger, limiter, constants, passwords, services, cloudflare_access
+from .services import device_sign_in
 
 
 log = logger.create()
 auth = HTTPBasicAuth()
+
+# What e-readers and reading apps talk to, by blueprint. Gateways have to let these past their
+# login page, because a device can't fill one in, so a bare username header here can come from
+# anyone. Only one that Cloudflare Access signed counts; other devices give their own password.
+DEVICE_BLUEPRINTS = frozenset({"opds", "kobo", "kosync", "reader_sync", "sync_pairing", "grimmory_bridge",
+                               "readingservices_api_v3", "readingservices_userstorage"})
 
 
 def _email_taken(email):
@@ -132,8 +138,46 @@ def create_authenticated_user(username, auth_source="unknown"):
         return None
 
 
+def _sync_password_matches(user, password):
+    try:
+        from .progress_syncing.settings import is_koreader_sync_enabled
+        from .progress_syncing.sync_password import note_use, verify_sync_password
+        if not password or not is_koreader_sync_enabled():
+            return False
+        row = verify_sync_password(user.id, password)
+    except Exception as e:  # the catalog must not break when sync's tables can't be read
+        log.debug("Sync password check for OPDS failed: %s", e)
+        return False
+    if row:
+        note_use(row)
+        return True
+    return False
+
+
+def _check_password(user, username, password):
+    """The user if this is their password or one of their devices' sync passwords."""
+    name = user.name.lower()
+    with device_sign_in.one_at_a_time(name):
+        device_sign_in.stop_guessing("opds", name)
+        if passwords.matches(user, password) or _sync_password_matches(user, password):
+            device_sign_in.succeeded("opds", name)
+            return user
+        device_sign_in.failed("opds", name)
+    _log_failure(username)
+    return None
+
+
+def _log_failure(username):
+    # Use request.remote_addr (already corrected by ProxyFix) instead of raw header
+    log.warning('OPDS Login failed for user "%s" IP-address: %s', username, request.remote_addr)
+
+
 @auth.verify_password
 def verify_password(username, password):
+    if not username and not password:
+        # No credentials yet: the 401 that asks for them (Readest, KOReader, browsers do
+        # this first) is not a failed login, and fail2ban must not count it as one.
+        return None
     user = ub.session.query(ub.User).filter(func.lower(ub.User.name) == username.lower()).first()
     
     # Handle existing users
@@ -149,10 +193,12 @@ def verify_password(username, password):
             if error is not None:
                 log.error(error)
         else:
-            limiter.check()
-            if check_password_hash(str(user.password), password):
-                [limiter.limiter.storage.clear(k.key) for k in limiter.current_limits]
-                return user
+            return _check_password(user, username, password)
+        # A device's sync password (KOReader settings page) also opens the catalog, so one
+        # password per device covers progress sync, OPDS and highlights.
+        if _sync_password_matches(user, password):
+            [limiter.limiter.storage.clear(k.key) for k in limiter.current_limits]
+            return user
     
     # Handle new LDAP users (auto-creation for OPDS/API access)
     elif config.config_login_type == constants.LOGIN_LDAP and services.ldap and getattr(config, 'config_ldap_auto_create_users', True):
@@ -179,9 +225,7 @@ def verify_password(username, password):
         except Exception as ex:
             log.error("LDAP auto-creation error for OPDS user '%s': %s", username, ex)
     
-    # Use request.remote_addr (already corrected by ProxyFix) instead of raw header
-    ip_address = request.remote_addr
-    log.warning('OPDS Login failed for user "%s" IP-address: %s', username, ip_address)
+    _log_failure(username)
     return None
 
 
@@ -245,6 +289,9 @@ def load_user_from_reverse_proxy_header(req):
     """Load user from reverse proxy header, optionally creating new users"""
     rp_header_name = config.config_reverse_proxy_login_header_name
     if not rp_header_name:
+        return None
+
+    if not config.config_reverse_proxy_access_team_domain and req.blueprint in DEVICE_BLUEPRINTS:
         return None
         
     rp_header_username = req.headers.get(rp_header_name)

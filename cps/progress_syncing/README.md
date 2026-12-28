@@ -24,11 +24,14 @@ checksum = get_latest_checksum(book_id=123, book_format='EPUB')
 ```
 cps/progress_syncing/
 ├── models.py              # Database schema
+├── sessions.py            # Reading sessions (My reading): web reader, Readest, Kobo, KOReader
+├── koreader_statistics.py # Reads KOReader's statistics.sqlite3, one file per device
 ├── checksums/
 │   ├── koreader.py       # Partial MD5 algorithm
 │   └── manager.py        # Storage and retrieval
 └── protocols/
-    └── kosync.py         # KOSync protocol (KOReader)
+    ├── kosync.py         # KOSync protocol (KOReader)
+    └── statistics_dav.py # WebDAV folder KOReader's statistics sync writes to
 ```
 
 ## Checksum Algorithm
@@ -104,7 +107,7 @@ if result:
 
 ## KOSync Protocol
 
-HTTP Basic Auth endpoints for KOReader devices:
+Endpoints for KOReader devices. Login is KOReader's own `x-auth-user`/`x-auth-key` headers with a sync password (`sync_password.py`), or HTTP Basic:
 
 - `GET /kosync` - Plugin download
 - `GET /kosync/users/auth` - Authentication

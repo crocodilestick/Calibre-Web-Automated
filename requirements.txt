@@ -25,6 +25,7 @@ python-magic>=0.4.27,<0.5.0
 python-magic-bin>=0.4.0,<0.5.0;sys_platform=='win32'
 flask-httpAuth>=4.4.0,<5.0.0
 cryptography>=39.0.0,<45.0.0
+bcrypt>=4.0.0,<6
 PyJWT>=2.15.0,<3.0.0
 certifi>=2024.7.4
 charset-normalizer>=3.3.2
@@ -32,13 +33,21 @@ idna>=3.7
 requests>=2.32.4
 tabulate>=0.9.0
 urllib3>=2.5.0
-qrcode>=8.1
 polib>=1.2.0
+apprise>=2.4.0,<3
 
 # GDrive Integration
 google-api-python-client>=1.7.11,<2.200.0
-gevent>20.6.0,<24.12.0
-greenlet>=0.4.17,<3.2.0
+gevent>20.6.0,<24.12.0;python_version<'3.14'
+gevent>=25.9.1,<27.0.0;python_version>='3.14'
+# 5.0 server: gunicorn supervising uvicorn, Flask mounted via a2wsgi (cps/serve.py, cps/asgi.py)
+gunicorn>=23.0,<28
+uvicorn[standard]>=0.30,<1
+uvicorn-worker>=0.3,<1
+fastapi>=0.115,<1
+a2wsgi>=1.10,<2
+greenlet>=0.4.17,<3.2.0;python_version<'3.14'
+greenlet>=3.2.4,<4.0.0;python_version>='3.14'
 httplib2>=0.9.2,<0.23.0
 oauth2client>=4.0.0,<4.1.4
 uritemplate>=3.0.0,<4.2.0
@@ -66,17 +75,17 @@ SQLAlchemy-Utils>=0.33.5,<0.42.0
 
 # metadata extraction
 rarfile>=3.2,<5.0
-scholarly>=1.2.0,<1.8
 markdown2>=2.0.0,<2.6.0
 html2text>=2020.1.16,<2025.2.26
 python-dateutil>=2.1,<2.10.0
 beautifulsoup4>=4.0.1,<4.14.0
 faust-cchardet>=2.1.18,<2.1.20
 py7zr>=0.15.0,<0.21.0
+# brotli comes in via py7zr; 1.2.1 fixes CVE-2026-111497
+brotli>=1.2.1
 mutagen>=1.40.0,<1.50.0
 
 # Comics
-natsort>=2.2.0,<8.5.0
 comicapi>=2.2.0,<3.3.0
 
 # Kobo integration

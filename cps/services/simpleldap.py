@@ -137,6 +137,10 @@ def bind_user(username, password):
 
     :returns: True if login succeeded, False if login failed, None if server unavailable.
     '''
+    # Many directories (Active Directory for one) answer a bind without a password as an
+    # anonymous one, which succeeds for every name.
+    if not username or not password:
+        return False, None
     try:
         if _ldap.get_object_details(username):
             result = _ldap.bind_user(username, password)

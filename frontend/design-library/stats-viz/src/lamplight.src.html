@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CWA stats: Lamplight</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a good analyst reading the night's numbers aloud; findings first, plain words.
+   IDEA: a lamp over a reading desk; the page lights the one thing worth noticing and keeps the rest calm.
+   PICTURE: seven small multiples, one per kind of activity, sharing a month's time axis.
+   COLOUR and TYPE: Night Shelf green, cream ink, brass for the headline figure; 8 bookbinding hues (validated); Instrument Serif + Space Grotesk.
+   LAYOUT: ledger of totals with a service sentence, spine tabs, a finding headline per tab, then cards in a 12-column grid. */
+/*BASE*/
+.ledger{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));border-top:1px solid var(--line);border-bottom:1px solid var(--line);margin-bottom:12px}
+.ledger div{padding:14px 16px;border-left:1px solid var(--line)}.ledger div:first-child{border-left:0;padding-left:0}
+.ledger b{display:block;font:400 clamp(30px,3.6vw,44px)/1 var(--serif)}.ledger span{font-size:13px;color:var(--mu)}
+.status{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:13.5px;color:var(--mu);margin-bottom:28px;align-items:center}
+.status b{color:var(--ok);font-weight:500}.status i{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--brass);margin-right:6px;box-shadow:0 0 8px var(--brass)}
+.lede{grid-column:span 12;display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:24px;align-items:end;padding:4px 0 6px}
+.lede h2{font-size:clamp(28px,3.4vw,40px);text-wrap:balance}.lede h2 em{color:var(--brass);font-style:italic}
+.kp{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}.kp div{display:grid}.kp b{font:400 30px/1.1 var(--serif)}.kp span{font-size:12.5px;color:var(--mu)}
+.sm{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px}
+.mini{border-top:1px solid var(--line);padding-top:10px}.mini .hd{font-size:13.5px}.mini b{font:400 24px var(--serif)}
+.mini .fig{min-height:70px}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+.cal i{aspect-ratio:2;border-radius:5px;font-style:normal;font-size:11.5px;padding:4px 6px;color:#0e1a17;background:#1b2d27}
+.cal .h{aspect-ratio:auto;background:none;color:var(--sub);padding:0 2px}
+.hstrip{display:grid;grid-template-columns:repeat(24,minmax(0,1fr));gap:2px}.hstrip i{height:26px;border-radius:3px}
+.waffles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.waf{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:2px;max-width:170px}.waf i{aspect-ratio:1;border-radius:2px}
+.wl{display:grid;gap:2px;font-size:12.5px;margin-top:8px}.wl div{display:flex;align-items:center}.wl em{margin-left:auto;font-style:normal;color:var(--mu)}
+.chip{display:inline-block;width:9px;height:12px;border-radius:2px;margin-right:6px;vertical-align:-1px;flex:none}
+.mix{display:flex;height:12px;border-radius:3px;overflow:hidden;gap:1.5px;min-width:120px}
+.bar{height:10px;border-radius:0 3px 3px 0;background:var(--c,var(--brass))}
+.thumb{width:28px;height:40px;border-radius:2px 3px 3px 2px;flex:none;box-shadow:2px 2px 4px rgb(0 0 0/.4);background:linear-gradient(90deg,rgb(0 0 0/.3),transparent 18%),var(--c)}
+.bk{display:flex;gap:10px;align-items:center}
+.vols{display:flex;gap:2px}.vols i{flex:1;height:10px;border-radius:2px;max-width:16px}
+.bullet{position:relative;height:22px;background:#1f312a;border-radius:4px}.bullet i{position:absolute;inset:5px auto 5px 0;background:var(--heather);border-radius:3px}.bullet u{position:absolute;top:0;bottom:0;width:2px;background:var(--fg)}
+.cols{display:flex;gap:3px;align-items:end;height:200px}.cols>div{flex:1;display:flex;flex-direction:column-reverse;gap:1.5px;height:100%}.cols>div i{border-radius:1px}
+.cols>div i:last-child{border-radius:3px 3px 1px 1px}
+@media(max-width:820px){.card,.w8,.w4,.w7,.w5{grid-column:span 12}.lede{grid-template-columns:1fr}.ledger{grid-template-columns:repeat(3,minmax(0,1fr))}.ledger div:nth-child(4){border-left:0;padding-left:0}.waffles{grid-template-columns:1fr 1fr}}
+@media(max-width:520px){.kp{grid-template-columns:1fr 1fr}.ledger{grid-template-columns:1fr 1fr}.ledger div{border-left:0!important;padding-left:0}.waffles{grid-template-columns:1fr}.hide-s{display:none}}
+</style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script></head><body><div class="wrap">
+<div class="top">
+ <div><div class="sub">Administration</div><h1>Lamplight</h1></div>
+ <div class="ctrl">
+  <div class="seg" role="group" aria-label="Range"><button aria-pressed="false">7 days</button><button aria-pressed="true">30 days</button><button aria-pressed="false">90 days</button><button aria-pressed="false">All time</button></div>
+  <select aria-label="User"><option>Everyone</option><option>jack</option><option>mira</option><option>theo</option><option>guest</option></select>
+  <button class="btn">Download CSV</button>
+ </div>
+</div>
+<p class="sample">Sample data for a 281-book household library, 10 Nov to 9 Dec 2026.</p>
+<div class="ledger" id="ledger"></div>
+<div class="status"><span><i></i><b>All services healthy.</b></span><span>Ingest and metadata detector watching</span><span>Convert library finished</span><span>EPUB fixer and duplicate scan idle</span><span>Retry queue empty</span></div>
+<nav class="tabs" id="tabs"></nav><div class="plank tabplank"></div>
+
+<section class="tab" id="activity">
+ <div class="lede"><h2>Reading is up <em>24%</em> on last month, and the house reads most on Wednesday nights around nine.</h2><div class="kp" id="akp"></div></div>
+ <div class="card w12"><div class="hd"><div><h2>Each kind of activity, day by day</h2><div class="sub">Same time axis, each on its own scale; dashed line is the 30-day average</div></div></div><div class="sm" id="sm"></div></div>
+ <div class="card w7"><div class="hd"><div><h2>The month at a glance</h2><div class="sub">Events per day</div></div><div class="sub" style="display:flex;gap:6px;align-items:center">fewer <span style="width:90px;height:8px;border-radius:4px;background:linear-gradient(90deg,#2a3b2f,#f0c766)"></span> more</div></div><div class="cal" id="cal"></div><div class="sub">Hour of day, all days</div><div class="hstrip" id="hstrip"></div><div class="xaxis" style="padding:0"><span>midnight</span><span>6</span><span>noon</span><span>18</span><span>23</span></div></div>
+ <div class="card w5"><div class="hd"><h2>Readers</h2><span class="sub">what each spends time on</span></div><table id="users"></table><div class="legend" id="uleg"></div></div>
+ <div class="card w7"><div class="hd"><h2>Most opened books</h2><span class="sub">opens and downloads</span></div><table id="books"></table></div>
+ <div class="card w5"><h2>Search</h2><div><b style="font:400 44px var(--serif)">69.2%</b> <span class="mu">of 117 searches led to a read or download</span></div><div class="bullet" title="This month vs last month"><i style="width:69.2%;background:#b07cc6"></i><u style="left:61.1%"></u></div><div class="xaxis" style="padding:0"><span>0</span><span>last month 61.1%</span><span>100</span></div><div class="sub">Recent: piranesi · ishiguro · red rising · dune messiah</div><h3 style="margin-top:6px">Session length</h3><div class="sub">average 23.4 min, median 14</div><div id="sess"></div></div>
+ <div class="card w8"><div class="hd"><h2>Out of every hundred</h2><span class="sub">one square, one percent</span></div><div class="waffles" id="waffles"></div></div>
+ <div class="card w4"><h2>Books finished</h2><div class="fig" id="vel" style="min-height:150px"></div><h3 style="margin-top:6px">Shelves</h3><table id="shelves"></table><h3>Failed logins</h3><table id="fails"></table></div>
+</section>
+
+<section class="tab" id="library" hidden>
+ <div class="lede"><h2>The library grew by <em>16 books</em>, most arriving as MOBI and leaving as EPUB.</h2><div class="kp" id="lkp"></div></div>
+ <div class="card w7"><div class="hd"><div><h2>Size over 30 days</h2><div class="sub">Total books; columns are daily arrivals</div></div></div><div class="fig" id="growth" style="min-height:230px"></div></div>
+ <div class="card w5"><div class="hd"><div><h2>How books arrive</h2><div class="sub">Import format to stored format</div></div></div><div class="fig" id="flows" style="min-height:230px"></div></div>
+ <div class="card w7"><div class="hd"><h2>Series</h2><span class="sub">a cell per volume number</span></div><table id="series"></table></div>
+ <div class="card w5"><h2>Ratings</h2><div class="sub">Of all books, 68.6% have no rating. Of the rated:</div><div class="mix" id="rmix" style="height:30px"></div><div class="legend" id="rleg"></div><h3 style="margin-top:8px">Formats held</h3><table id="fmts"></table></div>
+ <div class="card w12"><div class="hd"><div><h2>Publication years</h2><div class="sub">Books by five-year span</div></div></div><div class="fig" id="yrs" style="min-height:190px"></div></div>
+ <div class="card w12"><div class="hd"><h2>EPUB fixer</h2><span class="sub">all time</span></div><table class="stack" id="fixed"><thead><tr><th>Book</th><th>Author</th><th class="n">Fixes</th><th>Last fixed</th></tr></thead><tbody></tbody></table></div>
+</section>
+
+<section class="tab" id="api" hidden>
+ <div class="lede"><h2>Kobo devices make <em>half</em> of all requests, mostly while everyone sleeps.</h2><div class="kp" id="pkp"></div></div>
+ <div class="card w12"><div class="hd"><div><h2>Requests by hour of day</h2><div class="sub">Stacked by client, summed over 30 days</div></div><div class="legend" id="hleg"></div></div><div class="cols" id="hcols"></div><div class="xaxis" style="padding:6px 0 0"><span>0:00</span><span>6:00</span><span>12:00</span><span>18:00</span><span>23:00</span></div></div>
+ <div class="card w12"><h2>Endpoints</h2><table class="stack" id="eps"><thead><tr><th>Endpoint</th><th>Client</th><th class="hide-s"></th><th class="n">Calls</th><th class="n">Last</th></tr></thead><tbody></tbody></table></div>
+</section>
+
+<section class="tab" id="system" hidden>
+ <div class="lede"><h2>A quiet month: <em>45 imports</em>, one failed conversion, fixer busiest on 15 Nov.</h2><div class="kp" id="skp"></div></div>
+ <div class="card w12"><div class="sm" id="ssm"></div></div>
+ <div class="card w12"><div class="hd"><h2>History</h2><div class="seg" role="tablist" id="htabs"></div></div><table class="stack" id="htable"><thead><tr><th>When</th><th>What</th><th>Service</th><th>Result</th></tr></thead><tbody></tbody></table><details><summary style="font-size:17px">Diagnostics</summary><p class="mu">Event counts, JSON validity and sample records from /cwa/stats-debug.</p></details></div>
+</section>
+</div>
+<!--LIBS-->
+<script>{
+const S=STATS,A=S.activity,L=S.library,P=S.api;
+$('#ledger').innerHTML=[['Books in library',S.totals.total_books],['EPUB fixes',S.totals.epub_fixes],['Imports',S.totals.imports],['Enforcements',S.totals.enforcement],['Conversions',S.totals.conversions]].map(([l,v])=>`<div><b class="num">${fmt(v)}</b><span>${l}</span></div>`).join('');
+$('#tabs').innerHTML=[['activity','Reading room','#3d5a3b'],['library','Library','#2f4f6b'],['api','API usage','#6b3d5c'],['system','Machinery','#7a5a22']].map(([id,n,c])=>`<a href="#${id}" data-tab="${id}" class="spine" style="--c:${c}">${n}</a>`).join('');
+const kp=(el,l)=>$(el).innerHTML=l.map(([n,v,d])=>`<div><b class="num">${v}</b><span>${n}</span><span class="${String(d).startsWith('-')?'dn':'up'}">${d}</span></div>`).join('');
+kp('#akp',[['events',fmt(ACT_TOT.events),'+18%'],['reads',ACT_TOT.reads,'+24%'],['downloads',ACT_TOT.downloads,'+9%'],['active readers',5,'+1']]);
+/* small multiples */
+const mini=(el,vals,c,dates)=>fig(el,(W,H)=>{const m=Math.max(...vals)||1,n=vals.length,x=i=>i/(n-1)*W,y=v=>H-4-v/m*(H-10),avg=vals.reduce((a,b)=>a+b,0)/n,pts=vals.map((v,i)=>`${x(i)},${y(v)}`).join(' ');
+ el.innerHTML=`<svg><polygon points="0,${H} ${pts} ${W},${H}" fill="${c}" fill-opacity=".22"/><polyline points="${pts}" fill="none" stroke="${c}" stroke-width="2"/><line x1="0" x2="${W}" y1="${y(avg)}" y2="${y(avg)}" stroke="#ede4cf" stroke-opacity=".45" stroke-dasharray="3 3"/><circle cx="${x(n-1)}" cy="${y(vals[n-1])}" r="3.5" fill="${c}"/>${vals.map((v,i)=>`<rect x="${x(i)-W/n/2}" y="0" width="${W/n}" height="${H}" fill="transparent" data-tip="<b>${md(dates[i])}</b><br>${v}"/>`).join('')}</svg>`});
+const CH={DOWNLOAD:'+9%',READ:'+24%',EMAIL:'-3',LOGIN:'+11%',KOBO_SYNC:'+22%',SEARCH:'-4%',OPDS_ACCESS:'+15%'};
+$('#sm').innerHTML=EV.map(([k,n,c])=>`<div class="mini"><div class="hd"><span><span class="chip" style="background:${c}"></span>${n}</span><span><b class="num">${evTotal(k)}</b> <span class="${CH[k].startsWith('-')?'dn':'up'}">${CH[k]}</span></span></div><div class="fig" data-k="${k}"></div></div>`).join('')+`<div class="mini"><div class="hd"><span class="mu">Axis</span></div><div class="xaxis" style="padding-top:30px"><span>${md(DAYS[0])}</span><span>${md(DAYS[29])}</span></div></div>`;
+$$('#sm .fig').forEach(f=>{const e=EV.find(e=>e[0]===f.dataset.k);mini(f,A.timeline.map(d=>d[e[0]]),e[2],DAYS)});
+/* calendar */
+const tot=A.timeline.map(d=>EV.reduce((s,[k])=>s+d[k],0)),tm=Math.max(...tot),tmin=Math.min(...tot);const first=(DAYS[0].getDay()+6)%7;
+$('#cal').innerHTML=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].map(d=>`<i class="h">${d}</i>`).join('')+'<i style="background:none"></i>'.repeat(first)+A.timeline.map((d,i)=>{const t=(tot[i]-tmin)/(tm-tmin);return`<i style="background:${lamp(.04+t*.96)};color:${t>.55?'#1a140a':'#ede4cf'}" data-tip="<b>${d.date.toLocaleDateString('en-US',{weekday:'long',month:'short',day:'numeric'})}</b><br>${tot[i]} events">${d.date.getDate()}</i>`}).join('');
+const hrs=[...Array(24)].map((_,h)=>A.hourly.reduce((s,d)=>s+d[h],0)),hm=Math.max(...hrs);
+$('#hstrip').innerHTML=hrs.map((v,h)=>`<i style="background:${lamp(Math.max(.02,v/hm))}" data-tip="<b>${h}:00</b><br>${v} events"></i>`).join('');
+/* users mix */
+const UM=[[.38,.30,.04,.12,.0,.10,.06],[.18,.40,.02,.14,.0,.16,.10],[.10,.12,.0,.10,.0,.08,.60],[0,0,0,0,1,0,0],[.25,.25,0,.30,0,.20,0]];
+$('#users').innerHTML=A.users.map((u,i)=>`<tr><td>${esc(u.name)}</td><td style="width:55%"><div class="mix" data-tip="<b>${esc(u.name)}</b><br>${EV.map(([,n],k)=>UM[i][k]?`${n} ${Math.round(UM[i][k]*100)}%`:'').filter(Boolean).join('<br>')}">${EV.map(([,,c],k)=>UM[i][k]?`<i style="flex:${UM[i][k]};background:${c}"></i>`:'').join('')}</div></td><td class="n">${u.events}</td></tr>`).join('');
+$('#uleg').innerHTML=EV.map(([,n,c])=>`<span style="display:flex;align-items:center;font-size:12px"><span class="chip" style="background:${c}"></span>${n}</span>`).join('');
+$('#books').innerHTML=A.top_books.map((b,i)=>`<tr><td class="mu num" style="width:2em">${i+1}</td><td><div class="bk"><span class="thumb" style="--c:${b.color}"></span><span>${esc(b.title)}<div class="sub">${esc(b.author)}</div></span></div></td><td style="width:34%" class="hide-s"><div class="bar" style="width:${b.hits/A.top_books[0].hits*100}%;--c:#c7922e"></div></td><td class="n">${b.hits}</td></tr>`).join('');
+const sm2=Math.max(...A.session.distribution.map(x=>x[1]));
+$('#sess').innerHTML=`<div class="bars" style="display:flex;gap:3px;align-items:end;height:70px">${A.session.distribution.map(([b,c])=>`<i style="flex:1;height:${c/sm2*100}%;background:#6a8ae0;border-radius:3px 3px 0 0" data-tip="${b}+ min: ${c} sessions"></i>`).join('')}</div><div class="xaxis" style="padding:4px 0 0"><span>0</span><span>30</span><span>60</span><span>120+ min</span></div>`;
+/* waffles */
+const waffle=(t,items)=>{const tot=items.reduce((s,x)=>s+x[1],0);let cells=[];items.forEach(([n,v,c])=>{for(let k=0;k<Math.round(v/tot*100);k++)cells.push([n,c])});cells=cells.slice(0,100);while(cells.length<100)cells.push(cells.at(-1));return`<div><h3 style="font-size:19px;margin-bottom:8px">${t}</h3><div class="waf">${cells.map(([n,c])=>`<i style="background:${c}" data-tip="${esc(n)}"></i>`).join('')}</div><div class="wl">${items.map(([n,v,c])=>`<div><span class="chip" style="background:${c}"></span>${n}<em>${Math.round(v/tot*100)}%</em></div>`).join('')}</div></div>`};
+$('#waffles').innerHTML=waffle('Devices',A.devices)+waffle('How books were found',A.discovery)+waffle('Formats read',A.formats);
+/* velocity */
+fig($('#vel'),(W,H)=>{const V=A.velocity,m=8,bw=(W-10)/V.length,avg=V.reduce((s,v)=>s+v[1],0)/V.length,y=v=>H-20-v/m*(H-30);$('#vel').innerHTML=`<svg>${V.map(([w,n],i)=>`<rect x="${5+i*bw+bw*.18}" y="${y(n)}" width="${bw*.64}" height="${H-20-y(n)}" rx="3" fill="#14a596" data-tip="<b>Week of ${w}</b><br>${n} books"/><text x="${5+i*bw+bw/2}" y="${y(n)-5}" text-anchor="middle" font-size="11.5" fill="#ede4cf">${n}</text><text x="${5+i*bw+bw/2}" y="${H-4}" text-anchor="middle" font-size="11" fill="#7f978c">${w}</text>`).join('')}<line x1="0" x2="${W}" y1="${y(avg)}" y2="${y(avg)}" stroke="#ede4cf" stroke-opacity=".5" stroke-dasharray="3 3"/></svg>`});
+$('#shelves').innerHTML=A.shelves.slice(0,4).map(([n,a,r])=>`<tr><td>${esc(n)}</td><td class="n up">+${a}</td><td class="n dn">${r?'−'+r:''}</td></tr>`).join('');
+$('#fails').innerHTML=A.failed_logins.map(([ip,u,t,n])=>`<tr><td>${esc(u)} <span class="sub">${ip}</span></td><td class="n ${n>3?'dn':''}">${n}×</td></tr>`).join('');
+/* library */
+kp('#lkp',[['books',S.totals.total_books,'+16'],['added',L.books_added.total,'+45.5%'],['conversions OK','93.8%','4 failed'],['avg rating','4.0','+0.2']]);
+const cum=[];let run=S.totals.total_books-L.growth.reduce((s,d)=>s+d.added,0);L.growth.forEach(d=>{run+=d.added;cum.push(run)});
+fig($('#growth'),(W,H)=>{const n=cum.length,x=i=>32+i/(n-1)*(W-40),lo=cum[0]-4,hi=cum.at(-1)+2,top=H*.66,y=v=>top-(v-lo)/(hi-lo)*(top-10),gm=Math.max(...L.growth.map(g=>g.added)),bh=H-top-26;const pts=cum.map((v,i)=>`${x(i)},${y(v)}`).join(' ');
+ $('#growth').innerHTML=`<svg>${[cum[0],cum.at(-1)].map(v=>`<line x1="32" x2="${W}" y1="${y(v)}" y2="${y(v)}" stroke="#24382f"/><text x="0" y="${y(v)+4}" font-size="11.5" fill="#7f978c">${v}</text>`).join('')}<polygon points="${x(0)},${top} ${pts} ${x(n-1)},${top}" fill="#c7922e" fill-opacity=".2"/><polyline points="${pts}" fill="none" stroke="#c7922e" stroke-width="2"/>${L.growth.map((g,i)=>g.added?`<rect x="${x(i)-3}" y="${H-20-g.added/gm*bh}" width="6" height="${g.added/gm*bh}" rx="2" fill="#14a596" data-tip="<b>${md(g.date)}</b><br>${g.added} added"/>`:'').join('')}<line x1="32" x2="${W}" y1="${H-20}" y2="${H-20}" stroke="#2b4239"/><text x="0" y="${H-24}" font-size="11.5" fill="#7f978c">${gm}/day</text>${[0,10,20,29].map(i=>`<text x="${x(i)}" y="${H-4}" text-anchor="${i?i===29?'end':'middle':'start'}" font-size="11.5" fill="#7f978c">${md(L.growth[i].date)}</text>`).join('')}</svg>`});
+fig($('#flows'),(W,H)=>{const F=L.flows,tot=F.reduce((s,f)=>s+f[2],0),gap=3,av=H-gap*(F.length-1)-4,lx=78,rx=W-54;let y0=2,ty=2;
+ $('#flows').innerHTML=`<svg>${F.map(([s,,c])=>{const h=Math.max(13,c/tot*av*.72),th=c/tot*(H-4);const o=`<path d="M${lx},${y0}C${(lx+rx)/2},${y0} ${(lx+rx)/2},${ty} ${rx},${ty}L${rx},${ty+th}C${(lx+rx)/2},${ty+th} ${(lx+rx)/2},${y0+h} ${lx},${y0+h}Z" fill="${L.flowColor[s]}" fill-opacity=".45" data-tip="<b>${s} → EPUB</b><br>${c}"/><rect x="${lx-6}" y="${y0}" width="6" height="${h}" fill="${L.flowColor[s]}"/><text x="${lx-12}" y="${y0+h/2+4}" text-anchor="end" font-size="12" fill="#ede4cf">${s} <tspan fill="#9db2a8">${c}</tspan></text>`;y0+=h+gap;ty+=th;return o}).join('')}<rect x="${rx}" y="2" width="8" height="${H-4}" fill="#c7922e"/><text x="${rx+14}" y="${H/2}" font-size="13" fill="#ede4cf">EPUB</text><text x="${rx+14}" y="${H/2+16}" font-size="12" fill="#9db2a8">${tot}</text></svg>`});
+$('#series').innerHTML=L.series.map(([n,have,hi],i)=>`<tr><td>${esc(n)}</td><td style="width:50%"><div class="vols" data-tip="${esc(n)}: ${have} of ${hi}">${[...Array(Math.min(hi,20))].map((_,k)=>`<i style="background:${k<have*Math.min(hi,20)/hi?SLOTS[i%8]:'#24382f'}"></i>`).join('')}</div></td><td class="n ${have<hi?'':'mu'}">${have}/${hi}</td></tr>`).join('');
+const RC=['#d65f55','#c46f35','#c7922e','#78a84f','#14a596'],rd=L.rating.distribution,rt=rd.reduce((s,x)=>s+x[1],0);
+$('#rmix').innerHTML=rd.map(([s,c],i)=>`<i style="flex:${c};background:${RC[i]}" data-tip="${s} stars: ${c} books (${Math.round(c/rt*100)}%)"></i>`).join('');
+$('#rleg').innerHTML=rd.map(([s,c],i)=>`<span style="display:flex;align-items:center;font-size:12.5px"><span class="chip" style="background:${RC[i]}"></span>${s}★ ${Math.round(c/rt*100)}%</span>`).join('');
+$('#fmts').innerHTML=L.formats.map(([n,v,c])=>`<tr><td style="width:6.5em;white-space:nowrap"><span class="chip" style="background:${c}"></span>${n}</td><td><div class="bar" style="width:${v/281*100}%;--c:${c}"></div></td><td class="n">${v}</td></tr>`).join('');
+fig($('#yrs'),(W,H)=>{const b={};L.pub_years.forEach(([y,c])=>{const k=Math.floor(y/5)*5;b[k]=(b[k]||0)+c});const ks=Object.keys(b).map(Number),m=Math.max(...Object.values(b)),bw=(W-30)/ks.length;$('#yrs').innerHTML=`<svg>${ks.map((k,i)=>`<rect x="${30+i*bw+1}" y="${H-20-b[k]/m*(H-36)}" width="${bw-2}" height="${b[k]/m*(H-36)}" rx="2" fill="${k>=2020?'#c7922e':'#14a596'}" data-tip="<b>${k}–${k+4}</b><br>${b[k]} books"/>${b[k]===m?`<text x="${30+i*bw+bw/2}" y="${H-26-(H-36)}" text-anchor="middle" font-size="12" fill="#ede4cf">${b[k]}</text>`:''}${k%20===0?`<text x="${30+i*bw}" y="${H-4}" font-size="11.5" fill="#7f978c">${k}</text>`:''}`).join('')}<line x1="30" x2="${W}" y1="${H-20}" y2="${H-20}" stroke="#2b4239"/></svg>`});
+$('#fixed tbody').innerHTML=L.most_fixed.map(([t,a,n,d])=>`<tr><td>${esc(t)}</td><td class="mu">${esc(a)}</td><td class="n">${n}</td><td class="mu">${d}</td></tr>`).join('');
+/* api */
+const ut=P.usage.reduce((s,x)=>s+x[1],0);kp('#pkp',P.usage.map(([n,v])=>[n,fmt(v),Math.round(v/ut*100)+'% of requests']));
+const share={'Kobo Sync':h=>h>=1&&h<=4?.8:.35,'OPDS Feed':h=>h>=19?.35:.12,'Email Delivery':()=>.02};
+const hrsA=[...Array(24)].map((_,h)=>P.timing.reduce((s,d)=>s+d[h],0)),hmA=Math.max(...hrsA);
+$('#hcols').innerHTML=hrsA.map((v,h)=>{const k=share['Kobo Sync'](h),o=share['OPDS Feed'](h),e=.02,w=1-k-o-e;const parts=[['Kobo Sync',k,PAL.moss],['Web UI',w,PAL.brass],['OPDS Feed',o,PAL.copper],['Email Delivery',e,PAL.madder]];return`<div style="height:${v/hmA*100}%" data-tip="<b>${h}:00</b><br>${parts.map(([n,f])=>`${n} ${Math.round(v*f)}`).join('<br>')}">${parts.map(([,f,c])=>`<i style="flex:${f};background:${c}"></i>`).join('')}</div>`}).join('');
+$('#hleg').innerHTML=P.usage.map(([n,,c])=>`<span style="display:flex;align-items:center"><span class="chip" style="background:${c}"></span>${n}</span>`).join('');
+const em=Math.max(...P.endpoints.map(e=>e[2]));
+$('#eps tbody').innerHTML=[...P.endpoints].sort((a,b)=>b[2]-a[2]).map(([e,c,n,l])=>`<tr><td><code>${esc(e)}</code></td><td class="mu"><span class="chip" style="background:${P.catColor[c]}"></span>${c}</td><td style="width:30%" class="hide-s"><div class="bar" style="width:${n/em*100}%;--c:${P.catColor[c]}"></div></td><td class="n">${n}</td><td class="n mu">${l}</td></tr>`).join('');
+/* system */
+kp('#skp',S.system.streams.map(s=>[s.name.toLowerCase(),s.days.reduce((a,b)=>a+b,0),'30 days']));
+$('#ssm').innerHTML=S.system.streams.map((s,i)=>`<div class="mini"><div class="hd"><span><span class="chip" style="background:${s.color}"></span>${s.name}</span><b class="num">${s.days.reduce((a,b)=>a+b,0)}</b></div><div style="display:flex;gap:2px;align-items:end;height:70px">${s.days.map((v,j)=>`<i style="flex:1;height:${v/Math.max(...s.days)*100}%;min-height:${v?2:0}px;background:${s.color};border-radius:2px 2px 0 0" data-tip="${md(DAYS[j])}: ${v}"></i>`).join('')}</div></div>`).join('');
+const HT=[['all','All'],['imports','Imports'],['conversions','Conversions'],['enforcement','Enforcement'],['epub_fixer','EPUB fixer']];
+const drawH=k=>{$('#htable tbody').innerHTML=S.system.log.filter(r=>k==='all'||r[1]===k).map(([t,s,w,r])=>`<tr><td class="num mu">${t}</td><td>${esc(w)}</td><td><span class="chip" style="background:${{imports:PAL.brass,conversions:PAL.verd,enforcement:PAL.lapis,epub_fixer:PAL.heather}[s]}"></span>${s.replace('_',' ')}</td><td class="${r.startsWith('failed')?'dn':'mu'}">${esc(r)}</td></tr>`).join('');$$('#htabs button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===k))};
+$('#htabs').innerHTML=HT.map(([k,n])=>`<button data-k="${k}">${n}</button>`).join('');$('#htabs').onclick=e=>{const b=e.target.closest('button');if(b)drawH(b.dataset.k)};drawH('all');
+$$('.top .seg button').forEach(b=>b.onclick=()=>$$('.top .seg button').forEach(x=>x.setAttribute('aria-pressed',x===b)));
+tabs();
+}</script></body></html>

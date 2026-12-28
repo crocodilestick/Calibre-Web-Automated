@@ -19,7 +19,8 @@
 #   CWA_WATCHDOG_FAILURES=6         misses in a row before a restart (6 x 30 s = 3 minutes)
 #   CWA_WATCHDOG_GRACE=180          seconds to leave a newly started cps.py alone
 
-if [ "$(id -u)" = "0" ] && [ "${CWA_WATCHDOG_TEST_MODE:-0}" != "1" ]; then
+# Not when abc is itself uid 0 (PUID=0): this block would re-exec the script forever (#1572).
+if [ "$(id -u)" = "0" ] && [ "$(id -u abc 2>/dev/null)" != "0" ] && [ "${CWA_WATCHDOG_TEST_MODE:-0}" != "1" ]; then
     exec s6-setuidgid abc "$0" "$@"
 fi
 

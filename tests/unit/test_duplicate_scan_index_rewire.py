@@ -9,6 +9,11 @@ import importlib.util
 import pathlib
 import sys
 
+import pytest
+
+
+pytestmark = [pytest.mark.unit, pytest.mark.usefixtures("restore_modules")]
+
 
 def _install_stub(name, attrs=None):
     module = ModuleType(name)
@@ -88,6 +93,8 @@ def _clear_modules():
 def _load_duplicate_scan_module(monkeypatch, calls):
     _clear_modules()
     cps = _install_stub("cps")
+    cps.__path__ = [str(pathlib.Path(__file__).resolve().parents[2] / "cps")]
+    cps.libraries = _install_stub("cps.libraries", {"delete_problem": lambda *args: None, "forget_book": lambda *args: None, "merged_into": lambda *args: None})
     calibre_db = _install_stub(
         "cps.calibre_db",
         {
@@ -131,9 +138,6 @@ def _load_duplicate_scan_module(monkeypatch, calls):
         },
     )
 
-    def _legacy_scan(*args, **kwargs):
-        raise AssertionError("find_duplicate_books should not be used for full scans")
-
     auto_resolve_calls = []
 
     def _auto_resolve_duplicates(**kwargs):
@@ -143,10 +147,6 @@ def _load_duplicate_scan_module(monkeypatch, calls):
     duplicates = _install_stub(
         "cps.duplicates",
         {
-            "find_duplicate_books": _legacy_scan,
-            "find_duplicate_books_python": lambda *args, **kwargs: [],
-            "find_duplicate_candidate_ids_sql": lambda *args, **kwargs: [],
-            "find_duplicate_books_sql": lambda *args, **kwargs: [],
             "auto_resolve_duplicates": _auto_resolve_duplicates,
         },
     )
@@ -288,19 +288,6 @@ def test_only_after_import_scans_bootstrap_the_index(monkeypatch):
     assert ("rebuild", _TaskCwaDB.instances[-1].cwa_settings) not in calls
 
 
-def _make_legacy_raise(module, monkeypatch):
-    duplicates = sys.modules["cps.duplicates"]
-
-    def _raise_legacy(*args, **kwargs):
-        raise AssertionError("after_import must not call legacy duplicate scans")
-
-    monkeypatch.setattr(duplicates, "find_duplicate_books", _raise_legacy)
-    monkeypatch.setattr(duplicates, "find_duplicate_books_python", _raise_legacy)
-    monkeypatch.setattr(duplicates, "find_duplicate_books_sql", _raise_legacy)
-    if hasattr(module, "find_duplicate_candidate_ids_sql"):
-        monkeypatch.setattr(module, "find_duplicate_candidate_ids_sql", lambda *args, **kwargs: [50, 51])
-
-
 class _BookIdColumn:
     def __gt__(self, other):
         return ("book_id_gt", other)
@@ -346,7 +333,6 @@ def test_after_import_valid_baseline_merges_index_without_legacy_scans(monkeypat
     calls = []
     module, _auto_resolve_calls = _load_duplicate_scan_module(monkeypatch, calls)
     _TaskCwaDB.instances = []
-    _make_legacy_raise(module, monkeypatch)
     pending_reasons = []
     merge_calls = []
 
@@ -385,7 +371,6 @@ def test_after_import_uses_provided_book_ids_without_candidate_lookup(monkeypatc
     calls = []
     module, _auto_resolve_calls = _load_duplicate_scan_module(monkeypatch, calls)
     _TaskCwaDB.instances = []
-    _make_legacy_raise(module, monkeypatch)
     merge_calls = []
 
     monkeypatch.setattr(module, "has_valid_duplicate_index_baseline", lambda settings, candidate_book_ids=None: True)
@@ -408,7 +393,6 @@ def test_after_import_missing_baseline_marks_pending_after_candidate_lookup(monk
     calls = []
     module, _auto_resolve_calls = _load_duplicate_scan_module(monkeypatch, calls)
     _TaskCwaDB.instances = []
-    _make_legacy_raise(module, monkeypatch)
     pending_reasons = []
 
     monkeypatch.setattr(
@@ -433,7 +417,6 @@ def test_after_import_stale_fingerprint_marks_pending(monkeypatch):
     calls = []
     module, _auto_resolve_calls = _load_duplicate_scan_module(monkeypatch, calls)
     _TaskCwaDB.instances = []
-    _make_legacy_raise(module, monkeypatch)
     pending_reasons = []
 
     monkeypatch.setattr(
@@ -457,7 +440,6 @@ def test_after_import_too_many_new_books_marks_pending(monkeypatch):
     calls = []
     module, _auto_resolve_calls = _load_duplicate_scan_module(monkeypatch, calls)
     _TaskCwaDB.instances = []
-    _make_legacy_raise(module, monkeypatch)
     pending_reasons = []
 
     monkeypatch.setattr(module, "has_valid_duplicate_index_baseline", lambda settings, candidate_book_ids=None: True)
@@ -479,7 +461,6 @@ def test_after_import_empty_candidate_set_does_not_merge_or_mark_pending(monkeyp
     calls = []
     module, _auto_resolve_calls = _load_duplicate_scan_module(monkeypatch, calls)
     _TaskCwaDB.instances = []
-    _make_legacy_raise(module, monkeypatch)
     pending_reasons = []
 
     monkeypatch.setattr(module, "has_valid_duplicate_index_baseline", lambda settings, candidate_book_ids=None: True)
@@ -506,7 +487,6 @@ def test_after_import_merge_failure_marks_pending(monkeypatch):
     calls = []
     module, _auto_resolve_calls = _load_duplicate_scan_module(monkeypatch, calls)
     _TaskCwaDB.instances = []
-    _make_legacy_raise(module, monkeypatch)
     pending_reasons = []
 
     monkeypatch.setattr(module, "has_valid_duplicate_index_baseline", lambda settings, candidate_book_ids=None: True)
@@ -557,13 +537,14 @@ def _load_duplicates_route_module(
     monkeypatch,
     calls,
     baseline_valid=True,
-    render_calls=None,
     library_has_books=True,
     ingest_pending=False,
 ):
     _clear_modules()
     _RouteCwaDB.cache_data = {"scan_pending": not baseline_valid, "duplicate_groups": [], "last_scanned_book_id": 55 if baseline_valid else 0}
     cps = _install_stub("cps")
+    cps.__path__ = [str(pathlib.Path(__file__).resolve().parents[2] / "cps")]
+    cps.libraries = _install_stub("cps.libraries", {"delete_problem": lambda *args: None, "forget_book": lambda *args: None, "merged_into": lambda *args: None})
     for name in ("db", "calibre_db", "ub", "config", "helper"):
         module = _install_stub(f"cps.{name}")
         setattr(cps, name, module)
@@ -590,18 +571,13 @@ def _load_duplicates_route_module(
     )
     _install_stub("cps.admin", {"admin_required": lambda fn: fn})
     _install_stub("cps.usermanagement", {"login_required_if_no_ano": lambda fn: fn})
-    def _render_title_template(*args, **kwargs):
-        if render_calls is not None:
-            render_calls.append((args, kwargs))
-        return kwargs
-
-    _install_stub("cps.render_template", {"render_title_template": _render_title_template})
     user = SimpleNamespace(
         id=7,
         name="tester",
         is_authenticated=True,
         role_admin=lambda: True,
         role_edit=lambda: True,
+        limited=lambda: False,
     )
     _install_stub("cps.cw_login", {"current_user": user})
 
@@ -657,86 +633,7 @@ def _load_duplicates_route_module(
     sys.modules["cps.duplicates"] = module
     spec.loader.exec_module(module)
     monkeypatch.setattr(module, "CWA_DB", _RouteCwaDB)
-    monkeypatch.setattr(module, "find_duplicate_books", lambda *args, **kwargs: (_ for _ in ()).throw(AssertionError))
     return module
-
-
-def test_duplicates_page_prompts_for_full_scan_when_index_baseline_missing(monkeypatch):
-    calls = []
-    render_calls = []
-    module = _load_duplicates_route_module(monkeypatch, calls, baseline_valid=False, render_calls=render_calls)
-
-    response = module.show_duplicates()
-
-    assert response["duplicate_index_needs_full_scan"] is True
-    assert response["duplicate_groups"] == []
-    assert calls == []
-    assert render_calls
-
-
-def test_duplicates_page_does_not_prompt_for_full_scan_when_library_empty(monkeypatch):
-    calls = []
-    module = _load_duplicates_route_module(monkeypatch, calls, baseline_valid=False, library_has_books=False)
-
-    response = module.show_duplicates()
-
-    assert response["duplicate_index_needs_full_scan"] is False
-    assert response["duplicate_groups"] == []
-    assert calls == [("groups", False, 7, None)]
-
-
-def test_duplicates_page_uses_index_when_baseline_exists(monkeypatch):
-    calls = []
-    module = _load_duplicates_route_module(monkeypatch, calls, baseline_valid=True)
-
-    response = module.show_duplicates()
-
-    assert response["duplicate_index_needs_full_scan"] is False
-    assert response["duplicate_groups"] == [
-        {"title": "Dune", "author": "Frank Herbert", "count": 2, "books": []}
-    ]
-    assert calls == [("groups", False, 7, None)]
-
-
-def test_duplicate_status_ignores_old_cache_when_index_baseline_missing(monkeypatch):
-    calls = []
-    module = _load_duplicates_route_module(monkeypatch, calls, baseline_valid=False)
-    _RouteCwaDB.cache_data = {
-        "scan_pending": False,
-        "duplicate_groups": [
-            {"title": "Dune", "author": "Frank Herbert", "count": 2, "group_hash": "abc"},
-        ],
-        "last_scanned_book_id": 55,
-    }
-
-    response = module.get_duplicate_status()
-
-    assert response["success"] is True
-    assert response["count"] == 0
-    assert response["preview"] == []
-    assert response["cached"] is False
-    assert response["stale"] is True
-    assert response["needs_scan"] is True
-    assert response["needs_full_scan"] is True
-
-
-def test_duplicate_status_does_not_require_scan_when_library_empty(monkeypatch):
-    calls = []
-    module = _load_duplicates_route_module(monkeypatch, calls, baseline_valid=False, library_has_books=False)
-    _RouteCwaDB.cache_data = {
-        "scan_pending": True,
-        "duplicate_groups": [],
-        "last_scanned_book_id": 0,
-    }
-
-    response = module.get_duplicate_status()
-
-    assert response["success"] is True
-    assert response["count"] == 0
-    assert response["cached"] is True
-    assert response["stale"] is True
-    assert response["needs_scan"] is False
-    assert response["needs_full_scan"] is False
 
 
 def test_manual_trigger_sync_fallback_rebuilds_index_and_cache(monkeypatch):
@@ -744,8 +641,9 @@ def test_manual_trigger_sync_fallback_rebuilds_index_and_cache(monkeypatch):
     module = _load_duplicates_route_module(monkeypatch, calls)
     _RouteCwaDB.instances = []
 
-    response = module.trigger_scan()
+    response, status = module.trigger_duplicate_scan()
 
+    assert status == 200
     assert response["success"] is True
     assert response["fallback"] is True
     assert response["count"] == 1
@@ -765,88 +663,13 @@ def test_manual_trigger_blocks_full_scan_while_ingest_pending(monkeypatch):
     module = _load_duplicates_route_module(monkeypatch, calls, ingest_pending=True)
     _RouteCwaDB.instances = []
 
-    response, status = module.trigger_scan()
+    response, status = module.trigger_duplicate_scan()
 
     assert status == 409
     assert response["blocked"] is True
     assert response["reason"] == "ingest_in_progress"
     assert calls == []
     assert _RouteCwaDB.instances == []
-
-
-def test_execute_resolution_blocks_while_ingest_pending(monkeypatch):
-    calls = []
-    module = _load_duplicates_route_module(monkeypatch, calls, ingest_pending=True)
-    flask_module = sys.modules["flask"]
-    flask_module.request = SimpleNamespace(json={"strategy": "newest"})
-    auto_resolve_calls = []
-    monkeypatch.setattr(
-        module,
-        "auto_resolve_duplicates",
-        lambda **kwargs: auto_resolve_calls.append(kwargs) or {"success": True},
-    )
-
-    response, status = module.execute_resolution()
-
-    assert status == 409
-    assert response["blocked"] is True
-    assert response["reason"] == "ingest_in_progress"
-    assert "Import is in progress" in response["message"]
-    assert auto_resolve_calls == []
-
-
-def test_preview_resolution_uses_indexed_duplicate_groups(monkeypatch):
-    calls = []
-    module = _load_duplicates_route_module(monkeypatch, calls)
-    flask_module = sys.modules["flask"]
-    flask_module.request = SimpleNamespace(json={"strategy": "newest"})
-    auto_resolve_calls = []
-    expected_result = {
-        "success": True,
-        "resolved_count": 1,
-        "kept_count": 1,
-        "deleted_count": 1,
-        "errors": [],
-        "preview": [{"title": "Dune"}],
-    }
-    monkeypatch.setattr(
-        module,
-        "auto_resolve_duplicates",
-        lambda **kwargs: auto_resolve_calls.append(kwargs) or expected_result,
-    )
-
-    response = module.preview_resolution()
-
-    assert response == expected_result
-    assert auto_resolve_calls
-    assert auto_resolve_calls[0]["duplicate_groups"] == [
-        {"title": "Dune", "author": "Frank Herbert", "count": 2, "books": []}
-    ]
-    assert auto_resolve_calls[0]["dry_run"] is True
-    assert calls == [("groups", False, 7, None)]
-
-
-def test_execute_resolution_uses_indexed_duplicate_groups(monkeypatch):
-    calls = []
-    module = _load_duplicates_route_module(monkeypatch, calls)
-    flask_module = sys.modules["flask"]
-    flask_module.request = SimpleNamespace(json={"strategy": "newest"})
-    auto_resolve_calls = []
-    monkeypatch.setattr(
-        module,
-        "auto_resolve_duplicates",
-        lambda **kwargs: auto_resolve_calls.append(kwargs) or {"success": True},
-    )
-
-    response = module.execute_resolution()
-
-    assert response["success"] is True
-    assert auto_resolve_calls
-    assert auto_resolve_calls[0]["duplicate_groups"] == [
-        {"title": "Dune", "author": "Frank Herbert", "count": 2, "books": []}
-    ]
-    assert auto_resolve_calls[0]["dry_run"] is False
-    assert calls == [("groups", False, 7, None)]
 
 
 def test_manual_trigger_sync_fallback_passes_unresolved_groups_to_auto_resolution(monkeypatch):
@@ -864,8 +687,9 @@ def test_manual_trigger_sync_fallback_passes_unresolved_groups_to_auto_resolutio
         or {"success": True, "resolved_count": 1, "kept_count": 1, "deleted_count": 1},
     )
 
-    response = module.trigger_scan()
+    response, status = module.trigger_duplicate_scan()
 
+    assert status == 200
     assert response["success"] is True
     assert response["fallback"] is True
     assert [call[0] for call in calls] == ["rebuild", "groups", "groups", "rebuild", "groups", "groups"]
@@ -874,4 +698,4 @@ def test_manual_trigger_sync_fallback_passes_unresolved_groups_to_auto_resolutio
         {"title": "Dune", "author": "Frank Herbert", "count": 2, "books": []}
     ]
     assert auto_resolve_calls[0]["user_id"] == 7
-    assert auto_resolve_calls[0]["trigger_type"] == "manual"
+    assert auto_resolve_calls[0]["trigger_type"] == "automatic"

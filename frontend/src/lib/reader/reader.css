@@ -1,0 +1,229 @@
+/* The reader's bars, panels and progress plank, shared by the book reader (FlowReader)
+   and the PDF reader (PdfReader). Everything sits inside .reader. */
+.reader {
+	padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+}
+.reader .bar {
+	height: 3.25rem;
+	transition: opacity 0.2s;
+}
+.reader .bottom-bar {
+	height: 2.75rem;
+}
+.reader.chrome-hidden .bar {
+	opacity: 0;
+}
+.reader.chrome-hidden .bar:focus-within,
+.reader.chrome-hidden .bar:hover {
+	opacity: 1;
+}
+.reader .icon-btn {
+	display: inline-grid;
+	place-items: center;
+	width: 2.5rem;
+	height: 2.5rem;
+	flex: none;
+	border-radius: 999px;
+	color: var(--cwa-fg);
+	transition: background-color 0.15s, color 0.15s;
+}
+.reader .icon-btn:hover:not(:disabled),
+.reader .icon-btn[aria-expanded='true'] {
+	background: var(--cwa-surface-2);
+	color: var(--cwa-accent);
+}
+.reader .icon-btn.small {
+	width: 2rem;
+	height: 2rem;
+}
+.reader .hit mark {
+	background: rgb(54 160 140 / 0.3);
+	color: var(--cwa-fg);
+	border-radius: 2px;
+	padding: 0 1px;
+}
+.reader .hit.current {
+	background: var(--cwa-surface-2);
+	color: var(--cwa-fg);
+	box-shadow: inset 3px 0 0 var(--cwa-accent);
+}
+.reader .search-field input[type='search']::-webkit-search-cancel-button {
+	cursor: pointer;
+}
+.reader .icon-btn:disabled {
+	opacity: 0.4;
+}
+.reader .tap-zone {
+	position: absolute;
+	top: 0;
+	bottom: 0;
+	width: min(16%, 5rem);
+	z-index: 5;
+	/* For the keyboard and screen readers. Taps go to the page beneath, which turns it
+	   (onTap), so words near the edges can be selected. */
+	pointer-events: none;
+}
+.reader .tap-zone:focus-visible {
+	outline: none;
+	background: linear-gradient(to right, color-mix(in srgb, var(--cwa-accent) 12%, transparent), transparent);
+}
+.reader .tap-zone.right-0:focus-visible {
+	background: linear-gradient(to left, color-mix(in srgb, var(--cwa-accent) 12%, transparent), transparent);
+}
+.reader .panel {
+	transform: translateX(-102%);
+	transition: transform 0.22s ease;
+	padding-top: env(safe-area-inset-top);
+	padding-bottom: env(safe-area-inset-bottom);
+}
+.reader .panel-right {
+	transform: translateX(102%);
+}
+.reader .panel.open {
+	transform: none;
+}
+
+/* The progress bar is a walnut plank; read pages are brass. */
+.reader .plank-range {
+	appearance: none;
+	height: 1.75rem;
+	background: transparent;
+	cursor: pointer;
+}
+.reader .plank-range::-webkit-slider-runnable-track {
+	height: 0.4rem;
+	border-radius: 2px;
+	background: linear-gradient(to right, var(--cwa-accent) var(--p), var(--cwa-wood) var(--p));
+	border-top: 1px solid var(--cwa-wood-lip);
+}
+.reader .plank-range[dir='rtl']::-webkit-slider-runnable-track {
+	background: linear-gradient(to left, var(--cwa-accent) var(--p), var(--cwa-wood) var(--p));
+}
+.reader .plank-range::-moz-range-track {
+	height: 0.4rem;
+	border-radius: 2px;
+	background: var(--cwa-wood);
+	border-top: 1px solid var(--cwa-wood-lip);
+}
+.reader .plank-range::-moz-range-progress {
+	height: 0.4rem;
+	border-radius: 2px;
+	background: var(--cwa-accent);
+}
+.reader .plank-range::-webkit-slider-thumb {
+	appearance: none;
+	width: 0.55rem;
+	height: 1.3rem;
+	margin-top: -0.45rem;
+	border-radius: 2px;
+	background: var(--cwa-accent);
+	box-shadow: 0 1px 3px rgb(0 0 0 / 0.5);
+}
+.reader .plank-range::-moz-range-thumb {
+	width: 0.55rem;
+	height: 1.3rem;
+	border: 0;
+	border-radius: 2px;
+	background: var(--cwa-accent);
+}
+.reader .plank-range:disabled {
+	opacity: 0.5;
+}
+
+/* Settings panels. */
+.reader .spine.is-on {
+	outline: 2px solid var(--cwa-accent);
+	outline-offset: 2px;
+}
+.reader .seg {
+	min-height: 2.5rem;
+	border-radius: 999px;
+	border: 1px solid var(--cwa-line);
+	font-size: 0.85rem;
+	transition: background-color 0.15s, border-color 0.15s;
+}
+.reader .seg:hover:not(:disabled) {
+	border-color: color-mix(in srgb, var(--cwa-accent) 60%, transparent);
+}
+.reader .seg[aria-pressed='true'] {
+	border-color: var(--cwa-accent);
+	background: var(--cwa-accent-soft);
+	color: var(--cwa-fg);
+}
+.reader .seg:disabled {
+	opacity: 0.45;
+	cursor: not-allowed;
+}
+.reader .range {
+	width: 100%;
+	accent-color: var(--cwa-accent);
+}
+.reader .switch {
+	appearance: none;
+	width: 2.4rem;
+	height: 1.4rem;
+	border-radius: 999px;
+	background: var(--cwa-surface-3);
+	border: 1px solid var(--cwa-line);
+	position: relative;
+	cursor: pointer;
+	flex: none;
+	transition: background-color 0.15s;
+}
+.reader .switch::after {
+	content: '';
+	position: absolute;
+	top: 2px;
+	left: 2px;
+	width: 1rem;
+	height: 1rem;
+	border-radius: 999px;
+	background: var(--cwa-fg);
+	transition: transform 0.15s;
+}
+.reader .switch:checked {
+	background: var(--cwa-accent);
+	border-color: var(--cwa-accent);
+}
+.reader .switch:checked::after {
+	transform: translateX(1rem);
+	background: var(--cwa-accent-fg);
+}
+
+/* Loading: five spines rising and settling. */
+.reader .loader-shelf {
+	height: 3.5rem;
+	border-bottom: 3px solid var(--cwa-wood-lip);
+	padding: 0 0.4rem;
+}
+.reader .loader-shelf span {
+	width: 0.7rem;
+	height: 2.6rem;
+	border-radius: 2px 2px 0 0;
+	background: var(--cwa-accent);
+	opacity: 0.35;
+	animation: rise 1.1s ease-in-out infinite;
+}
+.reader .loader-shelf span:nth-child(2) {
+	height: 3.1rem;
+	background: var(--cwa-success);
+}
+.reader .loader-shelf span:nth-child(4) {
+	height: 2.2rem;
+	background: var(--cwa-danger);
+}
+@keyframes rise {
+	50% {
+		transform: translateY(-0.4rem);
+		opacity: 0.95;
+	}
+}
+@media (prefers-reduced-motion: reduce) {
+	.reader .loader-shelf span {
+		animation: none;
+		opacity: 0.8;
+	}
+	.reader .panel {
+		transition: none;
+	}
+}

@@ -27,13 +27,21 @@ from lxml import etree
 
 from . import logger, calibre_db, db, config, ub, csrf
 from .cw_login import current_user, login_required
+from .book_filter import whole_library
 from .services import hardcover
+from .progress_syncing import kobo_highlights
 
 log = logger.create()
 
 # Create blueprints to handle the relevant reading services API routes
 readingservices_api_v3 = Blueprint("readingservices_api_v3", __name__, url_prefix="/api/v3")
 readingservices_userstorage = Blueprint("readingservices_userstorage", __name__, url_prefix="/api/UserStorage")
+# Only Kobo devices call these, with a token and no CSRF token. Without the exemption
+# flask-wtf answered the device's annotation PATCH with 400 before anything here (or the
+# fully-local stub in kobo.py) ran, so Kobo highlights never reached CWA.
+if csrf:
+    csrf.exempt(readingservices_api_v3)
+    csrf.exempt(readingservices_userstorage)
 
 KOBO_READING_SERVICES_URL = "https://readingservices.kobo.com"
 
@@ -117,16 +125,12 @@ def proxy_to_kobo_reading_services():
 def requires_reading_services_auth_and_config(f):
     """
     Auth decorator for Reading Services endpoints.
-    Checks if annotation sync is enabled and user is authenticated.
-    If not enabled or not authenticated, proxies the request to Kobo without processing.
+    Checks that Kobo sync is enabled and the user is authenticated.
+    If not, proxies the request to Kobo without processing. Highlights are kept
+    whenever Kobo sync is on; sending them to Hardcover is a separate setting.
     """
     @wraps(f)
     def decorated_function(*args, **kwargs):
-        # Check if annotation sync is enabled
-        if not config.config_hardcover_annotations_sync:
-            log.debug("Kobo annotation sync disabled, proxying to Kobo")
-            return proxy_to_kobo_reading_services()
-        
         # Check if Kobo sync is enabled (annotation sync depends on it)
         if not config.config_kobo_sync:
             log.debug("Kobo sync disabled, proxying to Kobo")
@@ -487,101 +491,117 @@ def process_annotation_for_sync(
 
 
 @csrf.exempt
+def process_annotation_changes(entitlement_id, data):
+    """Keep a Kobo's annotation changes (one PATCH), and send them to Hardcover if enabled.
+
+    Called by handle_annotations, and by kobo._kobo_reading_services_stub when the Kobo
+    syncs without a Kobo account, where nothing is passed on to Kobo.
+    Returns False when the changes could not be saved here.
+    """
+    saved, book = True, None
+    try:
+        log_annotation_data(entitlement_id, "PATCH", data)
+
+        # Get book from database
+        with whole_library():  # the device still has a book that was hidden from the user since
+            book = calibre_db.get_book_by_uuid(entitlement_id)
+        progress_calculator = EpubProgressCalculator(book) if book else None
+        if not book:
+            log.warning(f"Book not found for entitlement {entitlement_id}, skipping annotation sync")
+        elif isinstance(data, dict):
+            try:
+                kobo_highlights.store(current_user.id, book.id, data.get("updatedAnnotations"),
+                                      data.get("deletedAnnotationIds"), progress_calculator.calculate)
+            except Exception as e:
+                saved = False
+                ub.session.rollback()
+                log.error(f"Could not keep Kobo highlights for {entitlement_id}: {e}")
+        if book and config.config_hardcover_annotations_sync:
+            identifiers = get_book_identifiers(book)
+
+            if data and "deletedAnnotationIds" in data:
+                deleted_ids = data["deletedAnnotationIds"]
+                log.info(f"Processing {len(deleted_ids)} deleted annotation IDs")
+                for annotation_id in deleted_ids:
+                    sync_record = ub.session.query(ub.KoboAnnotationSync).filter(
+                        ub.KoboAnnotationSync.annotation_id == annotation_id,
+                        ub.KoboAnnotationSync.user_id == current_user.id
+                    ).first()
+                    if sync_record:
+                        try:
+                            hardcover_client = hardcover.HardcoverClient(current_user.hardcover_token)
+                            deleted_id = hardcover_client.delete_journal_entry(journal_id=sync_record.hardcover_journal_id)
+                            if deleted_id == sync_record.hardcover_journal_id:
+                                try:
+                                    ub.session.delete(sync_record)
+                                    ub.session_commit()
+                                    log.info(f"Successfully deleted journal entry {sync_record.hardcover_journal_id} from Hardcover and local DB")
+                                except Exception as db_error:
+                                    log.error(f"Failed to delete local sync record after Hardcover deletion succeeded: {db_error}")
+                                    log.error(f"Annotation {annotation_id} deleted from Hardcover but DB record remains - manual cleanup may be needed")
+                                    ub.session.rollback()
+                            else:
+                                log.warning(f"Failed to delete journal entry {sync_record.hardcover_journal_id} from Hardcover - keeping local record")
+                        except Exception as api_error:
+                            log.error(f"Error deleting annotation {annotation_id} from Hardcover: {api_error}")
+                            # Don't delete local record if Hardcover deletion failed
+                    else:
+                        log.warning(f"Sync record not found for annotation {annotation_id}, skipping deletion")
+        
+            # Extract updated annotations
+            if data and "updatedAnnotations" in data:
+                annotations = data['updatedAnnotations']
+                log.info(f"Processing {len(annotations)} updated annotations")
+            
+                # Batch load existing sync records to avoid N+1 queries
+                existing_syncs = {}
+                annotation_ids = [a.get('id') for a in annotations if a.get('id')]
+                if annotation_ids:
+                    syncs = ub.session.query(ub.KoboAnnotationSync).filter(
+                        ub.KoboAnnotationSync.annotation_id.in_(annotation_ids),
+                        ub.KoboAnnotationSync.user_id == current_user.id
+                    ).all()
+                    existing_syncs = {s.annotation_id: s for s in syncs}
+                
+                # Check blacklist once per book
+                book_blacklist = ub.session.query(ub.HardcoverBookBlacklist).filter(
+                    ub.HardcoverBookBlacklist.book_id == book.id
+                ).first()
+                is_blacklisted = book_blacklist and book_blacklist.blacklist_annotations
+
+                for annotation in annotations:
+                    process_annotation_for_sync(
+                        annotation=annotation, 
+                        book=book, 
+                        identifiers=identifiers, 
+                        existing_syncs=existing_syncs,
+                        progress_calculator=progress_calculator,
+                        is_blacklisted=is_blacklisted
+                    )
+
+    except Exception as e:
+        log.error(f"Error processing PATCH annotations: {e}")
+        import traceback
+        log.error(traceback.format_exc())
+        return saved and book is not None
+    return saved
+
+
 @readingservices_api_v3.route("/content/<entitlement_id>/annotations", methods=["GET", "PATCH"])
 @requires_reading_services_auth_and_config
 def handle_annotations(entitlement_id):
     """
     Handle annotation requests for a specific book.
-    GET: Retrieve all annotations for a book
-    PATCH: Update/create annotations
+    GET: proxied to Kobo
+    PATCH: highlights are kept (and sent to Hardcover if enabled), then proxied to Kobo
     """
-    # GET requests are proxied directly to Kobo at the end of the function
-    # We only intercept PATCH requests to sync changes to Hardcover
     if request.method == "PATCH":
-        try:
-            data = request.get_json()
-            log_annotation_data(entitlement_id, "PATCH", data)
-
-            # Get book from database
-            book = get_book_by_entitlement_id(entitlement_id)
-            if not book:
-                log.warning(f"Book not found for entitlement {entitlement_id}, skipping Hardcover sync")
-            else:
-                identifiers = get_book_identifiers(book)
-
-                if data and "deletedAnnotationIds" in data:
-                    deleted_ids = data["deletedAnnotationIds"]
-                    log.info(f"Processing {len(deleted_ids)} deleted annotation IDs")
-                    for annotation_id in deleted_ids:
-                        sync_record = ub.session.query(ub.KoboAnnotationSync).filter(
-                            ub.KoboAnnotationSync.annotation_id == annotation_id,
-                            ub.KoboAnnotationSync.user_id == current_user.id
-                        ).first()
-                        if sync_record:
-                            try:
-                                hardcover_client = hardcover.HardcoverClient(current_user.hardcover_token)
-                                deleted_id = hardcover_client.delete_journal_entry(journal_id=sync_record.hardcover_journal_id)
-                                if deleted_id == sync_record.hardcover_journal_id:
-                                    try:
-                                        ub.session.delete(sync_record)
-                                        ub.session_commit()
-                                        log.info(f"Successfully deleted journal entry {sync_record.hardcover_journal_id} from Hardcover and local DB")
-                                    except Exception as db_error:
-                                        log.error(f"Failed to delete local sync record after Hardcover deletion succeeded: {db_error}")
-                                        log.error(f"Annotation {annotation_id} deleted from Hardcover but DB record remains - manual cleanup may be needed")
-                                        ub.session.rollback()
-                                else:
-                                    log.warning(f"Failed to delete journal entry {sync_record.hardcover_journal_id} from Hardcover - keeping local record")
-                            except Exception as api_error:
-                                log.error(f"Error deleting annotation {annotation_id} from Hardcover: {api_error}")
-                                # Don't delete local record if Hardcover deletion failed
-                        else:
-                            log.warning(f"Sync record not found for annotation {annotation_id}, skipping deletion")
-            
-                # Extract updated annotations
-                if data and "updatedAnnotations" in data:
-                    annotations = data['updatedAnnotations']
-                    log.info(f"Processing {len(annotations)} updated annotations")
-                
-                    # Batch load existing sync records to avoid N+1 queries
-                    existing_syncs = {}
-                    annotation_ids = [a.get('id') for a in annotations if a.get('id')]
-                    if annotation_ids:
-                        syncs = ub.session.query(ub.KoboAnnotationSync).filter(
-                            ub.KoboAnnotationSync.annotation_id.in_(annotation_ids),
-                            ub.KoboAnnotationSync.user_id == current_user.id
-                        ).all()
-                        existing_syncs = {s.annotation_id: s for s in syncs}
-                    
-                    # Check blacklist once per book
-                    book_blacklist = ub.session.query(ub.HardcoverBookBlacklist).filter(
-                        ub.HardcoverBookBlacklist.book_id == book.id
-                    ).first()
-                    is_blacklisted = book_blacklist and book_blacklist.blacklist_annotations
-
-                    # Initialize progress calculator once per book
-                    progress_calculator = EpubProgressCalculator(book)
-
-                    for annotation in annotations:
-                        process_annotation_for_sync(
-                            annotation=annotation, 
-                            book=book, 
-                            identifiers=identifiers, 
-                            existing_syncs=existing_syncs,
-                            progress_calculator=progress_calculator,
-                            is_blacklisted=is_blacklisted
-                        )
-
-        except Exception as e:
-            log.error(f"Error processing PATCH annotations: {e}")
-            import traceback
-            log.error(traceback.format_exc())
+        process_annotation_changes(entitlement_id, request.get_json(silent=True))
 
     # Proxy to Kobo reading services
     return proxy_to_kobo_reading_services()
 
 
-@csrf.exempt
 @readingservices_api_v3.route("/content/checkforchanges", methods=["POST"])
 @requires_reading_services_auth_and_config
 def handle_check_for_changes():

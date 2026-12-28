@@ -1559,24 +1559,23 @@ msgid ""
 "Login failed: OAuth token validation error. This may be due to scope "
 "configuration mismatch. Please check your OAuth scopes configuration or "
 "contact your administrator."
-msgstr ""
+msgstr "ログインに失敗しました: OAuth トークンの検証エラーです。スコープ設定の不一致が原因の可能性があります。OAuth のスコープ設定を確認するか、管理者に連絡してください。"
 
 #: cps/oauth_bb.py:259
 msgid "Login failed: OAuth token expired. Please try logging in again."
-msgstr ""
+msgstr "ログインに失敗しました: OAuth トークンの有効期限が切れています。もう一度ログインしてください。"
 
 #: cps/oauth_bb.py:263
 msgid ""
 "Login failed: Could not connect to the OAuth provider's user info endpoint. "
 "Please try again or contact your administrator."
-msgstr ""
+msgstr "ログインに失敗しました: OAuth プロバイダーのユーザー情報エンドポイントに接続できませんでした。もう一度試すか、管理者に連絡してください。"
 
 #: cps/oauth_bb.py:268
-#, fuzzy
 msgid ""
 "Login failed: The OAuth provider returned invalid user profile data. Please "
 "contact your administrator."
-msgstr "メールサーバーが設定されていません。管理者に連絡してください"
+msgstr "ログインに失敗しました: OAuth プロバイダーから無効なプロフィールデータが返されました。管理者に連絡してください。"
 
 #: cps/oauth_bb.py:290
 #, python-format
@@ -1584,16 +1583,16 @@ msgid ""
 "Login failed: OAuth provider response is missing required fields: "
 "%(fields)s. Please check your OAuth configuration or contact your "
 "administrator."
-msgstr ""
+msgstr "ログインに失敗しました: OAuth プロバイダーの応答に必須項目がありません: %(fields)s。OAuth の設定を確認するか、管理者に連絡してください。"
 
 #: cps/oauth_bb.py:316 cps/oauth_bb.py:560
 msgid "Failed to link OAuth account. Please try again."
-msgstr ""
+msgstr "OAuth アカウントの連携に失敗しました。もう一度お試しください。"
 
 #: cps/oauth_bb.py:531
 msgid ""
 "OAuth error: Provider returned invalid user information. Please try again."
-msgstr ""
+msgstr "OAuth エラー: プロバイダーから無効なユーザー情報が返されました。もう一度お試しください。"
 
 #: cps/oauth_bb.py:544 cps/remotelogin.py:149
 #, python-format
@@ -1611,16 +1610,15 @@ msgid ""
 "Login failed: No user account is linked to your %(provider)s account. Please "
 "contact your administrator to create an account or link your existing "
 "account."
-msgstr ""
+msgstr "ログインに失敗しました: お使いの %(provider)s アカウントに連携されたユーザーアカウントがありません。アカウントの作成または既存アカウントの連携を管理者に依頼してください。"
 
 #: cps/oauth_bb.py:570
 msgid "OAuth authentication failed. Please try again or contact administrator."
-msgstr ""
+msgstr "OAuth 認証に失敗しました。もう一度試すか、管理者に連絡してください。"
 
 #: cps/oauth_bb.py:574
-#, fuzzy
 msgid "OAuth system error. Please contact administrator."
-msgstr "メールサーバーが設定されていません。管理者に連絡してください"
+msgstr "OAuth システムエラーです。管理者に連絡してください。"
 
 #: cps/oauth_bb.py:607
 #, python-format
@@ -1659,13 +1657,13 @@ msgstr "汎用OAuthでのログインに失敗しました。"
 
 #: cps/oauth_bb.py:897
 msgid "OAuth authentication failed: Token validation error. Please try again."
-msgstr ""
+msgstr "OAuth 認証に失敗しました: トークンの検証エラーです。もう一度お試しください。"
 
 #: cps/oauth_bb.py:901
 msgid ""
 "OAuth authentication failed due to an unexpected error. Please contact "
 "administrator."
-msgstr ""
+msgstr "予期しないエラーにより OAuth 認証に失敗しました。管理者に連絡してください。"
 
 #: cps/oauth_bb.py:909 cps/oauth_bb.py:927 cps/oauth_bb.py:945
 msgid ""
@@ -7186,7 +7184,280 @@ msgstr "選択した本棚をKoboと同期"
 msgid "Show Read/Unread Section"
 msgstr "既読/未読セクションを表示"
 
+#, python-format
+msgid "Signing in with %(provider)s is turned off on this server."
+msgstr "このサーバーでは %(provider)s でのサインインがオフになっています。"
+
+#, python-format
+msgid "%(provider)s refused the return address. Set the Redirect host under Settings > Sign-in, and register the same address with %(provider)s."
+msgstr "%(provider)s が戻り先アドレスを拒否しました。設定 > サインイン でリダイレクトホストを設定し、同じアドレスを %(provider)s に登録してください。"
+
+#, python-format
+msgid "The %(provider)s sign-in didn't finish. Please try again."
+msgstr "%(provider)s でのサインインが完了しませんでした。もう一度お試しください。"
+
+#, python-format
+msgid "The %(provider)s sign-in was cancelled or refused."
+msgstr "%(provider)s でのサインインはキャンセルまたは拒否されました。"
+
+#, python-format
+msgid "%(provider)s reported a problem: %(reason)s"
+msgstr "%(provider)s から問題が報告されました: %(reason)s"
+
+#, python-format
+msgid "This %(provider)s account is already linked to another CWA account."
+msgstr "この %(provider)s アカウントは、すでに別の CWA アカウントに連携されています。"
+
+msgid "Another CWA account uses this login's email address, so it can't be linked here."
+msgstr "このログインのメールアドレスは別の CWA アカウントで使われているため、ここでは連携できません。"
+
+msgid "Something went wrong"
+msgstr "問題が発生しました"
+
+msgid "The server hit an error. Try again in a moment. The details are in the CWA log."
+msgstr "サーバーでエラーが発生しました。しばらくしてからもう一度お試しください。詳細は CWA のログにあります。"
+
+msgid "Back to the library"
+msgstr "ライブラリに戻る"
+
+msgid "Technical details (only administrators see this)"
+msgstr "技術的な詳細 (管理者にのみ表示されます)"
+
+msgid "Recently Added"
+msgstr "最近追加した本"
+
+msgid "Highly Rated"
+msgstr "高評価の本"
+
+msgid "Currently Reading"
+msgstr "読書中"
+
+msgid "Yet to Read"
+msgstr "これから読む本"
+
+msgid "Recent Publications"
+msgstr "最近の刊行物"
+
+msgid "Skipped: the book isn't in this account's library"
+msgstr "スキップ: このアカウントのライブラリにない本です"
+
+#, python-format
+msgid "“%(title)s” by %(author)s"
+msgstr "%(author)s著「%(title)s」"
+
+#, python-format
+msgid "“%(title)s”"
+msgstr "「%(title)s」"
+
+msgid "Request approved"
+msgstr "リクエストが承認されました"
+
+#, python-format
+msgid "Your request for %(book)s was approved."
+msgstr "%(book)sのリクエストが承認されました。"
+
+msgid "Your book is here"
+msgstr "本が届きました"
+
+#, python-format
+msgid "%(book)s is in the library."
+msgstr "%(book)sがライブラリに追加されました。"
+
+msgid "Request declined"
+msgstr "リクエストが却下されました"
+
+msgid "Request failed"
+msgstr "リクエストに失敗しました"
+
+#, python-format
+msgid "%(name)s asks for %(book)s."
+msgstr "%(name)sさんが%(book)sをリクエストしています。"
+
+msgid "New book request"
+msgstr "新しい本のリクエスト"
+
+#, python-format
+msgid "%(book)s, requested by %(name)s."
+msgstr "%(book)s（リクエスト: %(name)sさん）"
+
+msgid "Requested book failed"
+msgstr "リクエストされた本の処理に失敗しました"
+
+msgid "There is no backup left to restore"
+msgstr "復元できるバックアップは残っていません"
+
+msgid "The library is busy with an import. Try again in a moment"
+msgstr "ライブラリはインポート中です。しばらくしてからもう一度お試しください"
+
+msgid "Could not restore the book. Settings > Logs has the reason"
+msgstr "本を復元できませんでした。理由は「設定 > ログ」で確認できます"
+
 #, fuzzy
+
+#: cps/admin.py:237
+msgid "Invalid Subtitle Column"
+msgstr "サブタイトルの列が無効です"
+
+#: cps/admin.py:848
+msgid "Cloudflare Access verification needs both a team domain and an AUD tag"
+msgstr "Cloudflare Accessの検証には、チームドメインとAUDタグの両方が必要です"
+
+#: cps/admin.py:855
+#, python-format
+msgid "Could not get signing keys from that Cloudflare Access team domain: %(error)s"
+msgstr "そのCloudflare Accessチームドメインから署名鍵を取得できませんでした: %(error)s"
+
+#: cps/admin.py:878
+#, python-format
+msgid "This certificate and key can't be used: %(error)s"
+msgstr "この証明書と鍵は使用できません: %(error)s"
+
+#: cps/admin.py:1225
+#, python-format
+msgid "Restore stopped and nothing was changed. Books without a readable metadata.opf file would be lost: %(count)s. They are listed in %(dir)s/restore.log."
+msgstr "復元を中止しました。変更はありません。読み取れるmetadata.opfファイルがなく、失われる本: %(count)s冊。一覧は%(dir)s/restore.logにあります。"
+
+#: cps/admin.py:1260
+#, python-format
+msgid "Books left out because they had no readable metadata.opf file: %(count)s. They are listed in the restore log."
+msgstr "読み取れるmetadata.opfファイルがないため除外した本: %(count)s冊。一覧は復元ログにあります。"
+
+#: cps/cwa_functions.py:1339
+msgid "⛔ The job worker is not running, so new books are not imported and edits are not written into book files. Check the CWA log."
+msgstr "⛔ ジョブワーカーが動作していないため、新しい本はインポートされず、編集内容は本のファイルに書き込まれません。CWAのログを確認してください。"
+
+#: cps/helper.py:108
+#, python-format
+msgid "%(format)s is not a book format"
+msgstr "%(format)sは本の形式ではありません"
+
+#: cps/helper.py:111
+#, python-format
+msgid "Book not found: %(book)s"
+msgstr "本が見つかりません: %(book)s"
+
+#: cps/helper.py:1667
+msgid "Unar binary file not found"
+msgstr "Unarの実行ファイルが見つかりません"
+
+#: cps/helper.py:1678
+msgid "Error executing Unar"
+msgstr "Unarの実行中にエラーが発生しました"
+
+#: cps/oauth_bb.py:572
+msgid "This login matches an administrator account it isn't linked to. Sign in with your password, then link it under Profile, Linked accounts."
+msgstr "このログインは、連携されていない管理者アカウントと一致します。パスワードでログインしてから、「プロフィール」の「連携アカウント」で連携してください。"
+
+#: cps/opds.py:251
+msgid "Your shelf"
+msgstr "あなたの本棚"
+
+#: cps/progress_syncing/protocols/kosync.py:671
+msgid "Use Login, not Register. Your username and sync password are on the KOReader sync page in CWA."
+msgstr "RegisterではなくLoginを使ってください。ユーザー名と同期パスワードは、CWAの「KOReader同期」ページにあります。"
+
+#: cps/services/gmail.py:80
+#, python-format
+msgid "Google reports: %(error)s"
+msgstr "Googleからの応答: %(error)s"
+
+#: cps/services/gmail.py:82
+msgid "This address has no sign-in code. Copy the whole address, starting with http://localhost"
+msgstr "このアドレスにはログインコードがありません。http://localhostから始まるアドレス全体をコピーしてください"
+
+#: cps/services/gmail.py:84
+msgid "This address belongs to another sign-in. Start again"
+msgstr "このアドレスは別のログインのものです。最初からやり直してください"
+
+#: cps/services/gmail.py:90
+msgid "Allow every permission Google lists, including sending email"
+msgstr "メールの送信を含め、Googleが表示するすべての権限を許可してください"
+
+#: cps/services/notification_events.py:80
+#, python-format
+msgid "%(count)s new book"
+msgid_plural "%(count)s new books"
+msgstr[0] "新しい本%(count)s冊"
+
+#: cps/services/notification_events.py:83
+msgid "News about your series"
+msgstr "シリーズのお知らせ"
+
+#: cps/services/notification_events.py:85
+msgid "Import failed"
+msgstr "インポート失敗"
+
+#: cps/services/notification_events.py:86
+#, python-format
+msgid "%(count)s file could not be imported or converted:"
+msgid_plural "%(count)s files could not be imported or converted:"
+msgstr[0] "%(count)s件のファイルをインポートまたは変換できませんでした:"
+
+#: cps/services/notification_events.py:88
+msgid "CWA keeps a copy in processed_books/failed."
+msgstr "CWAはコピーをprocessed_books/failedに保管しています。"
+
+#: cps/services/notification_events.py:90
+msgid "Books to review"
+msgstr "確認待ちの本"
+
+#: cps/services/notification_events.py:90
+#, python-format
+msgid "%(count)s new book waits in Review."
+msgid_plural "%(count)s new books wait in Review."
+msgstr[0] "%(count)s冊の新しい本が「確認」で待っています。"
+
+#: cps/services/notification_events.py:94
+#, python-format
+msgid "CWA %(version)s is out"
+msgstr "CWA %(version)sが公開されました"
+
+#: cps/services/notification_events.py:95
+#, python-format
+msgid "This server runs %(installed)s."
+msgstr "このサーバーは%(installed)sで動作しています。"
+
+#: cps/services/notification_events.py:103
+#, python-format
+msgid "%(book)s, no date yet"
+msgstr "%(book)s、日付未定"
+
+#: cps/services/notification_events.py:106
+#, python-format
+msgid "%(book)s, out now"
+msgstr "%(book)s、発売中"
+
+#: cps/services/notification_events.py:107
+#, python-format
+msgid "%(book)s, out %(date)s"
+msgstr "%(book)s、発売: %(date)s"
+
+#: cps/services/notification_events.py:138
+#, python-format
+msgid "and %(count)s more"
+msgstr "ほか%(count)s件"
+
+#: cps/tasks/duplicate_scan.py:99
+msgid "Duplicate scan skipped: duplicate detection is off"
+msgstr "重複スキャンをスキップしました: 重複の検出がオフです"
+
+#: cps/tasks/mail.py:361
+msgid "sent with its original title: calibre's ebook-meta is missing or failed"
+msgstr "元のタイトルで送信しました: calibreのebook-metaがないか、失敗しました"
+
+#: cps/tasks/move_in.py:20
+msgid "Moving in from another book server"
+msgstr "別の本のサーバーからの引っ越し"
+
+#: cps/tasks/move_in.py:63
+msgid "Move in"
+msgstr "引っ越し"
+
+#: cps/templates/feed.xml:83
+#, python-format
+msgid "All books in %(series)s"
+msgstr "%(series)sのすべての本"
+
 #~ msgid "title"
 #~ msgstr "タイトル"
 
@@ -7384,3 +7655,43 @@ msgstr "既読/未読セクションを表示"
 
 #~ msgid "Series Index"
 #~ msgstr "巻数"
+
+#, fuzzy
+msgid "Enable KOReader Sync"
+msgstr "Hardcover同期を有効にする"
+
+#, fuzzy
+msgid "Loading…"
+msgstr "読み込み中..."
+
+#, fuzzy
+msgid "Previous page"
+msgstr "前のページ"
+
+#, fuzzy
+msgid "Next page"
+msgstr "次のページ"
+
+#, fuzzy
+msgid "Contents"
+msgstr "コメント"
+
+#, fuzzy
+msgid "Reader Settings"
+msgstr "設定"
+
+#, fuzzy
+msgid "Serif"
+msgstr "シリーズ"
+
+#, fuzzy
+msgid "Font size"
+msgstr "フォントサイズ"
+
+#, fuzzy
+msgid "Scroll"
+msgstr "スクロールバー"
+
+#, fuzzy
+msgid "Page"
+msgstr "次のページ"

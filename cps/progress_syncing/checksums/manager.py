@@ -79,25 +79,35 @@ def store_checksum(
 
         try:
             # Check if this exact checksum already exists to avoid duplicates
-            if is_sqlalchemy:
-                existing = db_connection.execute(text('''
-                    SELECT id FROM book_format_checksums
-                    WHERE book = :book_id
-                    AND format = :format
-                    AND checksum = :checksum
-                '''), {
-                    'book_id': book_id,
-                    'format': book_format.upper(),
-                    'checksum': checksum
-                }).fetchone()
-            else:
-                cursor = db_connection.execute('''
+            def find_existing():
+                if is_sqlalchemy:
+                    return db_connection.execute(text('''
+                        SELECT id FROM book_format_checksums
+                        WHERE book = :book_id
+                        AND format = :format
+                        AND checksum = :checksum
+                    '''), {
+                        'book_id': book_id,
+                        'format': book_format.upper(),
+                        'checksum': checksum
+                    }).fetchone()
+                return db_connection.execute('''
                     SELECT id FROM book_format_checksums
                     WHERE book = ?
                     AND format = ?
                     AND checksum = ?
-                ''', (book_id, book_format.upper(), checksum))
-                existing = cursor.fetchone()
+                ''', (book_id, book_format.upper(), checksum)).fetchone()
+
+            try:
+                existing = find_existing()
+            except Exception as e:
+                if "no such table" not in str(e):
+                    raise
+                # Sync was switched on without a restart, or metadata.db was replaced since.
+                from ..models import ensure_checksum_table
+                db_connection.rollback()
+                ensure_checksum_table(db_connection)
+                existing = find_existing()
 
             if existing:
                 return True

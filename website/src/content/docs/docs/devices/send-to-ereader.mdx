@@ -1,0 +1,45 @@
+---
+title: Send to eReader and Kindle
+description: Email books to a Kindle, PocketBook or any email-capable reader, with automatic Kindle fixes and a title template.
+---
+
+import { Steps } from '@astrojs/starlight/components';
+
+CWA can email books to your e-reader from the book page, or send new books by itself after import. Before sending, the Kindle EPUB fixer repairs the problems that make Amazon reject books.
+
+## 1. Set up the mail server (admin)
+
+In **Settings → Email server**, enter an SMTP server CWA can send from: your mail provider's SMTP details, or choose **Gmail** and sign in with a Google account. Servers that need no login work too. Send a test email before moving on.
+
+## 2. Add your e-reader's address
+
+<Steps>
+
+1. Open your profile and add your e-reader's email address. Give it a label, such as "My Paperwhite", so it's easy to pick. You can add several.
+2. **Kindle only:** in your Amazon account, under **Preferences → Personal Document Settings**, add the CWA sender address to the approved list. Amazon silently drops mail from senders that aren't on it.
+
+</Steps>
+
+## 3. Send a book
+
+On a book's page, choose **Send to eReader** and pick one or more addresses. CWA converts the book if the device needs another format, and the send shows under **Tasks** in the sidebar.
+
+To send a whole series, open any book in it and choose **Send series to eReader**. It offers the same choices as sending one book: which of your addresses to use, extra addresses, and the format.
+
+## Sending new books automatically
+
+Turn on **Auto-send new books to my e-reader** in your profile, and CWA emails each new book once it has been converted, fixed and tagged. Admins set how long it waits after import (5 minutes by default) in **Settings → Email server → Automatic sends**, so metadata fetching can finish first.
+
+## Titles on sent books
+
+Admins can set how the title reads on sent books in **Settings → Email server → Title on sent books**, using `{title}`, `{series}`, `{series_index}`, `{author}` and `{authors}`. For example `{series} {series_index:02} - {title}` makes series sort in order on a Kindle. Books with no series keep their plain title, and the files in your library are never changed.
+
+## Kindle rejections (E999)
+
+Amazon rejects some EPUBs with error E999 or "unsupported format". The Kindle EPUB fixer, on by default in **Settings → Import**, repairs the usual causes before sending: wrong encoding, broken links, missing language, missing chapter files and characters that turn into question-mark diamonds. You can also run it over the whole library.
+
+## If a book doesn't arrive
+
+- Check **Tasks** in the sidebar for the send and its error.
+- Kindle: confirm the sender address is approved in Amazon, and that the book is under Amazon's size limit.
+- Send yourself a test email from **Settings → Email server** to rule out the mail setup.

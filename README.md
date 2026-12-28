@@ -1,529 +1,494 @@
-# Calibre-Web Automated _(formerly Calibre-Web Automator)_
+<p align="center">
+  <img src="README_images/CWA-banner.png" alt="Calibre-Web Automated" width="720">
+</p>
 
-![Calibre-Web Automated](README_images/CWA-banner.png "Calibre-Web Automated")
+<p align="center">
+  <b>A self-hosted home for your Calibre library that does the chores for you.</b><br>
+  Drop books in a folder. CWA converts and repairs them, fetches metadata, writes it into the files,<br>
+  and puts them on your shelves, your Kobo, your KOReader and your Kindle.
+</p>
 
-## Making Calibre-Web your _dream_, all-in-one self-hosted digital library solution.
+<p align="center">
+  <a href="https://hub.docker.com/r/crocodilestick/calibre-web-automated"><img src="https://img.shields.io/docker/pulls/crocodilestick/calibre-web-automated?style=flat&color=e0b04a&labelColor=0e1a17" alt="Docker pulls"></a>
+  <a href="https://github.com/crocodilestick/Calibre-Web-Automated/releases"><img src="https://img.shields.io/github/v/release/crocodilestick/calibre-web-automated?style=flat&color=e0b04a&labelColor=0e1a17" alt="Latest release"></a>
+  <a href="https://github.com/crocodilestick/Calibre-Web-Automated/stargazers"><img src="https://img.shields.io/github/stars/crocodilestick/calibre-web-automated?style=flat&color=e0b04a&labelColor=0e1a17" alt="GitHub stars"></a>
+  <a href="https://discord.gg/EjgSeek94R"><img src="https://img.shields.io/badge/discord-join-e0b04a?style=flat&logo=discord&logoColor=white&labelColor=0e1a17" alt="Discord"></a>
+  <a href="https://hosted.weblate.org/projects/calibre-web-automated/"><img src="https://hosted.weblate.org/widget/calibre-web-automated/svg-badge.svg" alt="Translation status"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-GPLv3-e0b04a?style=flat&labelColor=0e1a17" alt="GPLv3"></a>
+</p>
 
-![Docker Pulls](https://img.shields.io/docker/pulls/crocodilestick/calibre-web-automated)
-![GitHub Release](https://img.shields.io/github/v/release/crocodilestick/calibre-web-automated)
-![GitHub commits since latest release](https://img.shields.io/github/commits-since/crocodilestick/calibre-web-automated/latest)
-![OAuth 2.0 + OIDC](https://img.shields.io/badge/OAuth-2.0%20%2B%20OIDC-blue?style=flat&logo=oauth)
+<p align="center">
+  <a href="#install">Install</a> ·
+  <a href="#a-tour">Tour</a> ·
+  <a href="#everything-it-does">Features</a> ·
+  <a href="https://calibre-web-automated.org/docs/">Docs</a> ·
+  <a href="https://discord.gg/EjgSeek94R">Discord</a> ·
+  <a href="#supporting-the-project">Support the project</a>
+</p>
 
-# Supporting the Project ❤️
+![The stacks: your library as coloured spines on wooden shelves](README_images/5.0/library.webp)
 
-CWA is and always will be free and open source. If it makes your library life easier and you're able to support development, contributions go directly to:
-- Testing hardware (ereader devices & tablets ect.)
-- Development tools and infrastructure
-- Coffee ☕ (lots of coffee)
+## Why CWA
 
-[![ko-fi](https://ko-fi.com/img/githubbutton_sm.svg)](https://ko-fi.com/crocodilestick)
+![Why people run CWA: your Calibre library as it is; drop a file in and walk away; 40+ formats in, 12 out; edits live in the file; every reader, with no plugin; 10,000 books in 69 seconds; tidy thousands at once; free for good under GPLv3](README_images/5.0/why-cwa.webp)
 
-## _Quick Access_
+## One server for the whole household
 
-- [Features](#features) 🪄
-- [Releases](https://github.com/crocodilestick/Calibre-Web-Automated/releases) 🆕
-- [Roadmap](#features-currently-under-active-development-and-on-our-roadmap-️️) 🛣️
-- [How to Install](#how-to-install-): 📖
-  - [Quick Install](#quick-install-) 🚀
-  - [Docker-Compose](#using-docker-compose-recommended) 🐋⭐(Recommended)
-  - [Users Migrating from stock Calibre Web](#users-migrating-from-stock-calibre-web) 🔄
-  - [Post-Install Tasks](#post-install-tasks) 🏁
-    - [Default Login Credentials 🔑](#default-admin-login)
-- [Usage](#usage-) 🔧
-  - [Adding Books to Your Library](#adding-books-to-your-library)
-  - [KOReader Syncing (KOSync)](#koreader-syncing-kosync-) 📖⚡
-  - [OAuth Authentication Setup](#enhanced-oauth-20oidc-authentication-) 🔐
-- [For Developers](#for-developers---building-custom-docker-image) 🚀
-- [Further Development](#further-development-️) 🏗️
+Most book servers give you one library and an admin. CWA gives everyone in the house a library of their own, and gives the kids real accounts with a grown-up in charge.
 
-## Why does it exist? 🔓
+- **A library for every adult**, made automatically from the same books. Your thrillers stay out of their cookbooks, and nobody's "remove" touches anyone else's shelf.
+- **Shared libraries** for what you read together, each with its own drop folder.
+- **Send a book to someone** and it lands in their inbox as an offer: add it, or no thanks. Trust someone and their books arrive without asking.
+- **Real child accounts.** Kids can upload too, but nothing reaches their shelf until you, or an adult you name, says yes. They see their own library and the shared ones you tick, in the browser, on the Kobo, in KOReader and over OPDS.
+- **One copy of each file**, however many libraries it sits in.
 
-Calibre, while a fantastic tool for its age, has several problems when containerised, including its reliance on a KasmVNC server instance for the UI, which is near impossible to use on mobile and is relatively resource-heavy if you're running a small, lower power server like I am.
+<p align="center">
+  <img src="README_images/5.0/libraries.webp" alt="The library menu: your own, the shared ones and everyone else's" width="49%">
+  <img src="README_images/5.0/inbox.webp" alt="The inbox: books another adult sent you, and the kids' uploads waiting for an answer" width="49%">
+</p>
 
-For many, Calibre-Web has really swooped in to save the day, offering an alternative to a containerised Calibre instance that's resource-light and with a much more modern UI to boot.
+<p align="center">
+  <img src="README_images/5.0/child-account.webp" alt="Settings, Libraries: who is a child, which shared libraries they see and who answers for them" width="49%">
+  <img src="README_images/5.0/kids-review.webp" alt="Review, Kids: a child's uploads waiting for a yes or a no" width="49%">
+</p>
 
-However, when compared to full-fat Calibre, it unfortunately lacks a few core features leading many to run both services in parallel, each serving to fill in where the other lacks, resulting in an often clunky, imperfect solution.
+Other servers will let you build a separate library for the kids and hope the filters hold. CWA gives them an account of their own and gives you the last word.
 
-## Goal of the Project 🎯
+## Hands-off library management
 
-Calibre-Web Automated aims to be an all-in-one solution, combining the modern lightweight web UI from Calibre-Web with the robust, versatile feature set of Calibre, with a slew of extra features and automations thrown in on top.
+![What happens to every book dropped in the ingest folder: picked up, converted, repaired, tagged, written in, shelved and sent](README_images/5.0/pipeline.webp)
 
-![Calibre-Web Automated Example Homepage](https://github.com/crocodilestick/Calibre-Web-Automated/blob/main/README_images/CWA-Homepage.png?raw=true)
-![Calibre-Web Automated Example Book Page](https://github.com/crocodilestick/Calibre-Web-Automated/blob/main/README_images/new-book-details-page.png?raw=true)
-<p style="text-align:center;"><i>CWA allows you to keep your ebook library accessible & organised and looks good while doing it</i> 😎🦚</p>
+Everything above runs by itself, and every step can be tuned or switched off in **Settings → Import**: which formats to convert or leave alone, the target format, which originals to keep and how long a conversion may take.
 
-## _Affiliated Projects_ 👬
+![40+ formats in, 12 out: Calibre converts new files on import to EPUB, KEPUB, AZW3, MOBI or PDF (PDFs stay PDFs by default), and single books to DOCX, RTF, FB2, TXT, HTMLZ, LIT or LRF as well](README_images/5.0/conversion.webp)
 
-### Shelfmark: Book Downloader
+Alongside the import pipeline, CWA keeps the library in shape on its own:
 
-- An intuitive web interface for searching and requesting book downloads, designed to work seamlessly with Calibre-Web-Automated. This project streamlines the process of downloading books and preparing them for integration into your Calibre library
+- **Gap-filling metadata:** asks your providers in turn until nothing is missing, shows what it changed and where each value came from, and undoes one field or the whole fetch.
+- **Duplicate scans** after every import and on a schedule, with one-click merge.
+- **Backups** of every original it touches, zipped nightly.
+- **Library-wide jobs** with progress: convert everything to one format, run the Kindle fixer over every EPUB, fill in missing Hardcover IDs.
+- **Metadata change detection:** edits made in the web app are written into the book files.
+- **Self-healing:** a stuck web worker or a crashed job worker is restarted, and a crash mid-import no longer loses books.
 
-> [!IMPORTANT]  
-> CWA does not approve of or support piracy of copyrighted materials and is not responsible for user behaviour
+## A tour
 
-[<img src="https://raw.githubusercontent.com/vadret/android/master/assets/get-github.png" alt="Get it on GitHub" height="80">](https://github.com/calibrain/shelfmark)
+### A library that looks like one
 
-___
+Books stand as coloured spines on wooden shelves, as thick as the book if you like, or face out as covers on a shelf plank. Open one and it lifts off the shelf and lands on its own page.
 
-### Calibre-Web Companion
+<p align="center"><img src="README_images/5.0/pull-off.webp" alt="The Lantern Keeper lifting off the shelf and opening into its book page" width="900"></p>
 
-- Built with **Flutter** and using **Material You**, [**Calibre Web Companion**](https://github.com/doen1el/calibre-web-companion) is an **unofficial companion application** for **Calibre Web** & **Calibre Web Automated** that allows you to browse your book collection and download books directly on your device, providing a much **more modern, mobile-friendly UX** than either service can currently provide on its own
+<p align="center">
+  <img src="README_images/5.0/covers.webp" alt="Cover view: covers standing on shelf planks" width="49%">
+  <img src="README_images/5.0/book.webp" alt="Book page washed in the cover's colours, with its series on a shelf" width="49%">
+</p>
 
-<br>
+### Search everything with `/`
 
-[![Calibre Web Companion Preview](README_images/cw-companion-screenshots.png)](https://github.com/doen1el/calibre-web-companion)
+Press `/` anywhere and start typing. Books, authors, series, shelves, tags and every setting come back as you type. Pick a setting and the page opens with it highlighted.
 
-[<img src="README_images/google-play.png" alt="Get it on Google Play" height="80">](https://play.google.com/store/apps/details?id=de.doen1el.calibreWebCompanion)
-[<img src="https://fdroid.gitlab.io/artwork/badge/get-it-on.png" alt="Get it on F-Droid" height="80">](https://f-droid.org/en/packages/de.doen1el.calibreWebCompanion/)
-[<img src="https://raw.githubusercontent.com/vadret/android/master/assets/get-github.png" alt="Get it on GitHub" height="80">](https://github.com/doen1el/calibre-web-companion)
+<p align="center"><img src="README_images/5.0/search.webp" alt="Live search for red: books, a series and matching settings" width="760"></p>
 
-## Join our Community! ❤️
+### Read in the browser, pick up anywhere
 
-- I want to say a **big thanks** 🙏 to all the members of this community that have taken the time to participate in the testing and development of this project and we encourage anyone who would like to to contribute in some way. Anyone of any level is welcome and every little helps!
-- **For anyone that wish to contribute to this project in some way**, please reach out on our Discord Server and see how you can best get involved:\
-    \
-    [![](https://dcbadge.limes.pink/api/server/https://discord.gg/EjgSeek94R)](https://discord.gg/EjgSeek94R)
+The reader opens EPUB, KEPUB, PDF, MOBI, AZW3, FB2 and CBZ full screen, with page colours, typefaces, spacing and a two-page spread. Search the book with `Ctrl+F`. Your place syncs with KOReader and Kobo, and highlights made on your e-reader show up in the text. Select words to highlight them in five colours and add notes.
 
-- Or alternatively make your own companion project, come hang out and or come get help if you're facing issues :)
+<p align="center">
+  <img src="README_images/5.0/reader.webp" alt="The web reader, two-page spread" width="49%">
+  <img src="README_images/5.0/koreader-highlights.webp" alt="A KOReader highlight shown in the web reader" width="49%">
+</p>
 
-## 🚨 Deploying on Network Shares (NFS/SMB) 🚨
+### Tidy a whole library at once
 
-- CWA now supports network-share deployments via `NETWORK_SHARE_MODE=true`
-  - This disables SQLite WAL on `metadata.db` and `app.db` to prevent locking issues
-  - Skips recursive ownership changes that often fail on NFS/SMB
-  - Switches ingest/metadata watchers to a polling-based watcher for reliability
-- Network shares are still slower than local disks, but are now fully supported with this mode enabled
+The **metadata manager** renames, merges and splits tags, series, publishers and languages across every book, and groups look-alikes ("Sci-Fi", "Science Fiction", "sci fi") for a one-click merge. **Bulk edit** changes many books together: shift-click a range, add or remove tags, set a series and number it in the order you picked.
 
-### Network shares and SQLite WAL mode
+<p align="center">
+  <img src="README_images/5.0/metadata-manager.webp" alt="Metadata manager, tags tab" width="49%">
+  <img src="README_images/5.0/bulk-edit.webp" alt="Bulk edit dialog for six books" width="49%">
+</p>
 
-- CWA optimizes SQLite concurrency by enabling Write-Ahead Logging (WAL) on local disks.
-- Some network filesystems (NFS/SMB) do not fully support WAL or reliable file locking, which can cause intermittent "database is locked" errors or corruption risks.
-- If you are deploying on a network share, set the following environment variable to disable WAL:
+### Shelves that fill themselves
 
-  - `NETWORK_SHARE_MODE=true`
+A **magic shelf** is a saved search that looks like a shelf: "rated 4 stars or more and unread", "added in the last 30 days", "fantasy or sci-fi without a cover". Matching books appear as you write the rules, and the shelf can sync to your Kobo as a collection.
 
-This tells CWA to avoid enabling WAL on the Calibre `metadata.db` and the `app.db` settings database. It also disables recursive ownership changes (`chown`) performed by init/maintenance scripts to avoid permission issues on network filesystems. Default is `false` (WAL enabled) for better performance on local disks.
+![Magic shelf editor with live preview](README_images/5.0/magic-shelf.webp)
 
-#### File watching on network shares
+### Ask for a book, even before it's out
 
-- By default, CWA uses Linux `inotify` (via `inotifywait`) to detect new files in the ingest folder with minimal latency and overhead.
-- On network shares (NFS/SMB), filesystem events can be unreliable or unavailable. When `NETWORK_SHARE_MODE=true` is set, CWA switches the ingest and metadata watcher services to a polling-based watcher that periodically scans for changes. This improves reliability on NAS/network mounts at the cost of slightly higher I/O and up to a few seconds of latency.
-- On Docker Desktop (Windows/macOS), the container runs on a LinuxKit/WSL2 VM and host-mounted paths may not propagate `inotify` events reliably. CWA auto-detects Docker Desktop at startup and prefers the same polling watcher for reliability.
-- Advanced: You can also force polling regardless of share mode by setting `CWA_WATCH_MODE=poll`.
+Connect [Shelfmark](https://github.com/calibrain/shelfmark), or any app that speaks CWA's [Library API](https://calibre-web-automated.org/library-api/), and people can search for a book and request it from CWA. It lands on their **Requested** shelf, and on their e-reader if they like. You can approve requests first. A book that isn't out yet goes on **Upcoming**: CWA starts looking on release day and keeps going until it arrives.
 
-### Running behind multiple proxies (Cloudflare Tunnel, reverse proxy)
+<p align="center">
+  <img src="README_images/5.0/upcoming.webp" alt="Upcoming books with their release dates" width="49%">
+  <img src="README_images/5.0/requests.webp" alt="Requests waiting for an admin to approve them" width="49%">
+</p>
 
-- CWA uses Werkzeug's ProxyFix middleware to properly handle `X-Forwarded-For`, `X-Forwarded-Proto`, and other proxy headers.
-- By default, it trusts **1 proxy** in the chain. If you have multiple proxies (e.g., Cloudflare Tunnel → nginx → CWA), set:
+### Have the last word on new books
 
-  - `TRUSTED_PROXY_COUNT=2` (or the total number of proxies in your chain)
+The **Review** page lists what came in, with weak matches, possible duplicates and missing covers at the top. Compare the file's details with the fetched ones, pick a side and approve. If you want, new books stay hidden from everyone until you do.
 
-- **Why this matters**: Session protection validates requests based on the client's IP address. If ProxyFix doesn't trust enough proxies, it may see different IPs between requests, causing "Session protection triggered" warnings and forcing re-login.
-- **Troubleshooting**: If you see frequent session protection warnings in logs, check your proxy chain depth and adjust this variable accordingly.
+![Review: the file's details beside the fetched ones, field by field](README_images/5.0/review.webp)
 
-## **_Features:_**
+### Your year in books
 
-### CWA supports all Stock CW Features:
-| | | |
-|     :---:    |     :---:      |     :---:     |
-| Modern & responsive Bootstrap 3 HTML5 interface | Comprehensive user management with per-user permissions | OPDS feed for ereader apps |
-| eBook metadata editing and deletion support | Metadata download from various sources (extensible via plugins) | eBook download restriction to logged-in users |
-| Public user registration support | Send eBooks to E-Readers with a single click | Sync Kobo devices with your Calibre library |
-| In-browser eBook reading support for multiple formats | Content hiding based on categories and Custom Column content per user | "Magic Link" login for easy access on eReaders |
-| Enhanced OAuth 2.0/OIDC authentication with auto-discovery | Advanced search and filtering options | Multilingual user interface supporting 20+ languages ([help translate](https://hosted.weblate.org/projects/calibre-web-automated/)) |
+Every reader gets a private recap: the books they finished on one shelf, pages, streaks, top authors and a calendar of reading days, with an image to share. It's drawn in the browser and nothing leaves your server.
 
-##### Optional Automatic Generic OAuth Login
+<p align="center">
+  <img src="README_images/5.0/recap.webp" alt="A year of finished books on one shelf" width="49%">
+  <img src="README_images/5.0/recap-share.webp" alt="The image to share, with pages, authors and longest streak" width="49%">
+</p>
 
-CWA can optionally initiate Generic OAuth authentication automatically when an unauthenticated visitor accesses the home page through a configured hostname.
+### See what your library is up to
 
-This feature is disabled by default and does not change existing authentication behavior unless explicitly enabled.
+Stats open with a plain-English headline worked out from your own data, then reading activity, library growth, which apps call the API and what CWA's automation did each day. Filter by reader or date, export any section to CSV.
 
-**Configuration**
+![Stats: reading activity day by day](README_images/5.0/stats.webp)
 
-Set the following environment variable in your Docker Compose configuration:
+### Made for phones too
+
+Every page works on a phone, and the app installs to your home screen.
+
+<p align="center">
+  <img src="README_images/5.0/phone-library.webp" alt="Library on a phone" width="280">
+  &nbsp;&nbsp;
+  <img src="README_images/5.0/phone-book.webp" alt="Book page on a phone" width="280">
+</p>
+
+## Everything it does
+
+<details open>
+<summary><b>Import and automation</b></summary>
+
+- **Ingest folder:** drop files in, and CWA imports them. 40+ formats are recognised, from EPUB, MOBI, AZW3 and PDF to CBZ/CBR comics, DOCX, FB2 and DjVu.
+- **Originals folder:** import copies from a folder CWA never changes, so the files you want to keep stay where they are.
+- **Automatic conversion** to EPUB, KEPUB, MOBI, AZW3 or PDF, with per-format ignore and convert rules.
+- **Kindle EPUB fixer:** repairs the problems that make Send to Kindle reject a book (encoding, broken links, missing language, missing chapter files, stray images). Runs on import, or on the whole library with progress.
+- **Metadata on import** from your preferred providers, filling gaps or overwriting, covers included, with a record of every change and an undo.
+- **Review page** for new books, with an option to hide them until an admin approves.
+- **Drop folders per library:** a file in `Kids/` goes to the Kids library, one in `alice/` to Alice's.
+- **Calibre plugins:** browse Calibre's own list or add a `.zip`, for formats such as ACSM and KFX.
+- **Edits written into the files:** covers and metadata changed in the web app are embedded in the EPUB and AZW3 files.
+- **Duplicate detection:** fuzzy and exact matching after every import and on a schedule, with one-click merge.
+- **Auto-send:** email new books to your e-reader once they have been fixed and tagged.
+- **Backups** of every original CWA touches, zipped nightly.
+- **Convert library:** move a whole library to one format, keeping the originals if you want.
+- **Library auto-detect:** point CWA at a folder and it finds your Calibre library, or creates a new one.
+
+</details>
+
+<details>
+<summary><b>Reading and devices</b></summary>
+
+- **Kobo sync** of books, shelves, magic shelves, reading progress and highlights. Collections edited on the Kobo change the shelf in CWA, and books missed by a broken sync are sent again.
+- **KOReader sync without a plugin:** create a sync password and use KOReader's built-in Progress sync, Readest or any KOSync app. Each device gets its own password you can revoke alone. A Send to device shelf puts books on KOReader by itself.
+- **Optional KOReader plugin:** pair by QR code, and highlights and notes sync both ways, even ones made offline. Your reading times come along, and the plugin updates itself from CWA. Kobo highlights show up in KOReader too.
+- **Readest** syncs highlights, notes, bookmarks, progress and read status in both directions.
+- **Highlights** from KOReader, Kobo and Readest show on the book page and in the web reader. Export them as Markdown or CSV.
+- **OPDS catalogue** for KOReader, Moon+, Librera, Panels and other reading apps.
+- **Send to eReader** to several addresses at once, with labels ("My Paperwhite") and a title template for the emailed file.
+- **Hardcover:** reading progress and annotations sync to Hardcover, and Hardcover IDs are filled in automatically.
+- **Web reader** for EPUB, KEPUB, MOBI, AZW3, FB2, TXT, PDF, DjVu and comics (CBZ, CBR, CBT, CB7), with search, themes, typefaces and layout controls, and a player for audiobook files. Scripts inside books can't run.
+
+</details>
+
+<details>
+<summary><b>Requests and upcoming books</b></summary>
+
+- Search and request books from Shelfmark, or from any app that implements CWA's [Library API](https://calibre-web-automated.org/library-api/), and follow each one until it's on the shelf.
+- Optional approval by an admin before anything downloads, with a reason when the answer is no.
+- Ask for a book by title when no source has it. The request settles by itself when the book arrives.
+- Series news: with a Hardcover token, CWA lists the next announced books in the series you own. One press adds a book to Upcoming.
+- Upcoming books: searched daily for two weeks from release day, then weekly. If CWA isn't sure about a file, it asks an admin first.
+- Requested books go on a private shelf and, if you want, straight to your e-reader.
+
+</details>
+
+<details>
+<summary><b>Library management</b></summary>
+
+- Metadata manager for tags, series, publishers and languages.
+- Bulk edit, edit queue, zip download, bulk convert and merge.
+- Fetch metadata with a field-by-field review, from seven built-in providers (Amazon, Google Books, Hardcover, Kobo, Apple Books, IBDb, ComicVine) plus a [community provider catalogue](https://github.com/crocodilestick/cwa-metadata-providers) you install from Settings.
+- Filter any book list by read status, rating, tags, language, format and more, then save the result as a magic shelf.
+- Magic shelves with AND/OR groups, ready-made recipes, 104 line icons and every emoji.
+- A library for each person and shared ones, from one copy of every book, with a switcher in the top bar.
+- Book table with inline editing, custom columns, subtitles from a custom column, choice of series cover.
+
+</details>
+
+<details>
+<summary><b>Users and administration</b></summary>
+
+- Multiple users with per-user permissions, content restrictions and their own shelves and settings.
+- Children's accounts that see only their own library and the shared ones you tick, on every device and app.
+- Eight colour palettes, each with a night and a daylight version, saved per person.
+- A yearly reading recap for everyone, with an image to share.
+- Login with OAuth 2.0 / OIDC (auto-discovery for Authentik, Keycloak, Google, Entra ID and others), LDAP, reverse-proxy headers, Cloudflare Access, or a magic link / QR code for e-readers.
+- Settings grouped by task, every one findable from `/`.
+- Stats, task list, logs, server info and an Updates page that shows what's new since your version.
+- JSON API at `/api/v1`.
+- Interface in 28 languages besides English ([help translate](#translations)).
+- Works behind a path prefix (`example.com/cwa/`). Links to the pages of the old interface lead to the new ones.
+
+</details>
+
+## How CWA stacks up
+
+Self-hosted book servers are having a moment, and we like the neighbours. BookOrbit and Grimmory both grew out of BookLore; CWA grew out of Calibre-Web. Same goal, different family trees. Here is where they part ways, as of December 2026. Spot something out of date? Open an issue and we will fix it.
+
+**Where we get to be smug**
+
+| | **CWA** | BookOrbit | Grimmory |
+|---|---|---|---|
+| Runs on the Calibre library you already have | ✓ moves right in | Reads the folder, keeps its own database | Imports into its own database |
+| A library for every adult | ✓ made for each one automatically | Libraries an admin sets up | Libraries an admin sets up |
+| Child accounts | ✓ uploads wait for a grown-up's yes | A shared account plus tag filters | Age-rating filters on a normal account |
+| Converts between formats | ✓ 40+ in, 12 out | KEPUB for Kobo | KEPUB for Kobo, comics to EPUB |
+| Imports 10,000 EPUBs | **1:09** (146 books/s)¹ | 2:33 (65 books/s)² | 4:51 (34 books/s)² |
+| Fixes EPUBs that Send to Kindle rejects | ✓ | ✗ | ✗ |
+| Writes your edits into the book file | ✓ by default | Off by default | Off by default |
+| Database server to look after | None, it's SQLite | PostgreSQL | MariaDB |
+| Progress sync with stock KOReader | ✓ no plugin | Through its plugin | ✓ |
+| Fetches a book once it's released | ✓ by itself | Optional, off by default | Not that we found |
+| Emails new books to your e-reader | ✓ by itself, as they arrive | When you press send | When you press send |
+| Undo for automatic metadata | ✓ field by field | Not that we found | Not that we found |
+| Runs Calibre plugins | ✓ [a select few](#calibre-plugins) | Not that we found | Not that we found |
+| Library on a network share | ✓ read and write | Read-only | No moving, renaming or deleting |
+| Sign-in through LDAP | ✓ and OAuth | OIDC only | OIDC only |
+| Licence | GPLv3, no strings | AGPLv3 plus a "Powered by BookOrbit" clause | AGPLv3 |
+| Paid tier | None | iOS Premium | None |
+
+**Where they've got us (for now)**
+
+| | **CWA** | BookOrbit | Grimmory |
+|---|---|---|---|
+| Audiobooks | ✗ we're readers; Audiobookshelf is great | ✓ | ✓ |
+| PDF in the web reader | ✓ | ✓ | ✓ |
+| Comics in the web reader | CBZ, CBR, CBT, CB7 | CBZ, CBR, CB7 | CBZ, CBR, CB7 |
+| Hide books by age or content rating | Tag filters only | Tag and genre filters | ✓ |
+| Native phone app | Installs from the browser | iPhone, Apple Watch and Android | ✗ |
+| Reading time, streaks and goals | ✓ | ✓ | ✓ |
+
+¹ Our own container test: books copied into the Calibre library with the Kindle fixer on. ² From [kevin-s722's public benchmark](https://github.com/kevin-s722/book-apps-benchmark/blob/main/RAW_NUMBERS.md) on an M4 Mac mini. Different machines and harnesses, so read it as a ballpark, not a photo finish. (That same benchmark once caught CWA 4 importing 1,100 books in 91 minutes. We took it personally.)
+
+All three are open source. If CWA isn't the one for you, one of the others probably is, and everybody who reads wins either way.
+
+Moving over from another book server? [Switching to CWA](https://calibre-web-automated.org/docs/start/switching/) has the steps.
+
+### Coming from Calibre-Web?
+
+CWA started as Calibre-Web with automation added. It keeps every Calibre-Web feature and your existing `app.db`, and adds:
+
+| | Calibre-Web | CWA |
+|---|:---:|:---:|
+| Ingest folder with automatic conversion | | ✓ |
+| Edits written into the book files | | ✓ |
+| Kindle EPUB fixer | | ✓ |
+| KOReader / Readest progress sync | | ✓ |
+| Two-way highlights with KOReader and Readest | | ✓ |
+| Magic shelves | | ✓ |
+| A library per person, shared libraries, children's accounts | | ✓ |
+| Book requests and upcoming books | | ✓ |
+| Review page for new books | | ✓ |
+| Duplicate detection | | ✓ |
+| Metadata manager and bulk edit | | ✓ |
+| Stats, reading activity and a yearly recap | | ✓ |
+| Multiple web workers, self-restarting | | ✓ |
+| New web app | | ✓ |
+| Kobo sync, OPDS, Send to eReader, OAuth, LDAP | ✓ | ✓ |
+
+## Install
+
+CWA runs on Linux, macOS and Windows through Docker, on `amd64` and `arm64`. The image is about 450 MB to download.
+
+### Docker Compose (recommended)
+
+1. Make a folder for CWA and download the compose file into it:
+
+   ```sh
+   mkdir -p ~/cwa && cd ~/cwa
+   curl -OL https://raw.githubusercontent.com/crocodilestick/Calibre-Web-Automated/main/docker-compose.yml
+   ```
+
+2. Open `docker-compose.yml` and set your timezone and the four folders below. Every option is explained in the file.
+3. Start it:
+
+   ```sh
+   docker compose up -d
+   ```
+
+4. Open `http://<your-server>:8083`, sign in as **admin** / **admin123**, and change the password.
+5. Drop a book into your ingest folder to check everything works.
+
+The minimum:
 
 ```yaml
-environment:
-  - CWA_OAUTH_AUTO_LOGIN_HOSTS=books.example.com
-```
-
-Multiple hostnames can be specified using commas:
-
-```env
-CWA_OAUTH_AUTO_LOGIN_HOSTS=books.example.com,library.example.com
-```
-
-**Behavior**
-
-- Only explicitly configured hostnames trigger automatic OAuth login.
-- The feature applies only to the home page (`/`).
-- Existing authenticated CWA sessions are not redirected.
-- Other hostnames, including local network addresses, retain their normal behavior.
-- Generic OAuth must already be configured and its login endpoint available.
-- Automatic retries are limited to prevent redirect loops.
-- Users can still initiate OAuth login manually after a failed automatic attempt.
-
-**Security considerations**
-
-This feature only initiates the existing authentication flow. It does not bypass authentication or authorization checks.
-
-When deployed behind a reverse proxy, ensure that the proxy correctly validates and forwards the original hostname and that untrusted clients cannot manipulate trusted forwarding headers.
-
-## Plus these _**CWA Specific Features**_ on top:
-
-#### Click a feature below to read about it in more detail:
-
-| | | |
-|     :---:    |     :---:      |     :---:     |
-| [Automatic Ingest Service ✨](#automatic-ingest-service-) | [Automatic Conversion Service 🔃](#automatic-conversion-service-) | [Automatic Enforcement of Covers & Metadata 👀📔](#automatic-enforcement-of-changes-made-to-covers--metadata-through-the-calibre-web-ui-) |
-| [Batch Editing & Deletion 🗂️](#batch-editing--deletion-️️) | [Automated Back Up Service 🔒](#automated-back-up-service-) | [Automated Setup Experience for New Users 🦮](#library-auto-detect-️) |
-| [Automatic EPUB Fixer Service 🔨](#automatic-epub-fixer-service-) | [Multi-Format Conversion Service 🌌](#simple-to-use-multi-format-conversion-service-) | [Library Auto-Detect 📚🕵️](#library-auto-detect-️) |
-| [Smart Duplicate Detection & Management 🔍](#smart-duplicate-detection--management-) | [Magic Shelves 🪄📚](#magic-shelves-) | [Auto-Send to eReader 📧⚡](#auto-send-to-ereader-) |
-| [Automatic Metadata Fetch on Ingest 🏷️🤖](#automatic-metadata-fetch-on-ingest-) | [Deep Stats & Analytics 📊✨](#deep-stats--analytics-) | [Easy Dark/ Light Mode Switching ☀️🌙](#easy-dark-light-mode-switching-️) |
-| [Internal Update Notification System 🛎️](#internal-update-notification-system-️) | [Auto-Compression of Backed Up Files 🤐](#auto-compression-of-backed-up-files-) | [Additional Metadata Providers 🗃️](#additional-metadata-providers-️) |
-| [KOReader Syncing (KOSync) 📖⚡](#koreader-syncing-kosync-) | [Enhanced OAuth 2.0/OIDC Authentication 🔐](#enhanced-oauth-20oidc-authentication-) | [EPUB Fixer 2.0 📧✅](#epub-fixer-20-) |
-| [Automatic Hardcover ID Fetch 💜🤖](#automatic-hardcover-id-fetch-) | [Server Stats Tracking Page 📍](#server-stats-tracking-page-) | [Enhanced Send-to-eReader Modal ✉️](#enhanced-send-to-ereader-modal-) |
-
-#### **Automatic Ingest Service** ✨
-- CWA currently supports automatic ingest of 27 different popular ebook formats
-- Users can configure the services behavior to ignore and/or have certain formats automatically converted to other formats in the Admin Panel
-
-#### **Automatic Conversion Service** 🔃
-- On by default though can be toggled off in the CWA Settings page, with EPUB as the default target format
-  - _Available target formats include:_ **EPUB**, **MOBI**, **AZW3**, **KEPUB** & **PDF**
-- Upon detecting new files in the Ingest Directory, if any of the files are in formats the user has configured CWA to auto-convert to the current target format,
-- The following **28 file types are currently supported:**
-  - _.acsm, .azw, .azw3, .azw4, .mobi, .cbz, .cbr, .cb7, .cbc, .chm, .djvu, .docx, .epub, .fb2, .fbz, .html, .htmlz, .lit, .lrf, .odt, .pdf, .prc, .pdb, .pml, .rb, .rtf, .snb, .tcr, .txtz_
-  - _Note: .acsm requires an additional Calibre plugin_
-
-#### **Automatic Enforcement of Changes made to Covers & Metadata through the Calibre-Web UI!** 👀📔
-- In stock Calibre-Web, any changes made to a book's **Cover and/or Metadata** are only applied to how the book appears in the Calibre-Web UI, changing nothing in the ebook's files like you would expect
-- This results in a frustrating situation for many CW users who utilise CW's Send-To-Kindle function, and are disappointed to find that the High-Quality Covers they picked out and carefully chosen Metadata they sourced are completely absent on all their other devices! UGH!
-- CWA's **Automatic Cover & Metadata Enforcement Feature** makes it so that **WHATEVER** you changes you make to **YOUR** books, **_are made to the books themselves_**, as well as in the Web UI, **making what you see, what you get.**
-
-#### **Automated Back Up Service** 🔒
-- Worried what will happen if something goes wrong during one of CWA's automated functions? Don't be!
-- By default, the originals all files processed by CWA are stored in `/config/processed_books` though this can be toggled in the CWA Settings panel
-
-#### **Smart Duplicate Detection System & Management** 🔍
-- Hybrid SQL + fuzzy matching detects duplicates missed by traditional scans
-- Post-ingest checks and scheduled incremental scans
-- One-click merge, batch operations, and optional auto-resolution
-- Configurable matching rules, thresholds, and format awareness
-
-![](https://github.com/crocodilestick/Calibre-Web-Automated/blob/main/README_images/duplicate-detection-system.gif?raw=true)
-
-#### **Magic Shelves** 🪄📚
-- Dynamic, rules-based shelves with rich filters and AND/OR logic
-- Pre-built templates (Recent, Highly Rated, No Cover, Incomplete Series, etc.)
-- Real-time updates with cached counts and tooltips
-- Kobo sync support and optional tag-based syncing
-
-![](https://github.com/crocodilestick/Calibre-Web-Automated/blob/main/README_images/magic-shelf-showcase.gif?raw=true)
-
-#### **Auto-Send to eReader** 📧⚡
-- Automatically email new books after ingest
-- Configurable delay to allow metadata/enforcement/EPUB fixes first
-- Format selection and multi-recipient sending
-- Works with per-user settings and optional custom email subjects
-
-#### **Automatic Metadata Fetch on Ingest** 🏷️🤖
-- Optionally fetch and apply metadata automatically during ingest
-- Provider hierarchy is respected with smart fallback
-- Choose whether to overwrite existing fields or only fill missing data
-- Works seamlessly with Auto-Send and EPUB Fixer workflows
-
-#### **Deep Stats & Analytics** 📊✨
-- Full analytics center with user activity, library, API usage, and time-based insights
-- Export sections to CSV for offline analysis
-- User-specific filtering and custom date ranges
-- Interactive charts with dark-mode styling
-
-![](https://github.com/crocodilestick/Calibre-Web-Automated/blob/main/README_images/cwa-stats-showcse.gif?raw=true)
-
-#### **Enhanced Send-to-eReader Modal** ✉️
-- Send to multiple devices at once
-- Ad-hoc email addresses supported for sharing with friends, family or even temporary devices
-
-![](https://github.com/crocodilestick/Calibre-Web-Automated/blob/main/README_images/new-send-to-ereader-modal.png?raw=true)
-
-#### **Automatic EPUB Fixer Service** 📧✅
-- Ever had it where you're super excited to start reading your next book but for some reason, Amazon's Send-to-Kindle service just keeps rejecting it? Well no more!
-
-- Originally developed by [innocenat](https://github.com/innocenat/kindle-epub-fix), this tool corrects the following potential issues for every EPUB processed by CWA:
-  - Fixes UTF-8 encoding problem by adding UTF-8 declaration if no encoding is specified
-  - Fixes hyperlink problem (result in Amazon rejecting the EPUB) when NCX table of content link to `<body>` with ID hash.
-  - Detect invalid and/or missing language tag in metadata, and prompt user to select new language.
-  - Remove stray `<img>` tags with no source field.
-  - Resolves several EPUB compatibility issues, such as UTF-8 encoding, hyperlink problems, invalid/missing language tags, and stray image tags.
-  - Repairs malformed language tags, XML declarations, and UTF-8 headers
-  - Cleans invalid NCX links, broken CSS/fonts, and stray image tags
-- This **ensures maximum comparability** for each EPUB file with the Amazon **Send-to-Kindle** service and for those who don't use Amazon devices, has the side benefit of cleaning up your lower quality files!
-- Enabled by default, with per-run backups in `/config/processed_books`
-- Bulk processing of whole library with progress tracking available in the Admin Panel
-
-![CWA EPUB Fixer Service Web UI](https://github.com/crocodilestick/Calibre-Web-Automated/blob/main/README_images/CWA-new-process-ui.gif?raw=true)
-
-#### **Simple to use Multi-Format Conversion Service** 🌌
-- This utility gives the user the option to either keep a copy of the original of all converted files in `/config/processed_books` or to trust the process and have CWA simply convert and replace those files (not recommended)
-- Full usage details can be found [here](#the-convert-library-tool)
-
-#### **Additional Metadata Providers** 🗃️
-- Users can now make use of [isbndb.com](https://isbndb.com/)'s huge database when fetching metadata for the books in their library!
-- Access is being provided via [ibdb.dev](https://ibdb.dev/) thanks to a generous donation to the community by [@chad3814](https://www.github.com/chad3814)
-- [Hardcover](https://hardcover.app/) and Kobo metadata providers are supported, alongside new LitRes support
-
-#### **KOReader Syncing (KOSync)** 📖⚡
-Built-in KOReader progress sync with automatic book identification:
-- **Book Identification:** Auto-generates KOReader-compatible partial MD5 checksums for all books
-- **Unified Progress:** Syncs KOReader → CWA reading status → Kobo devices
-- **Zero Config:** Checksums generated on startup and import, no manual setup
-- **Modern Auth:** RFC 7617 HTTP Basic Auth with existing CWA accounts
-- **Plugin Available:** Download from `/kosync` endpoint on your CWA instance
-
-#### **Enhanced OAuth 2.0/OIDC Authentication** 🔐
-- **PKCE:** Generic OAuth logins use S256. Keep TLS certificate verification enabled, enable S256 on your provider and register the exact HTTPS callback, for example `https://books.example.org/login/generic/authorized`. Each login expires after ten minutes. Start a new login if the callback expires.
-- **Auto-Discovery:** Automatic endpoint configuration via OIDC metadata URLs for seamless setup with providers like Keycloak, Authentik, Google, and Azure AD
-- **Manual Override:** Full manual control over OAuth endpoints when auto-discovery isn't available
-- **Field Mapping:** Configurable JWT field extraction for usernames and emails to work with any provider's token structure
-- **Group-Based Roles:** Automatic admin role assignment based on OAuth provider groups
-- **Testing Tools:** Built-in connection testing and validation to ensure your configuration works before going live
-- **Enterprise Ready:** Support for custom scopes, multiple authentication methods, and comprehensive troubleshooting
-- **📖 [Full OAuth Configuration Guide](https://github.com/crocodilestick/Calibre-Web-Automated/wiki/OAuth-Configuration)** for detailed setup instructions
-
-#### **Automatic Hardcover ID Fetch** 💜🤖
-- Background task auto-populates missing Hardcover IDs
-- Configurable scheduling with progress tracking in Tasks
-- Graceful handling of invalid tokens
-
-#### **Library Auto-Detect** 📚🕵️
-  - Made to **MASSIVELY** simplify the setup process for both **new and existing users** alike
-  - **New Users without existing Libraries:** 🆕
-    - **No library? No problem!**
-    - New users without existing Calibre Libraries no longer need to copy and paste `metadata.db` files and point to their location in the Web UI, CWA will now automatically detect the lack of Library in your given bind and automatically create a new one for you! It will even automatically register it with the Web UI so you can really hit the ground running
-  - **New or Existing Users with Existing Libraries:**
-    - Simply bind a directory containing your Calibre Library (search is done recursively so it doesn't matter how deep in the directory it is) and CWA will now automatically find it and mount it to the Web UI
-    - Should you bind a directory with more than 1 Calibre Library in it, CWA will intelligently compare the disk sizes of all discovered libraries and mount the largest one
-      - _CWA supports only one library per instance though support for multiple libraries is being investigated for future releases_
-      - _In the meantime, users with multiple libraries who don't want to consolidate them are advised to run multiple, parallel instances_
-
-<!-- #### **Easy Dark/ Light Mode Switching** ☀️🌙
-  - **Switch between Light & Dark Modes in just one click from anywhere in the Web UI!**
-  - Simply click/tap the 🕶️ icon on the  Web UI's navbar and switch between themes at your leisure -->
-
-#### **Internal Update Notification System** 🛎️
-  - Users will now be automatically notified of the availability of new updates from within the Web UI
-  - Automatically triggered by a difference between the version number of the most recent GitHub release and the version installed
-  - Set to only show once per calendar day until updated as to not be annoying
-  - _Visible to Admin users only_
-
-#### **Manual Library Refresh** ♻️
-  - Ever had books get stuck in the ingest folder after an unexpected power-cut ect.? Well say goodbye to having to manually copy the books to be ingested back in and out of the ingest folder, simply press the `Refresh Library` button on the navbar of the Web UI and anything still sitting in the ingest folder will be automatically ingested!
-
-#### **Auto-Compression of Backed Up Files** 🤐
-  - Just before midnight each day, the CWA-Auto-Zipper service will automatically zip together all files processed that day.
-  - Minimises disk space usage and helps keep back up files as organised as possible
-  - __Enabled by default but can be disabled in the CWA Settings page in the Admin panel__
-
-#### **Batch Editing & Deletion!** 🗂️🗄️
-- Say goodbye to clicking that edit button again, and again, and again just to remove or edit a single series!
-- To use, simply navigate to the `Books List`page on the left hand side of the Web UI, select the books you wish to edit/ delete and use the buttons either above the table or within the headers to do whatever you need!
-- _Courtesy of [@jmarmstrong1207](https://github.com/jmarmstrong1207)_
-
-![](/README_images/cwa-bulk-editting-diagram.png)
-
-# Features Currently Under Active Development and on our Roadmap 🏗️🛣️
-
-#### High Priority 🚨
-
-- New Svelte-based frontend for a modern, faster UI
-- New web reader (successor to epub.js) with better performance and features
-- More robust, cross-device progress syncing (single source of truth)
-- Full Text Search across the library
-- Support for Calibre plugins (e.g., DeDRM)
-- Split Libraries (metadata and books on separate paths)
-- Integration with the Friendliest & Warmest Place on the Internet 🐭🧀
-
-#### Lower Priority 🌱
-
-- Notification system integrations (Telegram, Gotify, ntfy)
-
-Please suggest any ideas or wishes you might have! we're open to anything!
-
-# How To Install 📖
-
-## Quick Install 🚀
-
-1. Download the Docker Compose template file using the command below:
-
-```
-curl -OL https://raw.githubusercontent.com/crocodilestick/calibre-web-automated/main/docker-compose.yml
-```
-
-2. Move the compose file to an empty folder (e.g. ~/docker/calibre-web-automated/docker-compose.yml). This will be used to store the server data and library
-
-3. Edit the compose file using the comments to help, filling in your Timezone (optional) and desired binds
-
-4. Navigate to where you downloaded the Compose file using `cd` and run:
-
-```
-docker compose up -d
-```
-
-And that's you off to the races! 🥳 HOWEVER to avoid potential problems and ensure maximum functionality, we recommend carrying out these [Post-Install Tasks Here](#post-install-tasks).
-
----
-## Using Docker Compose 🐋⭐(Recommended)
-
-### 1. Setup the container using the Docker Compose template below: 🐋📜
-
-~~~ bash
----
 services:
   calibre-web-automated:
     image: crocodilestick/calibre-web-automated:latest
     container_name: calibre-web-automated
     environment:
-      # Only change these if you know what you're doing
       - PUID=1000
       - PGID=1000
-      # Edit to match your current timezone e.g. Europe/London, America/New_York - https://en.wikipedia.org/wiki/List_of_tz_database_time_zones
       - TZ=Europe/London
-      # Hardcover API Key required for Hardcover as a Metadata Provider, get one here: https://docs.hardcover.app/api/getting-started/
-      - HARDCOVER_TOKEN=your_hardcover_api_key_here
-      # Optional Google Books API key for the Google Metadata Provider (own daily quota instead of the shared keyless one), get one here: https://developers.google.com/books/docs/v1/using#APIKey
-      # - GOOGLE_BOOKS_API_KEY=your_google_books_api_key_here
-      # If your library is on a network share (e.g., NFS/SMB), disable WAL to reduce locking issues
-      # Accepts: true/false (default: false)
-      - NETWORK_SHARE_MODE=false
-      # Override the default port (8083) for the web server.
-      # Accepts any valid port number.
-      - CWA_PORT_OVERRIDE=8083
     volumes:
-      # CW users migrating should stop their existing CW instance, make a copy of the config folder, and bind that here to carry over all of their user settings ect.
-      - /path/to/config/folder:/config
-      # This is an ingest dir, NOT a library one. Anything added here will be automatically added to your library according to the settings you have configured in CWA Settings page. All files placed here are REMOVED AFTER PROCESSING
-      - /path/to/the/folder/you/want/to/use/for/book/ingest:/cwa-book-ingest
-      # If you don't have an existing library, CWA will automatically create one at the bind provided here
-      - /path/to/your/calibre/library:/calibre-library
-      # If you use calibre plugins, you can bind your plugins folder here to have CWA attempt to add them to its workflow (WIP)
-      # If you are starting with a fresh install, you also need to copy customize.py.json to the Calibre config volume above, in /path/to/config/folder/.config/calibre/customize.py.json, see the note below for more info
-      - /path/to/your/calibre/plugins/folder:/config/.config/calibre/plugins
+      - /path/to/config:/config
+      - /path/to/ingest:/cwa-book-ingest
+      - /path/to/originals:/cwa-originals
+      - /path/to/calibre/library:/calibre-library
     ports:
-      # Change the first number to change the port you want to access the Web UI, not the second
       - 8083:8083
-    # If you set CWA_PORT_OVERRIDE to a port below 1024, you may need to uncomment the following line:
-    # cap_add:
-    #   - NET_BIND_SERVICE
     restart: unless-stopped
-~~~
-
-### Explanation of the Container Bindings:
-
-Please make sure all 3 of the main volume bindings are separate directories, errors can occur when binds are made within other binds.
-
-- `/config` - This is used to store logs and other miscellaneous files that keep CWA running
-  -  **New Users** - Use any empty folder (if you run into any issues, make sure the ownership of said folder isn't `root:root` in your main os)
-  -  **Existing/ CW Users** - Those with existing Calibre-Web setups, map this to your existing `/config` directory containing `app.db` to ensure settings and users are pulled in
-- `/cwa-book-ingest` - **ATTENTION** ⚠️ - All files within this folder will be **DELETED** after being processed. This folder should only be used to dump new books into for import and automatic conversion
-- `/calibre-library` - This should be bound to your Calibre library folder where the `metadata.db` & book(s) files reside.
-  - **New Users** - Use any empty folder (if you run into any issues, make sure the ownership of said folder isn't `root:root` in your main os)
-  - **Existing/ CW Users** - If there are multiple libraries in the mounted directory, CWA will automatically find and mount the largest one - check the logs for more details on which `metadata.db` was utilised
-- `/config/.config/calibre/plugins` - This should be bound to a directory containing a copy of your existing Calibre plugins. Configuration will be retained. (There is currently no way to configure plugins via CWA.)
-  - In order for plugins to be registered and work, you must also copy the `customize.py.json` file from the Calibre plugins' parent directory to the correct config folder above, e.g. `/path/to/config/folder/.config/calibre/customize.py.json`. See the section below if you don't know where to find this file.
-<!-- - `/books` _(Optional)_ Utilise if you have a separate collection of book files somewhere and want to be able to access within the container. For the majority of users, this is not required and mounting`/calibre-library' is sufficient -->
-- `/app/calibre-web-automated/gmail.json` _(Optional)_ - This is used to setup Calibre-Web and/or CWA with your gmail account for sending books via email. Follow the guide [here](https://github.com/janeczku/calibre-web/wiki/Setup-Mailserver#gmail) if this is something you're interested in but be warned it can be a very fiddly process, I would personally recommend a simple SMTP Server
-
-### Where can I find `customize.py.json`:
-
-- On macOS, this file is typically found at `~/Library/Preferences/calibre/customize.py.json`.
-- On Linux, it is usually located at `~/.config/calibre/customize.py.json`.
-- On Windows, it is usually located at `%APPDATA%\calibre\customize.py.json` (typically `C:\Users\<YourUsername>\AppData\Roaming\calibre\customize.py.json`). Older installations might have it in `C:\Program Files\Calibre\customize.py.json` or `C:\Program Files\Calibre2\customize.py.json`.
-
-**Note:** If you can't find this file, it means you haven't configured any Calibre plugins yet. You can skip the plugins volume binding if you don't use Calibre plugins.
-
-
-And just like that, Calibre-Web Automated should be up and running! **HOWEVER** to avoid potential problems and ensure maximum functionality,we recommend carrying out these [Post-Install Tasks Here](#post-install-tasks).
-
-# Users migrating from stock Calibre-Web
-
-- CWA has been designed to make switching over as easy as possible. To migrate your CW instance to CWA, simply:
-  1. Stop your instance of CW if it's still running
-  2. Whatever your `/books` bind was in Calibre-Web, should be your `/calibre-library` bind for CWA
-  2. Mount the same `/config` folder in your Docker Compose that you were using for CW (or a copy of it to be extra safe)
-  3. Mount the same folder containing your Calibre Library (the Docker Compose for the Linuxserver image of Calibre Web has this as `/books` by default)
-- And then you're done! All of your users, settings ect. should be automatically carried over into your new CWA instance! Enjoy!
-- If you run into an issue where the Web UI won't load, trying using the same port as you did for CW and then reconfiguring if you want to once you've got everything set up
-
-# Post-Install Tasks:
-
-## _Calibre-Web Quick Start Guide_
-
-1. Open your browser and navigate to http://localhost:8083 or http://localhost:8083/opds for the OPDS catalog
-2. Log in with the default admin credentials (_below_)
-3. Configure your Calibre-Web Automated instance via the Admin Page
-  - If you need help with any of the settings, consult the CWA Wiki [here](https://github.com/crocodilestick/Calibre-Web-Automated/wiki)
-  - Make sure `Enable Uploads` is enabled in `Settings -> Basic Configuration -> Feature Configuration`
-4. Configure CWA to behave as you would like it to in the CWA Settings panel
-  - Here you can turn certain features on and off, set your Target Format, which file formats should be ignored and which should be auto-converted ect.
-6. Drop a book into your ingest folder to check everything is working and enjoy!
-
-## Default Admin Login:
-
-> **Username:** admin\
-> **Password:** admin123
-
-# Usage 🔧
-
-## Adding Books to Your Library
-
-- Simply move your newly downloaded or existing eBook files to the ingest folder which is `/cwa-book-ingest`
-- Anything you place in this folder will be automatically analysed, converted if necessary and then imported into your Calibre-Web library if not in a format you have told CWA to ignore in the CWA Settings Panel
-  - **⚠️ ATTENTION ⚠️**
-    - _Downloading files directly into `/cwa-book-ingest` is not supported. It can cause duplicate imports and potentially a corrupt database. It is recommended to first download the books completely, then transfer them to `/cwa-book-ingest` to avoid any issues_
-    - Be sure that the books you are transferring to `/cwa-book-ingest` are owned by your user rather than root. Otherwise, permission errors may occur and may result in incomplete importing.
-    - In the event you're expecting a book to be ingested and it hasn't been, use the "Library Refresh" button on the Upper Navbar to manually trigger the ingest process
-
-## KOReader Syncing (KOSync) 📖⚡
-
-CWA now includes built-in KOReader syncing functionality, allowing you to sync your reading progress across devices using KOReader. This feature provides a modern, secure alternative to traditional KOReader sync servers. Navigate to `http://your-cwa-instance:8083/kosync` in your browser where you'll find download links and installation instructions for the CWA KOReader plugin.
-
----
-
-## Local Development Setup
-
-1. **Build the image**
-   Edit and run [`build.sh`](https://github.com/crocodilestick/Calibre-Web-Automated/blob/main/build.sh) to build a local Docker image of Calibre-Web-Automated.  See the script itself for usage details.
-
-2. **Edit [`docker-compose.yml.dev`](https://github.com/crocodilestick/Calibre-Web-Automated/blob/main/docker-compose.yml.dev)**
-   Update at minimum:
-   - `image:` → your image tag from step 1
-   - `volumes mounts` → paths for config, ingest, library, plugins
-
- To have the app refresh dynamically in response to code changes, see comments in the  [`docker-compose.yml.dev`](https://github.com/crocodilestick/Calibre-Web-Automated/blob/main/docker-compose.yml.dev)** for details and examples on "live-edit" mounts.
-
-3. **Start the service**
-```
-$ docker compose -f docker-compose.yml.dev up -d
 ```
 
-4. **Log in & configure**
-   - Sign in with the [default admin login](https://github.com/crocodilestick/Calibre-Web-Automated?tab=readme-ov-file#default-admin-login)
-   - Optionally follow [Post-Install Tasks](https://github.com/crocodilestick/Calibre-Web-Automated?tab=readme-ov-file#post-install-tasks)-
+| Folder | What it's for |
+|---|---|
+| `/config` | Settings, users, logs and backups. Calibre-Web users: point this at your existing config folder (or a copy) to keep users and settings. |
+| `/cwa-book-ingest` | Drop new books here. **Files are deleted after import**, so never use your library folder. Want to keep them? See [Keep your original files](#keep-your-original-files). |
+| `/calibre-library` | Your Calibre library, the folder with `metadata.db`. Empty? CWA creates a new library there. |
+| `/cwa-originals` | Books you want to keep as they are, or a folder you already have. CWA imports copies and never changes or removes the files. Without this mount, CWA creates `originals` in `/config`. [More](#keep-your-original-files). |
 
----
+Keep these folders separate (not one inside another), and make sure your user, not `root`, owns them.
 
-# Further Development 🏗️
+### Keep your original files
 
-- CWA is really lucky to have a very passionate and active community of people that really help shape CWA into what it is today
-- If you have any ideas or want to contribute to the project, you're more than welcome to! We accept anyone regardless of skill level of expertise!
-- If you've got a good idea or want to simply suggest improvements, simply get in touch with us on the Discord Server [here](https://discord.gg/EjgSeek94R)!
+New in 5.0: importing no longer has to cost you the original. Pick whichever suits your setup.
 
-# Supporting the Project ❤️
+**An originals folder.** Put books in the folder you mounted at `/cwa-originals`, new or already full of books. Without that mount, CWA creates an `originals` folder in your config folder. CWA imports copies. It never moves, renames, edits or deletes your files, and `:ro` makes sure it can't:
 
-CWA is and always will be free and open source. If it makes your library life easier and you're able to support development, contributions go directly to:
-- Testing hardware (ereader devices & tablets ect.)
-- Development tools and infrastructure
-- Coffee ☕ (lots of coffee)
+```yaml
+    volumes:
+      - /path/to/your/books:/cwa-originals:ro
+```
 
-[![ko-fi](https://ko-fi.com/img/githubbutton_sm.svg)](https://ko-fi.com/crocodilestick)
+After a restart, CWA checks the folder every minute for new books. If it already holds some, **Settings → Libraries → Folders and files** asks first: import them all, or only what arrives from now on. Books you later delete from CWA don't come back by themselves. Copies take disk space, so allow for each book twice.
+
+**Hardlinks into the ingest folder.** If another app fills the ingest folder, have it hardlink the files there. CWA works on a copy and removes only its own link, so the original stays where it was. Both folders must be on the same filesystem and reach the other app through one volume mount; otherwise, have it copy the file. Set `CWA_FIX_OWNERSHIP=never` if the other app has to stay the owner of the files.
+
+More in the [guide to adding books](https://calibre-web-automated.org/docs/use/adding-books/).
+
+### Without Docker
+
+CWA also installs with pip and runs as a systemd service on a plain Linux box, VM or LXC container. `cwa install-calibre` (or a button in Settings) fetches Calibre for conversions. This route is community supported; see the [pip guide](https://calibre-web-automated.org/docs/start/pip/) or [packaging/README.md](packaging/README.md).
+
+### Moving from Calibre-Web
+
+1. Stop Calibre-Web.
+2. Mount its `/config` folder (or a copy) as `/config`, and its `/books` folder as `/calibre-library`.
+3. Start CWA. Users, settings, shelves and Kobo tokens come across.
+
+### Hardware
+
+A Raspberry Pi 4 (64-bit OS) or a small NAS is enough. Each web worker uses about 150 MB idle and up to about 550 MB under heavy load. CWA starts one per CPU core, up to 4; set `CWA_WEB_WORKERS=2` on small machines.
+
+## Configuration
+
+Most settings live in the web app. These are set in the compose file:
+
+| Variable | Default | What it does |
+|---|---|---|
+| `PUID` / `PGID` | `1000` | User and group that own your files. |
+| `TZ` | `UTC` | Your timezone, e.g. `America/New_York`. |
+| `CWA_PORT_OVERRIDE` | `8083` | Port the web app listens on inside the container. |
+| `CWA_WEB_WORKERS` | CPU cores, max 4 | Web worker processes. |
+| `NETWORK_SHARE_MODE` | `false` | Set `true` when the library or config is on NFS/SMB. |
+| `TRUSTED_PROXY_COUNT` | `1` | Number of reverse proxies in front of CWA. |
+| `HARDCOVER_TOKEN` | | API token for Hardcover, used when none is saved in **Settings → Metadata → Providers**. |
+| `GOOGLE_BOOKS_API_KEY` | | Your own Google Books quota instead of the shared one. |
+
+The full list is in the [environment reference](https://calibre-web-automated.org/docs/reference/environment/).
+
+Generic OAuth sign-in uses PKCE S256. Enable S256 on your provider, keep TLS certificate verification enabled, and register the exact HTTPS callback, for example `https://books.example.org/login/generic/authorized`. Start again if the callback arrives more than ten minutes after sign-in began.
+
+<details>
+<summary><b>Network shares (NFS/SMB)</b></summary>
+
+Set `NETWORK_SHARE_MODE=true` when your library or config folder is on a network share. CWA then:
+
+- turns off SQLite WAL on `metadata.db` and `app.db`, which network filesystems handle badly ("database is locked" errors, corruption risk);
+- skips ownership changes, which often fail on NFS/SMB;
+- watches the ingest folder by polling, because file events don't reach the container reliably over the network.
+
+Network shares still run slower than local disks. Docker Desktop on Windows and macOS is detected and uses polling too. To force polling anywhere, set `CWA_WATCH_MODE=poll`; to keep inotify when only the library is on a share, set `CWA_WATCH_MODE=inotify`.
+
+</details>
+
+<details>
+<summary><b>Behind several proxies (Cloudflare Tunnel, nginx, Traefik)</b></summary>
+
+CWA trusts one proxy by default. With a chain such as Cloudflare Tunnel, then nginx, then CWA, set `TRUSTED_PROXY_COUNT=2` (the number of proxies). If it's too low, CWA sees a different client address on each request, logs "Session protection triggered" and signs people out.
+
+</details>
+
+<details>
+<summary><b>Sign in with OAuth automatically on one hostname</b></summary>
+
+With Generic OAuth configured, `CWA_OAUTH_AUTO_LOGIN_HOSTS=books.example.com` (comma-separated for several) sends signed-out visitors to your identity provider when they open `/` or the web app's login page on that hostname. Other hostnames, such as your LAN address, keep the normal login page. Signed-in sessions are left alone, and retries are limited so a failing provider can't cause a redirect loop. Make sure your reverse proxy sets the `Host` header and that clients can't forge forwarding headers.
+
+</details>
+
+### Calibre plugins
+
+Open **Settings → Integrations → Calibre plugins** and choose **Browse plugins**. The list comes from Calibre's own plugin server and opens on the ones that work in CWA, each with an **Install** button. No restart needed.
+
+<img src="README_images/5.0/plugins.webp" alt="The Calibre plugins page in Settings: ACSM Input and Pop-up Footnotes installed, and the four plugins that work in CWA, FanFicFare and KFX Input with an Install button">
+
+> [!IMPORTANT]
+> **Most Calibre plugins don't work in CWA.** CWA runs Calibre headless, with no desktop window, and most plugins need that window or change it. Search shows them all and says why each one does nothing here.
+
+| Plugin | What it does in CWA |
+|---|---|
+| **KFX Input** | Opens Amazon's KFX books for conversion |
+| **ACSM Input** | Turns `.acsm` files into the EPUB or PDF they stand for. Needs an Adobe account set up in Calibre on a computer first. |
+| **Pop-up Footnotes** | Makes footnotes in EPUB and AZW3 books open as pop-ups |
+| **FanFicFare** | Adds a **Web stories** page: paste a link, get the story as a book, and new chapters as they appear |
+
+Other plugins can work too if they change files on import or conversion, or add a format. Add one with **Add a file**, using its `.zip` as you downloaded it. To bring yours from a computer, open **Preferences → Miscellaneous → Open Calibre configuration folder** in Calibre, zip the `plugins` folder and drop that zip in the same place; their settings files come along.
+
+> [!WARNING]
+> **You use plugins at your own risk.** They are made by other people, and each one is a program that runs on your server with CWA's access to your books and settings. Install only what you trust, and keep a backup. `CWA_CALIBRE_PLUGIN_UPLOAD=false` turns off installing from Settings.
+
+Plugin support is new in 5.0 and still in active development, so expect rough edges and [tell us](https://github.com/crocodilestick/Calibre-Web-Automated/issues) when you hit one.
+
+## Documentation
+
+Guides live at **[calibre-web-automated.org/docs](https://calibre-web-automated.org/docs/)**:
+
+- [Install with Docker](https://calibre-web-automated.org/docs/start/docker/) · [without Docker](https://calibre-web-automated.org/docs/start/pip/) · [first run](https://calibre-web-automated.org/docs/start/first-run/) · [upgrading](https://calibre-web-automated.org/docs/start/upgrading/)
+- [Kobo](https://calibre-web-automated.org/docs/devices/kobo/) · [KOReader and Readest](https://calibre-web-automated.org/docs/devices/koreader/) · [Send to eReader](https://calibre-web-automated.org/docs/devices/send-to-ereader/)
+- [All environment variables](https://calibre-web-automated.org/docs/reference/environment/) · [network shares](https://calibre-web-automated.org/docs/reference/network-shares/)
+
+## Works well with
+
+- **[Calibre-Web Companion](https://github.com/doen1el/calibre-web-companion)**, an unofficial Android app for browsing and downloading from your library. [Google Play](https://play.google.com/store/apps/details?id=de.doen1el.calibreWebCompanion) · [F-Droid](https://f-droid.org/en/packages/de.doen1el.calibreWebCompanion/)
+- **[Shelfmark](https://github.com/calibrain/shelfmark)**, for finding and requesting books. Connect it in **Settings → Integrations** and search it from inside CWA.
+- **[Readest](https://readest.com)**, **[KOReader](https://koreader.rocks)** and any OPDS reading app.
+
+CWA does not condone piracy and is not responsible for how people use it.
+
+## Community
+
+- **Discord:** questions, ideas and help at [discord.gg/EjgSeek94R](https://discord.gg/EjgSeek94R).
+- **Bugs and ideas:** [GitHub issues](https://github.com/crocodilestick/Calibre-Web-Automated/issues) and [discussions](https://github.com/crocodilestick/Calibre-Web-Automated/discussions). Please read the [contributing guide](CONTRIBUTING.md) first.
+- **Translations:** on [Weblate](https://hosted.weblate.org/projects/calibre-web-automated/), no coding needed. See [below](#translations).
+- **Building an app that fetches books?** Add CWA support with the [Library API](https://calibre-web-automated.org/library-api/): four HTTP calls, an example server and a checker.
+- **Development:** `dev/ui-demo` runs the web app with live reload against a sample library in one command; see [its README](dev/ui-demo/README.md).
+
+## Translations
+
+CWA speaks 28 languages besides English. Volunteers translated the classic interface; many of the texts that are new in 5.0 were translated by a machine and could use a native speaker's eye. You can correct one sentence or a whole language in the browser on **[Weblate](https://hosted.weblate.org/projects/calibre-web-automated/)**, no coding needed, and start a language that isn't there yet.
+
+<a href="https://hosted.weblate.org/projects/calibre-web-automated/"><img src="https://hosted.weblate.org/widget/calibre-web-automated/multi-auto.svg" alt="Translation progress by language on Weblate"></a>
+
+## Supporting the project
+
+CWA is free and always will be. If it saves you time, a coffee on Ko-fi or a sponsorship on GitHub pays for test e-readers, hosting and development tools. The Discord roles and early releases come with Ko-fi.
+
+<a href="https://ko-fi.com/crocodilestick"><img src="https://ko-fi.com/img/githubbutton_sm.svg" alt="Support CWA on Ko-fi"></a>
+<a href="https://github.com/sponsors/crocodilestick"><img src="https://img.shields.io/badge/sponsor-on%20GitHub-e0b04a?style=for-the-badge&logo=githubsponsors&logoColor=white&labelColor=0e1a17" alt="Sponsor CWA on GitHub"></a>
+
+## Credits
+
+CWA is built on [Calibre-Web](https://github.com/janeczku/calibre-web) by janeczku and contributors, and on [Calibre](https://calibre-ebook.com) by Kovid Goyal. The reader uses [foliate-js](https://github.com/johnfactotum/foliate-js); the Kindle fixer began as [kindle-epub-fix](https://github.com/innocenat/kindle-epub-fix) by innocenat. Thanks to everyone who has sent code, translations, bug reports and patience.
+
+Licensed under the [GNU GPL v3](LICENSE).

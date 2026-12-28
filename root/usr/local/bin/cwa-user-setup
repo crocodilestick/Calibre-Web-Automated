@@ -1,0 +1,93 @@
+#!/bin/bash
+# cwa-user-setup: prepare the container user before any CWA service starts.
+#
+# Standalone on purpose: s6 runs it today (init-adduser), the future Python
+# supervisor can call it or absorb it. Runs as root, once per container start.
+#
+#   PUID / PGID   uid/gid for the app user "abc" (default 911:911)
+#   UMASK         written for with-contenv, which applies it to every service
+#   TZ            timezone name, e.g. Europe/Berlin (default UTC)
+#   FILE__NAME    path to a file whose contents become env var NAME (Docker secrets)
+#
+# Env vars are read from the s6 container environment when it exists, so values set
+# by FILE__ secrets are seen by the services that start after this.
+set -u
+
+APP_USER=abc
+ENV_DIR=/run/s6/container_environment
+PUID=${PUID:-911}
+PGID=${PGID:-911}
+
+log() { echo "[cwa-user-setup] $*"; }
+
+# Docker secrets: FILE__X=/run/secrets/x -> X=<contents>
+if [[ -d $ENV_DIR ]]; then
+    for f in "$ENV_DIR"/FILE__*; do
+        [[ -e $f ]] || continue
+        secret=$(cat "$f")
+        name=${f##*/FILE__}
+        if [[ -f $secret ]]; then
+            cat "$secret" > "$ENV_DIR/$name"
+            log "$name set from FILE__$name"
+        else
+            log "cannot find secret file for FILE__$name"
+        fi
+    done
+fi
+
+# uid/gid
+if [[ $(id -u) -eq 0 ]]; then
+    if ! getent group "$APP_USER" >/dev/null; then
+        groupadd -o -g "$PGID" "$APP_USER"
+    elif [[ $(getent group "$APP_USER" | cut -d: -f3) != "$PGID" ]]; then
+        groupmod -o -g "$PGID" "$APP_USER"
+    fi
+    if ! id "$APP_USER" >/dev/null 2>&1; then
+        useradd -o -u "$PUID" -g "$APP_USER" -d /config -s /bin/false "$APP_USER"
+    elif [[ $(id -u "$APP_USER") != "$PUID" ]]; then
+        usermod -o -u "$PUID" "$APP_USER"
+    fi
+else
+    log "not running as root; leaving uid/gid as is"
+fi
+
+# timezone
+TZ=${TZ:-UTC}
+if [[ -f /usr/share/zoneinfo/$TZ ]]; then
+    if [[ $(id -u) -eq 0 ]]; then
+        ln -sf "/usr/share/zoneinfo/$TZ" /etc/localtime
+        echo "$TZ" > /etc/timezone
+    fi
+else
+    log "unknown TZ '$TZ', using UTC"
+    TZ=UTC
+fi
+
+# umask: with-contenv reads it from the container environment
+if [[ -n ${UMASK:-} ]]; then
+    if [[ $UMASK =~ ^0?[0-7]{3}$ ]]; then
+        [[ -d $ENV_DIR ]] && printf '%s' "$UMASK" > "$ENV_DIR/UMASK"
+    else
+        log "ignoring invalid UMASK '$UMASK'"
+    fi
+fi
+
+[[ -f /etc/s6-overlay/s6-rc.d/init-adduser/branding ]] && cat /etc/s6-overlay/s6-rc.d/init-adduser/branding
+if [[ -f /donate.txt ]]; then
+    echo
+    echo "To support the app dev(s) visit:"
+    cat /donate.txt
+fi
+echo "
+───────────────────────────────────────
+User UID:    $(id -u "$APP_USER")
+User GID:    $(id -g "$APP_USER")
+Timezone:    $TZ
+───────────────────────────────────────"
+[[ -f /build_version ]] && cat /build_version
+
+# The image's own directories; volumes are handled by cwa-init's ownership marker.
+for d in /app /defaults; do
+    [[ -d $d ]] && chown "$APP_USER:$APP_USER" "$d"
+done
+exit 0

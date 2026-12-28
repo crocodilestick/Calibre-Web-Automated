@@ -1,0 +1,30 @@
+---
+// A small table used in place of a screenshot on the release page: the first row is the header.
+interface Props {
+	rows: string[][];
+	code?: boolean;
+}
+const { rows, code = false } = Astro.props;
+const [head, ...body] = rows;
+---
+
+<table>
+	<thead><tr>{head.map((h) => <th scope="col">{h}</th>)}</tr></thead>
+	<tbody>
+		{body.map(([first, ...rest]) => (
+			<tr>
+				<th scope="row">{code ? <code>{first}</code> : first}</th>
+				{rest.map((c) => <td>{c}</td>)}
+			</tr>
+		))}
+	</tbody>
+</table>
+
+<style>
+	table { width: 100%; border-collapse: collapse; background: #16241f; border-radius: 0.8rem; overflow: hidden; box-shadow: 0 0 0 1px #2b4239, 0 18px 40px rgb(0 0 0 / 0.45); }
+	th, td { text-align: left; padding: 0.9rem 1.1rem; border-top: 1px solid #2b4239; color: #c9c3b1; vertical-align: top; }
+	thead th { border-top: 0; color: #e0b04a; font-weight: 500; }
+	tbody th { color: #ede4cf; font-weight: 700; }
+	tbody th code { font-weight: 400; }
+	@media (max-width: 820px) { th, td { padding: 0.7rem 0.6rem; font-size: 0.92rem; } }
+</style>

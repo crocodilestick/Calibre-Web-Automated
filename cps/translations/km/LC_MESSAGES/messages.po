@@ -1527,31 +1527,30 @@ msgstr ""
 #: cps/oauth_bb.py:199
 #, python-format
 msgid "Register with %(provider)s"
-msgstr ""
+msgstr "ចុះឈ្មោះដោយ %(provider)s"
 
 #: cps/oauth_bb.py:254
 msgid ""
 "Login failed: OAuth token validation error. This may be due to scope "
 "configuration mismatch. Please check your OAuth scopes configuration or "
 "contact your administrator."
-msgstr ""
+msgstr "ការចូលប្រើបរាជ័យ៖ មានកំហុសក្នុងការផ្ទៀងផ្ទាត់ token OAuth។ អាចមកពីការកំណត់ scope មិនត្រូវគ្នា។ សូមពិនិត្យការកំណត់ scope OAuth របស់អ្នក ឬទាក់ទងអ្នករដ្ឋបាល។"
 
 #: cps/oauth_bb.py:259
 msgid "Login failed: OAuth token expired. Please try logging in again."
-msgstr ""
+msgstr "ការចូលប្រើបរាជ័យ៖ token OAuth ផុតកំណត់ហើយ។ សូមព្យាយាមចូលប្រើម្តងទៀត។"
 
 #: cps/oauth_bb.py:263
 msgid ""
 "Login failed: Could not connect to the OAuth provider's user info endpoint. "
 "Please try again or contact your administrator."
-msgstr ""
+msgstr "ការចូលប្រើបរាជ័យ៖ មិនអាចភ្ជាប់ទៅ endpoint ព័ត៌មានអ្នកប្រើរបស់អ្នកផ្តល់ OAuth បានទេ។ សូមព្យាយាមម្តងទៀត ឬទាក់ទងអ្នករដ្ឋបាល។"
 
 #: cps/oauth_bb.py:268
-#, fuzzy
 msgid ""
 "Login failed: The OAuth provider returned invalid user profile data. Please "
 "contact your administrator."
-msgstr "ទីតាំង database Calibre"
+msgstr "ការចូលប្រើបរាជ័យ៖ អ្នកផ្តល់ OAuth បានផ្ញើទិន្នន័យប្រវត្តិរូបអ្នកប្រើមិនត្រឹមត្រូវ។ សូមទាក់ទងអ្នករដ្ឋបាល។"
 
 #: cps/oauth_bb.py:290
 #, python-format
@@ -1559,16 +1558,16 @@ msgid ""
 "Login failed: OAuth provider response is missing required fields: "
 "%(fields)s. Please check your OAuth configuration or contact your "
 "administrator."
-msgstr ""
+msgstr "ការចូលប្រើបរាជ័យ៖ ការឆ្លើយតបពីអ្នកផ្តល់ OAuth ខ្វះវាលចាំបាច់៖ %(fields)s។ សូមពិនិត្យការកំណត់ OAuth របស់អ្នក ឬទាក់ទងអ្នករដ្ឋបាល។"
 
 #: cps/oauth_bb.py:316 cps/oauth_bb.py:560
 msgid "Failed to link OAuth account. Please try again."
-msgstr ""
+msgstr "មិនអាចភ្ជាប់គណនី OAuth បានទេ។ សូមព្យាយាមម្តងទៀត។"
 
 #: cps/oauth_bb.py:531
 msgid ""
 "OAuth error: Provider returned invalid user information. Please try again."
-msgstr ""
+msgstr "កំហុស OAuth៖ អ្នកផ្តល់បានផ្ញើព័ត៌មានអ្នកប្រើមិនត្រឹមត្រូវ។ សូមព្យាយាមម្តងទៀត។"
 
 #: cps/oauth_bb.py:544 cps/remotelogin.py:149
 #, python-format
@@ -1578,7 +1577,7 @@ msgstr "ឥឡូវអ្នកបានចូលដោយមានឈ្មោ
 #: cps/oauth_bb.py:554
 #, python-format
 msgid "Link to %(oauth)s Succeeded"
-msgstr ""
+msgstr "បានភ្ជាប់ទៅ %(oauth)s ដោយជោគជ័យ"
 
 #: cps/oauth_bb.py:562
 #, python-format
@@ -1586,60 +1585,60 @@ msgid ""
 "Login failed: No user account is linked to your %(provider)s account. Please "
 "contact your administrator to create an account or link your existing "
 "account."
-msgstr ""
+msgstr "ការចូលប្រើបរាជ័យ៖ គ្មានគណនីអ្នកប្រើណាភ្ជាប់ទៅគណនី %(provider)s របស់អ្នកទេ។ សូមទាក់ទងអ្នករដ្ឋបាលដើម្បីបង្កើតគណនី ឬភ្ជាប់គណនីដែលអ្នកមានស្រាប់។"
 
 #: cps/oauth_bb.py:570
 msgid "OAuth authentication failed. Please try again or contact administrator."
-msgstr ""
+msgstr "ការផ្ទៀងផ្ទាត់ OAuth បរាជ័យ។ សូមព្យាយាមម្តងទៀត ឬទាក់ទងអ្នករដ្ឋបាល។"
 
 #: cps/oauth_bb.py:574
 msgid "OAuth system error. Please contact administrator."
-msgstr ""
+msgstr "កំហុសប្រព័ន្ធ OAuth។ សូមទាក់ទងអ្នករដ្ឋបាល។"
 
 #: cps/oauth_bb.py:607
 #, python-format
 msgid "Unlink to %(oauth)s Succeeded"
-msgstr ""
+msgstr "បានផ្តាច់ការភ្ជាប់ទៅ %(oauth)s ដោយជោគជ័យ"
 
 #: cps/oauth_bb.py:612
 #, python-format
 msgid "Unlink to %(oauth)s Failed"
-msgstr ""
+msgstr "ការផ្តាច់ការភ្ជាប់ទៅ %(oauth)s បរាជ័យ"
 
 #: cps/oauth_bb.py:615
 #, python-format
 msgid "Not Linked to %(oauth)s"
-msgstr ""
+msgstr "មិនបានភ្ជាប់ទៅ %(oauth)s"
 
 #: cps/oauth_bb.py:820
 msgid "Failed to log in with GitHub."
-msgstr ""
+msgstr "ការចូលប្រើដោយ GitHub បរាជ័យ។"
 
 #: cps/oauth_bb.py:826
 msgid "Failed to fetch user info from GitHub."
-msgstr ""
+msgstr "មិនអាចទាញព័ត៌មានអ្នកប្រើពី GitHub បានទេ។"
 
 #: cps/oauth_bb.py:847
 msgid "Failed to log in with Google."
-msgstr ""
+msgstr "ការចូលប្រើដោយ Google បរាជ័យ។"
 
 #: cps/oauth_bb.py:856
 msgid "Failed to fetch user info from Google."
-msgstr ""
+msgstr "មិនអាចទាញព័ត៌មានអ្នកប្រើពី Google បានទេ។"
 
 #: cps/oauth_bb.py:881
 msgid "Failed to log in with Generic OAuth."
-msgstr ""
+msgstr "ការចូលប្រើដោយ Generic OAuth បរាជ័យ។"
 
 #: cps/oauth_bb.py:897
 msgid "OAuth authentication failed: Token validation error. Please try again."
-msgstr ""
+msgstr "ការផ្ទៀងផ្ទាត់ OAuth បរាជ័យ៖ មានកំហុសក្នុងការផ្ទៀងផ្ទាត់ token។ សូមព្យាយាមម្តងទៀត។"
 
 #: cps/oauth_bb.py:901
 msgid ""
 "OAuth authentication failed due to an unexpected error. Please contact "
 "administrator."
-msgstr ""
+msgstr "ការផ្ទៀងផ្ទាត់ OAuth បរាជ័យដោយសារកំហុសមិនបានរំពឹងទុក។ សូមទាក់ទងអ្នករដ្ឋបាល។"
 
 #: cps/oauth_bb.py:909 cps/oauth_bb.py:927 cps/oauth_bb.py:945
 msgid ""
@@ -1650,26 +1649,26 @@ msgstr ""
 
 #: cps/oauth_bb.py:981
 msgid "GitHub Oauth error, please retry later."
-msgstr ""
+msgstr "កំហុស GitHub Oauth សូមព្យាយាមម្តងទៀតនៅពេលក្រោយ។"
 
 #: cps/oauth_bb.py:988
 #, python-brace-format
 msgid "GitHub Oauth error: {}"
-msgstr ""
+msgstr "កំហុស GitHub Oauth៖ {}"
 
 #: cps/oauth_bb.py:1038
 msgid "Google Oauth error, please retry later."
-msgstr ""
+msgstr "កំហុស Google Oauth សូមព្យាយាមម្តងទៀតនៅពេលក្រោយ។"
 
 #: cps/oauth_bb.py:1045
 #, python-brace-format
 msgid "Google Oauth error: {}"
-msgstr ""
+msgstr "កំហុស Google Oauth៖ {}"
 
 #: cps/oauth_bb.py:1081 cps/oauth_bb.py:1089
 #, python-brace-format
 msgid "OAuth error: {}"
-msgstr ""
+msgstr "កំហុស OAuth៖ {}"
 
 #: cps/opds.py:483
 #, python-brace-format
@@ -5894,25 +5893,22 @@ msgid "Failed to skip match"
 msgstr ""
 
 #: cps/templates/http_error.html:34
-#, fuzzy
 msgid ""
 "Calibre-Web Automated Instance is unconfigured, please contact your "
 "administrator"
-msgstr "ទីតាំង database Calibre"
+msgstr "Calibre-Web Automated មិនទាន់បានកំណត់រចនាសម្ព័ន្ធទេ សូមទាក់ទងអ្នករដ្ឋបាល"
 
 #: cps/templates/http_error.html:44
-#, fuzzy
 msgid "Create Issue"
-msgstr "បង្កើតធ្នើ"
+msgstr "បង្កើត Issue"
 
 #: cps/templates/http_error.html:51
 msgid "Return to Home"
 msgstr ""
 
 #: cps/templates/http_error.html:53
-#, fuzzy
 msgid "Logout User"
-msgstr "ចេញពីការប្រើប្រាស់"
+msgstr "ចាកចេញពីគណនីអ្នកប្រើ"
 
 #: cps/templates/index.html:119
 msgid "Mobile Notice"
@@ -7189,10 +7185,307 @@ msgstr ""
 msgid "Show Read/Unread Section"
 msgstr "បង្ហាញជម្រើសស៊េរី"
 
+#, python-format
+msgid "Signing in with %(provider)s is turned off on this server."
+msgstr "ការចូលប្រើដោយ %(provider)s ត្រូវបានបិទនៅលើម៉ាស៊ីន server នេះ។"
+
+#, python-format
+msgid "%(provider)s refused the return address. Set the Redirect host under Settings > Sign-in, and register the same address with %(provider)s."
+msgstr "%(provider)s បានបដិសេធអាសយដ្ឋានត្រឡប់។ សូមកំណត់ Host បញ្ជូនបន្ត នៅក្នុង ការកំណត់ > ការចូលប្រើ ហើយចុះឈ្មោះអាសយដ្ឋានដដែលនោះជាមួយ %(provider)s។"
+
+#, python-format
+msgid "The %(provider)s sign-in didn't finish. Please try again."
+msgstr "ការចូលប្រើដោយ %(provider)s មិនបានបញ្ចប់ទេ។ សូមព្យាយាមម្តងទៀត។"
+
+#, python-format
+msgid "The %(provider)s sign-in was cancelled or refused."
+msgstr "ការចូលប្រើដោយ %(provider)s ត្រូវបានបោះបង់ ឬបដិសេធ។"
+
+#, python-format
+msgid "%(provider)s reported a problem: %(reason)s"
+msgstr "%(provider)s បានរាយការណ៍ពីបញ្ហា៖ %(reason)s"
+
+#, python-format
+msgid "This %(provider)s account is already linked to another CWA account."
+msgstr "គណនី %(provider)s នេះត្រូវបានភ្ជាប់ទៅគណនី CWA ផ្សេងរួចហើយ។"
+
+msgid "Another CWA account uses this login's email address, so it can't be linked here."
+msgstr "គណនី CWA ផ្សេងកំពុងប្រើអាសយដ្ឋានអ៊ីមែលរបស់ការចូលគណនីនេះ ដូច្នេះមិនអាចភ្ជាប់នៅទីនេះបានទេ។"
+
+msgid "Something went wrong"
+msgstr "មានអ្វីមួយខុសប្រក្រតី"
+
+msgid "The server hit an error. Try again in a moment. The details are in the CWA log."
+msgstr "ម៉ាស៊ីន server មានកំហុស។ សូមព្យាយាមម្តងទៀតបន្តិចក្រោយ។ ព័ត៌មានលម្អិតមាននៅក្នុងកំណត់ហេតុរបស់ CWA។"
+
+msgid "Back to the library"
+msgstr "ត្រឡប់ទៅបណ្ណាល័យ"
+
+msgid "Technical details (only administrators see this)"
+msgstr "ព័ត៌មានបច្ចេកទេសលម្អិត (មានតែអ្នករដ្ឋបាលប៉ុណ្ណោះដែលមើលឃើញ)"
+
+msgid "Recently Added"
+msgstr "បានបន្ថែមថ្មីៗ"
+
+msgid "Highly Rated"
+msgstr "ការវាយតម្លៃខ្ពស់"
+
+msgid "Currently Reading"
+msgstr "កំពុងអាន"
+
+msgid "Yet to Read"
+msgstr "មិនទាន់បានអាន"
+
+msgid "Recent Publications"
+msgstr "ការបោះពុម្ពថ្មីៗ"
+
+msgid "Skipped: the book isn't in this account's library"
+msgstr "បានរំលង៖ សៀវភៅនេះមិនមានក្នុងបណ្ណាល័យរបស់គណនីនេះទេ"
+
+#, python-format
+msgid "“%(title)s” by %(author)s"
+msgstr "“%(title)s” ដោយ %(author)s"
+
+#, python-format
+msgid "“%(title)s”"
+msgstr "“%(title)s”"
+
+msgid "Request approved"
+msgstr "សំណើត្រូវបានអនុម័ត"
+
+#, python-format
+msgid "Your request for %(book)s was approved."
+msgstr "សំណើរបស់អ្នកសម្រាប់ %(book)s ត្រូវបានអនុម័ត។"
+
+msgid "Your book is here"
+msgstr "សៀវភៅរបស់អ្នកមកដល់ហើយ"
+
+#, python-format
+msgid "%(book)s is in the library."
+msgstr "%(book)s មាននៅក្នុងបណ្ណាល័យហើយ។"
+
+msgid "Request declined"
+msgstr "សំណើត្រូវបានបដិសេធ"
+
+msgid "Request failed"
+msgstr "សំណើបានបរាជ័យ"
+
+#, python-format
+msgid "%(name)s asks for %(book)s."
+msgstr "%(name)s ស្នើសុំ %(book)s។"
+
+msgid "New book request"
+msgstr "សំណើសៀវភៅថ្មី"
+
+#, python-format
+msgid "%(book)s, requested by %(name)s."
+msgstr "%(book)s ស្នើសុំដោយ %(name)s។"
+
+msgid "Requested book failed"
+msgstr "សៀវភៅដែលបានស្នើសុំបានបរាជ័យ"
+
+msgid "There is no backup left to restore"
+msgstr "គ្មានការបម្រុងទុកនៅសល់ដើម្បីស្ដារទេ"
+
+msgid "The library is busy with an import. Try again in a moment"
+msgstr "បណ្ណាល័យកំពុងរវល់ជាមួយការនាំចូល។ សូមព្យាយាមម្តងទៀតបន្តិចក្រោយ"
+
+msgid "Could not restore the book. Settings > Logs has the reason"
+msgstr "មិនអាចស្ដារសៀវភៅបានទេ។ មូលហេតុមាននៅ ការកំណត់ > Log"
+
 #, fuzzy
+
+#: cps/admin.py:237
+msgid "Invalid Subtitle Column"
+msgstr "ជួរឈរចំណងជើងរងមិនត្រឹមត្រូវ"
+
+#: cps/admin.py:848
+msgid "Cloudflare Access verification needs both a team domain and an AUD tag"
+msgstr "ការផ្ទៀងផ្ទាត់ Cloudflare Access ត្រូវការទាំងដែនក្រុម និងស្លាក AUD"
+
+#: cps/admin.py:855
+#, python-format
+msgid "Could not get signing keys from that Cloudflare Access team domain: %(error)s"
+msgstr "មិនអាចយកសោហត្ថលេខាពីដែនក្រុម Cloudflare Access នោះបានទេ៖ %(error)s"
+
+#: cps/admin.py:878
+#, python-format
+msgid "This certificate and key can't be used: %(error)s"
+msgstr "មិនអាចប្រើវិញ្ញាបនបត្រ និងសោនេះបានទេ៖ %(error)s"
+
+#: cps/admin.py:1225
+#, python-format
+msgid "Restore stopped and nothing was changed. Books without a readable metadata.opf file would be lost: %(count)s. They are listed in %(dir)s/restore.log."
+msgstr "ការស្ដារត្រូវបានបញ្ឈប់ ហើយគ្មានអ្វីត្រូវបានផ្លាស់ប្ដូរទេ។ សៀវភៅដែលគ្មានឯកសារ metadata.opf អាចអានបាន ហើយនឹងបាត់បង់៖ %(count)s។ បញ្ជីមាននៅក្នុង %(dir)s/restore.log។"
+
+#: cps/admin.py:1260
+#, python-format
+msgid "Books left out because they had no readable metadata.opf file: %(count)s. They are listed in the restore log."
+msgstr "សៀវភៅដែលត្រូវបានរំលង ព្រោះគ្មានឯកសារ metadata.opf អាចអានបាន៖ %(count)s។ បញ្ជីមាននៅក្នុងកំណត់ហេតុស្ដារ។"
+
+#: cps/cwa_functions.py:1339
+msgid "⛔ The job worker is not running, so new books are not imported and edits are not written into book files. Check the CWA log."
+msgstr "⛔ សេវាកិច្ចការមិនដំណើរការទេ ដូច្នេះសៀវភៅថ្មីមិនត្រូវបាននាំចូល ហើយការកែសម្រួលមិនត្រូវបានសរសេរទៅក្នុងឯកសារសៀវភៅទេ។ សូមពិនិត្យកំណត់ហេតុ CWA។"
+
+#: cps/helper.py:108
+#, python-format
+msgid "%(format)s is not a book format"
+msgstr "%(format)s មិនមែនជាទម្រង់សៀវភៅទេ"
+
+#: cps/helper.py:111
+#, python-format
+msgid "Book not found: %(book)s"
+msgstr "រកមិនឃើញសៀវភៅ៖ %(book)s"
+
+#: cps/helper.py:1667
+msgid "Unar binary file not found"
+msgstr "រកមិនឃើញឯកសារកម្មវិធី Unar"
+
+#: cps/helper.py:1678
+msgid "Error executing Unar"
+msgstr "មានកំហុសពេលដំណើរការ Unar"
+
+#: cps/oauth_bb.py:572
+msgid "This login matches an administrator account it isn't linked to. Sign in with your password, then link it under Profile, Linked accounts."
+msgstr "ការចូលនេះត្រូវនឹងគណនីអ្នកគ្រប់គ្រងដែលមិនទាន់បានភ្ជាប់។ សូមចូលដោយប្រើពាក្យសម្ងាត់របស់អ្នក រួចភ្ជាប់វានៅក្នុង ប្រវត្តិរូប, គណនីដែលបានភ្ជាប់។"
+
+#: cps/opds.py:251
+msgid "Your shelf"
+msgstr "ធ្នើររបស់អ្នក"
+
+#: cps/progress_syncing/protocols/kosync.py:671
+msgid "Use Login, not Register. Your username and sync password are on the KOReader sync page in CWA."
+msgstr "សូមប្រើ Login កុំប្រើ Register។ ឈ្មោះអ្នកប្រើ និងពាក្យសម្ងាត់សមកាលកម្មរបស់អ្នកមាននៅលើទំព័រ សមកាលកម្ម KOReader ក្នុង CWA។"
+
+#: cps/services/gmail.py:80
+#, python-format
+msgid "Google reports: %(error)s"
+msgstr "Google រាយការណ៍៖ %(error)s"
+
+#: cps/services/gmail.py:82
+msgid "This address has no sign-in code. Copy the whole address, starting with http://localhost"
+msgstr "អាសយដ្ឋាននេះគ្មានកូដចូលទេ។ សូមចម្លងអាសយដ្ឋានទាំងមូល ដោយចាប់ផ្ដើមពី http://localhost"
+
+#: cps/services/gmail.py:84
+msgid "This address belongs to another sign-in. Start again"
+msgstr "អាសយដ្ឋាននេះជារបស់ការចូលមួយផ្សេងទៀត។ សូមចាប់ផ្ដើមម្ដងទៀត"
+
+#: cps/services/gmail.py:90
+msgid "Allow every permission Google lists, including sending email"
+msgstr "សូមអនុញ្ញាតសិទ្ធិទាំងអស់ដែល Google រាយ រួមទាំងការផ្ញើអ៊ីមែល"
+
+#: cps/services/notification_events.py:80
+#, python-format
+msgid "%(count)s new book"
+msgid_plural "%(count)s new books"
+msgstr[0] "សៀវភៅថ្មី %(count)s ក្បាល"
+
+#: cps/services/notification_events.py:83
+msgid "News about your series"
+msgstr "ព័ត៌មានអំពីស៊េរីរបស់អ្នក"
+
+#: cps/services/notification_events.py:85
+msgid "Import failed"
+msgstr "ការនាំចូលបានបរាជ័យ"
+
+#: cps/services/notification_events.py:86
+#, python-format
+msgid "%(count)s file could not be imported or converted:"
+msgid_plural "%(count)s files could not be imported or converted:"
+msgstr[0] "មិនអាចនាំចូល ឬបម្លែងឯកសារ %(count)s បានទេ៖"
+
+#: cps/services/notification_events.py:88
+msgid "CWA keeps a copy in processed_books/failed."
+msgstr "CWA រក្សាទុកច្បាប់ចម្លងមួយនៅក្នុង processed_books/failed។"
+
+#: cps/services/notification_events.py:90
+msgid "Books to review"
+msgstr "សៀវភៅត្រូវពិនិត្យ"
+
+#: cps/services/notification_events.py:90
+#, python-format
+msgid "%(count)s new book waits in Review."
+msgid_plural "%(count)s new books wait in Review."
+msgstr[0] "សៀវភៅថ្មី %(count)s ក្បាលកំពុងរង់ចាំនៅក្នុង ពិនិត្យ។"
+
+#: cps/services/notification_events.py:94
+#, python-format
+msgid "CWA %(version)s is out"
+msgstr "CWA %(version)s ចេញហើយ"
+
+#: cps/services/notification_events.py:95
+#, python-format
+msgid "This server runs %(installed)s."
+msgstr "ម៉ាស៊ីនមេនេះដំណើរការ %(installed)s។"
+
+#: cps/services/notification_events.py:103
+#, python-format
+msgid "%(book)s, no date yet"
+msgstr "%(book)s, មិនទាន់មានកាលបរិច្ឆេទ"
+
+#: cps/services/notification_events.py:106
+#, python-format
+msgid "%(book)s, out now"
+msgstr "%(book)s, ចេញផ្សាយហើយ"
+
+#: cps/services/notification_events.py:107
+#, python-format
+msgid "%(book)s, out %(date)s"
+msgstr "%(book)s, ចេញផ្សាយ៖ %(date)s"
+
+#: cps/services/notification_events.py:138
+#, python-format
+msgid "and %(count)s more"
+msgstr "និង %(count)s ទៀត"
+
+#: cps/tasks/duplicate_scan.py:99
+msgid "Duplicate scan skipped: duplicate detection is off"
+msgstr "បានរំលងការស្កេនរកសៀវភៅស្ទួន៖ ការរកសៀវភៅស្ទួនត្រូវបានបិទ"
+
+#: cps/tasks/mail.py:361
+msgid "sent with its original title: calibre's ebook-meta is missing or failed"
+msgstr "បានផ្ញើដោយប្រើចំណងជើងដើម៖ ebook-meta របស់ calibre បាត់ ឬបរាជ័យ"
+
+#: cps/tasks/move_in.py:20
+msgid "Moving in from another book server"
+msgstr "ការផ្លាស់ទីពីម៉ាស៊ីនមេសៀវភៅផ្សេង"
+
+#: cps/tasks/move_in.py:63
+msgid "Move in"
+msgstr "ការផ្លាស់ទីចូល"
+
+#: cps/templates/feed.xml:83
+#, python-format
+msgid "All books in %(series)s"
+msgstr "សៀវភៅទាំងអស់ក្នុង %(series)s"
+
 #~ msgid "title"
 #~ msgstr "ចំណងជើង"
 
 #, fuzzy
 #~ msgid "description"
 #~ msgstr "ពិពណ៌នា"
+
+#, fuzzy
+msgid "Loading…"
+msgstr "កំពុងដំណើរការ..."
+
+#, fuzzy
+msgid "Previous page"
+msgstr "មុន"
+
+#, fuzzy
+msgid "Next page"
+msgstr "បន្ទាប់"
+
+#, fuzzy
+msgid "Reader Settings"
+msgstr "ការកំណត់"
+
+#, fuzzy
+msgid "Serif"
+msgstr "ស៊េរី"
+
+#, fuzzy
+msgid "Page"
+msgstr "បន្ទាប់"

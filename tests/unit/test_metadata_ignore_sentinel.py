@@ -37,7 +37,8 @@ def _make_book(description="", title="Test Book", book_id=1):
         book.comments = [comment]
     else:
         book.comments = []
-    book.authors = []
+    book.authors = book.identifiers = book.languages = book.ratings = []
+    book.pubdate = None
     return book
 
 
@@ -51,7 +52,7 @@ def _make_cwa_settings(sentinel="", fetch_enabled=True):
     }
 
 
-_STUBBED_MODULES = ['cps', 'cps.logger', 'cps.db', 'cps.search_metadata',
+_STUBBED_MODULES = ['cps', 'cps.paths', 'cps.metadata_match', 'cps.services', 'cps.services.metadata_history', 'cps.logger', 'cps.db', 'cps.search_metadata',
                      'cps.metadata_helper', 'cwa_db']
 
 
@@ -103,6 +104,11 @@ def _import_metadata_helper():
     # Now import the real module
     import importlib
     mod = importlib.import_module('cps.metadata_helper')
+    # Only this copy of the module gets these; the real ones stay as they are.
+    mod.history = MagicMock()
+    mod.matching = MagicMock(wraps=mod.matching)
+    mod._active_providers = MagicMock(return_value=[MagicMock()])
+    mod.matching.gather = MagicMock(return_value=MagicMock(usable=[], picks=[], down=[], asked=[]))
     return mod, db_stub, mock_log, saved_modules
 
 
@@ -150,7 +156,7 @@ class TestMetadataIgnoreSentinel:
         result = mod.fetch_and_apply_metadata(book_id=1)
 
         assert result is False
-        mock_calibre.session.close.assert_not_called()
+        mod.matching.gather.assert_not_called()
 
     def test_sentinel_not_in_description_proceeds(self, metadata_helper):
         """When the sentinel is configured but NOT in the description, fetch proceeds normally."""
@@ -171,7 +177,7 @@ class TestMetadataIgnoreSentinel:
         result = mod.fetch_and_apply_metadata(book_id=1)
 
         assert result is False
-        mock_calibre.session.close.assert_called_once()
+        mod.matching.gather.assert_called_once()
 
     def test_empty_sentinel_disables_feature(self, metadata_helper):
         """When the sentinel setting is empty, the check is disabled entirely."""
@@ -190,7 +196,7 @@ class TestMetadataIgnoreSentinel:
 
         mod.fetch_and_apply_metadata(book_id=1)
 
-        mock_calibre.session.close.assert_called_once()
+        mod.matching.gather.assert_called_once()
 
     def test_sentinel_substring_match(self, metadata_helper):
         """Sentinel uses substring matching, not exact token matching."""
@@ -230,7 +236,7 @@ class TestMetadataIgnoreSentinel:
 
         mod.fetch_and_apply_metadata(book_id=1)
 
-        mock_calibre.session.close.assert_called_once()
+        mod.matching.gather.assert_called_once()
 
     def test_whitespace_only_sentinel_disables_feature(self, metadata_helper):
         """A sentinel that is only whitespace is treated as empty (feature disabled)."""
@@ -249,7 +255,7 @@ class TestMetadataIgnoreSentinel:
 
         mod.fetch_and_apply_metadata(book_id=1)
 
-        mock_calibre.session.close.assert_called_once()
+        mod.matching.gather.assert_called_once()
 
     def test_fetch_disabled_globally_returns_false(self, metadata_helper):
         """When auto_metadata_fetch_enabled is False, sentinel is never checked."""

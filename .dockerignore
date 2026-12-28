@@ -26,5 +26,18 @@ requirements-dev.txt
 TEST*.md
 TESTING*.md
 .pytest_cache/
-CLAUDE.md
-.claude
+# Frontend sources are built in the frontend stage; only its build/ is copied in
+frontend/node_modules/
+frontend/build/
+frontend/.svelte-kit/
+.ui-demo-data/
+
+# Documentation and repo-only material (not read at runtime)
+docs/
+kubernetes/
+
+# A developer's own environments and test data
+.venv/
+.venv-ci/
+.cwa-dev/
+website/node_modules/

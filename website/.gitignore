@@ -1,0 +1,8 @@
+node_modules/
+dist/
+.astro/
+src/i18n/sidebar.json
+src/content/docs/*/
+!src/content/docs/docs/
+.dev.vars
+.wrangler/

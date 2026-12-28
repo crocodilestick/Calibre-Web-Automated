@@ -48,9 +48,11 @@ def load_dependencies(optional=False):
                         res = re.match(r'(.*?)([<=>\s]+)([\d\.]+),?\s?([<=>\s]+)?([\d\.]+)?(?:\s?;\s?'
                                        r'(?:(python_version)\s?([<=>]+)\s?\'([\d\.]+)\'|'
                                        r'(sys_platform)\s?([\!=]+)\s?\'([\w]+)\'))?', line.strip())
+                        # "uvicorn[standard]": the distribution is "uvicorn"; extras are not part of its name
+                        name = res.group(1).split('[')[0].strip()
                         try:
                             if getattr(sys, 'frozen', False):
-                                dep_version = exe_deps[res.group(1).lower().replace('_', '-')]
+                                dep_version = exe_deps[name.lower().replace('_', '-')]
                             else:
                                 if res.group(7) and res.group(8):
                                     val = res.group(8).split(".")
@@ -67,14 +69,14 @@ def load_dependencies(optional=False):
                                         if sys.platform == res.group(11):
                                             continue
                                 if importlib:
-                                    dep_version = version(res.group(1))
+                                    dep_version = version(name)
                                 else:
-                                    dep_version = pkg_resources.get_distribution(res.group(1)).version
+                                    dep_version = pkg_resources.get_distribution(name).version
                         except (ImportNotFound, KeyError):
                             if optional:
                                 continue
                             dep_version = "not installed"
-                        deps.append([dep_version, res.group(1), res.group(2), res.group(3), res.group(4), res.group(5)])
+                        deps.append([dep_version, name, res.group(2), res.group(3), res.group(4), res.group(5)])
     return deps
 
 

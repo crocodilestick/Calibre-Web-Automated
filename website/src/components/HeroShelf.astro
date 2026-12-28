@@ -1,0 +1,127 @@
+---
+// The shelf beside the headline. Drawn like the web app's own spines (frontend/src/lib/components/
+// Spine.svelte and spines.ts): cloth colours, a rule at the head, title, surname at the foot,
+// a ribbon on finished books and a gold strip on the one being read.
+const cloth = {
+	terracotta: ['#c1543a', '#1a140a'],
+	mustard: ['#e0b04a', '#1a140a'],
+	blue: ['#6c8fb8', '#0e1a17'],
+	cream: ['#ede4cf', '#1a140a'],
+	green: ['#2f5d50', '#ede4cf'],
+	burgundy: ['#8a3b4e', '#ede4cf'],
+	tan: ['#d08b5b', '#1a140a'],
+	navy: ['#3c4a6b', '#ede4cf'],
+	sage: ['#a9b98a', '#1a140a'],
+	purple: ['#5a4b7a', '#ede4cf'],
+} as const;
+
+// [title, surname, cloth, height %, width px, state]
+const books: [string, string, keyof typeof cloth, number, number, ('read' | 'reading')?][] = [
+	['Middlemarch', 'Eliot', 'green', 84, 46, 'read'],
+	['Emma', 'Austen', 'cream', 71, 36],
+	['The Odyssey', 'Homer', 'navy', 94, 44],
+	['Dracula', 'Stoker', 'burgundy', 78, 40, 'read'],
+	['Walden', 'Thoreau', 'sage', 66, 34],
+	['Moby-Dick', 'Melville', 'blue', 98, 50, 'reading'],
+	['Persuasion', 'Austen', 'tan', 75, 38],
+	['Ulysses', 'Joyce', 'mustard', 90, 48],
+	['Kidnapped', 'Stevenson', 'purple', 69, 36, 'read'],
+	['Jane Eyre', 'Brontë', 'terracotta', 82, 42],
+	['The Iliad', 'Homer', 'cream', 92, 44],
+	['Candide', 'Voltaire', 'green', 64, 32],
+];
+---
+
+<div class="shelf" aria-hidden="true">
+	<div class="books">
+		{
+			books.map(([title, author, c, h, w, state]) => (
+				<span class="spine" style={`--bg:${cloth[c][0]};--ink:${cloth[c][1]};height:${h}%;width:${w}px`}>
+					<i />
+					<b>{title}</b>
+					<small>{author}</small>
+					{state && <span class={state} />}
+				</span>
+			))
+		}
+	</div>
+	<div class="plank"></div>
+</div>
+
+<style>
+	.shelf {
+		overflow: hidden;
+		height: clamp(240px, 28vw, 340px);
+		display: flex;
+		flex-direction: column;
+	}
+	.books {
+		flex: 1;
+		min-height: 0;
+		display: flex;
+		align-items: flex-end;
+		gap: 3px;
+		padding: 0.5rem 0.75rem 0;
+	}
+	.spine {
+		position: relative;
+		flex: none;
+		box-sizing: border-box;
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		justify-content: space-between;
+		padding: 0.75rem 0;
+		background: var(--bg);
+		color: var(--ink);
+		border-radius: 3px 3px 0 0;
+		box-shadow:
+			inset -6px 0 0 rgb(0 0 0 / 0.18),
+			inset 2px 0 0 rgb(255 255 255 / 0.08);
+	}
+	i {
+		width: 70%;
+		height: 2px;
+		background: currentColor;
+		opacity: 0.5;
+	}
+	b,
+	small {
+		writing-mode: vertical-rl;
+		transform: rotate(180deg);
+		white-space: nowrap;
+		line-height: 1;
+	}
+	b {
+		font: 400 1.2rem/1 'Instrument Serif', Georgia, serif;
+	}
+	small {
+		font-size: 0.56rem;
+		letter-spacing: 0.1em;
+		text-transform: uppercase;
+		opacity: 0.75;
+	}
+	.read {
+		position: absolute;
+		top: -4px;
+		right: 4px;
+		width: 10px;
+		height: 24px;
+		background: #e0b04a;
+		clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 78%, 0 100%);
+	}
+	.reading {
+		position: absolute;
+		inset: 0 0 auto;
+		height: 6px;
+		border-radius: 3px 3px 0 0;
+		background: linear-gradient(90deg, #e0b04a 62%, rgb(224 176 74 / 0.3) 0);
+	}
+	.plank {
+		flex: none;
+		height: 9px;
+		border-top: 3px solid #5a4129;
+		background: #3a2a1c;
+		border-radius: 2px;
+	}
+</style>

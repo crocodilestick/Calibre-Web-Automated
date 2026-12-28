@@ -1,0 +1,14 @@
+// Cloudflare Workers static site: Workers Builds runs `npm run build`, then
+// `npx wrangler deploy` uploads dist/. The name must match the Worker in Cloudflare.
+{
+	"$schema": "node_modules/wrangler/config-schema.json",
+	"name": "cwa-website",
+	"compatibility_date": "2026-12-01",
+	// Every deploy resets these two, whatever the dashboard says. Off: only the custom domain serves the site.
+	"workers_dev": false,
+	"preview_urls": false,
+	"assets": {
+		"directory": "./dist",
+		"not_found_handling": "404-page"
+	}
+}

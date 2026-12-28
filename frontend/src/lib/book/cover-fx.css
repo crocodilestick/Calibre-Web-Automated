@@ -1,0 +1,247 @@
+/* Book edit page: a cover that is not saved yet floats towards the reader with an effect
+   (lib/book/cover-fx.ts), then drops into place with a flash when it is saved.
+   Only transform, translate, rotate and opacity animate: the noise textures are drawn
+   once and then slid or turned, so nothing repaints per frame (see cwa5 UI perf rules). */
+
+.cfx {
+	position: relative;
+	aspect-ratio: 2 / 3;
+	width: 100%;
+	max-width: 13rem;
+	margin: 1rem auto 0.75rem;
+}
+.cfx-shadow {
+	position: absolute;
+	inset: 4% 0 -1%;
+	border-radius: 8px;
+	background: radial-gradient(closest-side, rgb(0 0 0 / 0.7) 62%, transparent);
+	opacity: 0;
+	transition: transform 0.7s cubic-bezier(0.3, 0.7, 0.2, 1), opacity 0.7s;
+}
+.cfx-cover {
+	position: absolute;
+	inset: 0;
+	border-radius: 3px;
+	background: var(--ns-ground-2, #0e1a17);
+	transition: transform 0.7s cubic-bezier(0.3, 0.7, 0.2, 1);
+}
+.cfx-face {
+	position: absolute;
+	inset: 0;
+	overflow: hidden;
+	border-radius: 3px;
+}
+.cfx-layer {
+	position: absolute;
+	inset: 0;
+	pointer-events: none;
+}
+
+/* Floating ----------------------------------------------------------------- */
+.cfx.is-floating .cfx-shadow { opacity: 1; transform: translateY(2%) scale(1.2, 1.12); }
+.cfx.is-floating .cfx-cover {
+	transform: scale(1.06);
+	will-change: transform;
+	/* two smooth loops of different length: never pauses, never quite repeats */
+	animation:
+		cfx-bob 2.1s cubic-bezier(0.37, 0, 0.63, 1) infinite alternate,
+		cfx-sway 3.1s cubic-bezier(0.37, 0, 0.63, 1) -1.55s infinite alternate;
+}
+@keyframes cfx-bob { from { translate: 0 2px; } to { translate: 0 -3px; } }
+@keyframes cfx-sway { from { rotate: -2.6deg; } to { rotate: 2.6deg; } }
+
+/* Scrying light: white light that takes the cover's own colours */
+.cfx-scry { mix-blend-mode: color-dodge; opacity: 0.7; }
+.cfx-scry i,
+.cfx-scry-glow i,
+.cfx-scry-shade i {
+	position: absolute;
+	inset: -40%;
+	background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='600' height='600' viewBox='0 0 600 600' preserveAspectRatio='none'%3E%3Cfilter id='f' x='0' y='0'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.014' numOctaves='2' seed='3'/%3E%3CfeColorMatrix values='0 0 0 0 .8  0 0 0 0 .8  0 0 0 0 .8  0 0 0 2.2 -1.05'/%3E%3C/filter%3E%3Crect width='100%' height='100%' filter='url(%23f)'/%3E%3C/svg%3E") 0 0 / 100% 100% no-repeat;
+	opacity: 0.55;
+	animation: cfx-turn 40s linear infinite;
+}
+.cfx-scry i + i { opacity: 0.4; animation-duration: 57s; animation-direction: reverse; }
+/* Added light can't show on white, and colour-dodge leaves black black. So the light also
+   casts a soft shadow, for white covers, and a faint glow, for black ones. */
+.cfx-scry-shade { mix-blend-mode: multiply; opacity: 0.9; }
+.cfx-scry-shade i {
+	background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='600' height='600' viewBox='0 0 600 600' preserveAspectRatio='none'%3E%3Cfilter id='f' x='0' y='0'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.014' numOctaves='2' seed='8'/%3E%3CfeColorMatrix values='0 0 0 0 .2  0 0 0 0 .26  0 0 0 0 .36  0 0 0 2.6 -1.1'/%3E%3C/filter%3E%3Crect width='100%' height='100%' filter='url(%23f)'/%3E%3C/svg%3E") 0 0 / 100% 100% no-repeat;
+	opacity: 1;
+	animation-duration: 47s;
+	animation-delay: -21s;
+}
+.cfx-scry-glow { mix-blend-mode: screen; opacity: 0.45; }
+.cfx-scry-glow i { opacity: 1; }
+@keyframes cfx-turn { to { transform: rotate(1turn); } }
+
+/* Mist: two layers of soft fog drifting across */
+.cfx-mist { mix-blend-mode: screen; opacity: 0.6; }
+.cfx-mist i,
+.cfx-mist-shade i {
+	position: absolute;
+	inset: 0 auto 0 0;
+	width: 300%;
+	background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='780' height='390' viewBox='0 0 780 390' preserveAspectRatio='none'%3E%3Cfilter id='f' x='0' y='0'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.007 .013' numOctaves='2' seed='7'/%3E%3CfeColorMatrix values='0 0 0 0 .86  0 0 0 0 .95  0 0 0 0 .93  0 0 0 1.5 -0.62'/%3E%3C/filter%3E%3Crect width='100%' height='100%' filter='url(%23f)'/%3E%3C/svg%3E") 0 0 / 100% 100% no-repeat;
+	animation: cfx-drift 22s ease-in-out infinite alternate;
+}
+.cfx-mist i + i { transform: scaleY(-1); opacity: 0.7; animation-duration: 31s; animation-direction: alternate-reverse; }
+/* The fog's shaded side: bright fog alone can't show on a white cover */
+.cfx-mist-shade { mix-blend-mode: multiply; }
+.cfx-mist-shade i {
+	background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='780' height='390' viewBox='0 0 780 390' preserveAspectRatio='none'%3E%3Cfilter id='f' x='0' y='0'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.007 .013' numOctaves='2' seed='4'/%3E%3CfeColorMatrix values='0 0 0 0 .22  0 0 0 0 .28  0 0 0 0 .28  0 0 0 2.4 -0.95'/%3E%3C/filter%3E%3Crect width='100%' height='100%' filter='url(%23f)'/%3E%3C/svg%3E") 0 0 / 100% 100% no-repeat;
+	animation-duration: 26s;
+	animation-delay: -9s;
+}
+@keyframes cfx-drift { to { translate: -66.6% 0; } }
+.cfx.fx-mist .cfx-img,
+.cfx.fx-mist_wane .cfx-img { filter: saturate(0.75) brightness(0.92); }
+
+/* Wane: the cover breathes between faint and nearly solid, edges in shadow */
+.cfx-wane { box-shadow: inset 0 0 34px 16px var(--ns-ground-2, #0e1a17); }
+.cfx.fx-wane .cfx-face,
+.cfx.fx-mist_wane .cfx-face { animation: cfx-waver 3.7s cubic-bezier(0.37, 0, 0.63, 1) infinite alternate; }
+@keyframes cfx-waver { from { opacity: 0.68; } to { opacity: 0.93; } }
+
+/* Echo: afterimages swell out towards the reader and dissolve */
+.cfx-echo { mix-blend-mode: screen; }
+.cfx-echo img { position: absolute; inset: 0; height: 100%; width: 100%; object-fit: cover; opacity: 0; animation: cfx-echo 4.8s ease-out infinite; }
+.cfx-echo img + img { animation-delay: 2.4s; }
+@keyframes cfx-echo { 0% { opacity: 0.45; transform: scale(1); } 100% { opacity: 0; transform: scale(1.14); } }
+
+/* Landing on save --------------------------------------------------------- */
+.cfx.is-landing .cfx-cover {
+	animation:
+		cfx-slam 0.52s cubic-bezier(0.5, 0, 0.75, 0) forwards,
+		cfx-settle 0.38s cubic-bezier(0.2, 0.9, 0.3, 1.4) 0.52s forwards;
+}
+@keyframes cfx-slam {
+	from { transform: scale(1.06); translate: var(--cfx-t0, 0 0); rotate: var(--cfx-r0, 0deg); }
+	to { transform: none; translate: 0 0; rotate: 0deg; }
+}
+@keyframes cfx-settle { 0% { transform: scale(0.985, 1); } 45% { transform: scale(1.012); } 100% { transform: none; } }
+.cfx.is-landing .cfx-shadow { animation: cfx-shadow-in 0.52s cubic-bezier(0.5, 0, 0.75, 0) forwards; }
+@keyframes cfx-shadow-in { from { opacity: 1; transform: translateY(2%) scale(1.2, 1.12); } to { opacity: 0; transform: none; } }
+.cfx-flash {
+	position: absolute;
+	inset: -4px;
+	border-radius: 5px;
+	pointer-events: none;
+	opacity: 0;
+	box-shadow: 0 0 0 2px #fff2c4, 0 0 22px 6px rgb(255 226 150 / 0.85), inset 0 0 18px 2px rgb(255 242 196 / 0.6);
+}
+.cfx.is-landing .cfx-flash { animation: cfx-flash 0.7s ease-out 0.5s; }
+@keyframes cfx-flash { 0% { opacity: 0; transform: scale(0.98); } 12% { opacity: 1; } 100% { opacity: 0; transform: scale(1.08); } }
+.cfx-ring { position: absolute; inset: 0; border: 2px solid #fff2c4; border-radius: 3px; opacity: 0; pointer-events: none; }
+.cfx.is-landing .cfx-ring { animation: cfx-ring 0.6s ease-out 0.5s; }
+@keyframes cfx-ring { 0% { opacity: 1; transform: scale(1); } 100% { opacity: 0; transform: scale(1.25); } }
+.cfx-dust { position: absolute; bottom: -4px; left: 50%; pointer-events: none; }
+.cfx-dust i { position: absolute; width: 6px; height: 6px; border-radius: 50%; background: rgb(237 228 207 / 0.55); opacity: 0; }
+.cfx.is-landing .cfx-dust i { animation: cfx-puff 0.6s ease-out 0.5s; }
+@keyframes cfx-puff { 0% { opacity: 0.9; transform: translate(0, 0) scale(1); } 100% { opacity: 0; transform: translate(var(--x), -14px) scale(0.3); } }
+
+@media (prefers-reduced-motion: reduce) {
+	.cfx *, .cfx *::before { animation: none !important; transition-duration: 0.01s !important; }
+}
+
+/* Edit form fields with unsaved changes (components/book/PendingField.svelte) ---------- */
+.pf-box {
+	position: relative;
+	border-radius: 3px;
+	transition: transform 0.5s cubic-bezier(0.3, 0.7, 0.2, 1);
+}
+/* An open list of suggestions hangs over the fields below. */
+.pf-box:focus-within { z-index: 20; }
+.pf.is-pending .pf-box > .ns-input,
+.pf.is-pending .pf-box > .value-search > .ns-input,
+.pf.is-pending .pf-box > textarea.ns-input {
+	border-color: rgb(224 176 74 / 0.8);
+	box-shadow: inset 0 0 0 1px rgb(224 176 74 / 0.8);
+}
+.pf.is-pending .pf-block {
+	outline: 2px solid rgb(224 176 74 / 0.8);
+	outline-offset: 6px;
+}
+.pf .ns-label::after {
+	content: '';
+	display: inline-block;
+	width: 6px;
+	height: 6px;
+	margin-left: 0.45em;
+	vertical-align: 0.15em;
+	border-radius: 50%;
+	background: var(--ns-brass);
+	opacity: 0;
+	transition: opacity 0.4s;
+}
+.pf.is-pending .ns-label::after { opacity: 1; }
+.pf.pf-fx.is-pending .ns-label::after { animation: pf-breathe 2.4s cubic-bezier(0.37, 0, 0.63, 1) infinite alternate; }
+@keyframes pf-breathe { from { opacity: 0.35; } to { opacity: 1; } }
+
+/* Trace: a spark of light running round the outline. One rotating gradient per field,
+   masked to a 2px ring, so it only ever turns. */
+.pf-trace {
+	position: absolute;
+	inset: -1px;
+	padding: 2px;
+	border-radius: 4px;
+	overflow: hidden;
+	pointer-events: none;
+	opacity: 0;
+	transition: opacity 0.5s;
+	-webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+	-webkit-mask-composite: xor;
+	mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+}
+.pf-block > .pf-trace { inset: -7px; border-radius: 6px; }
+.pf-trace::before {
+	content: '';
+	position: absolute;
+	left: 50%;
+	top: 50%;
+	width: 150%;
+	aspect-ratio: 1;
+	translate: -50% -50%;
+	background: conic-gradient(from 0deg, transparent 0 72%, rgb(255 242 196 / 0.5) 90%, transparent 100%);
+	animation: pf-spin 6s linear var(--pf-phase, 0s) infinite;
+}
+@keyframes pf-spin { to { rotate: 1turn; } }
+.pf.pf-fx.is-pending .pf-trace { opacity: 1; }
+.pf.pf-fx.is-pending .pf-box { transform: scale(1.008); }
+
+.pf-was {
+	display: flex;
+	align-items: baseline;
+	gap: 0.6rem;
+	margin: 0.3rem 0 0;
+	font-size: 0.75rem;
+	color: var(--ns-ink-3);
+	min-width: 0;
+}
+.pf-was s {
+	min-width: 0;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+	text-decoration-color: rgb(224 176 74 / 0.6);
+}
+.pf-was button { flex: none; color: var(--ns-brass); font-weight: 600; }
+.pf-was button:hover { text-decoration: underline; }
+
+/* Save: each saved field settles with a small flash, in form order */
+.pf-flash {
+	position: absolute;
+	inset: -3px;
+	border-radius: 5px;
+	pointer-events: none;
+	opacity: 0;
+	box-shadow: 0 0 0 1px #fff2c4, 0 0 14px 3px rgb(255 226 150 / 0.7);
+}
+.pf-block > .pf-flash { inset: -9px; border-radius: 7px; }
+.pf.is-landing .pf-flash { animation: cfx-flash 0.65s ease-out var(--pf-delay, 0s); }
+.pf.is-landing .pf-box { animation: pf-settle 0.45s cubic-bezier(0.2, 0.9, 0.3, 1.4) var(--pf-delay, 0s) backwards; }
+@keyframes pf-settle { 0% { transform: scale(1.008); } 40% { transform: scale(0.997); } 100% { transform: none; } }
+
+@media (prefers-reduced-motion: reduce) {
+	.pf *, .pf *::before, .pf .ns-label::after { animation: none !important; transition-duration: 0.01s !important; }
+}

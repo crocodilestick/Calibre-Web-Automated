@@ -7102,6 +7102,278 @@ msgstr "同步所选书架到 Kobo"
 msgid "Show Read/Unread Section"
 msgstr "显示已读、未读栏目"
 
+#, python-format
+msgid "Signing in with %(provider)s is turned off on this server."
+msgstr "此服务器已关闭使用 %(provider)s 登录。"
+
+#, python-format
+msgid "%(provider)s refused the return address. Set the Redirect host under Settings > Sign-in, and register the same address with %(provider)s."
+msgstr "%(provider)s 拒绝了返回地址。请在“设置 > 登录”中填写重定向主机，并在 %(provider)s 注册相同的地址。"
+
+#, python-format
+msgid "The %(provider)s sign-in didn't finish. Please try again."
+msgstr "使用 %(provider)s 登录未完成。请重试。"
+
+#, python-format
+msgid "The %(provider)s sign-in was cancelled or refused."
+msgstr "使用 %(provider)s 登录已被取消或拒绝。"
+
+#, python-format
+msgid "%(provider)s reported a problem: %(reason)s"
+msgstr "%(provider)s 报告了一个问题：%(reason)s"
+
+#, python-format
+msgid "This %(provider)s account is already linked to another CWA account."
+msgstr "该 %(provider)s 账户已关联到另一个 CWA 账户。"
+
+msgid "Another CWA account uses this login's email address, so it can't be linked here."
+msgstr "另一个 CWA 账户正在使用此登录身份的邮箱地址，因此无法在此关联。"
+
+msgid "Something went wrong"
+msgstr "出错了"
+
+msgid "The server hit an error. Try again in a moment. The details are in the CWA log."
+msgstr "服务器发生错误。请稍后重试。详细信息在 CWA 的日志中。"
+
+msgid "Back to the library"
+msgstr "返回书库"
+
+msgid "Technical details (only administrators see this)"
+msgstr "技术详情（仅管理员可见）"
+
+msgid "Recently Added"
+msgstr "最近添加"
+
+msgid "Highly Rated"
+msgstr "高评分"
+
+msgid "Currently Reading"
+msgstr "正在阅读"
+
+msgid "Yet to Read"
+msgstr "待读"
+
+msgid "Recent Publications"
+msgstr "近期出版"
+
+msgid "Skipped: the book isn't in this account's library"
+msgstr "已跳过：此账号的书库中没有这本书"
+
+#, python-format
+msgid "“%(title)s” by %(author)s"
+msgstr "%(author)s 的“%(title)s”"
+
+#, python-format
+msgid "“%(title)s”"
+msgstr "“%(title)s”"
+
+msgid "Request approved"
+msgstr "请求已批准"
+
+#, python-format
+msgid "Your request for %(book)s was approved."
+msgstr "您对%(book)s的请求已批准。"
+
+msgid "Your book is here"
+msgstr "您的书到了"
+
+#, python-format
+msgid "%(book)s is in the library."
+msgstr "%(book)s已在书库中。"
+
+msgid "Request declined"
+msgstr "请求已拒绝"
+
+msgid "Request failed"
+msgstr "请求失败"
+
+#, python-format
+msgid "%(name)s asks for %(book)s."
+msgstr "%(name)s 请求%(book)s。"
+
+msgid "New book request"
+msgstr "新的书籍请求"
+
+#, python-format
+msgid "%(book)s, requested by %(name)s."
+msgstr "%(book)s，请求者：%(name)s。"
+
+msgid "Requested book failed"
+msgstr "请求的书籍失败"
+
+msgid "There is no backup left to restore"
+msgstr "已没有可恢复的备份"
+
+msgid "The library is busy with an import. Try again in a moment"
+msgstr "书库正忙于导入，请稍后再试"
+
+msgid "Could not restore the book. Settings > Logs has the reason"
+msgstr "无法恢复该书。原因见“设置 > 日志”"
+
+#: cps/admin.py:237
+msgid "Invalid Subtitle Column"
+msgstr "副标题列无效"
+
+#: cps/admin.py:848
+msgid "Cloudflare Access verification needs both a team domain and an AUD tag"
+msgstr "Cloudflare Access 验证需要同时填写团队域名和 AUD 标签"
+
+#: cps/admin.py:855
+#, python-format
+msgid "Could not get signing keys from that Cloudflare Access team domain: %(error)s"
+msgstr "无法从该 Cloudflare Access 团队域名获取签名密钥：%(error)s"
+
+#: cps/admin.py:878
+#, python-format
+msgid "This certificate and key can't be used: %(error)s"
+msgstr "无法使用此证书和密钥：%(error)s"
+
+#: cps/admin.py:1225
+#, python-format
+msgid "Restore stopped and nothing was changed. Books without a readable metadata.opf file would be lost: %(count)s. They are listed in %(dir)s/restore.log."
+msgstr "恢复已停止，未做任何更改。没有可读 metadata.opf 文件、将会丢失的书籍：%(count)s 本。清单见 %(dir)s/restore.log。"
+
+#: cps/admin.py:1260
+#, python-format
+msgid "Books left out because they had no readable metadata.opf file: %(count)s. They are listed in the restore log."
+msgstr "因没有可读 metadata.opf 文件而被略过的书籍：%(count)s 本。清单见恢复日志。"
+
+#: cps/cwa_functions.py:1339
+msgid "⛔ The job worker is not running, so new books are not imported and edits are not written into book files. Check the CWA log."
+msgstr "⛔ 任务服务未运行，因此新书不会导入，编辑内容也不会写入书籍文件。请查看 CWA 日志。"
+
+#: cps/helper.py:108
+#, python-format
+msgid "%(format)s is not a book format"
+msgstr "%(format)s 不是书籍格式"
+
+#: cps/helper.py:111
+#, python-format
+msgid "Book not found: %(book)s"
+msgstr "未找到书籍：%(book)s"
+
+#: cps/helper.py:1667
+msgid "Unar binary file not found"
+msgstr "未找到 Unar 程序文件"
+
+#: cps/helper.py:1678
+msgid "Error executing Unar"
+msgstr "运行 Unar 时出错"
+
+#: cps/oauth_bb.py:572
+msgid "This login matches an administrator account it isn't linked to. Sign in with your password, then link it under Profile, Linked accounts."
+msgstr "此登录与一个未关联的管理员账户相符。请先用密码登录，然后在“个人资料”的“关联账户”中关联。"
+
+#: cps/opds.py:251
+msgid "Your shelf"
+msgstr "您的书架"
+
+#: cps/progress_syncing/protocols/kosync.py:671
+msgid "Use Login, not Register. Your username and sync password are on the KOReader sync page in CWA."
+msgstr "请使用 Login，不要使用 Register。您的用户名和同步密码在 CWA 的“KOReader 同步”页面上。"
+
+#: cps/services/gmail.py:80
+#, python-format
+msgid "Google reports: %(error)s"
+msgstr "Google 返回：%(error)s"
+
+#: cps/services/gmail.py:82
+msgid "This address has no sign-in code. Copy the whole address, starting with http://localhost"
+msgstr "此地址不含登录代码。请复制以 http://localhost 开头的完整地址"
+
+#: cps/services/gmail.py:84
+msgid "This address belongs to another sign-in. Start again"
+msgstr "此地址属于另一次登录。请重新开始"
+
+#: cps/services/gmail.py:90
+msgid "Allow every permission Google lists, including sending email"
+msgstr "请允许 Google 列出的所有权限，包括发送电子邮件"
+
+#: cps/services/notification_events.py:80
+#, python-format
+msgid "%(count)s new book"
+msgid_plural "%(count)s new books"
+msgstr[0] "%(count)s 本新书"
+
+#: cps/services/notification_events.py:83
+msgid "News about your series"
+msgstr "您的丛书动态"
+
+#: cps/services/notification_events.py:85
+msgid "Import failed"
+msgstr "导入失败"
+
+#: cps/services/notification_events.py:86
+#, python-format
+msgid "%(count)s file could not be imported or converted:"
+msgid_plural "%(count)s files could not be imported or converted:"
+msgstr[0] "%(count)s 个文件无法导入或转换："
+
+#: cps/services/notification_events.py:88
+msgid "CWA keeps a copy in processed_books/failed."
+msgstr "CWA 会在 processed_books/failed 中保留一份副本。"
+
+#: cps/services/notification_events.py:90
+msgid "Books to review"
+msgstr "待审核的书籍"
+
+#: cps/services/notification_events.py:90
+#, python-format
+msgid "%(count)s new book waits in Review."
+msgid_plural "%(count)s new books wait in Review."
+msgstr[0] "%(count)s 本新书正在“审核”中等待处理。"
+
+#: cps/services/notification_events.py:94
+#, python-format
+msgid "CWA %(version)s is out"
+msgstr "CWA %(version)s 已发布"
+
+#: cps/services/notification_events.py:95
+#, python-format
+msgid "This server runs %(installed)s."
+msgstr "此服务器运行的是 %(installed)s。"
+
+#: cps/services/notification_events.py:103
+#, python-format
+msgid "%(book)s, no date yet"
+msgstr "%(book)s，尚无日期"
+
+#: cps/services/notification_events.py:106
+#, python-format
+msgid "%(book)s, out now"
+msgstr "%(book)s，现已上市"
+
+#: cps/services/notification_events.py:107
+#, python-format
+msgid "%(book)s, out %(date)s"
+msgstr "%(book)s，上市时间：%(date)s"
+
+#: cps/services/notification_events.py:138
+#, python-format
+msgid "and %(count)s more"
+msgstr "另有 %(count)s 项"
+
+#: cps/tasks/duplicate_scan.py:99
+msgid "Duplicate scan skipped: duplicate detection is off"
+msgstr "已跳过重复项扫描：重复项检测已关闭"
+
+#: cps/tasks/mail.py:361
+msgid "sent with its original title: calibre's ebook-meta is missing or failed"
+msgstr "已使用原标题发送：calibre 的 ebook-meta 缺失或运行失败"
+
+#: cps/tasks/move_in.py:20
+msgid "Moving in from another book server"
+msgstr "从其他书籍服务器迁入"
+
+#: cps/tasks/move_in.py:63
+msgid "Move in"
+msgstr "迁入"
+
+#: cps/templates/feed.xml:83
+#, python-format
+msgid "All books in %(series)s"
+msgstr "%(series)s 中的所有书籍"
+
 #~ msgid "title"
 #~ msgstr "标题"
 
@@ -7318,3 +7590,53 @@ msgstr "显示已读、未读栏目"
 
 #~ msgid "Value must be an iterable."
 #~ msgstr "值必须是可迭代的。"
+
+#, fuzzy
+msgid "Enable KOReader Sync"
+msgstr "启用 Hardcover 同步"
+
+#, fuzzy
+msgid ""
+"When enabled, CWA exposes the /kosync endpoints and stores KOReader-"
+"compatible checksums in metadata.db for progress syncing. Works with "
+"KOReader's built-in progress sync and apps such as Readest; the CWA plugin"
+" is optional."
+msgstr ""
+"启用后，CWA 会暴露 /kosync 端点，并在 metadata.db 中存储与 KOReader 兼容的校验和\n"
+"用于进度同步。需要在您的设备上安装 KOReader 插件。"
+
+#, fuzzy
+msgid "Loading…"
+msgstr "加载中..."
+
+#, fuzzy
+msgid "Previous page"
+msgstr "上一页"
+
+#, fuzzy
+msgid "Next page"
+msgstr "下一页"
+
+#, fuzzy
+msgid "Contents"
+msgstr "评论"
+
+#, fuzzy
+msgid "Reader Settings"
+msgstr "用户设置"
+
+#, fuzzy
+msgid "Serif"
+msgstr "丛书"
+
+#, fuzzy
+msgid "Font size"
+msgstr "字体大小"
+
+#, fuzzy
+msgid "Scroll"
+msgstr "工具栏"
+
+#, fuzzy
+msgid "Page"
+msgstr "下一页"

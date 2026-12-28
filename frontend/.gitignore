@@ -1,0 +1,11 @@
+node_modules/
+/build/
+/.svelte-kit/
+/package/
+.env
+.env.*
+!.env.example
+vite.config.*.timestamp-*
+
+# The repo root ignores lib/ (Python builds); SvelteKit keeps its code there.
+!/src/lib/

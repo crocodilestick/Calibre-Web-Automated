@@ -1273,7 +1273,7 @@ class NewBookProcessor:
         self.last_import_was_duplicate = False
         self.last_import_was_merge = False
         # If kindle-epub-fixer is on, run it first and import the *fixed* file.
-        if self.target_format == "epub" and self.is_kindle_epub_fixer:
+        if self.wants_epub_fixer(book_path):
             fixed_epub_path = Path(self.tmp_conversion_dir) / os.path.basename(book_path)
             self.run_kindle_epub_fixer(book_path, dest=self.tmp_conversion_dir)
             try:
@@ -1598,6 +1598,13 @@ class NewBookProcessor:
         finally:
             if staged_path.exists():
                 os.remove(staged_path)
+
+
+    def wants_epub_fixer(self, book_path: str) -> bool:
+        """True when the fixer is on and book_path is an EPUB. Files kept in their own format,
+        such as PDFs on the "Never convert" list, get here too, and the fixer can't open them."""
+        return (self.is_kindle_epub_fixer and self.target_format == "epub"
+                and Path(book_path).suffix.lower() in (".epub", ".kepub"))
 
 
     def run_kindle_epub_fixer(self, filepath:str, dest=None) -> None:

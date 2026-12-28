@@ -50,6 +50,11 @@ def test_typing_while_a_save_runs_is_kept(page, live_server):
     _save(page)
     page.get_by_role("button", name="Saving…").wait_for()
     number.fill("7")
+    # "Saving…" shows at once, but the save itself goes out only after the CSRF token has come back
+    for _ in range(100):
+        if waiting:
+            break
+        page.wait_for_timeout(50)
     waiting[0].continue_()
     page.get_by_text("Saved.", exact=True).wait_for()
     expect(number).to_have_value("7")

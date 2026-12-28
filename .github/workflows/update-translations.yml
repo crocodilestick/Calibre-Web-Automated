@@ -66,6 +66,11 @@ jobs:
             SKIP_PO_MERGE=1 bash scripts/update_translations.sh
             SKIP_PO_MERGE=1 python scripts/update_webapp_translations.py
             SKIP_PO_MERGE=1 python scripts/update_wiki_translations.py
+            # A new date alone is no change: committing it makes Weblate open a pull request with
+            # nothing but dates, and merging that one starts this job again
+            for pot in messages.pot webapp.pot website/i18n/wiki.pot; do
+              if git diff --quiet -I '^"POT-Creation-Date: ' -- "$pot"; then git checkout -q -- "$pot"; fi
+            done
             git add -f messages.pot webapp.pot website/i18n/wiki.pot
             if git diff --cached --quiet; then
               echo "No translation changes to commit"

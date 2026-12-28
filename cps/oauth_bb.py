@@ -31,10 +31,17 @@ Usage:
   or experiencing "invalid redirect URI" errors
 """
 
+import base64
+import hashlib
+import hmac
 import json
+import re
+import secrets
+import time
 import requests
 import os
 from functools import wraps
+from urllib.parse import urlsplit
 
 # Relax OAuthlib scope validation to prevent errors when providers return different scopes
 # This fixes Issue #715 where missing 'groups' scope causes 500 Internal Server Error
@@ -46,7 +53,8 @@ from flask_babel import gettext as _
 from flask_dance.consumer import oauth_authorized, oauth_error, OAuth2ConsumerBlueprint
 from flask_dance.contrib.github import make_github_blueprint, github
 from flask_dance.contrib.google import make_google_blueprint, google
-from oauthlib.oauth2 import TokenExpiredError, InvalidGrantError
+from oauthlib.oauth2 import TokenExpiredError, InvalidGrantError, OAuth2Error, WebApplicationClient
+from sqlalchemy import exc
 from .cw_login import login_user, current_user
 from sqlalchemy.orm.exc import NoResultFound
 from .usermanagement import user_login_required
@@ -115,6 +123,23 @@ class GenericOIDCSession(BaseOAuth2Session):
         # if it's coming from Flask-Dance's init.
         pass
     
+    def exchange_code(self, code, verifier):
+        # requests-oauthlib logs the complete POST body at DEBUG and follows
+        # redirects. Use oauthlib for the protocol and keep the POST local.
+        endpoint = urlsplit(self.blueprint.token_url)
+        if endpoint.scheme != "https" or not endpoint.hostname or not self.verify:
+            abort(400)
+        client = WebApplicationClient(self.client_id)
+        body = client.prepare_request_body(code=code, redirect_uri=self.redirect_uri,
+                                           code_verifier=verifier, include_client_id=False)
+        response = requests.post(self.blueprint.token_url, data=body, auth=(self.client_id, self.blueprint.client_secret),
+                                 headers={"Content-Type": "application/x-www-form-urlencoded"},
+                                 allow_redirects=False, verify=True, timeout=15)
+        if response.status_code != 200:
+            abort(400)
+        self._normalize_token_scope(response)
+        return client.parse_request_body_response(response.text, scope=self.scope)
+
     def _normalize_token_scope(self, response):
         """
         Normalize scope in token response to match request format.
@@ -161,6 +186,91 @@ class GenericOIDCSession(BaseOAuth2Session):
             return super(BaseOAuth2Session, self).request(method, url, *args, **kwargs)
             
         return super().request(method, url, *args, **kwargs)
+
+
+class GenericOIDCBlueprint(OAuth2ConsumerBlueprint):
+    # Flask-Dance 7.1 stores one verifier per provider in the browser session
+    # and writes it to shared token_url_params. Keep each exchange independent.
+    lifetime = 600
+    browser_cookie = "__Host-generic_oidc"
+
+    def _client(self, redirect_uri, state):
+        return self.session_class(client_id=self.client_id, scope=self.scope,
+                                  redirect_uri=redirect_uri, state=state, blueprint=self)
+
+    @staticmethod
+    def _verifier(state):
+        # Derive a separate verifier for each random state. Neither the
+        # browser nor SQL parameter and result logging sees the verifier.
+        key = app.secret_key
+        if isinstance(key, str):
+            key = key.encode()
+        return hmac.new(key, b"generic-oidc-pkce:" + state.encode("ascii"), hashlib.sha256).hexdigest()
+
+    def login(self):
+        state = secrets.token_urlsafe(32)
+        verifier = self._verifier(state)
+        redirect_uri = self.redirect_url or url_for(".authorized", _external=True)
+        callback = urlsplit(redirect_uri)
+        if callback.scheme != "https" or not callback.hostname:
+            abort(400)
+        browser = request.cookies.get(self.browser_cookie, "")
+        if not re.fullmatch(r"[A-Za-z0-9_-]{43}", browser):
+            browser = secrets.token_urlsafe(32)
+        digest = hashlib.sha256(verifier.encode("ascii")).digest()
+        challenge = base64.urlsafe_b64encode(digest).rstrip(b"=").decode("ascii")
+        with self._client(redirect_uri, state) as client:
+            url, _ = client.authorization_url(self.authorization_url, state=state,
+                                              code_challenge=challenge, code_challenge_method="S256")
+        table = ub.GenericOAuthAttempt.__table__
+        now = int(time.time())
+        try:
+            with ub.session.get_bind().begin() as connection:
+                connection.execute(table.delete().where(table.c.expires <= now))
+                connection.execute(table.insert().values(
+                    state=state, browser=hashlib.sha256(browser.encode()).hexdigest(),
+                    redirect_uri=redirect_uri, expires=now + self.lifetime))
+        except exc.SQLAlchemyError:
+            abort(503)
+        response = redirect(url)
+        response.set_cookie(self.browser_cookie, browser, max_age=self.lifetime,
+                            secure=True, httponly=True, samesite="Lax")
+        return response
+
+    def authorized(self):
+        args = request.args
+        state = args.get("state", "")
+        if not re.fullmatch(r"[A-Za-z0-9_-]{43}", state) or any(
+                len(args.getlist(key)) != 1 for key in args):
+            abort(400)
+        if ("code" in args) == ("error" in args) or not (args.get("code") or args.get("error")):
+            abort(400)
+        browser = request.cookies.get(self.browser_cookie)
+        if not browser:
+            abort(400)
+        table = ub.GenericOAuthAttempt.__table__
+        match = (table.c.state == state) & (table.c.browser == hashlib.sha256(browser.encode()).hexdigest())
+        with ub.session.get_bind().begin() as connection:
+            attempt = connection.execute(table.select().where(match)).first()
+            # Only the request that deletes the row can exchange the code.
+            if not attempt or connection.execute(table.delete().where(match)).rowcount != 1:
+                abort(400)
+        if attempt.expires <= time.time() or attempt.redirect_uri != request.base_url:
+            abort(400)
+        if "error" in args:
+            oauth_error.send(self, error="access_denied")
+            response = redirect(url_for("web.login"))
+        else:
+            try:
+                with self._client(attempt.redirect_uri, state) as client:
+                    token = client.exchange_code(args["code"], self._verifier(state))
+            except (OAuth2Error, requests.RequestException, ValueError):
+                abort(400)
+            results = oauth_authorized.send(self, token=token)
+            response = next((result for _, result in results if result), None)
+            if not response:
+                response = redirect(url_for("web.login"))
+        return response
 
 
 oauth_check = {}
@@ -790,7 +900,7 @@ def generate_oauth_blueprints():
                 blueprint_params['redirect_url'] = redirect_uri
                 
             try:
-                blueprint = OAuth2ConsumerBlueprint(
+                blueprint = GenericOIDCBlueprint(
                     "generic",
                     __name__,
                     **blueprint_params
@@ -799,7 +909,7 @@ def generate_oauth_blueprints():
                 log.error("Failed to create generic OAuth blueprint: %s", e)
                 # Fallback without redirect_url if it fails
                 blueprint_params.pop('redirect_url', None)
-                blueprint = OAuth2ConsumerBlueprint(
+                blueprint = GenericOIDCBlueprint(
                     "generic",
                     __name__,
                     **blueprint_params

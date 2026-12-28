@@ -282,6 +282,7 @@ Built-in KOReader progress sync with automatic book identification:
 - **Plugin Available:** Download from `/kosync` endpoint on your CWA instance
 
 #### **Enhanced OAuth 2.0/OIDC Authentication** 🔐
+- **PKCE:** Generic OAuth logins use S256. Keep TLS certificate verification enabled, enable S256 on your provider and register the exact HTTPS callback, for example `https://books.example.org/login/generic/authorized`. Each login expires after ten minutes. Start a new login if the callback expires.
 - **Auto-Discovery:** Automatic endpoint configuration via OIDC metadata URLs for seamless setup with providers like Keycloak, Authentik, Google, and Azure AD
 - **Manual Override:** Full manual control over OAuth endpoints when auto-discovery isn't available
 - **Field Mapping:** Configurable JWT field extraction for usernames and emails to work with any provider's token structure

@@ -24,8 +24,7 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: Calibre-Web Automated\n"
-"Report-Msgid-Bugs-To: https://github.com/crocodilestick/Calibre-Web-"
-"Automated\n"
+"Report-Msgid-Bugs-To: https://github.com/crocodilestick/Calibre-Web-Automated\n"
 "POT-Creation-Date: 2026-12-14 09:44+0000\n"
 "PO-Revision-Date: 2026-02-11 09:17+0000\n"
 "Last-Translator: Tex <tex@grosist.fr>\n"
@@ -35,10 +34,10 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n > 1);\n"
-"X-Loco-Source-Locale: fr_FR\n"
 "Generated-By: Babel 2.13.1\n"
 "X-Generator: Loco https://localise.biz/\n"
 "X-Loco-Parser: loco_parse_po\n"
+"X-Loco-Source-Locale: fr_FR\n"
 
 #: cps/about.py:65
 msgid "Statistics"
@@ -47,8 +46,8 @@ msgstr "Statistiques"
 #: cps/admin.py:128
 msgid "Calibre database unavailable. Please reconfigure the library path."
 msgstr ""
-"Base de données Calibre indisponible. Veuillez reconfigurer le chemin de "
-"la bibliothèque"
+"Base de données Calibre indisponible. Veuillez reconfigurer le chemin de la "
+"bibliothèque."
 
 #: cps/admin.py:180
 msgid "Server restarted, please reload page."
@@ -70,8 +69,8 @@ msgstr "Commande inconnue"
 msgid ""
 "Success! Books queued for Metadata Backup, please check Tasks for result"
 msgstr ""
-"Bravo ! Livres placés en file d'attente pour une sauvegarde des métadonnées, "
-"veuillez vérifier les Tâches pour voir le résultat"
+"Bravo ! Livres placés en file d'attente pour une sauvegarde des métadonnées,"
+" veuillez vérifier les Tâches pour voir le résultat"
 
 #: cps/admin.py:224
 msgid ""
@@ -93,8 +92,8 @@ msgstr ""
 #, python-format
 msgid "Error starting Hardcover auto-fetch task: %(error)s"
 msgstr ""
-"Erreur lors du démarrage de la tâche de récupération automatique Hardcover : "
-"%(error)s"
+"Erreur lors du démarrage de la tâche de récupération automatique Hardcover :"
+" %(error)s"
 
 #: cps/admin.py:296 cps/templates/admin.html:223
 msgid "Review Hardcover Matches"
@@ -122,7 +121,7 @@ msgstr "Aucune correspondance en attente à rejeter"
 #: cps/admin.py:445
 #, python-format
 msgid "Rejected %(count)s match(es)"
-msgstr "%(count)s Correspondance(s) rejetée(s) "
+msgstr "%(count)s Correspondance(s) rejetée(s)"
 
 #: cps/admin.py:482
 #, python-brace-format
@@ -199,7 +198,8 @@ msgstr "L’invité ne peut pas avoir ce rôle"
 
 #: cps/admin.py:813 cps/admin.py:2616
 msgid "No admin user remaining, can't remove admin role"
-msgstr "Aucun utilisateur admin restant, impossible de supprimer le rôle admin"
+msgstr ""
+"Aucun utilisateur admin restant, impossible de supprimer le rôle admin"
 
 #: cps/admin.py:817 cps/admin.py:831
 msgid "Value has to be true or false"
@@ -293,15 +293,16 @@ msgstr ""
 
 #: cps/admin.py:944
 msgid ""
-"Are you sure you want to change the selected visibility restrictions for the "
-"selected user(s)?"
+"Are you sure you want to change the selected visibility restrictions for the"
+" selected user(s)?"
 msgstr ""
 "Voulez-vous vraiment modifier les restrictions de visibilité sélectionnées "
 "pour le ou les utilisateurs sélectionnés ?"
 
 #: cps/admin.py:947
 msgid ""
-"Are you sure you want to change shelf sync behavior for the selected user(s)?"
+"Are you sure you want to change shelf sync behavior for the selected "
+"user(s)?"
 msgstr ""
 "Voulez-vous vraiment changer le comportement de synchronisation pour le ou "
 "les utilisateurs sélectionnés ?"
@@ -309,7 +310,7 @@ msgstr ""
 #: cps/admin.py:949
 msgid "Are you sure you want to change Calibre library location?"
 msgstr ""
-"Voulez-vous vraiment changer l’emplacement de la  bibliothèque de Calibre ?"
+"Voulez-vous vraiment changer l’emplacement de la bibliothèque de Calibre ?"
 
 #: cps/admin.py:951
 msgid ""
@@ -324,8 +325,8 @@ msgid ""
 "Are you sure you want delete Calibre-Web Automated's sync database to force "
 "a full sync with your Kobo Reader?"
 msgstr ""
-"Êtes-vous certain de vouloir supprimer la base de données de synchronisation "
-"de Calibre-Web pour forcer une synchronisation complète avec votre liseuse "
+"Êtes-vous certain de vouloir supprimer la base de données de synchronisation"
+" de Calibre-Web pour forcer une synchronisation complète avec votre liseuse "
 "Kobo ?"
 
 #: cps/admin.py:1193 cps/admin.py:1199 cps/admin.py:1209 cps/admin.py:1219
@@ -386,8 +387,7 @@ msgstr "Veuillez entrer un compte de service LDAP"
 #: cps/admin.py:1634
 #, python-format
 msgid "LDAP Group Object Filter Needs to Have One \"%s\" Format Identifier"
-msgstr ""
-"Le filtre objet du groupe LDAP a besoin d'un identifiant de format \"%s\""
+msgstr "Le filtre objet du groupe LDAP a besoin d'un identifiant de format \"%s\""
 
 #: cps/admin.py:1636
 msgid "LDAP Group Object Filter Has Unmatched Parenthesis"
@@ -442,7 +442,7 @@ msgstr "Bravo ! Compte Gmail vérifié."
 #: cps/tasks/convert.py:145 cps/web.py:2685
 #, python-format
 msgid "Oops! Database Error: %(error)s."
-msgstr "Erreur de la base de données: %(error)s."
+msgstr "Erreur de la base de données : %(error)s."
 
 #: cps/admin.py:1755
 #, python-format
@@ -483,7 +483,7 @@ msgstr "Paramètres des tâches planifiées mis à jour"
 
 #: cps/admin.py:1822 cps/admin.py:1966 cps/admin.py:2830 cps/web.py:2116
 msgid "Oops! An unknown error occurred. Please try again later."
-msgstr "Une erreur inconnue est survenue. Veuillez réessayer plus tard."
+msgstr "Oh! Une erreur inconnue est survenue. Veuillez réessayer plus tard."
 
 #: cps/admin.py:1826
 msgid "Settings DB is not Writeable"
@@ -602,8 +602,8 @@ msgstr "Chemin d'accès aux livres non valide"
 #: cps/admin.py:2253
 msgid "DB Location is not Valid, Please Enter Correct Path"
 msgstr ""
-"L'emplacement de la base de données est incorrect, veuillez saisir un chemin "
-"valide"
+"L'emplacement de la base de données est incorrect, veuillez saisir un chemin"
+" valide"
 
 #: cps/admin.py:2281
 msgid "DB is not Writeable"
@@ -626,14 +626,14 @@ msgid ""
 "Auto-create users cannot be enabled without enabling reverse proxy "
 "authentication"
 msgstr ""
-"La création automatique d'utilisateurs ne peut pas être activée sans activer "
-"l'authentification par reverse proxy"
+"La création automatique d'utilisateurs ne peut pas être activée sans activer"
+" l'authentification par reverse proxy"
 
 #: cps/admin.py:2373
 msgid "Auto-create users requires a valid reverse proxy header name"
 msgstr ""
-"La création automatique d'utilisateurs nécessite un nom d'en-tête de reverse "
-"proxy valide"
+"La création automatique d'utilisateurs nécessite un nom d'en-tête de reverse"
+" proxy valide"
 
 #: cps/admin.py:2392 cps/admin.py:2399
 msgid ""
@@ -641,7 +641,7 @@ msgid ""
 "protocol (e.g., https://your-domain.com)"
 msgstr ""
 "Format d'hôte de redirection OAuth non valide. Veuillez inclure l'URL "
-"complète avec le protocole (par exemple, https://your-domain.com)."
+"complète avec le protocole (par exemple, https://votre-domaine.com)."
 
 #: cps/admin.py:2396
 msgid ""
@@ -649,7 +649,7 @@ msgid ""
 "https://your-domain.com)"
 msgstr ""
 "L'hôte de redirection OAuth ne doit pas inclure de chemin d'accès. Utilisez "
-"uniquement l'URL de base (par exemple, https://your-domain.com)."
+"uniquement l'URL de base (par exemple, https://votre-domaine.com)."
 
 #: cps/admin.py:2431
 msgid "Password length has to be between 1 and 40"
@@ -696,7 +696,8 @@ msgstr "Impossible de supprimer l’utilisateur Invité"
 
 #: cps/admin.py:2595
 msgid "No admin user remaining, can't delete user"
-msgstr "Aucun utilisateur admin restant, impossible de supprimer l’utilisateur"
+msgstr ""
+"Aucun utilisateur admin restant, impossible de supprimer l’utilisateur"
 
 #: cps/admin.py:2785 cps/web.py:2420
 msgid "Email can't be empty and has to be a valid Email"
@@ -705,7 +706,7 @@ msgstr "L'adresse e-mail ne peut pas être vide et doit être valide"
 #: cps/admin.py:2826
 #, python-format
 msgid "User '%(nick)s' updated"
-msgstr "Utilisateur '%(nick)s'  mis à jour"
+msgstr "Utilisateur '%(nick)s' mis à jour"
 
 #: cps/admin.py:2891
 #, python-format
@@ -727,7 +728,7 @@ msgstr ""
 #, python-format
 msgid "Connection failed: Server returned status code %(code)s"
 msgstr ""
-"Echec de la connexion: Le serveur a retourné le code de status %(code)s"
+"Échec de la connexion: Le serveur a retourné le code de status %(code)s"
 
 #: cps/admin.py:2900
 msgid ""
@@ -741,8 +742,8 @@ msgstr ""
 msgid ""
 "Connection failed: Request timed out. The server may be slow or unreachable."
 msgstr ""
-"Échec de la connexion : délai d'attente expiré. Le serveur peut être lent ou "
-"inaccessible."
+"Échec de la connexion : délai d'attente expiré. Le serveur peut être lent ou"
+" inaccessible."
 
 #: cps/admin.py:2904
 msgid ""
@@ -818,7 +819,8 @@ msgstr "Restauration déjà en cours."
 #: cps/admin.py:2980
 msgid "Restore failed: Calibre library path is not configured."
 msgstr ""
-"Restauration échouée : le chemin de bibliothèque Calibre n'est pas configuré."
+"Restauration échouée : le chemin de bibliothèque Calibre n'est pas "
+"configuré."
 
 #: cps/admin.py:2985
 #, python-format
@@ -976,8 +978,8 @@ msgid ""
 "Library Refresh 🔄 Checking for any books that may have been missed, please "
 "wait..."
 msgstr ""
-"Actualisation de la bibliothèque 🔄 Recherche des livres qui auraient pu "
-"être oubliés, veuillez patienter..."
+"Actualisation de la bibliothèque 🔄 Recherche des livres qui auraient pu être"
+" oubliés, veuillez patienter..."
 
 #: cps/cwa_functions.py:906
 msgid "Invalid cron expression for duplicate scans. Changes were not saved."
@@ -1106,8 +1108,8 @@ msgstr ""
 msgid ""
 "⛔ Neither the Ingest Service or the Metadata Change Detector are running"
 msgstr ""
-"⛔ Ni le service d'ingestion, ni le détecteur de changement de métadonnées "
-"ne sont en cours d'exécution"
+"⛔ Ni le service d'ingestion, ni le détecteur de changement de métadonnées ne"
+" sont en cours d'exécution"
 
 #: cps/cwa_functions.py:1729
 msgid "An Error has occurred"
@@ -1225,7 +1227,8 @@ msgid "Duplicate group was not dismissed"
 msgstr "Le groupe en double n'a pas été supprimé"
 
 #: cps/duplicates.py:1316
-msgid "Import is in progress. Run a full duplicate scan after ingest finishes."
+msgid ""
+"Import is in progress. Run a full duplicate scan after ingest finishes."
 msgstr ""
 "Une importation est en cours. Lancez un scan complet des doublons une fois "
 "l'ingestion terminée."
@@ -1279,7 +1282,8 @@ msgstr "Echec de mise en file d'attente du téléversement pour traitement"
 
 #: cps/editbooks.py:199
 msgid "Source or destination format for conversion missing"
-msgstr "Le format de conversion de la source ou de la destination est manquant"
+msgstr ""
+"Le format de conversion de la source ou de la destination est manquant"
 
 #: cps/editbooks.py:207
 #, python-format
@@ -1536,7 +1540,8 @@ msgstr "Le fichier %(file)s n'a pas été trouvé dans Google Drive"
 
 #: cps/helper.py:693
 #, python-format
-msgid "Rename title from: '%(src)s' to '%(dest)s' failed with error: %(error)s"
+msgid ""
+"Rename title from: '%(src)s' to '%(dest)s' failed with error: %(error)s"
 msgstr ""
 "Renommer le titre de : '%(src)s' à '%(dest)s' a échoué avec l’erreur : "
 "%(error)s"
@@ -1568,8 +1573,8 @@ msgstr ""
 msgid ""
 "Python module 'advocate' is not installed but is needed for cover uploads"
 msgstr ""
-"Le module Python 'advocate' n'est pas installé mais celui-ci est requis pour "
-"téléverser les couvertures"
+"Le module Python 'advocate' n'est pas installé mais celui-ci est requis pour"
+" téléverser les couvertures"
 
 #: cps/helper.py:1076 cps/helper.py:1084
 #, python-format
@@ -1599,8 +1604,8 @@ msgstr "Impossible de créer le chemin pour la couverture"
 #: cps/helper.py:1133
 msgid "Cover-file is not a valid image file, or could not be stored"
 msgstr ""
-"Le fichier couverture n'est pas un fichier image valide, ou ne peut pas être "
-"stocké"
+"Le fichier couverture n'est pas un fichier image valide, ou ne peut pas être"
+" stocké"
 
 #: cps/helper.py:1150
 msgid "Only jpg/jpeg/png/webp/bmp files are supported as coverfile"
@@ -1614,7 +1619,8 @@ msgstr "Contenu du fichier de couverture invalide"
 
 #: cps/helper.py:1168
 msgid "Only jpg/jpeg files are supported as coverfile"
-msgstr "Seuls les fichiers jpg/jpeg sont supportés comme fichier de couverture"
+msgstr ""
+"Seuls les fichiers jpg/jpeg sont supportés comme fichier de couverture"
 
 #: cps/helper.py:1327 cps/helper.py:1576
 msgid "Cover"
@@ -1631,8 +1637,8 @@ msgstr "Erreur lors de l'exécution d'UnRar"
 #: cps/helper.py:1361
 #, python-format
 msgid ""
-"Unsupported architecture detected: %(arch)s. CWA is optimized for x86_64 and "
-"aarch64."
+"Unsupported architecture detected: %(arch)s. CWA is optimized for x86_64 and"
+" aarch64."
 msgstr ""
 "Architecture non prise en charge détectée : %(arch)s. CWA est optimisé pour "
 "x86_64 et aarch64."
@@ -1716,8 +1722,8 @@ msgid ""
 "Login failed: The OAuth provider returned invalid user profile data. Please "
 "contact your administrator."
 msgstr ""
-"Échec de la connexion : le fournisseur OAuth a renvoyé des données de profil "
-"utilisateur non valides. Veuillez contacter votre administrateur."
+"Échec de la connexion : le fournisseur OAuth a renvoyé des données de profil"
+" utilisateur non valides. Veuillez contacter votre administrateur."
 
 #: cps/oauth_bb.py:290
 #, python-format
@@ -1754,8 +1760,8 @@ msgstr "Lien vers %(oauth)s effectué avec succès"
 #: cps/oauth_bb.py:562
 #, python-format
 msgid ""
-"Login failed: No user account is linked to your %(provider)s account. Please "
-"contact your administrator to create an account or link your existing "
+"Login failed: No user account is linked to your %(provider)s account. Please"
+" contact your administrator to create an account or link your existing "
 "account."
 msgstr ""
 "Échec de connexion : aucun compte utilisateur n'est associé à votre compte "
@@ -1763,7 +1769,8 @@ msgstr ""
 "ou associer votre compte existant."
 
 #: cps/oauth_bb.py:570
-msgid "OAuth authentication failed. Please try again or contact administrator."
+msgid ""
+"OAuth authentication failed. Please try again or contact administrator."
 msgstr ""
 "Échec de l'authentification OAuth. Veuillez réessayer ou contacter "
 "l'administrateur."
@@ -1853,7 +1860,7 @@ msgstr "Erreur Oauth Google : {}"
 #: cps/oauth_bb.py:1081 cps/oauth_bb.py:1089
 #, python-brace-format
 msgid "OAuth error: {}"
-msgstr "Erreur OAuth  : {}"
+msgstr "Erreur OAuth : {}"
 
 #: cps/opds.py:483
 #, python-brace-format
@@ -1944,7 +1951,8 @@ msgstr "Découvrir"
 msgid "Show Random Books"
 msgstr "Montrer des livres au hasard"
 
-#: cps/render_template.py:104 cps/templates/book_table.html:106 cps/web.py:1769
+#: cps/render_template.py:104 cps/templates/book_table.html:106
+#: cps/web.py:1769
 msgid "Categories"
 msgstr "Catégories"
 
@@ -1974,7 +1982,8 @@ msgstr "Auteurs"
 msgid "Show Author Section"
 msgstr "Montrer la section Auteurs"
 
-#: cps/render_template.py:114 cps/templates/book_table.html:111 cps/web.py:1617
+#: cps/render_template.py:114 cps/templates/book_table.html:111
+#: cps/web.py:1617
 msgid "Publishers"
 msgstr "Éditeurs"
 
@@ -2037,8 +2046,8 @@ msgid ""
 "ℹ️ Your theme has been updated to caliBlur (Dark). Theme switching is "
 "temporarily disabled while we develop a new frontend for v5.0.0."
 msgstr ""
-"ℹ️ Votre thème a été mis à jour vers caliBlur (Dark). Le changement de thème "
-"est temporairement désactivé pendant que nous développons une nouvelle "
+"ℹ️ Votre thème a été mis à jour vers caliBlur (Dark). Le changement de thème"
+" est temporairement désactivé pendant que nous développons une nouvelle "
 "interface pour la version 5.0.0."
 
 #: cps/search.py:53 cps/search.py:440 cps/templates/book_edit.html:275
@@ -2087,7 +2096,8 @@ msgstr "L’étagère indiquée est invalide"
 
 #: cps/shelf.py:40
 msgid "Sorry you are not allowed to add a book to that shelf"
-msgstr "Désolé, vous n’êtes pas autorisé à ajouter un livre dans cette étagère"
+msgstr ""
+"Désolé, vous n’êtes pas autorisé à ajouter un livre dans cette étagère"
 
 #: cps/shelf.py:49
 #, python-format
@@ -2132,7 +2142,8 @@ msgstr "Le livre a été supprimé de l'étagère %(sname)s"
 
 #: cps/shelf.py:243
 msgid "Sorry you are not allowed to remove a book from this shelf"
-msgstr "Désolé, vous n’êtes pas autorisé à supprimer un livre de cette étagère"
+msgstr ""
+"Désolé, vous n’êtes pas autorisé à supprimer un livre de cette étagère"
 
 #: cps/shelf.py:253
 msgid "Create a Shelf"
@@ -2233,7 +2244,8 @@ msgstr "Statut inconnu"
 
 #: cps/updater.py:436 cps/updater.py:447 cps/updater.py:548 cps/updater.py:563
 msgid "Unexpected data while reading update information"
-msgstr "Données inattendues lors de la lecture des informations de mise à jour"
+msgstr ""
+"Données inattendues lors de la lecture des informations de mise à jour"
 
 #: cps/updater.py:443 cps/updater.py:555
 msgid "No update available. You already have the latest version installed"
@@ -2242,8 +2254,8 @@ msgstr ""
 
 #: cps/updater.py:462
 msgid ""
-"A new update is available. Click on the button below to update to the latest "
-"version."
+"A new update is available. Click on the button below to update to the latest"
+" version."
 msgstr ""
 "Une nouvelle mise à jour est disponible. Cliquez sur le bouton ci-dessous "
 "pour charger la dernière version."
@@ -2399,8 +2411,8 @@ msgid ""
 "System shelves cannot be deleted. You can hide them in your user profile "
 "settings."
 msgstr ""
-"Les étagères système ne peuvent pas être supprimées. Vous pouvez les masquer "
-"dans les paramètres de votre profil utilisateur."
+"Les étagères système ne peuvent pas être supprimées. Vous pouvez les masquer"
+" dans les paramètres de votre profil utilisateur."
 
 #: cps/web.py:1366
 msgid "Error deleting shelf"
@@ -2408,7 +2420,8 @@ msgstr "Erreur lors de la suppression de l'étagère"
 
 #: cps/web.py:1382
 msgid ""
-"You cannot hide your own shelves. Delete them instead if you don't want them."
+"You cannot hide your own shelves. Delete them instead if you don't want "
+"them."
 msgstr ""
 "Vous ne pouvez pas masquer vos propres étagères. Supprimez-les plutôt si "
 "vous ne les voulez pas."
@@ -2471,8 +2484,8 @@ msgstr ""
 #: cps/web.py:2053
 msgid "Success! Book queued for sending to the selected address(es)!"
 msgstr ""
-"Réussite ! Livre mis en attente pour être envoyé à l'adresse ou aux adresses "
-"sélectionnées !"
+"Réussite ! Livre mis en attente pour être envoyé à l'adresse ou aux adresses"
+" sélectionnées !"
 
 #: cps/web.py:2072
 msgid "Please wait one minute to register next user"
@@ -2565,8 +2578,8 @@ msgid ""
 "Authentication successful, but no local account found. Please contact your "
 "administrator to create your account."
 msgstr ""
-"Authentification réussie, mais aucun compte local trouvé. Veuillez contacter "
-"votre administrateur pour créer votre compte."
+"Authentification réussie, mais aucun compte local trouvé. Veuillez contacter"
+" votre administrateur pour créer votre compte."
 
 #: cps/web.py:2306
 #, python-format
@@ -2760,7 +2773,7 @@ msgstr "Adresse de courriel"
 
 #: cps/tasks/metadata_backup.py:23
 msgid "Backing up Metadata"
-msgstr "Sauvegarde  des métadonnées"
+msgstr "Sauvegarde des métadonnées"
 
 #: cps/tasks/ops.py:28
 msgid "Convert Library – full run"
@@ -3154,12 +3167,14 @@ msgstr "Trier le titre dans l’ordre alphabétique inverse"
 #: cps/templates/author.html:31 cps/templates/index.html:179
 #: cps/templates/search.html:37 cps/templates/shelf.html:26
 msgid "Sort according to publishing date, newest first"
-msgstr "Trier en fonction de la date de publication, le plus récent en premier"
+msgstr ""
+"Trier en fonction de la date de publication, le plus récent en premier"
 
 #: cps/templates/author.html:32 cps/templates/index.html:180
 #: cps/templates/search.html:38 cps/templates/shelf.html:27
 msgid "Sort according to publishing date, oldest first"
-msgstr "Trier en fonction de la date de publication, le plus ancien en premier"
+msgstr ""
+"Trier en fonction de la date de publication, le plus ancien en premier"
 
 #: cps/templates/author.html:61 cps/templates/author.html:118
 #: cps/templates/index.html:76 cps/templates/index.html:217
@@ -3294,10 +3309,11 @@ msgstr "Ajouter un identifiant"
 
 #: cps/templates/book_edit.html:146
 msgid ""
-"Fetch Cover from URL (JPEG - Image will be downloaded and stored in database)"
+"Fetch Cover from URL (JPEG - Image will be downloaded and stored in "
+"database)"
 msgstr ""
-"Obtenir la couverture à partir d'une URL (JPEG - l'image sera téléchargée et "
-"sauvegardée dans la base de données)"
+"Obtenir la couverture à partir d'une URL (JPEG - l'image sera téléchargée et"
+" sauvegardée dans la base de données)"
 
 #: cps/templates/book_edit.html:150
 msgid "Upload Cover from Local Disk"
@@ -3424,7 +3440,7 @@ msgstr "Nettoyer tout"
 
 #: cps/templates/book_table.html:84
 msgid "Update Title Sort automatically  "
-msgstr "Mettre à jour le titre Trier automatiquement "
+msgstr "Mettre à jour le titre Trier automatiquement  "
 
 #: cps/templates/book_table.html:88
 msgid "Update Author Sort automatically"
@@ -3554,9 +3570,9 @@ msgid ""
 "Multiple values are supported for Authors, Tags/Categories, Languages, and "
 "Publishers. Use comma-separated values (e.g., \"Name1, Name2\")."
 msgstr ""
-"Plusieurs valeurs sont prises en charge pour les auteurs, les balises/"
-"catégories, les langues et les éditeurs. Utilisez des valeurs séparées par "
-"des virgules (par exemple, « Nom1, Nom2 »)."
+"Plusieurs valeurs sont prises en charge pour les auteurs, les "
+"balises/catégories, les langues et les éditeurs. Utilisez des valeurs "
+"séparées par des virgules (par exemple, « Nom1, Nom2 »)."
 
 #: cps/templates/book_table.html:343
 msgid "Select a Shelf"
@@ -3565,7 +3581,8 @@ msgstr "Sélectionner une étagère"
 #: cps/templates/book_table.html:346
 msgid "Please select a shelf to add the selected books to:"
 msgstr ""
-"Veuillez sélectionner une étagère à laquelle ajouter les livres sélectionnés:"
+"Veuillez sélectionner une étagère à laquelle ajouter les livres "
+"sélectionnés:"
 
 #: cps/templates/book_table.html:348
 msgid "-- Select a Shelf --"
@@ -3582,31 +3599,17 @@ msgstr "Emplacement de la base de données Calibre (fichier metadata.db)"
 
 #: cps/templates/config_db.html:48
 msgid ""
-"CWA is configured so that your Calibre Database (<code>metadata.db</code> "
-"file) should always be somewhere in <code>/calibre-library</code>.\n"
-"        CWA automatically searches whatever directory you've bound to <code>/"
-"calibre-library</code> in your docker-compose file for existing Calibre\n"
-"        Libraries/metadata.db files on start up. If it finds just one "
-"existing library, it mounts it automatically, if it find multiple, by "
-"default\n"
-"        it will mount the largest one automatically and if it doesn't find "
-"any, it will automatically create and mount a new one. For more details,\n"
-"        <a href=\"https://github.com/crocodilestick/Calibre-Web-Automated/"
-"wiki/Configuration#database-configuration\">see here</a>!"
+"CWA is configured so that your Calibre Database (<code>metadata.db</code> file) should always be somewhere in <code>/calibre-library</code>.\n"
+"        CWA automatically searches whatever directory you've bound to <code>/calibre-library</code> in your docker-compose file for existing Calibre\n"
+"        Libraries/metadata.db files on start up. If it finds just one existing library, it mounts it automatically, if it find multiple, by default\n"
+"        it will mount the largest one automatically and if it doesn't find any, it will automatically create and mount a new one. For more details,\n"
+"        <a href=\"https://github.com/crocodilestick/Calibre-Web-Automated/wiki/Configuration#database-configuration\">see here</a>!"
 msgstr ""
-"CWA est configuré de manière à ce que votre base de données Calibre "
-"(fichier<code>metadata.db</code> ) se trouve toujours quelque part dans "
-"<code>/calibre-library</code>.\n"
-"CWA recherche automatiquement, au démarrage, tous les répertoires que vous "
-"avez liés à <code>/calibre-library</code> dans votre fichier docker-compose "
-"afin de trouver les fichiers Calibre\n"
-"Libraries/metadata.db existants. S'il ne trouve qu'une seule bibliothèque "
-"existante, il la monte automatiquement. S'il en trouve plusieurs, par "
-"défaut,\n"
-"il monte automatiquement la plus grande. S'il n'en trouve aucune, il en crée "
-"automatiquement une nouvelle et la monte. Pour plus de détails,\n"
-" <a href=\"https://github.com/crocodilestick/Calibre-Web-Automated/wiki/"
-"Configuration#database-configuration\">consultez cette page</a>!"
+"CWA est configuré de manière à ce que votre base de données Calibre (fichier<code>metadata.db</code> ) se trouve toujours quelque part dans <code>/calibre-library</code>.\n"
+"CWA recherche automatiquement, au démarrage, tous les répertoires que vous avez liés à <code>/calibre-library</code> dans votre fichier docker-compose afin de trouver les fichiers Calibre\n"
+"Libraries/metadata.db existants. S'il ne trouve qu'une seule bibliothèque existante, il la monte automatiquement. S'il en trouve plusieurs, par défaut,\n"
+"il monte automatiquement la plus grande. S'il n'en trouve aucune, il en crée automatiquement une nouvelle et la monte. Pour plus de détails,\n"
+" <a href=\"https://github.com/crocodilestick/Calibre-Web-Automated/wiki/Configuration#database-configuration\">consultez cette page</a>!"
 
 #: cps/templates/config_db.html:54
 msgid ""
@@ -3619,45 +3622,23 @@ msgstr ""
 
 #: cps/templates/config_db.html:55
 msgid ""
-"These paths are internal to CWA only, you can change what they're bind to to "
-"your heart's content on the left-hand side but there's no reason to\n"
-"        change the paths on the right-hand side.<br><br>If you would like "
-"your <code>metadata.db</code> file in a different location to the rest of "
-"your\n"
-"        library, use the <b>Separate Book Files from Library Option below "
-"and there, enter the path to the rest of the library</b>"
+"These paths are internal to CWA only, you can change what they're bind to to your heart's content on the left-hand side but there's no reason to\n"
+"        change the paths on the right-hand side.<br><br>If you would like your <code>metadata.db</code> file in a different location to the rest of your\n"
+"        library, use the <b>Separate Book Files from Library Option below and there, enter the path to the rest of the library</b>"
 msgstr ""
-"Ces chemins sont internes à CWA uniquement, vous pouvez changer ce qu'ils "
-"sont liés à votre guise sur le côté gauche, mais il n'y a aucune raison de "
-"changer les chemins sur le côté droit\n"
-"        changer les chemins sur le côté droit.<br><br>Si vous souhaitez que "
-"votre fichier <code>metadata.db</code> se trouve à un endroit différent du "
-"reste de votre bibliothèque, utilisez l'option Séparer les fichiers de "
-"livres <code>de</code> la bibliothèque ci-dessous\n"
-"        utilisez l'<b>option Séparer les fichiers de livres de la "
-"bibliothèque ci-dessous et entrez le chemin d'accès au reste de la "
-"bibliothèque</b>"
+"Ces chemins sont internes à CWA uniquement, vous pouvez changer ce qu'ils sont liés à votre guise sur le côté gauche, mais il n'y a aucune raison de changer les chemins sur le côté droit\n"
+"        changer les chemins sur le côté droit.<br><br>Si vous souhaitez que votre fichier <code>metadata.db</code> se trouve à un endroit différent du reste de votre bibliothèque, utilisez l'option Séparer les fichiers de livres <code>de</code> la bibliothèque ci-dessous\n"
+"        utilisez l'<b>option Séparer les fichiers de livres de la bibliothèque ci-dessous et entrez le chemin d'accès au reste de la bibliothèque</b>"
 
 #: cps/templates/config_db.html:59
 msgid ""
-"E.g. As long as your library's <code>metadata.db</code> file is bound "
-"somewhere within <code>/calibre-library</code>, you could bind the dir\n"
-"        containing the corresponding book files ect. to something like "
-"<code>/books</code> and enter <code>/books</code> in the field that pops up "
-"below\n"
-"        once you've checked the <b>Separate Book Files from Library</b> "
-"option."
+"E.g. As long as your library's <code>metadata.db</code> file is bound somewhere within <code>/calibre-library</code>, you could bind the dir\n"
+"        containing the corresponding book files ect. to something like <code>/books</code> and enter <code>/books</code> in the field that pops up below\n"
+"        once you've checked the <b>Separate Book Files from Library</b> option."
 msgstr ""
-"Par exemple, tant que le fichier <code>metadata.db</code> de votre "
-"bibliothèque est lié quelque part dans <code>/calibre-library</code>, vous "
-"pouvez lier le répertoire contenant les fichiers de livres correspondants, "
-"etc. à quelque chose comme <code>/books</code> et entrer /books dans le "
-"champ qui apparaît en dessous\n"
-"        contenant les fichiers de livres correspondants, etc. à quelque "
-"chose comme <code>/books</code> et entrer <code>/books</code> dans le champ "
-"qui s'affiche ci-dessous\n"
-"        une fois que vous avez coché l'option <b>Séparer les fichiers de "
-"livres de la bibliothèque</b>."
+"Par exemple, tant que le fichier <code>metadata.db</code> de votre bibliothèque est lié quelque part dans <code>/calibre-library</code>, vous pouvez lier le répertoire contenant les fichiers de livres correspondants, etc. à quelque chose comme <code>/books</code> et entrer /books dans le champ qui apparaît en dessous\n"
+"        contenant les fichiers de livres correspondants, etc. à quelque chose comme <code>/books</code> et entrer <code>/books</code> dans le champ qui s'affiche ci-dessous\n"
+"        une fois que vous avez coché l'option <b>Séparer les fichiers de livres de la bibliothèque</b>."
 
 #: cps/templates/config_db.html:63
 msgid "Split Library Functionality"
@@ -3702,11 +3683,12 @@ msgstr ""
 #: cps/templates/config_db.html:119
 msgid ""
 "If your Calibre library is corrupted and cannot be opened, you can attempt "
-"to restore it from the OPF files in your library. This will <b>erase all per-"
-"book data</b> (reading progress, bookmarks, shelf links, downloads, etc.) in "
-"the app database, but will not affect user accounts or settings. <b>Both "
-"databases will be automatically backed up in /config/backup before any "
-"destructive action.</b> A restore log will be saved alongside the backups."
+"to restore it from the OPF files in your library. This will <b>erase all "
+"per-book data</b> (reading progress, bookmarks, shelf links, downloads, "
+"etc.) in the app database, but will not affect user accounts or settings. "
+"<b>Both databases will be automatically backed up in /config/backup before "
+"any destructive action.</b> A restore log will be saved alongside the "
+"backups."
 msgstr ""
 "Si votre bibliothèque Calibre est corrompue et ne peut pas être ouverte, "
 "vous pouvez essayer de la restaurer à partir des fichiers OPF de votre "
@@ -3729,8 +3711,8 @@ msgstr "Restauration de la base de données Calibre (Dernier Recours)"
 #: cps/templates/config_db.html:137
 msgid "New db location is invalid, please enter valid path"
 msgstr ""
-"Le nouvel emplacement pour la DB est incorrect, veuillez saisir un chemin "
-"valide"
+"Le nouvel emplacement pour la base de données est incorrect, veuillez saisir"
+" un chemin valide"
 
 #: cps/templates/config_edit.html:6 cps/templates/config_edit.html:273
 msgid "Use Standard Authentication"
@@ -3786,7 +3768,8 @@ msgstr "Configuration du fichier journal"
 
 #: cps/templates/config_edit.html:149
 msgid "Location and name of logfile (/dev/stdout for no entry)"
-msgstr "Emplacement et nom du fichier journal (/dev/stdout pour aucune entrée)"
+msgstr ""
+"Emplacement et nom du fichier journal (/dev/stdout pour aucune entrée)"
 
 #: cps/templates/config_edit.html:154
 msgid "Enable Access Log"
@@ -3795,26 +3778,28 @@ msgstr "Activer le journal des accès"
 #: cps/templates/config_edit.html:157
 msgid "Location and name of access logfile (access.log for no entry)"
 msgstr ""
-"Emplacement et nom du fichier journal d’accès (access.log pour aucune entrée)"
+"Emplacement et nom du fichier journal d’accès (access.log pour aucune "
+"entrée)"
 
 #: cps/templates/config_edit.html:163
 msgid "Feature Configuration"
 msgstr "Configuration de la fonctionnalité"
 
 #: cps/templates/config_edit.html:166
-msgid "Convert non-English characters in title and author while saving to disk"
+msgid ""
+"Convert non-English characters in title and author while saving to disk"
 msgstr ""
 "Convertir les caractères non-anglais des titre et auteur lors de "
 "l’enregistrement sur le disque"
 
 #: cps/templates/config_edit.html:170
 msgid ""
-"Embed Metadata to Ebook File on Download/Conversion/e-mail (needs Calibre/"
-"Kepubify binaries)"
+"Embed Metadata to Ebook File on Download/Conversion/e-mail (needs "
+"Calibre/Kepubify binaries)"
 msgstr ""
 "Intégrer les métadonnées au fichier eBook lors du téléchargement, de la "
-"conversion ou de l’envoi par e-mail (nécessite les exécutables Calibre/"
-"Kepubify)"
+"conversion ou de l’envoi par e-mail (nécessite les exécutables "
+"Calibre/Kepubify)"
 
 #: cps/templates/config_edit.html:174
 msgid "Enable Uploads"
@@ -3863,8 +3848,8 @@ msgid ""
 "A reverse proxy was detected. Leave blank unless you need to override the "
 "port for direct access."
 msgstr ""
-"Un reverse proxy a été détecté. Laissez ce champ vide, sauf si vous devez"
-" forcer un override sur le port pour un accès direct."
+"Un reverse proxy a été détecté. Laissez ce champ vide, sauf si vous devez "
+"forcer un override sur le port pour un accès direct."
 
 #: cps/templates/config_edit.html:217
 msgid "Sync Kobo read progress to Hardcover (Requires API key per user)"
@@ -3931,9 +3916,9 @@ msgid ""
 "received. Only enable if your reverse proxy authentication is properly "
 "secured."
 msgstr ""
-"Créer automatiquement des comptes utilisateurs lorsque des en-têtes de proxy "
-"inverse valides sont reçus. N'activez cette option que si l'authentification "
-"de votre proxy inverse est correctement sécurisée."
+"Créer automatiquement des comptes utilisateurs lorsque des en-têtes de proxy"
+" inverse valides sont reçus. N'activez cette option que si "
+"l'authentification de votre proxy inverse est correctement sécurisée."
 
 #: cps/templates/config_edit.html:271
 msgid "Login type"
@@ -4025,8 +4010,8 @@ msgstr "Création automatique d'utilisateurs à partir de LDAP"
 
 #: cps/templates/config_edit.html:358
 msgid ""
-"Automatically create user accounts when LDAP authentication succeeds for new "
-"users. Recommended for enterprise environments."
+"Automatically create user accounts when LDAP authentication succeeds for new"
+" users. Recommended for enterprise environments."
 msgstr ""
 "Créer automatiquement des comptes utilisateur lorsque l'authentification "
 "LDAP réussit pour les nouveaux utilisateurs. Recommandé pour les "
@@ -4073,8 +4058,8 @@ msgid ""
 "OAuth authentication requires this server to be accessed via HTTPS. If you "
 "are using HTTP, login will fail."
 msgstr ""
-"L'authentification OAuth nécessite que ce serveur soit accessible via HTTPS. "
-"Si vous utilisez HTTP, la connexion échouera."
+"L'authentification OAuth nécessite que ce serveur soit accessible via HTTPS."
+" Si vous utilisez HTTP, la connexion échouera."
 
 #: cps/templates/config_edit.html:395
 msgid "Generic OAuth Provider"
@@ -4095,13 +4080,13 @@ msgstr "Laisser vide pour utiliser la configuration manuelle ci-dessous"
 #: cps/templates/config_edit.html:412
 msgid "Use Manual Endpoint URLs (override auto-discovery)"
 msgstr ""
-"Utiliser les URL manuelles des points de terminaison (remplacer la détection "
-"automatique)"
+"Utiliser les URL manuelles des points de terminaison (remplacer la détection"
+" automatique)"
 
 #: cps/templates/config_edit.html:413
 msgid ""
-"Check this to manually configure individual OAuth endpoints instead of using "
-"auto-discovery"
+"Check this to manually configure individual OAuth endpoints instead of using"
+" auto-discovery"
 msgstr ""
 "Cochez cette case pour configurer manuellement les points de terminaison "
 "OAuth individuels au lieu d'utiliser la détection automatique"
@@ -4194,9 +4179,9 @@ msgstr "Groupe OAuth pour les administrateurs"
 
 #: cps/templates/config_edit.html:493
 msgid ""
-"Name of the OAuth group that grants admin privileges. Leave empty to disable "
-"group-based admin management, or use the global setting in Security Settings "
-"for more control."
+"Name of the OAuth group that grants admin privileges. Leave empty to disable"
+" group-based admin management, or use the global setting in Security "
+"Settings for more control."
 msgstr ""
 "Nom du groupe OAuth qui accorde les privilèges d'administrateur. Laissez ce "
 "champ vide pour désactiver la gestion des administrateurs basée sur les "
@@ -4256,8 +4241,8 @@ msgid ""
 "you have a working alternative login method before enabling."
 msgstr ""
 "Masque le formulaire de connexion standard. Les utilisateurs doivent se "
-"connecter via OAuth ou LDAP. Assurez-vous de disposer d'une autre méthode de "
-"connexion fonctionnelle avant d'activer cette option."
+"connecter via OAuth ou LDAP. Assurez-vous de disposer d'une autre méthode de"
+" connexion fonctionnelle avant d'activer cette option."
 
 #: cps/templates/config_edit.html:559
 msgid "Enable OAuth Group-Based Admin Role Management"
@@ -4266,8 +4251,8 @@ msgstr ""
 
 #: cps/templates/config_edit.html:560
 msgid ""
-"When enabled, admin privileges are automatically granted or revoked based on "
-"OAuth group membership. Disable this to manually manage admin roles in the "
+"When enabled, admin privileges are automatically granted or revoked based on"
+" OAuth group membership. Disable this to manually manage admin roles in the "
 "user management panel, preventing OAuth logins from overriding local role "
 "assignments."
 msgstr ""
@@ -4331,7 +4316,8 @@ msgstr "Imposer lettre en majuscule"
 #: cps/templates/config_edit.html:610
 msgid "Enforce characters (needed For Chinese/Japanese/Korean Characters)"
 msgstr ""
-"Imposer des caractères (requis pour les caractères Chinois/Japonnais/Coréens)"
+"Imposer des caractères (requis pour les caractères "
+"Chinois/Japonnais/Coréens)"
 
 #: cps/templates/config_edit.html:614
 msgid "Enforce special characters"
@@ -4427,8 +4413,8 @@ msgid ""
 "Regex to strip prefixes from titles for proper sorting (e.g., \"The\", "
 "\"A\", \"An\")."
 msgstr ""
-"Expression régulière permettant de supprimer les préfixes des titres afin de "
-"les trier correctement (par exemple, « The », « A », « An »)."
+"Expression régulière permettant de supprimer les préfixes des titres afin de"
+" les trier correctement (par exemple, « The », « A », « An »)."
 
 #: cps/templates/config_view_edit.html:107
 msgid "Default Settings for New Users"
@@ -4582,7 +4568,7 @@ msgstr "Erreur au démarrage du service de correction d'EPUB"
 
 #: cps/templates/cwa_settings.html:136
 msgid "Enable/Disable Calibre-Web Automated Services"
-msgstr "Activer/Désactiver les services  Calibre-Web Automated"
+msgstr "Activer/Désactiver les services Calibre-Web Automated"
 
 #: cps/templates/cwa_settings.html:143
 msgid "Enable CWA Auto-Convert"
@@ -4590,15 +4576,11 @@ msgstr "Activer la conversion automatique CWA"
 
 #: cps/templates/cwa_settings.html:145
 msgid ""
-"On by default, when active all ingested books will automatically be "
-"converted to the target format specified below (epub by default) \n"
+"On by default, when active all ingested books will automatically be converted to the target format specified below (epub by default) \n"
 "        <em>EXCEPT</em> those you have specifically told CWA to ignore below."
 msgstr ""
-"Activé par défaut, lorsque cette option est activée, tous les livres "
-"importés seront automatiquement convertis au format cible spécifié ci-"
-"dessous (epub par défaut) ,\n"
-" <em>SAUF</em> ceux que vous avez spécifiquement demandé à CWA d'ignorer ci-"
-"dessous."
+"Activé par défaut, lorsque cette option est activée, tous les livres importés seront automatiquement convertis au format cible spécifié ci-dessous (epub par défaut) ,\n"
+" <em>SAUF</em> ceux que vous avez spécifiquement demandé à CWA d'ignorer ci-dessous."
 
 #: cps/templates/cwa_settings.html:154
 msgid "Enable CWA Automatic Cover & Metadata Enforcement Service"
@@ -4608,24 +4590,14 @@ msgstr ""
 
 #: cps/templates/cwa_settings.html:156
 msgid ""
-"On by default, when active, whenever the Metadata and/or Cover Image is "
-"edited in the Web UI, the CWA Metadata Enforcement service \n"
-"        will then apply those changes the ebook files themselves. Normally "
-"in Stock CW or when this setting is disabled, the changes made \n"
-"        are only applied to what you see in the Web UI, not the ebook files "
-"themselves. This feature currently only supports files in EPUB \n"
+"On by default, when active, whenever the Metadata and/or Cover Image is edited in the Web UI, the CWA Metadata Enforcement service \n"
+"        will then apply those changes the ebook files themselves. Normally in Stock CW or when this setting is disabled, the changes made \n"
+"        are only applied to what you see in the Web UI, not the ebook files themselves. This feature currently only supports files in EPUB \n"
 "        or AZW3 format."
 msgstr ""
-"Activé par défaut. Lorsqu'il est activé, chaque fois que les métadonnées et/"
-"ou l'image de couverture sont modifiées dans l'interface Web, le service CWA "
-"Metadata Enforcement\n"
-"        appliquera alors ces changements aux fichiers ebook eux-mêmes. "
-"Normalement, dans Stock CW ou lorsque ce paramètre est désactivé, les "
-"modifications apportées ne sont appliquées qu'à ce que vous voyez dans "
-"l'interface Web\n"
-"        ne sont appliquées qu'à ce que vous voyez dans l'interface Web, et "
-"non aux fichiers ebook eux-mêmes. Cette fonctionnalité ne prend actuellement "
-"en charge que les fichiers au format EPUB\n"
+"Activé par défaut. Lorsqu'il est activé, chaque fois que les métadonnées et/ou l'image de couverture sont modifiées dans l'interface Web, le service CWA Metadata Enforcement\n"
+"        appliquera alors ces changements aux fichiers ebook eux-mêmes. Normalement, dans Stock CW ou lorsque ce paramètre est désactivé, les modifications apportées ne sont appliquées qu'à ce que vous voyez dans l'interface Web\n"
+"        ne sont appliquées qu'à ce que vous voyez dans l'interface Web, et non aux fichiers ebook eux-mêmes. Cette fonctionnalité ne prend actuellement en charge que les fichiers au format EPUB\n"
 "        ou AZW3."
 
 #: cps/templates/cwa_settings.html:167
@@ -4634,26 +4606,23 @@ msgstr "Activer CWA Kindle EPUB Fixer"
 
 #: cps/templates/cwa_settings.html:169
 msgid ""
-"When active, the encoding among other attributes of all EPUB files processed "
-"by CWA will be checked and fixed to ensure maximum \n"
-"        compatibility with Amazon's Send-to-Kindle Service. This feature is "
-"particularly useful for users who frequently send EPUB files to their Kindle "
-"devices and have experienced issues with \n"
+"When active, the encoding among other attributes of all EPUB files processed by CWA will be checked and fixed to ensure maximum \n"
+"        compatibility with Amazon's Send-to-Kindle Service. This feature is particularly useful for users who frequently send EPUB files to their Kindle devices and have experienced issues with \n"
 "        file rejections or formatting problems."
 msgstr ""
 "Lorsque cette fonction est activée, le codage, entre autres attributs, de "
 "tous les fichiers EPUB traités par CWA sera vérifié et corrigé afin "
 "d'assurer une compatibilité maximale avec le service Send-to-Kindle "
 "d'Amazon. Cette fonctionnalité est particulièrement utile pour les "
-"utilisateurs qui envoient fréquemment des fichiers EPUB vers leurs appareils "
-"Kindle et qui ont rencontré des problèmes de rejet de fichiers ou de "
+"utilisateurs qui envoient fréquemment des fichiers EPUB vers leurs appareils"
+" Kindle et qui ont rencontré des problèmes de rejet de fichiers ou de "
 "formatage."
 
 #: cps/templates/cwa_settings.html:174
 msgid ""
-"This tool was adapted from the <a href=\"https://kindle-epub-fix.netlify.app/"
-"\">kindle-epub-fix.netlify.app</a> tool made by <a href=\"https://github.com/"
-"innocenat\">innocenat</a>."
+"This tool was adapted from the <a href=\"https://kindle-epub-"
+"fix.netlify.app/\">kindle-epub-fix.netlify.app</a> tool made by <a "
+"href=\"https://github.com/innocenat\">innocenat</a>."
 msgstr ""
 "Cet outil a été adapté à partir de l'outil <a href=\"https://kindle-epub-"
 "fix.netlify.app/\">kindle-epub-fix.netlify.app</a> créé par <a "
@@ -4669,8 +4638,8 @@ msgid ""
 "compatible checksums in metadata.db for progress syncing. Requires the "
 "KOReader plugin on your device."
 msgstr ""
-"Lorsqu'il est activé, CWA expose les points de terminaison /kosync et stocke "
-"les sommes de contrôle compatibles KOReader dans metadata.db pour la "
+"Lorsqu'il est activé, CWA expose les points de terminaison /kosync et stocke"
+" les sommes de contrôle compatibles KOReader dans metadata.db pour la "
 "synchronisation de progression. Nécessite le plugin KOReader sur votre "
 "appareil."
 
@@ -4680,9 +4649,10 @@ msgid ""
 "temporarily lock metadata.db. To stop a running backfill, restart the "
 "container after disabling."
 msgstr ""
-"Note: Activer cette option démarre un service de remplissage des checksum au "
-"démarrage qui peut temporairement verrouiller le fichier metadata.db. Pour "
-"arrêter un remplissage en cours, redémarrer le conteneur après désactivation."
+"Note: Activer cette option démarre un service de remplissage des checksum au"
+" démarrage qui peut temporairement verrouiller le fichier metadata.db. Pour "
+"arrêter un remplissage en cours, redémarrer le conteneur après "
+"désactivation."
 
 #: cps/templates/cwa_settings.html:192
 msgid "Enable Aggressive EPUB Fixer Mode (riskier)"
@@ -4691,7 +4661,8 @@ msgstr "Activer le mode agressif EPUB Fixer (plus risqué)"
 #: cps/templates/cwa_settings.html:194
 msgid ""
 "Aggressive mode applies more invasive fixes and will attempt lower-"
-"confidence encoding conversions. Safe mode is recommended for most libraries."
+"confidence encoding conversions. Safe mode is recommended for most "
+"libraries."
 msgstr ""
 "Le mode agressif applique des corrections plus invasives et tentera des "
 "conversions d'encodage moins fiables. Le mode sécurisé est recommandé pour "
@@ -4823,8 +4794,8 @@ msgstr ""
 #: cps/templates/cwa_settings.html:304
 msgid ""
 "When active, CWA will automatically attempt to fetch and apply metadata "
-"(title, author, description, cover, etc.) for newly ingested books using the "
-"configured metadata provider hierarchy. This helps improve the quality of "
+"(title, author, description, cover, etc.) for newly ingested books using the"
+" configured metadata provider hierarchy. This helps improve the quality of "
 "book information, especially for books with poor or missing metadata."
 msgstr ""
 "Lorsqu'il est activé, CWA tente automatiquement de récupérer et d'appliquer "
@@ -4840,9 +4811,9 @@ msgstr "Activer l'application Smart Metadata"
 
 #: cps/templates/cwa_settings.html:314
 msgid ""
-"When enabled, fetched metadata will only replace existing data if it appears "
-"to be better quality (e.g., longer descriptions, higher resolution covers). "
-"When disabled, fetched metadata will replace existing data as-is from the "
+"When enabled, fetched metadata will only replace existing data if it appears"
+" to be better quality (e.g., longer descriptions, higher resolution covers)."
+" When disabled, fetched metadata will replace existing data as-is from the "
 "preferred provider."
 msgstr ""
 "Lorsque cette option est activée, les métadonnées récupérées ne remplacent "
@@ -4857,9 +4828,9 @@ msgstr "Champs de métadonnées à mettre à jour"
 
 #: cps/templates/cwa_settings.html:321
 msgid ""
-"Select which metadata fields should be updated when auto-fetching. Unchecked "
-"fields will never be modified during automatic metadata fetching, preserving "
-"your existing data."
+"Select which metadata fields should be updated when auto-fetching. Unchecked"
+" fields will never be modified during automatic metadata fetching, "
+"preserving your existing data."
 msgstr ""
 "Sélectionnez les champs de métadonnées à mettre à jour lors de la "
 "récupération automatique. Les champs non cochés ne seront jamais modifiés "
@@ -4977,8 +4948,8 @@ msgstr "Délai d'envoi automatique pour les nouveaux livres"
 msgid ""
 "Delay (in minutes) before automatically sending newly ingested books to "
 "eReaders. This allows time for metadata fetching and other processing to "
-"complete before sending. Only applies to users who have enabled auto-send in "
-"their profile."
+"complete before sending. Only applies to users who have enabled auto-send in"
+" their profile."
 msgstr ""
 "Délai (en minutes) avant l'envoi automatique des nouveaux livres importés "
 "vers les liseuses électroniques. Cela laisse le temps nécessaire à la "
@@ -5034,8 +5005,8 @@ msgid ""
 "Hardcover IDs enable reading progress sync and annotation sync with "
 "Hardcover.app when using compatible eReaders."
 msgstr ""
-"Récupérez et attribuez automatiquement des identifiants Hardcover aux livres "
-"de votre bibliothèque. Les identifiants Hardcover permettent la "
+"Récupérez et attribuez automatiquement des identifiants Hardcover aux livres"
+" de votre bibliothèque. Les identifiants Hardcover permettent la "
 "synchronisation de la progression de lecture et des annotations avec "
 "Hardcover.app lorsque vous utilisez des liseuses compatibles."
 
@@ -5045,14 +5016,14 @@ msgstr "Jeton relié requis"
 
 #: cps/templates/cwa_settings.html:558
 msgid ""
-"To enable Hardcover auto-fetch, you must set a valid HARDCOVER_TOKEN in your "
-"docker-compose environment variables or configure a global token in Basic "
+"To enable Hardcover auto-fetch, you must set a valid HARDCOVER_TOKEN in your"
+" docker-compose environment variables or configure a global token in Basic "
 "Configuration. Without a valid token, this feature will remain disabled."
 msgstr ""
-"Pour activer la récupération automatique de Hardcover, vous devez définir un "
-"HARDCOVER_TOKEN valide dans vos variables d'environnement docker-compose ou "
-"configurer un jeton global dans la configuration de base. Sans jeton valide, "
-"cette fonctionnalité restera désactivée."
+"Pour activer la récupération automatique de Hardcover, vous devez définir un"
+" HARDCOVER_TOKEN valide dans vos variables d'environnement docker-compose ou"
+" configurer un jeton global dans la configuration de base. Sans jeton "
+"valide, cette fonctionnalité restera désactivée."
 
 #: cps/templates/cwa_settings.html:569
 msgid "Enable Hardcover Auto-Fetch"
@@ -5093,8 +5064,8 @@ msgid ""
 "applied. Lower scores are queued for manual review. Higher values = fewer "
 "auto-matches but higher accuracy."
 msgstr ""
-"Les correspondances dont le score de confiance est supérieur à ce seuil sont "
-"automatiquement appliquées. Les scores inférieurs sont mis en attente pour "
+"Les correspondances dont le score de confiance est supérieur à ce seuil sont"
+" automatiquement appliquées. Les scores inférieurs sont mis en attente pour "
 "être examinés manuellement. Valeurs plus élevées = moins de correspondances "
 "automatiques, mais une plus grande précision."
 
@@ -5108,8 +5079,8 @@ msgstr "Plage : 10 à 200 livres par exécution (valeur par défaut : 50)"
 
 #: cps/templates/cwa_settings.html:707
 msgid ""
-"Number of books to process in each scheduled run. Smaller batches reduce API "
-"load; larger batches process your library faster."
+"Number of books to process in each scheduled run. Smaller batches reduce API"
+" load; larger batches process your library faster."
 msgstr ""
 "Nombre de livres à traiter à chaque exécution planifiée. Les lots plus "
 "petits réduisent la charge de l'API ; les lots plus importants traitent "
@@ -5125,8 +5096,8 @@ msgstr "Plage : 0 à 60 secondes (valeur par défaut : 5,0)"
 
 #: cps/templates/cwa_settings.html:725
 msgid ""
-"Delay between API requests to Hardcover. Prevents rate limiting and protects "
-"your API key. Uses exponential backoff on errors."
+"Delay between API requests to Hardcover. Prevents rate limiting and protects"
+" your API key. Uses exponential backoff on errors."
 msgstr ""
 "Délai entre les requêtes API vers Hardcover. Empêche la limitation du débit "
 "et protège votre clé API. Utilise un délai exponentiel en cas d'erreurs."
@@ -5137,9 +5108,9 @@ msgid ""
 "at any time. Check the CWA Stats page to see progress and review queued "
 "matches that need manual approval."
 msgstr ""
-"Vous pouvez déclencher manuellement la tâche de récupération automatique des "
-"livres reliés à partir du panneau d'administration à tout moment. Consultez "
-"la page Statistiques CWA pour voir la progression et examiner les "
+"Vous pouvez déclencher manuellement la tâche de récupération automatique des"
+" livres reliés à partir du panneau d'administration à tout moment. Consultez"
+" la page Statistiques CWA pour voir la progression et examiner les "
 "correspondances en attente qui nécessitent une approbation manuelle."
 
 #: cps/templates/cwa_settings.html:738
@@ -5152,8 +5123,8 @@ msgstr "Activer les notifications de mise à jour CWA"
 
 #: cps/templates/cwa_settings.html:747
 msgid ""
-"When active, you will receive notifications in the Web UI when a new version "
-"of CWA is released"
+"When active, you will receive notifications in the Web UI when a new version"
+" of CWA is released"
 msgstr ""
 "Si activé, vous recevrez des notifications dans l'interface web lorsqu'une "
 "nouvelle version de CWA est disponible"
@@ -5208,11 +5179,11 @@ msgstr "Activer la sauvegarde automatique des importations CWA"
 
 #: cps/templates/cwa_settings.html:791
 msgid ""
-"When active, a copy of all imported files will be stored in <i>/config/"
-"processed_books/imported</i>"
+"When active, a copy of all imported files will be stored in "
+"<i>/config/processed_books/imported</i>"
 msgstr ""
-"Si actif, une copie de tous les fichiers importés sera stockée dans <i>/"
-"config/processed_books/imported</i>"
+"Si actif, une copie de tous les fichiers importés sera stockée dans "
+"<i>/config/processed_books/imported</i>"
 
 #: cps/templates/cwa_settings.html:799
 msgid "Enable CWA Conversion Auto-Backup"
@@ -5220,11 +5191,11 @@ msgstr "Activer la sauvegarde automatique de la conversion CWA"
 
 #: cps/templates/cwa_settings.html:801
 msgid ""
-"When active, the originals of ingested files that undergo conversion will be "
-"stored in /config/processed_books/converted"
+"When active, the originals of ingested files that undergo conversion will be"
+" stored in /config/processed_books/converted"
 msgstr ""
-"Si actif, les fichiers originaux ingérés et convertis seront stockés dans le "
-"dossier /config/processed_books/converted"
+"Si actif, les fichiers originaux ingérés et convertis seront stockés dans le"
+" dossier /config/processed_books/converted"
 
 #: cps/templates/cwa_settings.html:809
 msgid "Enable CWA EPUB Fixer Auto-Backup"
@@ -5235,9 +5206,9 @@ msgid ""
 "When active, the originals of EPUBs processed by the CWA Kindle EPUB Fixer "
 "service will be stored in /config/processed_books/fixed_originals"
 msgstr ""
-"Lorsque cette option est activée, les fichiers EPUB originaux traités par le "
-"service de correction EPUB Kindle de CWA stockés dans /config/"
-"processed_books/fixed_originals"
+"Lorsque cette option est activée, les fichiers EPUB originaux traités par le"
+" service de correction EPUB Kindle de CWA stockés dans "
+"/config/processed_books/fixed_originals"
 
 #: cps/templates/cwa_settings.html:821
 msgid "Enable CWA Auto-Zip Backups"
@@ -5245,13 +5216,13 @@ msgstr "Activer les sauvegardes automatiques CWA Auto-Zip"
 
 #: cps/templates/cwa_settings.html:823
 msgid ""
-"When active, just before midnight each day, the cwa-auto-zipper service will "
-"make zip archives of all the backed up converted, imported and failed files "
-"from that day. This is to help keep the subdirectories of /config/"
-"processed_books organised and to minimise disk space usage."
+"When active, just before midnight each day, the cwa-auto-zipper service will"
+" make zip archives of all the backed up converted, imported and failed files"
+" from that day. This is to help keep the subdirectories of "
+"/config/processed_books organised and to minimise disk space usage."
 msgstr ""
-"Lorsque cette option est activée, juste avant minuit chaque jour, le service "
-"cwa-auto-zipper crée des archives ZIP de tous les fichiers sauvegardés — "
+"Lorsque cette option est activée, juste avant minuit chaque jour, le service"
+" cwa-auto-zipper crée des archives ZIP de tous les fichiers sauvegardés — "
 "convertis, importés et en échec — de la journée. Cela permet de maintenir "
 "les sous-répertoires de /config/processed_books organisés et de minimiser "
 "l’utilisation de l’espace disque."
@@ -5281,8 +5252,8 @@ msgid ""
 "by the service"
 msgstr ""
 "Remarque : le service d'application des métadonnées de CWA ne prend "
-"actuellement en charge que les fichiers au format EPUB et AZW3. Les fichiers "
-"dans d'autres formats seront simplement ignorés par le service."
+"actuellement en charge que les fichiers au format EPUB et AZW3. Les fichiers"
+" dans d'autres formats seront simplement ignorés par le service."
 
 #: cps/templates/cwa_settings.html:851
 msgid "CWA Auto-Convert - Ignored Formats"
@@ -5294,7 +5265,7 @@ msgid ""
 "when it's active, meaning they will be imported as is."
 msgstr ""
 "Les formats sélectionnés ici seront ignorés par la fonction de conversion "
-"automatique de CWA lorsqu'elle est active, c’est-à-dire  qu'ils seront "
+"automatique de CWA lorsqu'elle est active, c’est-à-dire qu'ils seront "
 "importés tel quel."
 
 #: cps/templates/cwa_settings.html:878
@@ -5308,18 +5279,19 @@ msgid ""
 "the \"CWA Auto-Ingest - Ignored Formats\" list, it will not be imported. "
 "Note that the target format is always retained."
 msgstr ""
-"Les formats sélectionnés ici seront toujours ajoutés à la bibliothèque, même "
-"après avoir été convertis au format cible. Cependant, si le format figure "
-"dans la liste « CWA Auto-Ingest - Ignored Formats » (Formats ignorés par CWA "
-"Auto-Ingest), il ne sera pas importé. Notez que le format cible est toujours "
-"conservé."
+"Les formats sélectionnés ici seront toujours ajoutés à la bibliothèque, même"
+" après avoir été convertis au format cible. Cependant, si le format figure "
+"dans la liste « CWA Auto-Ingest - Ignored Formats » (Formats ignorés par CWA"
+" Auto-Ingest), il ne sera pas importé. Notez que le format cible est "
+"toujours conservé."
 
 #: cps/templates/cwa_settings.html:907
 msgid "CWA Auto-Ingest Automerge"
 msgstr "CWA Auto-Ingest Fusion automatique"
 
 #: cps/templates/cwa_settings.html:910
-msgid "Calibre can detect Duplicate Book Titles on Import and depending on the"
+msgid ""
+"Calibre can detect Duplicate Book Titles on Import and depending on the"
 msgstr ""
 "Calibre peut détecter les titres de livre en double lors de l'import et en "
 "fonction du"
@@ -5373,8 +5345,8 @@ msgid ""
 "scanning will not run and no notifications will be shown."
 msgstr ""
 "Activez ou désactivez le système de détection des doublons. Lorsqu'il est "
-"désactivé, la recherche des doublons ne s'exécute pas et aucune notification "
-"n'est affichée."
+"désactivé, la recherche des doublons ne s'exécute pas et aucune notification"
+" n'est affichée."
 
 #: cps/templates/cwa_settings.html:978
 msgid "Enable Duplicate Detection"
@@ -5448,8 +5420,8 @@ msgid ""
 "Wait this many seconds after the last import before starting a background "
 "scan."
 msgstr ""
-"Attendez ce nombre de secondes après la dernière importation avant de lancer "
-"une analyse en arrière-plan."
+"Attendez ce nombre de secondes après la dernière importation avant de lancer"
+" une analyse en arrière-plan."
 
 #: cps/templates/cwa_settings.html:1051
 msgid "Scheduled scans (cron expression)"
@@ -5466,8 +5438,8 @@ msgid ""
 "only” to disable after-import scans while keeping cron schedules."
 msgstr ""
 "Si cette option est activée, les analyses après importation et les analyses "
-"cron peuvent toutes deux être exécutées. Utilisez « Manuel uniquement » pour "
-"désactiver les analyses après importation tout en conservant les "
+"cron peuvent toutes deux être exécutées. Utilisez « Manuel uniquement » pour"
+" désactiver les analyses après importation tout en conservant les "
 "planifications cron."
 
 #: cps/templates/cwa_settings.html:1069 cps/templates/duplicates.html:522
@@ -5508,7 +5480,8 @@ msgstr ""
 
 #: cps/templates/cwa_settings.html:1110
 msgid "Consider book publisher when detecting duplicates"
-msgstr "Prendre en compte l'éditeur du livre lors de la détection des doublons"
+msgstr ""
+"Prendre en compte l'éditeur du livre lors de la détection des doublons"
 
 #: cps/templates/cwa_settings.html:1115
 msgid "Format"
@@ -5524,8 +5497,8 @@ msgstr "Note :"
 
 #: cps/templates/cwa_settings.html:1122
 msgid ""
-"At least one criterion must be selected. Title and Author are recommended as "
-"core criteria."
+"At least one criterion must be selected. Title and Author are recommended as"
+" core criteria."
 msgstr ""
 "Au moins un critère doit être sélectionné. Le titre et l'auteur sont "
 "recommandés comme critères principaux."
@@ -5577,9 +5550,9 @@ msgstr "Activer les notifications en double"
 
 #: cps/templates/cwa_settings.html:1162
 msgid ""
-"Show popup notifications when unresolved duplicates are detected. Admins and "
-"users with edit rights will see a badge on the Duplicates sidebar button and "
-"a notification popup when they login."
+"Show popup notifications when unresolved duplicates are detected. Admins and"
+" users with edit rights will see a badge on the Duplicates sidebar button "
+"and a notification popup when they login."
 msgstr ""
 "Afficher des notifications contextuelles lorsque des doublons non résolus "
 "sont détectés. Les administrateurs et les utilisateurs disposant de droits "
@@ -5638,8 +5611,8 @@ msgstr "Conserver le format de la plus haute qualité"
 #: cps/templates/cwa_settings.html:1185
 msgid "Prefer formats based on your Duplicate Format Priority Ranking"
 msgstr ""
-"Préférez les formats en fonction de votre classement des priorités de format "
-"de duplication"
+"Préférez les formats en fonction de votre classement des priorités de format"
+" de duplication"
 
 #: cps/templates/cwa_settings.html:1188
 msgid "Keep Most Metadata"
@@ -5686,8 +5659,8 @@ msgid ""
 "duplicate groups are never auto-resolved."
 msgstr ""
 "La résolution automatique s'exécute après que les analyses de doublons ont "
-"détecté de nouveaux doublons. Les groupes de doublons rejetés ne sont jamais "
-"résolus automatiquement."
+"détecté de nouveaux doublons. Les groupes de doublons rejetés ne sont jamais"
+" résolus automatiquement."
 
 #: cps/templates/cwa_stats.html:66 cps/templates/cwa_stats_system.html:58
 #, python-format
@@ -5918,18 +5891,18 @@ msgid ""
 "and metadata changes. Before incremental scans can run, the index needs an "
 "initial baseline."
 msgstr ""
-"CWA utilise désormais un index des doublons pour accélérer les vérifications "
-"lors des importations et des modifications de métadonnées. Avant que les "
+"CWA utilise désormais un index des doublons pour accélérer les vérifications"
+" lors des importations et des modifications de métadonnées. Avant que les "
 "scans incrémentaux puissent s'exécuter, cet index doit être initialisé."
 
 #: cps/templates/duplicates.html:534
 msgid ""
-"Click \"Run Full Duplicate Scan\" to build it. This may take several minutes "
-"on large libraries, and you can keep using CWA while it runs."
+"Click \"Run Full Duplicate Scan\" to build it. This may take several minutes"
+" on large libraries, and you can keep using CWA while it runs."
 msgstr ""
-"Cliquez sur « Lancer un scan complet des doublons » pour le construire. Cela "
-"peut prendre plusieurs minutes sur les grandes bibliothèques, et vous pouvez "
-"continuer à utiliser CWA pendant l'opération."
+"Cliquez sur « Lancer un scan complet des doublons » pour le construire. Cela"
+" peut prendre plusieurs minutes sur les grandes bibliothèques, et vous "
+"pouvez continuer à utiliser CWA pendant l'opération."
 
 #: cps/templates/duplicates.html:541
 msgid "Duplicate scan is running."
@@ -6010,7 +5983,8 @@ msgid "Execute Resolution"
 msgstr "Exécuter la résolution"
 
 #: cps/templates/duplicates.html:594
-msgid "This will permanently delete books. Original files will be backed up to"
+msgid ""
+"This will permanently delete books. Original files will be backed up to"
 msgstr ""
 "Cela supprimera définitivement les livres. Les fichiers originaux seront "
 "sauvegardés sur"
@@ -6044,15 +6018,16 @@ msgid "No Duplicate Books Found"
 msgstr "Pas de livres en double trouvés"
 
 #: cps/templates/duplicates.html:674
-msgid "Your library has no books with duplicate title and author combinations."
+msgid ""
+"Your library has no books with duplicate title and author combinations."
 msgstr ""
 "Votre bibliothèque ne contient aucun livre dont le titre et l'auteur sont "
 "identiques."
 
 #: cps/templates/duplicates.html:675
 msgid ""
-"This search looks for books with identical titles AND authors to avoid false "
-"positives."
+"This search looks for books with identical titles AND authors to avoid false"
+" positives."
 msgstr ""
 "Cette recherche des livres avec des titres et des auteurs identiques pour "
 "éviter les faux-positifs."
@@ -6214,8 +6189,8 @@ msgid ""
 "appear here when the auto-fetch task runs."
 msgstr ""
 "Il n'y a aucune correspondance Hardcover en attente nécessitant une "
-"vérification. De nouvelles correspondances apparaîtront ici lorsque la tâche "
-"de récupération automatique sera exécutée."
+"vérification. De nouvelles correspondances apparaîtront ici lorsque la tâche"
+" de récupération automatique sera exécutée."
 
 #: cps/templates/hardcover_review_matches.html:61
 msgid "Back to Admin Panel"
@@ -6228,12 +6203,12 @@ msgstr "Examen requis"
 #: cps/templates/hardcover_review_matches.html:69
 #, python-format
 msgid ""
-"%(count)s book(s) have ambiguous Hardcover matches. Please review each match "
-"and select the correct result, or skip/reject if no good match exists."
+"%(count)s book(s) have ambiguous Hardcover matches. Please review each match"
+" and select the correct result, or skip/reject if no good match exists."
 msgstr ""
 "%(count)s livre(s) présente(nt) des correspondances Hardcover ambiguës. "
-"Veuillez vérifier chaque correspondance et sélectionner le résultat correct, "
-"ou ignorer/rejeter si aucune correspondance valable n'existe."
+"Veuillez vérifier chaque correspondance et sélectionner le résultat correct,"
+" ou ignorer/rejeter si aucune correspondance valable n'existe."
 
 #: cps/templates/hardcover_review_matches.html:73
 msgid "Pending Matches"
@@ -6329,8 +6304,8 @@ msgstr "Échec du rejet de la correspondance"
 msgid ""
 "Are you sure you want to reject all pending matches? This cannot be undone."
 msgstr ""
-"Êtes-vous sûr de vouloir rejeter toutes les correspondances en attente? Cela "
-"ne peut pas être annulé."
+"Êtes-vous sûr de vouloir rejeter toutes les correspondances en attente? Cela"
+" ne peut pas être annulé."
 
 #: cps/templates/hardcover_review_matches.html:361
 #: cps/templates/hardcover_review_matches.html:370
@@ -6355,7 +6330,7 @@ msgid ""
 "Calibre-Web Automated Instance is unconfigured, please contact your "
 "administrator"
 msgstr ""
-"L'instance Calibre-Web Automated  n'est pas configurée, veuillez contacter "
+"L'instance Calibre-Web Automated n'est pas configurée, veuillez contacter "
 "votre administrateur"
 
 #: cps/templates/http_error.html:44
@@ -6377,8 +6352,8 @@ msgstr "Avis mobile"
 #: cps/templates/index.html:119
 msgid "Magic shelf editing works best on desktop or tablet devices."
 msgstr ""
-"La modification de l'étagère magique fonctionne mieux sur les ordinateurs de "
-"bureau ou les tablettes."
+"La modification de l'étagère magique fonctionne mieux sur les ordinateurs de"
+" bureau ou les tablettes."
 
 #: cps/templates/index.html:134
 msgid "Refresh shelf to update with latest changes"
@@ -6443,8 +6418,8 @@ msgid ""
 "Enable it in CWA Settings to activate the /kosync endpoints and checksum "
 "generation."
 msgstr ""
-"Activez-le dans les paramètres CWA pour activer les points de terminaison /"
-"kosync et la génération de checksum."
+"Activez-le dans les paramètres CWA pour activer les points de terminaison "
+"/kosync et la génération de checksum."
 
 #: cps/templates/kosync_plugin.html:115
 msgid "Open CWA Settings"
@@ -7235,8 +7210,8 @@ msgid ""
 "If this is a scheduled task, it will be re-ran during the next scheduled "
 "time."
 msgstr ""
-"S'il s'agit d'une tâche planifiée, elle sera réexécutée à la prochaine heure "
-"prévue."
+"S'il s'agit d'une tâche planifiée, elle sera réexécutée à la prochaine heure"
+" prévue."
 
 #: cps/templates/tasks.html:192
 msgid "Scheduled item cancelled successfully"
@@ -7283,11 +7258,11 @@ msgstr "Utilisez une virgule pour séparer plusieurs adresses"
 
 #: cps/templates/user_edit.html:217
 msgid ""
-"Email address(es) for your eReader devices. Separate multiple addresses with "
-"commas."
+"Email address(es) for your eReader devices. Separate multiple addresses with"
+" commas."
 msgstr ""
-"Adresse(s) e-mail pour vos appareils eReader. Séparez les adresses multiples "
-"par des virgules."
+"Adresse(s) e-mail pour vos appareils eReader. Séparez les adresses multiples"
+" par des virgules."
 
 #: cps/templates/user_edit.html:228
 msgid "Enable Send-to-eReader Pop-up Modal"
@@ -7301,15 +7276,16 @@ msgid ""
 msgstr ""
 "Active ou désactive le modal contextuel Send-to-eReader qui permet aux "
 "utilisateurs d'entrer des adresses e-mail supplémentaires et d'envoyer "
-"uniquement à une sélection d'adresses enregistrées lors de l'envoi à eReader."
+"uniquement à une sélection d'adresses enregistrées lors de l'envoi à "
+"eReader."
 
 #: cps/templates/user_edit.html:232
 msgid ""
 "When disabled, emails will be sent to all configured eReader addresses "
 "without prompting."
 msgstr ""
-"Une fois désactivé, les e-mails seront envoyés à toutes les adresses eReader "
-"configurées sans demande de confirmation."
+"Une fois désactivé, les e-mails seront envoyés à toutes les adresses eReader"
+" configurées sans demande de confirmation."
 
 #: cps/templates/user_edit.html:240
 msgid "Automatically send new books to my eReader(s)"
@@ -7411,8 +7387,8 @@ msgid ""
 "Reorder the OPDS root catalog by listing entry IDs in the order you want. "
 "Unknown IDs are ignored and missing entries are appended automatically."
 msgstr ""
-"Réorganiser le catalogue racine OPDS en listant les ID d'entrée dans l'ordre "
-"que vous souhaitez. Les ID inconnus sont ignorés et les entrées manquantes "
+"Réorganiser le catalogue racine OPDS en listant les ID d'entrée dans l'ordre"
+" que vous souhaitez. Les ID inconnus sont ignorés et les entrées manquantes "
 "sont automatiquement ajoutées."
 
 #: cps/templates/user_edit.html:389
@@ -7493,12 +7469,12 @@ msgstr "Visibilité des Étagères magiques"
 
 #: cps/templates/user_edit.html:487
 msgid ""
-"Uncheck shelves you want to hide from your sidebar. System shelves cannot be "
-"deleted, only hidden. Public shelves from other users can also be hidden."
+"Uncheck shelves you want to hide from your sidebar. System shelves cannot be"
+" deleted, only hidden. Public shelves from other users can also be hidden."
 msgstr ""
 "Décochez les étagères que vous souhaitez masquer dans votre barre latérale. "
-"Les étagères système ne peuvent pas être supprimées, seulement masquées. Les "
-"étagères publiques d'autres utilisateurs peuvent également être masquées."
+"Les étagères système ne peuvent pas être supprimées, seulement masquées. Les"
+" étagères publiques d'autres utilisateurs peuvent également être masquées."
 
 #: cps/templates/user_edit.html:491
 msgid "Default System Shelves:"
@@ -7631,8 +7607,13 @@ msgid "Signing in with %(provider)s is turned off on this server."
 msgstr "La connexion avec %(provider)s est désactivée sur ce serveur."
 
 #, python-format
-msgid "%(provider)s refused the return address. Set the Redirect host under Settings > Sign-in, and register the same address with %(provider)s."
-msgstr "%(provider)s a refusé l’adresse de retour. Définissez l’Hôte de redirection dans Paramètres > Connexion, et enregistrez la même adresse auprès de %(provider)s."
+msgid ""
+"%(provider)s refused the return address. Set the Redirect host under "
+"Settings > Sign-in, and register the same address with %(provider)s."
+msgstr ""
+"%(provider)s a refusé l’adresse de retour. Définissez l’Hôte de redirection "
+"dans Paramètres > Connexion, et enregistrez la même adresse auprès de "
+"%(provider)s."
 
 #, python-format
 msgid "The %(provider)s sign-in didn't finish. Please try again."
@@ -7650,14 +7631,22 @@ msgstr "%(provider)s a signalé un problème : %(reason)s"
 msgid "This %(provider)s account is already linked to another CWA account."
 msgstr "Ce compte %(provider)s est déjà associé à un autre compte CWA."
 
-msgid "Another CWA account uses this login's email address, so it can't be linked here."
-msgstr "Un autre compte CWA utilise l’adresse e-mail de cette connexion, elle ne peut donc pas être associée ici."
+msgid ""
+"Another CWA account uses this login's email address, so it can't be linked "
+"here."
+msgstr ""
+"Un autre compte CWA utilise l’adresse e-mail de cette connexion, elle ne "
+"peut donc pas être associée ici."
 
 msgid "Something went wrong"
 msgstr "Un problème est survenu"
 
-msgid "The server hit an error. Try again in a moment. The details are in the CWA log."
-msgstr "Le serveur a rencontré une erreur. Réessayez dans un instant. Les détails sont dans le journal de CWA."
+msgid ""
+"The server hit an error. Try again in a moment. The details are in the CWA "
+"log."
+msgstr ""
+"Le serveur a rencontré une erreur. Réessayez dans un instant. Les détails "
+"sont dans le journal de CWA."
 
 msgid "Back to the library"
 msgstr "Retour à la bibliothèque"
@@ -7729,23 +7718,32 @@ msgid "There is no backup left to restore"
 msgstr "Il ne reste aucune sauvegarde à restaurer"
 
 msgid "The library is busy with an import. Try again in a moment"
-msgstr "La bibliothèque est occupée par une importation. Réessayez dans un instant"
+msgstr ""
+"La bibliothèque est occupée par une importation. Réessayez dans un instant"
 
 msgid "Could not restore the book. Settings > Logs has the reason"
-msgstr "Impossible de restaurer le livre. La raison figure dans Paramètres > Journaux"
+msgstr ""
+"Impossible de restaurer le livre. La raison figure dans Paramètres > "
+"Journaux"
 
 #: cps/admin.py:237
 msgid "Invalid Subtitle Column"
-msgstr "Colonne de sous-titre non valide"
+msgstr "Colonne de sous-titres invalide"
 
 #: cps/admin.py:848
 msgid "Cloudflare Access verification needs both a team domain and an AUD tag"
-msgstr "La vérification Cloudflare Access demande à la fois un domaine d’équipe et une balise AUD"
+msgstr ""
+"La vérification Cloudflare Access nécessite tant un domaine d'équipe qu'un "
+"tag AUD"
 
 #: cps/admin.py:855
 #, python-format
-msgid "Could not get signing keys from that Cloudflare Access team domain: %(error)s"
-msgstr "Impossible d’obtenir les clés de signature de ce domaine d’équipe Cloudflare Access : %(error)s"
+msgid ""
+"Could not get signing keys from that Cloudflare Access team domain: "
+"%(error)s"
+msgstr ""
+"Impossible d’obtenir les clés de signature de ce domaine d’équipe Cloudflare"
+" Access : %(error)s"
 
 #: cps/admin.py:878
 #, python-format
@@ -7754,17 +7752,32 @@ msgstr "Ce certificat et cette clé ne peuvent pas être utilisés : %(error)s"
 
 #: cps/admin.py:1225
 #, python-format
-msgid "Restore stopped and nothing was changed. Books without a readable metadata.opf file would be lost: %(count)s. They are listed in %(dir)s/restore.log."
-msgstr "Restauration arrêtée, rien n’a été modifié. Livres sans fichier metadata.opf lisible, qui seraient perdus : %(count)s. Leur liste se trouve dans %(dir)s/restore.log."
+msgid ""
+"Restore stopped and nothing was changed. Books without a readable "
+"metadata.opf file would be lost: %(count)s. They are listed in "
+"%(dir)s/restore.log."
+msgstr ""
+"Restauration arrêtée, rien n’a été modifié. Livres sans fichier metadata.opf"
+" lisible, qui seraient perdus : %(count)s. Leur liste se trouve dans "
+"%(dir)s/restore.log."
 
 #: cps/admin.py:1260
 #, python-format
-msgid "Books left out because they had no readable metadata.opf file: %(count)s. They are listed in the restore log."
-msgstr "Livres laissés de côté, faute de fichier metadata.opf lisible : %(count)s. Leur liste se trouve dans le journal de restauration."
+msgid ""
+"Books left out because they had no readable metadata.opf file: %(count)s. "
+"They are listed in the restore log."
+msgstr ""
+"Livres laissés de côté, faute de fichier metadata.opf lisible : %(count)s. "
+"Leur liste se trouve dans le journal de restauration."
 
 #: cps/cwa_functions.py:1339
-msgid "⛔ The job worker is not running, so new books are not imported and edits are not written into book files. Check the CWA log."
-msgstr "⛔ Le service de tâches ne fonctionne pas : les nouveaux livres ne sont pas importés et les modifications ne sont pas écrites dans les fichiers des livres. Consultez le journal de CWA."
+msgid ""
+"⛔ The job worker is not running, so new books are not imported and edits are"
+" not written into book files. Check the CWA log."
+msgstr ""
+"⛔ Le service de tâches ne fonctionne pas : les nouveaux livres ne sont pas "
+"importés et les modifications ne sont pas écrites dans les fichiers des "
+"livres. Consultez le journal de CWA."
 
 #: cps/helper.py:108
 #, python-format
@@ -7778,23 +7791,32 @@ msgstr "Livre introuvable : %(book)s"
 
 #: cps/helper.py:1667
 msgid "Unar binary file not found"
-msgstr "Fichier binaire Unar introuvable"
+msgstr "Fichier binaire Unar non trouvé"
 
 #: cps/helper.py:1678
 msgid "Error executing Unar"
-msgstr "Erreur lors de l’exécution de Unar"
+msgstr "Erreur lors de l'exécution d'Unar"
 
 #: cps/oauth_bb.py:572
-msgid "This login matches an administrator account it isn't linked to. Sign in with your password, then link it under Profile, Linked accounts."
-msgstr "Cette connexion correspond à un compte administrateur auquel elle n’est pas liée. Connectez-vous avec votre mot de passe, puis liez-la dans Profil, Comptes liés."
+msgid ""
+"This login matches an administrator account it isn't linked to. Sign in with"
+" your password, then link it under Profile, Linked accounts."
+msgstr ""
+"Cette connexion correspond à un compte administrateur auquel elle n’est pas "
+"liée. Connectez-vous avec votre mot de passe, puis liez-la dans Profil, "
+"Comptes liés."
 
 #: cps/opds.py:251
 msgid "Your shelf"
 msgstr "Votre étagère"
 
 #: cps/progress_syncing/protocols/kosync.py:671
-msgid "Use Login, not Register. Your username and sync password are on the KOReader sync page in CWA."
-msgstr "Utilisez Login, pas Register. Votre nom d’utilisateur et votre mot de passe de synchronisation se trouvent sur la page Synchro KOReader de CWA."
+msgid ""
+"Use Login, not Register. Your username and sync password are on the KOReader"
+" sync page in CWA."
+msgstr ""
+"Utilisez Login, pas Register. Votre nom d’utilisateur et votre mot de passe "
+"de synchronisation se trouvent sur la page Synchro KOReader de CWA."
 
 #: cps/services/gmail.py:80
 #, python-format
@@ -7802,8 +7824,12 @@ msgid "Google reports: %(error)s"
 msgstr "Google indique : %(error)s"
 
 #: cps/services/gmail.py:82
-msgid "This address has no sign-in code. Copy the whole address, starting with http://localhost"
-msgstr "Cette adresse ne contient pas de code de connexion. Copiez l’adresse entière, à partir de http://localhost"
+msgid ""
+"This address has no sign-in code. Copy the whole address, starting with "
+"http://localhost"
+msgstr ""
+"Cette adresse ne contient pas de code de connexion. Copiez l’adresse "
+"entière, à partir de http://localhost"
 
 #: cps/services/gmail.py:84
 msgid "This address belongs to another sign-in. Start again"
@@ -7811,7 +7837,9 @@ msgstr "Cette adresse appartient à une autre connexion. Recommencez"
 
 #: cps/services/gmail.py:90
 msgid "Allow every permission Google lists, including sending email"
-msgstr "Accordez toutes les autorisations listées par Google, y compris l’envoi d’e-mails"
+msgstr ""
+"Accordez toutes les autorisations listées par Google, y compris l’envoi "
+"d’e-mails"
 
 #: cps/services/notification_events.py:80
 #, python-format
@@ -7882,11 +7910,15 @@ msgstr "et %(count)s de plus"
 
 #: cps/tasks/duplicate_scan.py:99
 msgid "Duplicate scan skipped: duplicate detection is off"
-msgstr "Recherche de doublons ignorée : la détection des doublons est désactivée"
+msgstr ""
+"Recherche de doublons ignorée : la détection des doublons est désactivée"
 
 #: cps/tasks/mail.py:361
-msgid "sent with its original title: calibre's ebook-meta is missing or failed"
-msgstr "envoyé avec son titre d’origine : l’outil ebook-meta de calibre est absent ou a échoué"
+msgid ""
+"sent with its original title: calibre's ebook-meta is missing or failed"
+msgstr ""
+"envoyé avec son titre d’origine : l’outil ebook-meta de calibre est absent "
+"ou a échoué"
 
 #: cps/tasks/move_in.py:20
 msgid "Moving in from another book server"
@@ -7900,6 +7932,58 @@ msgstr "Emménagement"
 #, python-format
 msgid "All books in %(series)s"
 msgstr "Tous les livres de %(series)s"
+
+#, fuzzy
+msgid "Enable KOReader Sync"
+msgstr "Activer la synchronisation Hardcover"
+
+#, fuzzy
+msgid ""
+"When enabled, CWA exposes the /kosync endpoints and stores KOReader-"
+"compatible checksums in metadata.db for progress syncing. Works with "
+"KOReader's built-in progress sync and apps such as Readest; the CWA plugin "
+"is optional."
+msgstr ""
+"Lorsqu'il est activé, CWA expose les points de terminaison /kosync et stocke"
+" les sommes de contrôle compatibles KOReader dans metadata.db pour la "
+"synchronisation de progression. Nécessite le plugin KOReader sur votre "
+"appareil."
+
+#, fuzzy
+msgid "Loading…"
+msgstr "Chargement..."
+
+#, fuzzy
+msgid "Previous page"
+msgstr "Page précédente"
+
+#, fuzzy
+msgid "Next page"
+msgstr "Page suivante"
+
+#, fuzzy
+msgid "Contents"
+msgstr "Commentaires"
+
+#, fuzzy
+msgid "Reader Settings"
+msgstr "Paramètres de l'utilisateur"
+
+#, fuzzy
+msgid "Serif"
+msgstr "Séries"
+
+#, fuzzy
+msgid "Font size"
+msgstr "Taille de police"
+
+#, fuzzy
+msgid "Scroll"
+msgstr "Barre de défilement"
+
+#, fuzzy
+msgid "Page"
+msgstr "Page suivante"
 
 #~ msgid "title"
 #~ msgstr "Titre"
@@ -7929,8 +8013,7 @@ msgstr "Tous les livres de %(series)s"
 #~ msgstr "Thème par défaut"
 
 #~ msgid "Location and name of logfile (calibre-web.log for no entry)"
-#~ msgstr ""
-#~ "Emplacement et nom du fichier journal (sera calibre-web.log si vide)"
+#~ msgstr "Emplacement et nom du fichier journal (sera calibre-web.log si vide)"
 
 #~ msgid "Listen in Browser"
 #~ msgstr "Écouter dans le navigateur"
@@ -7943,12 +8026,10 @@ msgstr "Tous les livres de %(series)s"
 
 #~ msgid "Popular publications from this catalog based on Downloads."
 #~ msgstr ""
-#~ "Publications populaires depuis le catalogue basées sur les "
-#~ "téléchargements."
+#~ "Publications populaires depuis le catalogue basées sur les téléchargements."
 
 #~ msgid "Popular publications from this catalog based on Rating."
-#~ msgstr ""
-#~ "Publications populaires de ce catalogue sur la base des évaluations."
+#~ msgstr "Publications populaires de ce catalogue sur la base des évaluations."
 
 #~ msgid "The latest Books"
 #~ msgstr "Les derniers livres"
@@ -7991,8 +8072,7 @@ msgstr "Tous les livres de %(series)s"
 
 #~ msgid "Login failed: User profile from provider is incomplete."
 #~ msgstr ""
-#~ "Identification échouée: Le profile utilisateur du fournisseur est "
-#~ "incomplet."
+#~ "Identification échouée: Le profile utilisateur du fournisseur est incomplet."
 
 #~ msgid "Login failed, No User Linked With OAuth Account"
 #~ msgstr "La connexion a échoué, aucun utilisateur lié au compte OAuth"
@@ -8005,33 +8085,33 @@ msgstr "Tous les livres de %(series)s"
 #~ msgstr "Génération des vignettes"
 
 #~ msgid ""
-#~ "Default Theme (users can select their own preferred theme however new "
-#~ "users will receive this theme by default)"
+#~ "Default Theme (users can select their own preferred theme however new users "
+#~ "will receive this theme by default)"
 #~ msgstr ""
 #~ "Thème par défaut (les utilisateurs peuvent sélectionner leur propre thème "
 #~ "préféré, mais les nouveaux utilisateurs recevront ce thème par défaut)"
 
 #~ msgid ""
-#~ "Per-user theme switching enabled; this global default only affects new "
-#~ "users & anonymous"
+#~ "Per-user theme switching enabled; this global default only affects new users"
+#~ " & anonymous"
 #~ msgstr ""
-#~ "Changement de thème par utilisateur activé ; Cette valeur globale par "
-#~ "défaut n’affecte que les nouveaux utilisateurs & anonymes"
+#~ "Changement de thème par utilisateur activé ; Cette valeur globale par défaut"
+#~ " n’affecte que les nouveaux utilisateurs & anonymes"
 
 #~ msgid ""
 #~ "Send to eReader Email Address. Use comma to separate emails for multiple "
 #~ "eReaders"
 #~ msgstr ""
-#~ "Envoyer à l'adresse e-mail eReader. Utilisez des virgules pour séparer "
-#~ "les e-mails pour plusieurs eReaders"
+#~ "Envoyer à l'adresse e-mail eReader. Utilisez des virgules pour séparer les "
+#~ "e-mails pour plusieurs eReaders"
 
 #~ msgid ""
-#~ "Library Refresh 🔄 The book ingest service is already running ✋ Please "
-#~ "wait until it has finished before trying again ⌛"
+#~ "Library Refresh 🔄 The book ingest service is already running ✋ Please wait "
+#~ "until it has finished before trying again ⌛"
 #~ msgstr ""
-#~ "Actualisation de la bibliothèque 🔄 Le service d'importation des livres "
-#~ "est déjà en cours d'exécution ✋ Veuillez patienter jusqu'à ce qu'il soit "
-#~ "terminé avant de réessayer ⌛"
+#~ "Actualisation de la bibliothèque 🔄 Le service d'importation des livres est "
+#~ "déjà en cours d'exécution ✋ Veuillez patienter jusqu'à ce qu'il soit terminé"
+#~ " avant de réessayer ⌛"
 
 #~ msgid "Library Refresh 🔄 Library refreshed & ingest process complete! ✅"
 #~ msgstr ""
@@ -8060,11 +8140,11 @@ msgstr "Tous les livres de %(series)s"
 #~ msgstr "Marquer le livre comme lu ou non lu"
 
 #~ msgid ""
-#~ "Mark Book as archived or not, to hide it in Calibre-Web and delete it "
-#~ "from Kobo Reader"
+#~ "Mark Book as archived or not, to hide it in Calibre-Web and delete it from "
+#~ "Kobo Reader"
 #~ msgstr ""
-#~ "Marquer le livre comme archivé ou non, pour le cacher dans Calibre-Web et "
-#~ "le supprimer de Kobo Reader"
+#~ "Marquer le livre comme archivé ou non, pour le cacher dans Calibre-Web et le"
+#~ " supprimer de Kobo Reader"
 
 #~ msgid "Calibre-Web configuration updated"
 #~ msgstr "Configuration de Calibre-Web mise à jour"
@@ -8073,9 +8153,9 @@ msgstr "Tous les livres de %(series)s"
 #~ "Are you sure you want delete Calibre-Web's sync database to force a full "
 #~ "sync with your Kobo Reader?"
 #~ msgstr ""
-#~ "Êtes-vous certain de vouloir supprimer la base de données de "
-#~ "synchronisation de Calibre-Web pour forcer une synchronisation complète "
-#~ "avec votre liseuse Kobo ?"
+#~ "Êtes-vous certain de vouloir supprimer la base de données de synchronisation"
+#~ " de Calibre-Web pour forcer une synchronisation complète avec votre liseuse "
+#~ "Kobo ?"
 
 #~ msgid "Get Started with Calibre-Web"
 #~ msgstr "Bien démarrer avec Calibre-Web"
@@ -8119,8 +8199,8 @@ msgstr "Tous les livres de %(series)s"
 
 #, fuzzy
 #~ msgid ""
-#~ "Please access Calibre-Web from non localhost to get valid api_endpoint "
-#~ "for kobo device"
+#~ "Please access Calibre-Web from non localhost to get valid api_endpoint for "
+#~ "kobo device"
 #~ msgstr ""
 #~ "Veuilllez ne pas accéder à calibre-web par localhost pour obtenir un "
 #~ "api_endpoint valide pour un appareil kobo"
@@ -8168,55 +8248,3 @@ msgstr "Tous les livres de %(series)s"
 #, fuzzy
 #~ msgid "Value must be an iterable."
 #~ msgstr "La valeur doit être vraie ou fausse"
-
-#, fuzzy
-msgid "Enable KOReader Sync"
-msgstr "Activer la synchronisation Hardcover"
-
-#, fuzzy
-msgid ""
-"When enabled, CWA exposes the /kosync endpoints and stores KOReader-"
-"compatible checksums in metadata.db for progress syncing. Works with "
-"KOReader's built-in progress sync and apps such as Readest; the CWA plugin"
-" is optional."
-msgstr ""
-"Lorsqu'il est activé, CWA expose les points de terminaison /kosync et "
-"stocke les sommes de contrôle compatibles KOReader dans metadata.db pour "
-"la synchronisation de progression. Nécessite le plugin KOReader sur votre "
-"appareil."
-
-#, fuzzy
-msgid "Loading…"
-msgstr "Chargement..."
-
-#, fuzzy
-msgid "Previous page"
-msgstr "Page précédente"
-
-#, fuzzy
-msgid "Next page"
-msgstr "Page suivante"
-
-#, fuzzy
-msgid "Contents"
-msgstr "Commentaires"
-
-#, fuzzy
-msgid "Reader Settings"
-msgstr "Paramètres de l'utilisateur"
-
-#, fuzzy
-msgid "Serif"
-msgstr "Séries"
-
-#, fuzzy
-msgid "Font size"
-msgstr "Taille de police"
-
-#, fuzzy
-msgid "Scroll"
-msgstr "Barre de défilement"
-
-#, fuzzy
-msgid "Page"
-msgstr "Page suivante"

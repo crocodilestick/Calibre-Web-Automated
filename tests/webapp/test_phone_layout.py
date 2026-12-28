@@ -86,6 +86,34 @@ def test_top_bar_fits_a_phone(browser, admin_state, live_server, width):
         ctx.close()
 
 
+def test_mobile_menu_keyboard_focus(make_page, live_server):
+    from playwright.sync_api import expect
+
+    page = make_page({"width": 320, "height": 800})
+    page.goto(live_server)
+    opener = page.get_by_role("button", name="Open menu")
+    opener.press("Enter")
+
+    menu = page.get_by_role("dialog", name="Menu")
+    expect(menu.locator("aside").get_by_role("button", name="Close menu")).to_be_focused()
+    opener.evaluate("button => button.focus()")
+    page.keyboard.press("Tab")
+    expect(menu.locator(":focus")).to_have_count(1)
+
+    page.keyboard.press("Escape")
+    expect(menu).not_to_be_visible()
+    expect(opener).to_be_focused()
+
+    opener.press("Enter")
+    expect(menu).to_be_visible()
+    page.mouse.click(319, 400)
+    expect(menu).not_to_be_visible()
+    opener.press("Enter")
+    menu.get_by_role("link", name="Search", exact=True).press("Enter")
+    expect(page).to_have_url(f"{live_server}/search")
+    expect(menu).not_to_be_visible()
+
+
 @pytest.mark.parametrize("path", ["/", "/recap", "/stats", "/settings", "/admin/updates", "/admin/view", "/admin/stats"])
 def test_page_fits_a_phone(browser, admin_state, live_server, path):
     ctx = browser.new_context(viewport={"width": 360, "height": 800}, is_mobile=True, storage_state=admin_state)

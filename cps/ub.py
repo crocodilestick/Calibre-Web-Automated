@@ -5,7 +5,6 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # See CONTRIBUTORS for full list of authors.
 
-import atexit
 import os
 import sys
 import sqlite3
@@ -34,7 +33,8 @@ from sqlalchemy import create_engine, exc, exists, event, text
 from sqlalchemy import Column, ForeignKey, Index, UniqueConstraint
 from sqlalchemy import String, Integer, SmallInteger, Boolean, DateTime, Float, JSON
 from sqlalchemy.orm.attributes import flag_modified
-from sqlalchemy.sql.expression import func
+from sqlalchemy.pool import NullPool
+from sqlalchemy.sql.expression import func, or_
 try:
     # Compatibility with sqlalchemy 2.0
     from sqlalchemy.orm import declarative_base
@@ -48,7 +48,7 @@ from .string_helper import strip_whitespaces
 
 log = logger.create()
 
-session: Session | None = None
+session: scoped_session | None = None
 app_DB_path = None
 Base = declarative_base()
 searched_ids = {}
@@ -88,6 +88,11 @@ def _run_ddl_with_retry(engine, statements, retries=5, base_delay=0.25):
 
 
 def signal_store_user_session(object, user):
+    from flask import g
+    # A Kobo token request logs in on every call and often keeps no cookie, so storing a
+    # session row each time grew user_session without bound (#1602).
+    if g.get("cwa_token_login"):
+        return
     store_user_session()
 
 
@@ -123,12 +128,24 @@ def delete_user_session(user_id, session_key):
         log.exception(ex)
 
 
+def end_other_sessions(user_id):
+    """Sign this account out everywhere but in the browser asking, because its password changed.
+    The caller commits."""
+    rows = session.query(User_Sessions).filter(User_Sessions.user_id == user_id)
+    if str(flask_session.get('_user_id', "")) == str(user_id) and flask_session.get('_random'):
+        rows = rows.filter(or_(User_Sessions.random != flask_session['_random'], User_Sessions.random.is_(None)))
+    rows.delete(synchronize_session=False)
+
+
 def check_user_session(user_id, session_key, random):
     try:
         found = session.query(User_Sessions).filter(User_Sessions.user_id==user_id,
                                                     User_Sessions.session_key==session_key,
                                                     User_Sessions.random == random,
-                                                    ).one_or_none()
+                                                    ).first()
+        if found is not None and found.expiry is not None and found.expiry < int(datetime.now().timestamp()):
+            # an expired row is not a valid session (#1602)
+            found = None
         if found is not None:
             new_expiry = int((datetime.now()  + timedelta(days=31)).timestamp())
             if new_expiry - found.expiry > 86400:
@@ -148,12 +165,6 @@ def store_ids(result):
     ids = list()
     for element in result:
         ids.append(element.id)
-    searched_ids[current_user.id] = ids
-
-def store_combo_ids(result):
-    ids = list()
-    for element in result:
-        ids.append(element[0].id)
     searched_ids[current_user.id] = ids
 
 
@@ -176,7 +187,7 @@ class UserBase:
         return self._has_role(constants.ROLE_UPLOAD)
 
     def role_edit(self):
-        return self._has_role(constants.ROLE_EDIT)
+        return self._has_role(constants.ROLE_EDIT) and not self.limited()  # an edit reaches everybody
 
     def role_passwd(self):
         return self._has_role(constants.ROLE_PASSWD)
@@ -185,10 +196,10 @@ class UserBase:
         return self._has_role(constants.ROLE_ANONYMOUS)
 
     def role_edit_shelfs(self):
-        return self._has_role(constants.ROLE_EDIT_SHELFS)
+        return self._has_role(constants.ROLE_EDIT_SHELFS) and not self.limited()  # public shelves are the adults'
 
     def role_delete_books(self):
-        return self._has_role(constants.ROLE_DELETE_BOOKS)
+        return self._has_role(constants.ROLE_DELETE_BOOKS) and not self.limited()
 
     def role_viewer(self):
         return self._has_role(constants.ROLE_VIEWER)
@@ -203,6 +214,11 @@ class UserBase:
 
     def get_id(self):
         return str(self.id)
+
+    def limited(self):
+        """A child's account, or a guest set up like one: it sees the libraries an administrator
+        ticked (and its own), and nothing that hints at more. See cps/libraries.py."""
+        return bool(self.is_child) and not self.role_admin()
 
     def filter_language(self):
         return self.default_language
@@ -281,6 +297,7 @@ class User(UserBase, Base):
     view_settings = Column(JSON, default={})
     kobo_only_shelves_sync = Column(Integer, default=0)
     opds_only_shelves_sync = Column(Integer, default=0)
+    kobo_sync_public_shelves = Column(Integer, default=0)
     hardcover_token = Column(String, unique=True, default=None)
     # New per-user theme (0=default/light, 1=caliBlur) replacing global-only behavior
     theme = Column(Integer, default=1)
@@ -288,6 +305,12 @@ class User(UserBase, Base):
     auto_send_enabled = Column(Boolean, default=False)
     # Allow entering additional email addresses on send-to-eReader
     allow_additional_ereader_emails = Column(Boolean, default=True)
+    # How to reach this person: ntfy topic, Telegram chat (cps/services/notifications.py)
+    notifications = Column(JSON, default=None)
+    # Sees only its own library and the ones in library_access; see limited()
+    is_child = Column(Boolean, default=False, server_default='0', nullable=False)
+    # A child's uploads wait until an adult puts them into its library; see libraries.child_uploads()
+    check_uploads = Column(Boolean, default=True, server_default='1', nullable=False)
 
 
 if oauth_support:
@@ -324,6 +347,7 @@ class Anonymous(AnonymousUserMixin, UserBase):
         self.hardcover_token = None
         self.kobo_only_shelves_sync = None
         self.opds_only_shelves_sync = None
+        self.kobo_sync_public_shelves = None
         self.view_settings = None
         self.allowed_column_value = None
         self.allowed_tags = None
@@ -337,6 +361,7 @@ class Anonymous(AnonymousUserMixin, UserBase):
         self.role = None
         self.name = None
         self.auto_send_enabled = False
+        self.is_child = False
         self.loadSettings()
 
     def loadSettings(self):
@@ -357,8 +382,11 @@ class Anonymous(AnonymousUserMixin, UserBase):
         self.view_settings = data.view_settings
         self.kobo_only_shelves_sync = data.kobo_only_shelves_sync
         self.opds_only_shelves_sync = data.opds_only_shelves_sync
+        self.kobo_sync_public_shelves = data.kobo_sync_public_shelves
         self.hardcover_token = data.hardcover_token
         self.auto_send_enabled = data.auto_send_enabled
+        self.is_child = data.is_child
+
     def role_admin(self):
         return False
 
@@ -390,6 +418,11 @@ class Anonymous(AnonymousUserMixin, UserBase):
 
 class User_Sessions(Base):
     __tablename__ = 'user_session'
+    # load_user looks rows up by (random, session_key) on every request; without an index
+    # each request scanned the whole table, which token clients can grow to 100k+ rows (#1602)
+    __table_args__ = (
+        Index('ix_user_session_lookup', 'random', 'session_key'),
+    )
 
     id = Column(Integer, primary_key=True)
     user_id = Column(Integer, ForeignKey('user.id'))
@@ -532,6 +565,10 @@ class DismissedDuplicateGroup(Base):
 # Baseclass representing Relationship between books and Shelfs in Calibre-Web in app.db (N:M)
 class BookShelf(Base):
     __tablename__ = 'book_shelf_link'
+    __table_args__ = (
+        Index('ix_book_shelf_link_book', 'book_id'),
+        Index('ix_book_shelf_link_shelf', 'shelf'),
+    )
 
     id = Column(Integer, primary_key=True)
     book_id = Column(Integer)
@@ -555,6 +592,9 @@ class ShelfArchive(Base):
 
 class ReadBook(Base):
     __tablename__ = 'book_read_link'
+    __table_args__ = (
+        Index('ix_book_read_link_user_book', 'user_id', 'book_id'),
+    )
 
     STATUS_UNREAD = 0
     STATUS_FINISHED = 1
@@ -583,11 +623,33 @@ class Bookmark(Base):
     book_id = Column(Integer)
     format = Column(String(collation='NOCASE'))
     bookmark_key = Column(String)
+    last_modified = Column(DateTime)
+    device = Column(String)  # the app that saved this place (Readest...); None for the web reader
 
 
 # Baseclass representing books that are archived on the user's Kobo device.
+class ReaderReview(Base):
+    """What one person thinks of a book: stars, words or both. Everybody who may open the book
+    sees it, unless it isn't shared."""
+    __tablename__ = 'reader_review'
+    __table_args__ = (UniqueConstraint('user_id', 'book_id', name='unique_reader_review'),
+                      Index('ix_reader_review_book', 'book_id'))
+
+    id = Column(Integer, primary_key=True)
+    user_id = Column(Integer, ForeignKey('user.id'), nullable=False)
+    book_id = Column(Integer, nullable=False)
+    book_uuid = Column(String, nullable=False)  # another calibre library can have a different book with this id
+    rating = Column(Integer, default=None)  # 1-10, two for a star, like calibre's
+    text = Column(String, default="", server_default='', nullable=False)
+    shared = Column(Boolean, default=True, server_default='1', nullable=False)
+    updated = Column(DateTime, default=lambda: datetime.now(timezone.utc), nullable=False)
+
+
 class ArchivedBook(Base):
     __tablename__ = 'archived_book'
+    __table_args__ = (
+        Index('ix_archived_book_user_book', 'user_id', 'book_id'),
+    )
 
     id = Column(Integer, primary_key=True)
     user_id = Column(Integer, ForeignKey('user.id'))
@@ -598,9 +660,69 @@ class ArchivedBook(Base):
 
 class KoboSyncedBooks(Base):
     __tablename__ = 'kobo_synced_books'
+    __table_args__ = (
+        Index('ix_kobo_synced_books_user_book', 'user_id', 'book_id'),
+    )
     id = Column(Integer, primary_key=True, autoincrement=True)
     user_id = Column(Integer, ForeignKey('user.id'))
     book_id = Column(Integer)
+    # The device has the book, but not as it is now: the next sync sends it again.
+    resend = Column(Boolean, nullable=False, default=False, server_default="0")
+
+
+class KoboSentBook(Base):
+    """A book in a reply to a Kobo's sync, until the Kobo shows that it dealt with that reply
+    (cps/kobo_delivery.py)."""
+    __tablename__ = 'kobo_sent_book'
+    __table_args__ = (
+        Index('ix_kobo_sent_book_user', 'user_id', 'book_uuid'),
+    )
+
+    id = Column(Integer, primary_key=True, autoincrement=True)
+    user_id = Column(Integer, nullable=False)
+    book_id = Column(Integer, nullable=False)
+    book_uuid = Column(String, nullable=False)
+    kind = Column(String, nullable=False)     # new, returned, changed or removed
+    reply = Column(String, nullable=False)    # the reply's id, which its sync token carries
+    base = Column(String, nullable=False)     # the id in the token this reply answered
+    run = Column(String, nullable=False)      # the first reply of a sync that takes several pages
+    more = Column(Boolean, nullable=False, default=False)    # another page follows
+    resync = Column(Boolean, nullable=False, default=False)  # a full resync: the device may have the books
+    sent_at = Column(DateTime, nullable=False)
+    tries = Column(Integer, nullable=False, default=1)
+    lost = Column(Boolean, nullable=False, default=False)  # to be sent again
+
+
+class KoboWithheldBook(Base):
+    """A book an account's Kobo would hold if it were in the account's library. The device's
+    sync token has moved past it, so it needs sending once it is in the library again."""
+    __tablename__ = 'kobo_withheld_book'
+
+    user_id = Column(Integer, primary_key=True, autoincrement=False)
+    book_id = Column(Integer, primary_key=True, autoincrement=False)
+
+
+class KoboHadBook(Base):
+    """A book that was taken off an account's Kobo. The device keeps its cover, so it asks for
+    nothing when the book comes back."""
+    __tablename__ = 'kobo_had_book'
+
+    user_id = Column(Integer, primary_key=True, autoincrement=False)
+    book_id = Column(Integer, primary_key=True, autoincrement=False)
+
+
+def shelves_shown(model, user):
+    """The SQL condition for the shelves (Shelf or MagicShelf) this user sees: their own and the
+    public ones. A limited account (User.limited()) sees only its own: a public shelf is an
+    adult's, and its name alone can say too much."""
+    if user.limited():
+        return model.user_id == user.id
+    return or_(model.is_public == 1, model.user_id == user.id)
+
+
+def shows_shelf(shelf, user):
+    """The same for one Shelf or MagicShelf."""
+    return shelf.user_id == user.id or (shelf.is_public == 1 and not user.limited())
 
 
 def is_opds_shelf_exposed_for_user(user_id, shelf_id, _session=None):
@@ -638,6 +760,9 @@ def set_opds_magic_shelf_exposed_for_user(user_id, shelf_id, exposed, _session=N
 #   KoboReadingState, ReadBook, KoboStatistics and KoboBookmark
 class KoboReadingState(Base):
     __tablename__ = 'kobo_reading_state'
+    __table_args__ = (
+        Index('ix_kobo_reading_state_user_book', 'user_id', 'book_id'),
+    )
 
     id = Column(Integer, primary_key=True, autoincrement=True)
     user_id = Column(Integer, ForeignKey('user.id'))
@@ -648,8 +773,25 @@ class KoboReadingState(Base):
     statistics = relationship("KoboStatistics", uselist=False, backref="kobo_reading_state", cascade="all, delete")
 
 
+def kobo_state_for(user_id, book_id):
+    """The reading state for a new ReadBook: the one left from before the book was deleted, which keeps
+    the minutes read for the stats, or a new one. Two would send the book to a Kobo twice."""
+    state = session.query(KoboReadingState).filter(KoboReadingState.user_id == user_id,
+                                                   KoboReadingState.book_id == book_id).first()
+    if state is None:
+        state = KoboReadingState(user_id=user_id, book_id=book_id)
+    if state.current_bookmark is None:
+        state.current_bookmark = KoboBookmark()
+    if state.statistics is None:
+        state.statistics = KoboStatistics()
+    return state
+
+
 class KoboBookmark(Base):
     __tablename__ = 'kobo_bookmark'
+    __table_args__ = (
+        Index('ix_kobo_bookmark_state', 'kobo_reading_state_id'),
+    )
 
     id = Column(Integer, primary_key=True)
     kobo_reading_state_id = Column(Integer, ForeignKey('kobo_reading_state.id'))
@@ -663,6 +805,9 @@ class KoboBookmark(Base):
 
 class KoboStatistics(Base):
     __tablename__ = 'kobo_statistics'
+    __table_args__ = (
+        Index('ix_kobo_statistics_state', 'kobo_reading_state_id'),
+    )
 
     id = Column(Integer, primary_key=True)
     kobo_reading_state_id = Column(Integer, ForeignKey('kobo_reading_state.id'))
@@ -723,12 +868,131 @@ class HardcoverMatchQueue(Base):
     created_at = Column(String, nullable=False)
     reviewed = Column(Integer, default=0, nullable=False)  # 0=pending, 1=reviewed
     selected_result_id = Column(String, default=None)  # Hardcover ID if manually selected
-    review_action = Column(String, default=None)  # 'accept', 'reject', 'skip'
+    review_action = Column(String, default=None)  # 'accept', 'reject', 'skip'; by the lookup: 'auto', 'not_found'
     reviewed_at = Column(String, default=None)
     reviewed_by = Column(String, default=None)
 
     def __repr__(self):
         return f'<HardcoverMatchQueue book_id={self.book_id} title="{self.book_title}" reviewed={bool(self.reviewed)}>'
+
+
+class BookReview(Base):
+    """A book ingest added, waiting for an admin to look at its metadata (Review page).
+
+    Written by scripts/book_review.py from the ingest processes, one row per book."""
+    __tablename__ = 'book_review'
+
+    id = Column(Integer, primary_key=True, autoincrement=True)
+    book_id = Column(Integer, nullable=False, unique=True)
+    book_uuid = Column(String, nullable=False)  # tells a book from another library's with the same id
+    added_at = Column(String, nullable=False)  # UTC, 2026-12-22T21:15:00Z
+    source = Column(String, nullable=False)  # folder, upload or request
+    uploaded_by = Column(Integer, default=None)  # user id of a web upload
+    uploader = Column(String, default=None)  # name of the ingest subfolder
+    client_ref = Column(String, default=None)  # download request
+    filename = Column(String, default=None)
+    merged = Column(Integer, default=0, server_default='0', nullable=False)  # the file joined an existing book
+    redo = Column(String, default=None)  # JSON: fetched values an admin took off, that the change log can't give back whole
+    reviewed_at = Column(String, default=None, index=True)
+    reviewed_by = Column(String, default=None)
+    held = Column(Integer, default=0, server_default='0', nullable=False)  # hidden until approved
+
+    # The library filter asks for the held books on every page (CalibreDB.not_held).
+    __table_args__ = (Index('ix_book_review_held', 'book_id', 'book_uuid', sqlite_where=text('held = 1')),)
+
+    def __repr__(self):
+        return f'<BookReview book_id={self.book_id} reviewed={bool(self.reviewed_at)}>'
+
+
+class BookReviewFloor(Base):
+    """One row while ingest adds books that are held for review: every book above ``book_id``
+    is hidden until it has its own BookReview row. See scripts/book_review.py."""
+    __tablename__ = 'book_review_floor'
+
+    id = Column(Integer, primary_key=True)
+    book_id = Column(Integer, nullable=False)
+    library = Column(String, nullable=False)  # uuid of the library the id belongs to
+
+
+class Library(Base):
+    """A library: one person's own (``owner_id``) or a shared one. See cps/libraries.py.
+
+    It holds the books up to id ``starts_until`` and the ones its rules match, plus the ones
+    added by hand (LibraryBook), minus the ones taken out."""
+    __tablename__ = 'library'
+    __table_args__ = {'sqlite_autoincrement': True}  # an id is never used for a second library
+
+    id = Column(Integer, primary_key=True)
+    name = Column(String, default="", nullable=False)  # a person's own library shows their name instead
+    icon = Column(String, default="")
+    owner_id = Column(Integer, default=None, unique=True)
+    is_private = Column(Boolean, default=False, server_default='0', nullable=False)
+    starts_until = Column(Integer, default=0, server_default='0', nullable=False)
+    rules = Column(JSON, default=None)  # like a magic shelf's, for a shared library
+    rules_user_id = Column(Integer, default=None)  # whose shelves the rules may use
+
+
+class LibraryBook(Base):
+    """What people said about a book in a library. Written by the web app and by
+    scripts/library_books.py, which has the states."""
+    __tablename__ = 'library_book'
+
+    id = Column(Integer, primary_key=True)
+    library_id = Column(Integer, nullable=False)
+    book_id = Column(Integer, nullable=False)
+    book_uuid = Column(String, nullable=False)  # another calibre library can have a different book with this id
+    state = Column(String, nullable=False)  # added, removed, offered or declined
+    by_user_id = Column(Integer, default=None)
+    via = Column(String, default="", server_default='', nullable=False)  # loose, folder or web
+    at = Column(String, nullable=False)  # UTC, 2026-12-24T21:15:00Z
+
+    __table_args__ = (UniqueConstraint('library_id', 'book_id', name='unique_library_book'),
+                      Index('ix_library_book_book', 'book_id'))
+
+
+class LibraryAccess(Base):
+    """A shared library that a child's account (or the guest) may see."""
+    __tablename__ = 'library_access'
+
+    user_id = Column(Integer, primary_key=True, autoincrement=False)
+    library_id = Column(Integer, primary_key=True, autoincrement=False)
+
+
+class LibraryTrust(Base):
+    """``user_id`` always accepts books from ``from_user_id``."""
+    __tablename__ = 'library_trust'
+
+    user_id = Column(Integer, primary_key=True, autoincrement=False)
+    from_user_id = Column(Integer, primary_key=True, autoincrement=False)
+
+
+class ChildApprover(Base):
+    """An adult who, besides the administrators, answers what this child asks for."""
+    __tablename__ = 'child_approver'
+
+    child_id = Column(Integer, primary_key=True, autoincrement=False)
+    user_id = Column(Integer, primary_key=True, autoincrement=False)
+
+
+class BookAdded(Base):
+    """Who added a book. Books from before CWA kept this have no row."""
+    __tablename__ = 'book_added'
+
+    book_id = Column(Integer, primary_key=True, autoincrement=False)
+    book_uuid = Column(String, nullable=False)
+    user_id = Column(Integer, default=None)
+    via = Column(String, default="", server_default='', nullable=False)
+    at = Column(String, nullable=False)
+
+
+class LibrarySettings(Base):
+    """One row (id 1)."""
+    __tablename__ = 'library_settings'
+
+    id = Column(Integer, primary_key=True)
+    personal = Column(Boolean, default=None)  # a library for each adult; None until there are two, or an admin decides
+    loose_to_all = Column(Boolean, default=True, server_default='1', nullable=False)
+    adopt_after = Column(Integer, default=None)  # books above this id that nobody recorded are loose ones
 
 
 # Updates the last_modified timestamp in the KoboReadingState table if any of its children tables are modified.
@@ -843,6 +1107,14 @@ class Thumbnail(Base):
 def add_missing_tables(engine, _session):
     if not engine.dialect.has_table(engine.connect(), "archived_book"):
         ArchivedBook.__table__.create(bind=engine, checkfirst=True)
+    if not engine.dialect.has_table(engine.connect(), "kobo_sent_book"):
+        KoboSentBook.__table__.create(bind=engine, checkfirst=True)
+    if not engine.dialect.has_table(engine.connect(), "kobo_withheld_book"):
+        KoboWithheldBook.__table__.create(bind=engine, checkfirst=True)
+    if not engine.dialect.has_table(engine.connect(), "kobo_had_book"):
+        KoboHadBook.__table__.create(bind=engine, checkfirst=True)
+    for table in (Library, LibraryBook, LibraryAccess, LibraryTrust, ChildApprover, BookAdded, LibrarySettings):
+        table.__table__.create(bind=engine, checkfirst=True)
     if not engine.dialect.has_table(engine.connect(), "thumbnail"):
         Thumbnail.__table__.create(bind=engine, checkfirst=True)
     if not engine.dialect.has_table(engine.connect(), "kosync_progress"):
@@ -857,6 +1129,14 @@ def add_missing_tables(engine, _session):
         OpdsMagicShelfExposure.__table__.create(bind=engine, checkfirst=True)
     if not engine.dialect.has_table(engine.connect(), "hidden_magic_shelf_templates"):
         HiddenMagicShelfTemplate.__table__.create(bind=engine, checkfirst=True)
+    if not engine.dialect.has_table(engine.connect(), "book_review"):
+        BookReview.__table__.create(bind=engine, checkfirst=True)
+    elif 'held' not in {row[1] for row in _session.execute(text("PRAGMA table_info(book_review)"))}:
+        _run_ddl_with_retry(engine, "ALTER TABLE book_review ADD column 'held' Integer DEFAULT 0 NOT NULL")
+        for index in BookReview.__table__.indexes:
+            index.create(bind=engine, checkfirst=True)
+    if not engine.dialect.has_table(engine.connect(), "book_review_floor"):
+        BookReviewFloor.__table__.create(bind=engine, checkfirst=True)
 
 
 # migrate all settings missing in registration table
@@ -887,6 +1167,30 @@ def migrate_user_session_table(engine, _session):
                 "ALTER TABLE user_session ADD column 'expiry' Integer",
             ],
         )
+    # create_all() adds indexes only to new tables, so existing app.db files get it here (#1602)
+    try:
+        _run_ddl_with_retry(
+            engine,
+            "CREATE INDEX IF NOT EXISTS ix_user_session_lookup ON user_session (random, session_key)",
+        )
+    except exc.OperationalError as e:
+        log.warning("Could not create the user_session index: %s", e)
+    # Kobo sync joins these per book of the library; without indexes each book scanned
+    # the whole table, about 1 s per sync page at 13k books (#1112)
+    for index_ddl in (
+        "CREATE INDEX IF NOT EXISTS ix_archived_book_user_book ON archived_book (user_id, book_id)",
+        "CREATE INDEX IF NOT EXISTS ix_kobo_synced_books_user_book ON kobo_synced_books (user_id, book_id)",
+        "CREATE INDEX IF NOT EXISTS ix_kobo_reading_state_user_book ON kobo_reading_state (user_id, book_id)",
+        "CREATE INDEX IF NOT EXISTS ix_kobo_bookmark_state ON kobo_bookmark (kobo_reading_state_id)",
+        "CREATE INDEX IF NOT EXISTS ix_kobo_statistics_state ON kobo_statistics (kobo_reading_state_id)",
+        "CREATE INDEX IF NOT EXISTS ix_book_shelf_link_book ON book_shelf_link (book_id)",
+        "CREATE INDEX IF NOT EXISTS ix_book_shelf_link_shelf ON book_shelf_link (shelf)",
+        "CREATE INDEX IF NOT EXISTS ix_book_read_link_user_book ON book_read_link (user_id, book_id)",
+    ):
+        try:
+            _run_ddl_with_retry(engine, index_ddl)
+        except exc.OperationalError as e:
+            log.warning("Could not create an index (%s): %s", index_ddl.split()[5], e)
 
 def migrate_user_table(engine, _session):
     try:
@@ -961,6 +1265,38 @@ def migrate_user_table(engine, _session):
     except exc.OperationalError:
         _safe_session_rollback(_session, "user.kindle_mail_subject")
         _run_ddl_with_retry(engine, "ALTER TABLE user ADD column 'kindle_mail_subject' String DEFAULT ''")
+
+    # Migration for children's accounts
+    try:
+        _session.query(exists().where(User.is_child)).scalar()
+        _session.commit()
+    except exc.OperationalError:
+        _safe_session_rollback(_session, "user.is_child")
+        _run_ddl_with_retry(engine, "ALTER TABLE user ADD column 'is_child' Boolean NOT NULL DEFAULT 0")
+
+    # Migration: an adult checks a child's uploads first
+    try:
+        _session.query(exists().where(User.check_uploads)).scalar()
+        _session.commit()
+    except exc.OperationalError:
+        _safe_session_rollback(_session, "user.check_uploads")
+        _run_ddl_with_retry(engine, "ALTER TABLE user ADD column 'check_uploads' Boolean NOT NULL DEFAULT 1")
+
+    # Migration for notifications
+    try:
+        _session.query(exists().where(User.notifications)).scalar()
+        _session.commit()
+    except exc.OperationalError:
+        _safe_session_rollback(_session, "user.notifications")
+        _run_ddl_with_retry(engine, "ALTER TABLE user ADD column 'notifications' JSON DEFAULT NULL")
+
+    # Migration for per-user public Kobo shelf sync setting
+    try:
+        _session.query(exists().where(User.kobo_sync_public_shelves)).scalar()
+        _session.commit()
+    except exc.OperationalError:
+        _safe_session_rollback(_session, "user.kobo_sync_public_shelves")
+        _run_ddl_with_retry(engine, "ALTER TABLE user ADD column 'kobo_sync_public_shelves' INTEGER DEFAULT 0")
 
     # Migration to enable duplicates sidebar for existing admin users (one-time)
     try:
@@ -1086,6 +1422,21 @@ def migrate_config_table(engine, _session):
             pass
 
 
+def migrate_bookmark_table(engine, _session):
+    try:
+        _session.query(exists().where(Bookmark.last_modified)).scalar()
+        _session.commit()
+    except exc.OperationalError:  # bookmark.last_modified is missing
+        _safe_session_rollback(_session, "bookmark.last_modified")
+        _run_ddl_with_retry(engine, "ALTER TABLE bookmark ADD column 'last_modified' DATETIME")
+    try:
+        _session.query(exists().where(Bookmark.device)).scalar()
+        _session.commit()
+    except exc.OperationalError:  # bookmark.device is missing (the app that saved a place)
+        _safe_session_rollback(_session, "bookmark.device")
+        _run_ddl_with_retry(engine, "ALTER TABLE bookmark ADD column 'device' String DEFAULT NULL")
+
+
 def migrate_magic_shelf_table(engine, _session):
     """Migrate magic_shelf table to add new columns."""
     # Check and add is_system column
@@ -1103,6 +1454,15 @@ def migrate_magic_shelf_table(engine, _session):
     except exc.OperationalError:
         _safe_session_rollback(_session, "magic_shelf.kobo_sync")
         _run_ddl_with_retry(engine, "ALTER TABLE magic_shelf ADD column 'kobo_sync' Boolean DEFAULT 0")
+
+
+def migrate_kobo_synced_books_table(engine, _session):
+    try:
+        _session.query(exists().where(KoboSyncedBooks.resend)).scalar()
+        _session.commit()
+    except exc.OperationalError:
+        _safe_session_rollback(_session, "kobo_synced_books.resend")
+        _run_ddl_with_retry(engine, "ALTER TABLE kobo_synced_books ADD column 'resend' Boolean NOT NULL DEFAULT 0")
 
 
 def migrate_shelf_table(engine, _session):
@@ -1124,15 +1484,22 @@ def migrate_Database(_session):
     migrate_user_session_table(engine, _session)
     migrate_user_table(engine, _session)
     migrate_shelf_table(engine, _session)
+    migrate_kobo_synced_books_table(engine, _session)
     migrate_oauth_provider_table(engine, _session)
     migrate_config_table(engine, _session)
     migrate_magic_shelf_table(engine, _session)
+    migrate_bookmark_table(engine, _session)
 
     # Ensure progress syncing tables in app.db (user-related tables)
-    from .progress_syncing.models import ensure_app_db_tables
+    from .progress_syncing.models import ensure_app_db_tables, ensure_reader_annotation_table
     from .progress_syncing.settings import is_koreader_sync_enabled
     if is_koreader_sync_enabled():
         ensure_app_db_tables(engine.raw_connection())
+    # Here rather than at the first request that needs it: an update may have highlights to move.
+    try:
+        ensure_reader_annotation_table(engine)
+    except Exception as e:
+        log.error("Could not prepare the highlights table, trying again when it is needed: %s", e)
     
     # Migrate system magic shelves for existing users
     try:
@@ -1206,6 +1573,8 @@ def clean_database(_session):
     try:
         _session.query(RemoteAuthToken).filter(now > RemoteAuthToken.expiration).\
             filter(RemoteAuthToken.token_type != 1).delete()
+        # Expired login sessions were never removed, so the table only grew (#1602)
+        _session.query(User_Sessions).filter(User_Sessions.expiry < int(now.timestamp())).delete()
         _session.commit()
     except exc.OperationalError:  # Database is not writeable
         print('Settings database is not writeable. Exiting...')
@@ -1302,23 +1671,63 @@ def init_db(app_db_path):
     global app_DB_path
 
     app_DB_path = app_db_path
+    # One connection per thread that touches app.db: web threads (cps/asgi.py,
+    # CWA_WEB_THREADS), task workers and the scheduler. The default pool (5 + 10) ran out
+    # under load and made requests wait 30 s.
     engine = create_engine('sqlite:///{0}'.format(app_db_path), echo=False,
-                           connect_args={'timeout': 30})
+                           connect_args={'timeout': 30},
+                           pool_size=10, max_overflow=64, pool_timeout=60)
 
     Session = scoped_session(sessionmaker())
     Session.configure(bind=engine)
-    session = Session()
+    # ub.session is the scoped registry, not one Session: each thread (web thread, task
+    # workers, scheduler) gets its own Session and connection. One Session shared between
+    # threads interleaves their cursors (IndexError in load_user, spurious 401s under load).
+    session = Session
 
     _healthcheck_app_db(app_db_path)
 
     if os.path.exists(app_db_path):
+        from . import from_nextgen
+        from_nextgen.free_table_names(app_db_path)
         Base.metadata.create_all(engine)
         migrate_Database(session)
         clean_database(session)
+        session.remove()  # its open transaction would keep carry_over() waiting
+        from_nextgen.carry_over(app_db_path)
+        from_nextgen.carry_over_value_rules(app_db_path)
     else:
         Base.metadata.create_all(engine)
         create_admin_user(session)
         create_anonymous_user(session)
+
+
+def _app_db_unreadable_reason(app_db_path: str):
+    """Why app.db exists but this process cannot see it, or None.
+
+    On an NFS /config with mismatched ID mapping the init script (root) finds
+    app.db while the app user gets EACCES, so "not found, will be created" hid the
+    real cause and SQLite then failed with "unable to open database file" (#1504).
+    """
+    folder = os.path.dirname(app_db_path) or "."
+    uid, gid = os.getuid(), os.getgid()
+    try:
+        os.stat(app_db_path)
+        return None
+    except FileNotFoundError:
+        pass
+    except PermissionError:
+        return ("app.db at {0} exists but user {1}:{2} may not open it, so CWA cannot start. "
+                "Check that {3} is owned by PUID/PGID and readable inside the container; on NFS, "
+                "check ID mapping (files showing as nobody) or keep /config on local disk.").format(
+                    app_db_path, uid, gid, folder)
+    except OSError:
+        return None
+    if not os.access(folder, os.W_OK | os.X_OK):
+        return ("{0} is not writable by user {1}:{2}, so app.db cannot be created there. "
+                "Check that it is owned by PUID/PGID; on NFS, check ID mapping or keep /config "
+                "on local disk.").format(folder, uid, gid)
+    return None
 
 
 def _healthcheck_app_db(app_db_path: str) -> None:
@@ -1331,7 +1740,11 @@ def _healthcheck_app_db(app_db_path: str) -> None:
             log.error("app.db path points to a directory: %s", app_db_path)
             return
         if not os.path.exists(app_db_path):
-            log.warning("app.db not found at %s; it will be created on first run", app_db_path)
+            unreadable = _app_db_unreadable_reason(app_db_path)
+            if unreadable:
+                log.error(unreadable)
+            else:
+                log.warning("app.db not found at %s; it will be created on first run", app_db_path)
             return
         if not os.access(app_db_path, os.W_OK):
             log.error("app.db is not writable: %s", app_db_path)
@@ -1373,13 +1786,12 @@ def password_change(user_credentials=None):
 
 
 def get_new_session_instance():
+    # One per background task. NullPool closes the connection with the session: a pooled one
+    # stayed open for as long as the process ran, one more for every cover made.
     new_engine = create_engine('sqlite:///{0}'.format(app_DB_path), echo=False,
-                               connect_args={'timeout': 30})
+                               connect_args={'timeout': 30}, poolclass=NullPool)
     new_session = scoped_session(sessionmaker())
     new_session.configure(bind=new_engine)
-
-    atexit.register(lambda: new_session.remove() if new_session else True)
-
     return new_session
 
 

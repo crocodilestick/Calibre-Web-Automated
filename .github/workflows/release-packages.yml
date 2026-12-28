@@ -1,0 +1,126 @@
+name: Release packages (pip + tarball)
+# When a full GitHub Release is published in the public repo: build the pip wheel and
+# a ready-to-install source tarball, attach both to the release, put the wheel on PyPI.
+#
+# - Separate from the Docker release workflow, so a failure here never holds up the images.
+# - Publishes nowhere else: in any other repo a release starts none of these jobs.
+# - Pull requests that touch the packaging, and manual runs, only build and test.
+# - PyPI uses trusted publishing (no token). Set-up: packaging/README.md, "Releases".
+
+on:
+  release:
+    types: [released]   # full releases only, not drafts or pre-releases
+  pull_request:
+    branches: [main, dev]
+    paths:
+      - 'packaging/**'
+      - 'setup.py'
+      - 'pyproject.toml'
+      - '.github/workflows/release-packages.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Build and test
+    if: github.event_name != 'release' || github.repository == 'crocodilestick/Calibre-Web-Automated'
+    runs-on: ${{ vars.CI_RUNNER || 'ubuntu-latest' }}
+    timeout-minutes: 30
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.13
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+
+      - name: Set up Node 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Check the release tag against the package version
+        if: github.event_name == 'release'
+        env:
+          TAG: ${{ github.event.release.tag_name }}
+        run: |
+          version="$(sed -n 's/^VERSION = "\(.*\)"$/\1/p' packaging/calibre_web_automated/_version.py)"
+          if [ "${TAG#[vV]}" != "$version" ]; then
+            echo "::error::Release tag $TAG does not match VERSION $version in packaging/calibre_web_automated/_version.py"
+            exit 1
+          fi
+
+      - name: Install system dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y build-essential curl gettext libmagic1
+
+      - name: Build the wheel and the tarball
+        run: |
+          rm -rf dist build
+          python -m pip install twine
+          packaging/build-wheel.sh
+          packaging/build-tarball.sh
+          python -m twine check --strict dist/*.whl
+
+      # Side by side: each has its own virtualenv, data folder and port.
+      - name: Install both in clean virtualenvs and add a book
+        run: |
+          PORT=18083 packaging/test-package.sh dist/*.whl > wheel.log 2>&1 & wheel=$!
+          PORT=18084 packaging/test-package.sh dist/*.tar.gz > tarball.log 2>&1 & tarball=$!
+          status=0
+          wait $wheel || status=1
+          wait $tarball || status=1
+          tail -n 60 wheel.log tarball.log
+          exit $status
+
+      - name: Keep the packages for the next jobs
+        uses: actions/upload-artifact@v4
+        with:
+          name: packages
+          path: |
+            dist/*.whl
+            dist/*.tar.gz
+          if-no-files-found: error
+          retention-days: 30
+
+  attach:
+    name: Attach to the GitHub release
+    needs: build
+    if: github.event_name == 'release' && github.repository == 'crocodilestick/Calibre-Web-Automated'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: packages
+          path: dist
+      - name: Upload
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.event.release.tag_name }}
+        run: gh release upload "$TAG" dist/* --clobber --repo "$GITHUB_REPOSITORY"
+
+  pypi:
+    name: Publish to PyPI
+    needs: build
+    if: github.event_name == 'release' && github.repository == 'crocodilestick/Calibre-Web-Automated'
+    runs-on: ubuntu-latest
+    environment:
+      name: pypi
+      url: https://pypi.org/project/calibre-web-automated/
+    permissions:
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: packages
+          path: dist
+      # The tarball holds the built web app but isn't a standard sdist: release page only.
+      - name: Keep only the wheel
+        run: rm dist/*.tar.gz
+      - uses: pypa/gh-action-pypi-publish@release/v1

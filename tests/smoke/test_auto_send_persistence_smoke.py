@@ -56,26 +56,6 @@ class TestAutoSendPersistence:
         assert 'kindle_mail IS NOT NULL' in content
         assert "kindle_mail != ''" in content
     
-    def test_web_handler_saves_auto_send(self):
-        """Verify web.py profile handler saves auto_send_enabled"""
-        web_file = project_root / 'cps' / 'web.py'
-        
-        with open(web_file, 'r', encoding='utf-8') as f:
-            content = f.read()
-        
-        # Verify handler saves the field from form data
-        assert 'current_user.auto_send_enabled = to_save.get("auto_send_enabled") == "on"' in content
-    
-    def test_admin_handler_saves_auto_send(self):
-        """Verify admin.py user edit handler saves auto_send_enabled"""
-        admin_file = project_root / 'cps' / 'admin.py'
-        
-        with open(admin_file, 'r', encoding='utf-8') as f:
-            content = f.read()
-        
-        # Verify admin handler saves the field
-        assert 'content.auto_send_enabled = to_save.get("auto_send_enabled") == "on"' in content
-    
     def test_auto_send_task_checks_user_setting(self):
         """Verify TaskAutoSend checks user's auto_send_enabled setting"""
         task_file = project_root / 'cps' / 'tasks' / 'auto_send.py'
@@ -85,18 +65,6 @@ class TestAutoSendPersistence:
         
         # Verify task checks if user has auto_send_enabled
         assert 'user.auto_send_enabled' in content
-    
-    def test_template_has_checkbox(self):
-        """Verify user_edit.html template has auto_send_enabled checkbox"""
-        template_file = project_root / 'cps' / 'templates' / 'user_edit.html'
-        
-        with open(template_file, 'r', encoding='utf-8') as f:
-            content = f.read()
-        
-        # Verify checkbox exists with correct attributes
-        assert 'id="auto_send_enabled"' in content
-        assert 'name="auto_send_enabled"' in content
-        assert 'content.auto_send_enabled' in content
     
     def test_migration_adds_column(self):
         """Verify ub.py has migration logic for auto_send_enabled column"""

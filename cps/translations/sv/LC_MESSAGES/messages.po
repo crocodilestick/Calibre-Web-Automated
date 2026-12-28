@@ -1583,24 +1583,23 @@ msgid ""
 "Login failed: OAuth token validation error. This may be due to scope "
 "configuration mismatch. Please check your OAuth scopes configuration or "
 "contact your administrator."
-msgstr ""
+msgstr "Inloggningen misslyckades: fel vid validering av OAuth-token. Det kan bero på att scope-konfigurationen inte stämmer. Kontrollera dina OAuth-scopes eller kontakta din administratör."
 
 #: cps/oauth_bb.py:259
 msgid "Login failed: OAuth token expired. Please try logging in again."
-msgstr ""
+msgstr "Inloggningen misslyckades: OAuth-token har gått ut. Försök logga in igen."
 
 #: cps/oauth_bb.py:263
 msgid ""
 "Login failed: Could not connect to the OAuth provider's user info endpoint. "
 "Please try again or contact your administrator."
-msgstr ""
+msgstr "Inloggningen misslyckades: det gick inte att ansluta till OAuth-leverantörens slutpunkt för användarinformation. Försök igen eller kontakta din administratör."
 
 #: cps/oauth_bb.py:268
-#, fuzzy
 msgid ""
 "Login failed: The OAuth provider returned invalid user profile data. Please "
 "contact your administrator."
-msgstr "E-postservern är inte konfigurerad, kontakta din administratör!"
+msgstr "Inloggningen misslyckades: OAuth-leverantören returnerade ogiltiga profildata. Kontakta din administratör."
 
 #: cps/oauth_bb.py:290
 #, python-format
@@ -1608,16 +1607,16 @@ msgid ""
 "Login failed: OAuth provider response is missing required fields: "
 "%(fields)s. Please check your OAuth configuration or contact your "
 "administrator."
-msgstr ""
+msgstr "Inloggningen misslyckades: svaret från OAuth-leverantören saknar obligatoriska fält: %(fields)s. Kontrollera din OAuth-konfiguration eller kontakta din administratör."
 
 #: cps/oauth_bb.py:316 cps/oauth_bb.py:560
 msgid "Failed to link OAuth account. Please try again."
-msgstr ""
+msgstr "Det gick inte att länka OAuth-kontot. Försök igen."
 
 #: cps/oauth_bb.py:531
 msgid ""
 "OAuth error: Provider returned invalid user information. Please try again."
-msgstr ""
+msgstr "OAuth-fel: leverantören returnerade ogiltig användarinformation. Försök igen."
 
 #: cps/oauth_bb.py:544 cps/remotelogin.py:149
 #, python-format
@@ -1635,16 +1634,15 @@ msgid ""
 "Login failed: No user account is linked to your %(provider)s account. Please "
 "contact your administrator to create an account or link your existing "
 "account."
-msgstr ""
+msgstr "Inloggningen misslyckades: inget användarkonto är länkat till ditt %(provider)s-konto. Kontakta din administratör för att skapa ett konto eller länka ditt befintliga."
 
 #: cps/oauth_bb.py:570
 msgid "OAuth authentication failed. Please try again or contact administrator."
-msgstr ""
+msgstr "OAuth-autentiseringen misslyckades. Försök igen eller kontakta administratören."
 
 #: cps/oauth_bb.py:574
-#, fuzzy
 msgid "OAuth system error. Please contact administrator."
-msgstr "E-postservern är inte konfigurerad, kontakta din administratör!"
+msgstr "Systemfel i OAuth. Kontakta administratören."
 
 #: cps/oauth_bb.py:607
 #, python-format
@@ -1678,19 +1676,18 @@ msgid "Failed to fetch user info from Google."
 msgstr "Det gick inte att hämta användarinformation från Google."
 
 #: cps/oauth_bb.py:881
-#, fuzzy
 msgid "Failed to log in with Generic OAuth."
-msgstr "Det gick inte att logga in med GitHub."
+msgstr "Det gick inte att logga in med Generic OAuth."
 
 #: cps/oauth_bb.py:897
 msgid "OAuth authentication failed: Token validation error. Please try again."
-msgstr ""
+msgstr "OAuth-autentiseringen misslyckades: fel vid validering av token. Försök igen."
 
 #: cps/oauth_bb.py:901
 msgid ""
 "OAuth authentication failed due to an unexpected error. Please contact "
 "administrator."
-msgstr ""
+msgstr "OAuth-autentiseringen misslyckades på grund av ett oväntat fel. Kontakta administratören."
 
 #: cps/oauth_bb.py:909 cps/oauth_bb.py:927 cps/oauth_bb.py:945
 msgid ""
@@ -1718,9 +1715,9 @@ msgid "Google Oauth error: {}"
 msgstr "Google Oauth-fel: {}"
 
 #: cps/oauth_bb.py:1081 cps/oauth_bb.py:1089
-#, fuzzy, python-brace-format
+#, python-brace-format
 msgid "OAuth error: {}"
-msgstr "GitHub Oauth-fel: {}"
+msgstr "OAuth-fel: {}"
 
 #: cps/opds.py:483
 #, python-brace-format
@@ -5976,11 +5973,10 @@ msgid "Failed to skip match"
 msgstr ""
 
 #: cps/templates/http_error.html:34
-#, fuzzy
 msgid ""
 "Calibre-Web Automated Instance is unconfigured, please contact your "
 "administrator"
-msgstr "E-postservern är inte konfigurerad, kontakta din administratör!"
+msgstr "Calibre-Web Automated är inte konfigurerat, kontakta din administratör"
 
 #: cps/templates/http_error.html:44
 msgid "Create Issue"
@@ -5991,9 +5987,8 @@ msgid "Return to Home"
 msgstr "Tillbaka till hemmet"
 
 #: cps/templates/http_error.html:53
-#, fuzzy
 msgid "Logout User"
-msgstr "Logga ut"
+msgstr "Logga ut användare"
 
 #: cps/templates/index.html:119
 msgid "Mobile Notice"
@@ -7255,7 +7250,283 @@ msgstr ""
 msgid "Show Read/Unread Section"
 msgstr "Visa läst/oläst val"
 
+#, python-format
+msgid "Signing in with %(provider)s is turned off on this server."
+msgstr "Inloggning med %(provider)s är avstängd på den här servern."
+
+#, python-format
+msgid "%(provider)s refused the return address. Set the Redirect host under Settings > Sign-in, and register the same address with %(provider)s."
+msgstr "%(provider)s avvisade returadressen. Ange Värd för omdirigering under Inställningar > Inloggning och registrera samma adress hos %(provider)s."
+
+#, python-format
+msgid "The %(provider)s sign-in didn't finish. Please try again."
+msgstr "Inloggningen med %(provider)s slutfördes inte. Försök igen."
+
+#, python-format
+msgid "The %(provider)s sign-in was cancelled or refused."
+msgstr "Inloggningen med %(provider)s avbröts eller nekades."
+
+#, python-format
+msgid "%(provider)s reported a problem: %(reason)s"
+msgstr "%(provider)s rapporterade ett problem: %(reason)s"
+
+#, python-format
+msgid "This %(provider)s account is already linked to another CWA account."
+msgstr "Det här %(provider)s-kontot är redan länkat till ett annat CWA-konto."
+
+msgid "Another CWA account uses this login's email address, so it can't be linked here."
+msgstr "Ett annat CWA-konto använder e-postadressen för den här inloggningen, så den kan inte länkas här."
+
+msgid "Something went wrong"
+msgstr "Något gick fel"
+
+msgid "The server hit an error. Try again in a moment. The details are in the CWA log."
+msgstr "Ett fel uppstod på servern. Försök igen om en stund. Detaljerna finns i CWA:s logg."
+
+msgid "Back to the library"
+msgstr "Tillbaka till biblioteket"
+
+msgid "Technical details (only administrators see this)"
+msgstr "Tekniska detaljer (visas bara för administratörer)"
+
+msgid "Recently Added"
+msgstr "Nyligen tillagda"
+
+msgid "Highly Rated"
+msgstr "Högt betygsatta"
+
+msgid "Currently Reading"
+msgstr "Läser nu"
+
+msgid "Yet to Read"
+msgstr "Att läsa"
+
+msgid "Recent Publications"
+msgstr "Nyligen utgivna"
+
+msgid "Skipped: the book isn't in this account's library"
+msgstr "Överhoppad: boken finns inte i det här kontots bibliotek"
+
+#, python-format
+msgid "“%(title)s” by %(author)s"
+msgstr "”%(title)s” av %(author)s"
+
+#, python-format
+msgid "“%(title)s”"
+msgstr "”%(title)s”"
+
+msgid "Request approved"
+msgstr "Begäran godkänd"
+
+#, python-format
+msgid "Your request for %(book)s was approved."
+msgstr "Din begäran om %(book)s har godkänts."
+
+msgid "Your book is here"
+msgstr "Din bok är här"
+
+#, python-format
+msgid "%(book)s is in the library."
+msgstr "%(book)s finns i biblioteket."
+
+msgid "Request declined"
+msgstr "Begäran avslagen"
+
+msgid "Request failed"
+msgstr "Begäran misslyckades"
+
+#, python-format
+msgid "%(name)s asks for %(book)s."
+msgstr "%(name)s begär %(book)s."
+
+msgid "New book request"
+msgstr "Ny bokförfrågan"
+
+#, python-format
+msgid "%(book)s, requested by %(name)s."
+msgstr "%(book)s, begärd av %(name)s."
+
+msgid "Requested book failed"
+msgstr "Begärd bok misslyckades"
+
+msgid "There is no backup left to restore"
+msgstr "Det finns ingen säkerhetskopia kvar att återställa"
+
+msgid "The library is busy with an import. Try again in a moment"
+msgstr "Biblioteket är upptaget med en import. Försök igen om en stund"
+
+msgid "Could not restore the book. Settings > Logs has the reason"
+msgstr "Det gick inte att återställa boken. Orsaken finns under Inställningar > Loggar"
+
 #, fuzzy
+
+#: cps/admin.py:237
+msgid "Invalid Subtitle Column"
+msgstr "Ogiltig underrubrikskolumn"
+
+#: cps/admin.py:848
+msgid "Cloudflare Access verification needs both a team domain and an AUD tag"
+msgstr "Kontroll via Cloudflare Access kräver både en teamdomän och en AUD-tagg"
+
+#: cps/admin.py:855
+#, python-format
+msgid "Could not get signing keys from that Cloudflare Access team domain: %(error)s"
+msgstr "Det gick inte att hämta signeringsnycklar från den teamdomänen för Cloudflare Access: %(error)s"
+
+#: cps/admin.py:878
+#, python-format
+msgid "This certificate and key can't be used: %(error)s"
+msgstr "Certifikatet och nyckeln kan inte användas: %(error)s"
+
+#: cps/admin.py:1225
+#, python-format
+msgid "Restore stopped and nothing was changed. Books without a readable metadata.opf file would be lost: %(count)s. They are listed in %(dir)s/restore.log."
+msgstr "Återställningen stoppades och inget ändrades. Böcker utan läsbar metadata.opf-fil som skulle gå förlorade: %(count)s. De listas i %(dir)s/restore.log."
+
+#: cps/admin.py:1260
+#, python-format
+msgid "Books left out because they had no readable metadata.opf file: %(count)s. They are listed in the restore log."
+msgstr "Böcker som utelämnades eftersom de saknade en läsbar metadata.opf-fil: %(count)s. De listas i återställningsloggen."
+
+#: cps/cwa_functions.py:1339
+msgid "⛔ The job worker is not running, so new books are not imported and edits are not written into book files. Check the CWA log."
+msgstr "⛔ Jobbtjänsten körs inte, så nya böcker importeras inte och ändringar skrivs inte till bokfilerna. Titta i CWA-loggen."
+
+#: cps/helper.py:108
+#, python-format
+msgid "%(format)s is not a book format"
+msgstr "%(format)s är inget bokformat"
+
+#: cps/helper.py:111
+#, python-format
+msgid "Book not found: %(book)s"
+msgstr "Boken hittades inte: %(book)s"
+
+#: cps/helper.py:1667
+msgid "Unar binary file not found"
+msgstr "Programfilen för Unar hittades inte"
+
+#: cps/helper.py:1678
+msgid "Error executing Unar"
+msgstr "Fel när Unar kördes"
+
+#: cps/oauth_bb.py:572
+msgid "This login matches an administrator account it isn't linked to. Sign in with your password, then link it under Profile, Linked accounts."
+msgstr "Inloggningen stämmer med ett administratörskonto som den inte är länkad till. Logga in med ditt lösenord och länka den sedan under Profil, Länkade konton."
+
+#: cps/opds.py:251
+msgid "Your shelf"
+msgstr "Din hylla"
+
+#: cps/progress_syncing/protocols/kosync.py:671
+msgid "Use Login, not Register. Your username and sync password are on the KOReader sync page in CWA."
+msgstr "Använd Login, inte Register. Ditt användarnamn och synkroniseringslösenord finns på sidan KOReader-synkronisering i CWA."
+
+#: cps/services/gmail.py:80
+#, python-format
+msgid "Google reports: %(error)s"
+msgstr "Google rapporterar: %(error)s"
+
+#: cps/services/gmail.py:82
+msgid "This address has no sign-in code. Copy the whole address, starting with http://localhost"
+msgstr "Adressen innehåller ingen inloggningskod. Kopiera hela adressen, från http://localhost"
+
+#: cps/services/gmail.py:84
+msgid "This address belongs to another sign-in. Start again"
+msgstr "Adressen hör till en annan inloggning. Börja om"
+
+#: cps/services/gmail.py:90
+msgid "Allow every permission Google lists, including sending email"
+msgstr "Tillåt alla behörigheter som Google listar, även att skicka e-post"
+
+#: cps/services/notification_events.py:80
+#, python-format
+msgid "%(count)s new book"
+msgid_plural "%(count)s new books"
+msgstr[0] "%(count)s ny bok"
+msgstr[1] "%(count)s nya böcker"
+
+#: cps/services/notification_events.py:83
+msgid "News about your series"
+msgstr "Nytt om dina serier"
+
+#: cps/services/notification_events.py:85
+msgid "Import failed"
+msgstr "Importen misslyckades"
+
+#: cps/services/notification_events.py:86
+#, python-format
+msgid "%(count)s file could not be imported or converted:"
+msgid_plural "%(count)s files could not be imported or converted:"
+msgstr[0] "%(count)s fil kunde inte importeras eller konverteras:"
+msgstr[1] "%(count)s filer kunde inte importeras eller konverteras:"
+
+#: cps/services/notification_events.py:88
+msgid "CWA keeps a copy in processed_books/failed."
+msgstr "CWA sparar en kopia i processed_books/failed."
+
+#: cps/services/notification_events.py:90
+msgid "Books to review"
+msgstr "Böcker att granska"
+
+#: cps/services/notification_events.py:90
+#, python-format
+msgid "%(count)s new book waits in Review."
+msgid_plural "%(count)s new books wait in Review."
+msgstr[0] "%(count)s ny bok väntar under Granska."
+msgstr[1] "%(count)s nya böcker väntar under Granska."
+
+#: cps/services/notification_events.py:94
+#, python-format
+msgid "CWA %(version)s is out"
+msgstr "CWA %(version)s är ute"
+
+#: cps/services/notification_events.py:95
+#, python-format
+msgid "This server runs %(installed)s."
+msgstr "Den här servern kör %(installed)s."
+
+#: cps/services/notification_events.py:103
+#, python-format
+msgid "%(book)s, no date yet"
+msgstr "%(book)s, inget datum ännu"
+
+#: cps/services/notification_events.py:106
+#, python-format
+msgid "%(book)s, out now"
+msgstr "%(book)s, ute nu"
+
+#: cps/services/notification_events.py:107
+#, python-format
+msgid "%(book)s, out %(date)s"
+msgstr "%(book)s, kommer ut: %(date)s"
+
+#: cps/services/notification_events.py:138
+#, python-format
+msgid "and %(count)s more"
+msgstr "och %(count)s till"
+
+#: cps/tasks/duplicate_scan.py:99
+msgid "Duplicate scan skipped: duplicate detection is off"
+msgstr "Dubblettsökningen hoppades över: dubblettidentifiering är av"
+
+#: cps/tasks/mail.py:361
+msgid "sent with its original title: calibre's ebook-meta is missing or failed"
+msgstr "skickad med sin ursprungliga titel: calibres ebook-meta saknas eller misslyckades"
+
+#: cps/tasks/move_in.py:20
+msgid "Moving in from another book server"
+msgstr "Flytt från en annan bokserver"
+
+#: cps/tasks/move_in.py:63
+msgid "Move in"
+msgstr "Flytt"
+
+#: cps/templates/feed.xml:83
+#, python-format
+msgid "All books in %(series)s"
+msgstr "Alla böcker i %(series)s"
+
 #~ msgid "title"
 #~ msgstr "Titel"
 
@@ -7446,3 +7717,39 @@ msgstr "Visa läst/oläst val"
 
 #~ msgid "Series Index"
 #~ msgstr "Serieindex"
+
+#, fuzzy
+msgid "Enable KOReader Sync"
+msgstr "Aktivera Kobo sync"
+
+#, fuzzy
+msgid "Loading…"
+msgstr "Läser in..."
+
+#, fuzzy
+msgid "Previous page"
+msgstr "Föregående sida"
+
+#, fuzzy
+msgid "Next page"
+msgstr "Nästa sida"
+
+#, fuzzy
+msgid "Contents"
+msgstr "Ange domännamn"
+
+#, fuzzy
+msgid "Reader Settings"
+msgstr "Inställningar"
+
+#, fuzzy
+msgid "Serif"
+msgstr "Serier"
+
+#, fuzzy
+msgid "Font size"
+msgstr "storlek"
+
+#, fuzzy
+msgid "Page"
+msgstr "Nästa sida"

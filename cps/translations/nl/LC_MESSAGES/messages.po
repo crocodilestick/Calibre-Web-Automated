@@ -7442,6 +7442,281 @@ msgstr "Synchroniseer geselecteerde boekenplanken met Kobo"
 msgid "Show Read/Unread Section"
 msgstr "Sectie gelezen/ongelezen tonen"
 
+#, python-format
+msgid "Signing in with %(provider)s is turned off on this server."
+msgstr "Aanmelden met %(provider)s staat uit op deze server."
+
+#, python-format
+msgid "%(provider)s refused the return address. Set the Redirect host under Settings > Sign-in, and register the same address with %(provider)s."
+msgstr "%(provider)s heeft het retouradres geweigerd. Stel de Redirect-host in onder Instellingen > Aanmelden en registreer hetzelfde adres bij %(provider)s."
+
+#, python-format
+msgid "The %(provider)s sign-in didn't finish. Please try again."
+msgstr "Het aanmelden met %(provider)s is niet voltooid. Probeer het opnieuw."
+
+#, python-format
+msgid "The %(provider)s sign-in was cancelled or refused."
+msgstr "Het aanmelden met %(provider)s is geannuleerd of geweigerd."
+
+#, python-format
+msgid "%(provider)s reported a problem: %(reason)s"
+msgstr "%(provider)s meldde een probleem: %(reason)s"
+
+#, python-format
+msgid "This %(provider)s account is already linked to another CWA account."
+msgstr "Dit %(provider)s-account is al gekoppeld aan een ander CWA-account."
+
+msgid "Another CWA account uses this login's email address, so it can't be linked here."
+msgstr "Een ander CWA-account gebruikt het e-mailadres van deze login, dus die kan hier niet worden gekoppeld."
+
+msgid "Something went wrong"
+msgstr "Er ging iets mis"
+
+msgid "The server hit an error. Try again in a moment. The details are in the CWA log."
+msgstr "Er is een fout opgetreden op de server. Probeer het zo meteen opnieuw. De details staan in het logboek van CWA."
+
+msgid "Back to the library"
+msgstr "Terug naar de bibliotheek"
+
+msgid "Technical details (only administrators see this)"
+msgstr "Technische details (alleen zichtbaar voor beheerders)"
+
+msgid "Recently Added"
+msgstr "Onlangs toegevoegd"
+
+msgid "Highly Rated"
+msgstr "Hoog gewaardeerd"
+
+msgid "Currently Reading"
+msgstr "Nu aan het lezen"
+
+msgid "Yet to Read"
+msgstr "Nog te lezen"
+
+msgid "Recent Publications"
+msgstr "Recent verschenen"
+
+msgid "Skipped: the book isn't in this account's library"
+msgstr "Overgeslagen: het boek staat niet in de bibliotheek van dit account"
+
+#, python-format
+msgid "“%(title)s” by %(author)s"
+msgstr "“%(title)s” van %(author)s"
+
+#, python-format
+msgid "“%(title)s”"
+msgstr "“%(title)s”"
+
+msgid "Request approved"
+msgstr "Verzoek goedgekeurd"
+
+#, python-format
+msgid "Your request for %(book)s was approved."
+msgstr "Je verzoek om %(book)s is goedgekeurd."
+
+msgid "Your book is here"
+msgstr "Je boek is er"
+
+#, python-format
+msgid "%(book)s is in the library."
+msgstr "%(book)s staat in de bibliotheek."
+
+msgid "Request declined"
+msgstr "Verzoek afgewezen"
+
+msgid "Request failed"
+msgstr "Verzoek mislukt"
+
+#, python-format
+msgid "%(name)s asks for %(book)s."
+msgstr "%(name)s vraagt om %(book)s."
+
+msgid "New book request"
+msgstr "Nieuw boekverzoek"
+
+#, python-format
+msgid "%(book)s, requested by %(name)s."
+msgstr "%(book)s, aangevraagd door %(name)s."
+
+msgid "Requested book failed"
+msgstr "Aangevraagd boek mislukt"
+
+msgid "There is no backup left to restore"
+msgstr "Er is geen back-up meer om te herstellen"
+
+msgid "The library is busy with an import. Try again in a moment"
+msgstr "De bibliotheek is bezig met een import. Probeer het zo meteen opnieuw"
+
+msgid "Could not restore the book. Settings > Logs has the reason"
+msgstr "Kon het boek niet herstellen. In Instellingen > Logboeken staat de reden"
+
+#: cps/admin.py:237
+msgid "Invalid Subtitle Column"
+msgstr "Ongeldige ondertitelkolom"
+
+#: cps/admin.py:848
+msgid "Cloudflare Access verification needs both a team domain and an AUD tag"
+msgstr "Controle via Cloudflare Access heeft zowel een teamdomein als een AUD-tag nodig"
+
+#: cps/admin.py:855
+#, python-format
+msgid "Could not get signing keys from that Cloudflare Access team domain: %(error)s"
+msgstr "Kan geen ondertekeningssleutels ophalen van dat teamdomein van Cloudflare Access: %(error)s"
+
+#: cps/admin.py:878
+#, python-format
+msgid "This certificate and key can't be used: %(error)s"
+msgstr "Dit certificaat en deze sleutel zijn niet te gebruiken: %(error)s"
+
+#: cps/admin.py:1225
+#, python-format
+msgid "Restore stopped and nothing was changed. Books without a readable metadata.opf file would be lost: %(count)s. They are listed in %(dir)s/restore.log."
+msgstr "Herstel gestopt, er is niets gewijzigd. Boeken zonder leesbaar metadata.opf-bestand die verloren zouden gaan: %(count)s. Ze staan in %(dir)s/restore.log."
+
+#: cps/admin.py:1260
+#, python-format
+msgid "Books left out because they had no readable metadata.opf file: %(count)s. They are listed in the restore log."
+msgstr "Weggelaten boeken omdat ze geen leesbaar metadata.opf-bestand hadden: %(count)s. Ze staan in het herstellogboek."
+
+#: cps/cwa_functions.py:1339
+msgid "⛔ The job worker is not running, so new books are not imported and edits are not written into book files. Check the CWA log."
+msgstr "⛔ De takendienst draait niet. Nieuwe boeken worden dus niet geïmporteerd en wijzigingen niet in de boekbestanden geschreven. Bekijk het logboek van CWA."
+
+#: cps/helper.py:108
+#, python-format
+msgid "%(format)s is not a book format"
+msgstr "%(format)s is geen boekformaat"
+
+#: cps/helper.py:111
+#, python-format
+msgid "Book not found: %(book)s"
+msgstr "Boek niet gevonden: %(book)s"
+
+#: cps/helper.py:1667
+msgid "Unar binary file not found"
+msgstr "Unar-programmabestand niet gevonden"
+
+#: cps/helper.py:1678
+msgid "Error executing Unar"
+msgstr "Fout bij het uitvoeren van Unar"
+
+#: cps/oauth_bb.py:572
+msgid "This login matches an administrator account it isn't linked to. Sign in with your password, then link it under Profile, Linked accounts."
+msgstr "Deze aanmelding hoort bij een beheerdersaccount waaraan ze niet gekoppeld is. Meld je aan met je wachtwoord en koppel haar dan onder Profiel, Gekoppelde accounts."
+
+#: cps/opds.py:251
+msgid "Your shelf"
+msgstr "Je boekenplank"
+
+#: cps/progress_syncing/protocols/kosync.py:671
+msgid "Use Login, not Register. Your username and sync password are on the KOReader sync page in CWA."
+msgstr "Gebruik Login, niet Register. Je gebruikersnaam en synchronisatiewachtwoord staan in CWA op de pagina KOReader-synchronisatie."
+
+#: cps/services/gmail.py:80
+#, python-format
+msgid "Google reports: %(error)s"
+msgstr "Google meldt: %(error)s"
+
+#: cps/services/gmail.py:82
+msgid "This address has no sign-in code. Copy the whole address, starting with http://localhost"
+msgstr "Dit adres bevat geen aanmeldcode. Kopieer het hele adres, vanaf http://localhost"
+
+#: cps/services/gmail.py:84
+msgid "This address belongs to another sign-in. Start again"
+msgstr "Dit adres hoort bij een andere aanmelding. Begin opnieuw"
+
+#: cps/services/gmail.py:90
+msgid "Allow every permission Google lists, including sending email"
+msgstr "Sta alle machtigingen toe die Google noemt, ook het verzenden van e-mail"
+
+#: cps/services/notification_events.py:80
+#, python-format
+msgid "%(count)s new book"
+msgid_plural "%(count)s new books"
+msgstr[0] "%(count)s nieuw boek"
+msgstr[1] "%(count)s nieuwe boeken"
+
+#: cps/services/notification_events.py:83
+msgid "News about your series"
+msgstr "Nieuws over je reeksen"
+
+#: cps/services/notification_events.py:85
+msgid "Import failed"
+msgstr "Importeren mislukt"
+
+#: cps/services/notification_events.py:86
+#, python-format
+msgid "%(count)s file could not be imported or converted:"
+msgid_plural "%(count)s files could not be imported or converted:"
+msgstr[0] "%(count)s bestand kon niet worden geïmporteerd of geconverteerd:"
+msgstr[1] "%(count)s bestanden konden niet worden geïmporteerd of geconverteerd:"
+
+#: cps/services/notification_events.py:88
+msgid "CWA keeps a copy in processed_books/failed."
+msgstr "CWA bewaart een kopie in processed_books/failed."
+
+#: cps/services/notification_events.py:90
+msgid "Books to review"
+msgstr "Boeken om te controleren"
+
+#: cps/services/notification_events.py:90
+#, python-format
+msgid "%(count)s new book waits in Review."
+msgid_plural "%(count)s new books wait in Review."
+msgstr[0] "%(count)s nieuw boek wacht onder Controleren."
+msgstr[1] "%(count)s nieuwe boeken wachten onder Controleren."
+
+#: cps/services/notification_events.py:94
+#, python-format
+msgid "CWA %(version)s is out"
+msgstr "CWA %(version)s is uit"
+
+#: cps/services/notification_events.py:95
+#, python-format
+msgid "This server runs %(installed)s."
+msgstr "Op deze server draait %(installed)s."
+
+#: cps/services/notification_events.py:103
+#, python-format
+msgid "%(book)s, no date yet"
+msgstr "%(book)s, nog geen datum"
+
+#: cps/services/notification_events.py:106
+#, python-format
+msgid "%(book)s, out now"
+msgstr "%(book)s, nu verschenen"
+
+#: cps/services/notification_events.py:107
+#, python-format
+msgid "%(book)s, out %(date)s"
+msgstr "%(book)s, verschijnt: %(date)s"
+
+#: cps/services/notification_events.py:138
+#, python-format
+msgid "and %(count)s more"
+msgstr "en nog %(count)s"
+
+#: cps/tasks/duplicate_scan.py:99
+msgid "Duplicate scan skipped: duplicate detection is off"
+msgstr "Zoeken naar duplicaten overgeslagen: duplicaatdetectie staat uit"
+
+#: cps/tasks/mail.py:361
+msgid "sent with its original title: calibre's ebook-meta is missing or failed"
+msgstr "verzonden met de oorspronkelijke titel: ebook-meta van calibre ontbreekt of is mislukt"
+
+#: cps/tasks/move_in.py:20
+msgid "Moving in from another book server"
+msgstr "Verhuizing vanaf een andere boekenserver"
+
+#: cps/tasks/move_in.py:63
+msgid "Move in"
+msgstr "Verhuizing"
+
+#: cps/templates/feed.xml:83
+#, python-format
+msgid "All books in %(series)s"
+msgstr "Alle boeken in %(series)s"
+
 #~ msgid "title"
 #~ msgstr "titel"
 
@@ -7683,3 +7958,43 @@ msgstr "Sectie gelezen/ongelezen tonen"
 #, fuzzy
 #~ msgid "Value must be an iterable."
 #~ msgstr "Waarde moet Waar of Onwaar zijn"
+
+#, fuzzy
+msgid "Enable KOReader Sync"
+msgstr "Zet Hardcover-sync aan"
+
+#, fuzzy
+msgid "Loading…"
+msgstr "Bezig met laden..."
+
+#, fuzzy
+msgid "Previous page"
+msgstr "Vorige pagina"
+
+#, fuzzy
+msgid "Next page"
+msgstr "Volgende pagina"
+
+#, fuzzy
+msgid "Contents"
+msgstr "Opmerkingen"
+
+#, fuzzy
+msgid "Reader Settings"
+msgstr "Gebruikerinstellingen"
+
+#, fuzzy
+msgid "Serif"
+msgstr "Boekenreeksen"
+
+#, fuzzy
+msgid "Font size"
+msgstr "Lettertypegrootte"
+
+#, fuzzy
+msgid "Scroll"
+msgstr "Schuifbalk"
+
+#, fuzzy
+msgid "Page"
+msgstr "Volgende pagina"

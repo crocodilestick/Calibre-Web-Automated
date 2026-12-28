@@ -38,7 +38,8 @@ def kindle_epub_fixer(tmp_path_factory):
     module = importlib.util.module_from_spec(spec)
     with mock.patch("tempfile.gettempdir", return_value=str(lock_dir)):
         spec.loader.exec_module(module)
-    atexit.unregister(module.removeLock)
+    if hasattr(module, "removeLock"):
+        atexit.unregister(module.removeLock)
     return module
 
 
@@ -63,7 +64,6 @@ def make_fixer(kindle_epub_fixer):
     fixer.file_target_encodings = {}
     fixer.file_decode_confidence = {}
     fixer.decode_warnings = []
-    fixer.aggressive_mode = False
     fixer.encoding_confidence_threshold = 0.7
     return fixer
 

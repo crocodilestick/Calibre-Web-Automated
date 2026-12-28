@@ -5,6 +5,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # See CONTRIBUTORS for full list of authors.
 
+from . import paths as cwa_paths
 from flask import session
 
 try:
@@ -17,12 +18,8 @@ except ImportError:
 
 import logging
 def debug_log(msg):
-    try:
-        # Try writing to a location we know exists and is writable in the container
-        with open('/tmp/oauth_debug.log', 'a') as f:
-            f.write(msg + '\n')
-    except Exception as e:
-        print(f"Logging failed: {e}")
+    # Was an append-only /tmp/oauth_debug.log that nothing rotated or read.
+    logging.getLogger("cps.oauth").debug(msg)
 
 
 

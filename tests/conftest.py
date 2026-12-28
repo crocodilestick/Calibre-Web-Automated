@@ -437,8 +437,12 @@ def pytest_configure(config):
     )
 
 
+@pytest.hookimpl(tryfirst=True)     # before -m picks the tests
 def pytest_collection_modifyitems(config, items):
     """
+    Mark everything in tests/unit and tests/api as a unit test: CI runs "smoke or unit",
+    and what had no marker was never run there.
+
     Automatically skip tests based on environment.
 
     Skip Docker tests if not in Docker environment.
@@ -456,7 +460,10 @@ def pytest_collection_modifyitems(config, items):
     has_calibre = shutil.which('calibredb') is not None
     has_docker = shutil.which('docker') is not None
 
+    unit_dirs = {Path(__file__).parent / "unit", Path(__file__).parent / "api"}
     for item in items:
+        if unit_dirs & set(item.path.parents) and not item.get_closest_marker("unit"):
+            item.add_marker(pytest.mark.unit)
         if "requires_docker" in item.keywords and not in_docker:
             item.add_marker(skip_docker)
         if "requires_calibre" in item.keywords and not has_calibre:
@@ -724,17 +731,35 @@ def container_name(cwa_container) -> str:
     return "cwa-test-container"
 
 
+class ApiClient:
+    """Requests to the test container by path, with the session's cookies."""
+
+    def __init__(self, base_url, session):
+        self.base_url = base_url
+        self.session = session
+
+    def request(self, method, path, **kwargs):
+        kwargs.setdefault("timeout", 30)
+        return self.session.request(method, self.base_url + path, **kwargs)
+
+    def get(self, path, **kwargs):
+        return self.request("GET", path, **kwargs)
+
+    def post(self, path, **kwargs):
+        return self.request("POST", path, **kwargs)
+
+    def put(self, path, **kwargs):
+        return self.request("PUT", path, **kwargs)
+
+
 @pytest.fixture(scope="function")
-def cwa_api_client(cwa_container) -> dict:
+def cwa_api_client(cwa_container) -> ApiClient:
     """
     Provide a configured API client for interacting with CWA container.
 
     Skips the test if no container is available on the configured port.
 
-    Returns a dict with:
-    - base_url: The CWA web interface URL
-    - session: Authenticated requests.Session
-    - container: The docker compose instance
+    Returns an ApiClient: get/post/put with a path, signed in as admin.
     """
     import requests
 
@@ -752,23 +777,20 @@ def cwa_api_client(cwa_container) -> dict:
 
     # Login to CWA (default credentials: admin/admin123)
     try:
+        token = session.get(f"{base_url}/api/v1/auth/csrf", timeout=5).json()["csrf_token"]
         login_response = session.post(
-            f"{base_url}/login",
-            data={"username": "admin", "password": "admin123"},
-            allow_redirects=False,
+            f"{base_url}/api/v1/auth/login",
+            headers={"X-CSRFToken": token},
+            json={"username": "admin", "password": "admin123"},
             timeout=5
         )
 
-        if login_response.status_code not in (200, 302):
+        if login_response.status_code != 200:
             pytest.skip("Could not authenticate with CWA container")
     except requests.exceptions.RequestException as e:
         pytest.skip(f"Could not connect to CWA container: {e}")
 
-    return {
-        "base_url": base_url,
-        "session": session,
-        "container": cwa_container,
-    }
+    return ApiClient(base_url, session)
 
 
 @pytest.fixture(scope="function")
@@ -854,3 +876,27 @@ if USE_DOCKER_VOLUMES:
     print("✅ Docker Volume fixtures loaded successfully\n")
 
 
+
+
+@pytest.fixture(autouse=True)
+def _no_release_checks(monkeypatch, tmp_path_factory):
+    """Tests never ask GitHub or calibre-web-automated.org for CWA releases (and are never
+    counted as installs); a test that needs an answer stubs _fetch or _ask_site."""
+    try:
+        from cps import cwa_release
+    except Exception:  # suites that never import cps
+        yield
+        return
+
+    def offline():
+        raise requests.ConnectionError("network disabled in tests")
+
+    monkeypatch.setattr(cwa_release, "_fetch", offline)
+    monkeypatch.setattr(cwa_release, "_ask_site", offline)
+    daily = str(tmp_path_factory.mktemp("update-check") / "daily.json")
+    monkeypatch.setattr(cwa_release, "_daily_file", lambda: daily)
+    monkeypatch.setitem(cwa_release._cache, "at", 0.0)
+    monkeypatch.setitem(cwa_release._cache, "ok", False)
+    monkeypatch.setitem(cwa_release._cache, "releases", [])
+    monkeypatch.setitem(cwa_release._cache, "error", "")
+    yield

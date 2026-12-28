@@ -11,6 +11,7 @@ These tests verify the CWA_DB class functions correctly in isolation.
 """
 
 import pytest
+import sqlite3
 import sys
 from pathlib import Path
 
@@ -358,6 +359,62 @@ class TestCWADBErrorHandling:
         # Should not raise exception
 
 
+@pytest.mark.unit
+class TestFormatOrigins:
+    """Test recording which library formats CWA converted, and from what."""
+
+    def test_set_and_read_origin(self, temp_cwa_db):
+        temp_cwa_db.format_origin_set(5, "epub", "mobi", "Some Book.mobi")
+        assert temp_cwa_db.format_origins_for_books([5]) == {5: {"EPUB": "MOBI"}}
+
+    def test_set_replaces_existing_origin_for_same_format(self, temp_cwa_db):
+        temp_cwa_db.format_origin_set(5, "EPUB", "MOBI")
+        temp_cwa_db.format_origin_set(5, "EPUB", "AZW3")
+        assert temp_cwa_db.format_origins_for_books([5]) == {5: {"EPUB": "AZW3"}}
+
+    def test_books_without_origins_are_omitted(self, temp_cwa_db):
+        temp_cwa_db.format_origin_set(5, "EPUB", "MOBI")
+        assert temp_cwa_db.format_origins_for_books([5, 6]) == {5: {"EPUB": "MOBI"}}
+        assert temp_cwa_db.format_origins_for_books([]) == {}
+
+    def test_clear_single_format(self, temp_cwa_db):
+        temp_cwa_db.format_origin_set(5, "EPUB", "MOBI")
+        temp_cwa_db.format_origin_set(5, "KEPUB", "MOBI")
+        temp_cwa_db.format_origin_clear(5, "epub")
+        assert temp_cwa_db.format_origins_for_books([5]) == {5: {"KEPUB": "MOBI"}}
+
+    def test_clear_whole_book(self, temp_cwa_db):
+        temp_cwa_db.format_origin_set(5, "EPUB", "MOBI")
+        temp_cwa_db.format_origin_set(5, "KEPUB", "MOBI")
+        temp_cwa_db.format_origin_set(6, "EPUB", "PDF")
+        temp_cwa_db.format_origin_clear(5)
+        assert temp_cwa_db.format_origins_for_books([5, 6]) == {6: {"EPUB": "PDF"}}
+
+
 if __name__ == '__main__':
     # Allow running directly
     pytest.main([__file__, '-v'])
+
+
+def test_import_add_entries_writes_all_rows(tmp_path, monkeypatch):
+    monkeypatch.setenv("CWA_DB_PATH", str(tmp_path))
+    db = CWA_DB()
+    db.import_add_entries(["a", "b", "c"], "False")
+    rows = db.cur.execute("SELECT filename, original_backed_up FROM cwa_import ORDER BY id").fetchall()
+    assert rows == [("a", "False"), ("b", "False"), ("c", "False")]
+    db.close()
+
+
+def test_deferred_fixer_rows_are_written_in_one_go(tmp_path, monkeypatch):
+    monkeypatch.setenv("CWA_DB_PATH", str(tmp_path))
+    db = CWA_DB()
+    db.defer_commits = True
+    for i in range(3):
+        db.epub_fixer_add_entry(f"b{i}", False, 0, "False", f"/x/b{i}.epub")
+    other = sqlite3.connect(str(tmp_path / "cwa.db"))
+    assert other.execute("SELECT COUNT(*) FROM epub_fixes").fetchone()[0] == 0  # no open write transaction
+    db.defer_commits = False
+    db.commit_deferred()
+    assert other.execute("SELECT COUNT(*) FROM epub_fixes").fetchone()[0] == 3
+    other.close()
+    db.close()

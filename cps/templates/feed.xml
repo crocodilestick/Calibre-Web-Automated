@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<feed xmlns="http://www.w3.org/2005/Atom" xmlns:dc="http://purl.org/dc/terms/" xmlns:dcterms="http://purl.org/dc/terms/">
+<feed xmlns="http://www.w3.org/2005/Atom" xmlns:dc="http://purl.org/dc/terms/" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:calibre="http://calibre.kovidgoyal.net/2009/metadata" xmlns:schema="http://schema.org/">
   <icon>{{ url_for('static', filename='favicon.ico') }}</icon>
   <id>urn:uuid:2853dacf-ed79-42f5-8e8a-a7bb3d1ae6a2</id>
   <updated>{{ current_time }}</updated>
@@ -12,20 +12,22 @@
   <link rel="up"
         href="{{url_for('opds.feed_index')}}"
         type="application/atom+xml;profile=opds-catalog;type=feed;kind=navigation"/>
+{% set kept = namespace(args='') %}
+{% for key in ('sort', 'query', 'q') if request.args.get(key) %}{% set kept.args = kept.args ~ '&' ~ key ~ '=' ~ request.args.get(key)|urlencode %}{% endfor %}
 {% if pagination and pagination.has_prev %}
   <link rel="first"
-        href="{{request.script_root + request.path}}"
+        href="{{request.script_root + request.path}}{% if kept.args %}?{{ kept.args[1:] }}{% endif %}"
         type="application/atom+xml;profile=opds-catalog;type=feed;kind=navigation"/>
 {% endif %}
 {% if pagination and pagination.has_next %}
   <link rel="next"
         title="{{_('Next')}}"
-        href="{{ request.script_root + request.path }}?offset={{ pagination.next_offset }}"
+        href="{{ request.script_root + request.path }}?offset={{ pagination.next_offset }}{{ kept.args }}"
         type="application/atom+xml;profile=opds-catalog;type=feed;kind=navigation"/>
 {% endif %}
 {% if pagination and pagination.has_prev %}
   <link rel="previous"
-        href="{{request.script_root + request.path}}?offset={{ pagination.previous_offset }}"
+        href="{{request.script_root + request.path}}?offset={{ pagination.previous_offset }}{{ kept.args }}"
         type="application/atom+xml;profile=opds-catalog;type=feed;kind=navigation"/>
 {% endif %}
     <link rel="search"
@@ -68,14 +70,24 @@
               term="{{cc.name}}"
               label="{{cc.value|e}}"/>
     {% endfor %}
-    {% if entry.Books.comments[0] %}<summary>{{entry.Books.comments[0].text|striptags}}</summary>{% endif %}
-    {% if entry.Books.has_cover %}
+    {% if entry.Books.series %}
+    {% set series = entry.Books.series[0] %}
+    <calibre:series>{{series.name}}</calibre:series>
+    <calibre:series_index>{{entry.Books.series_index|formatfloat(2)}}</calibre:series_index>
+    <schema:Series schema:name="{{series.name}}" schema:position="{{entry.Books.series_index|formatfloat(2)}}" schema:url="{{url_for('opds.feed_series', book_id=series.id)}}"/>
+    <category scheme="http://calibre.kovidgoyal.net/2009/metadata#series"
+              term="{{series.name}}"
+              label="{{series.name}} [{{entry.Books.series_index|formatfloat(2)}}]"/>
+    <link rel="related" href="{{url_for('opds.feed_series', book_id=series.id)}}"
+          type="application/atom+xml;profile=opds-catalog;type=feed;kind=acquisition"
+          title="{{_('All books in %(series)s', series=series.name)}}"/>
+    {% endif %}
+    {% if entry.Books.comments[0] %}<summary>{{entry.Books.comments[0].text|plaintext}}</summary>{% endif %}
     <link type="image/jpeg" href="{{url_for('opds.feed_get_cover', book_id=entry.Books.id)}}" rel="http://opds-spec.org/image"/>
     <link type="image/jpeg" href="{{url_for('opds.feed_get_cover', book_id=entry.Books.id)}}" rel="http://opds-spec.org/image/thumbnail"/>
-    {% endif %}
     {% for format in entry.Books.data %}
     <link rel="http://opds-spec.org/acquisition" href="{{ url_for('opds.opds_download_link', book_id=entry.Books.id, book_format=format.format|lower)}}"
-          length="{{format.uncompressed_size}}" mtime="{{entry.Books.atom_timestamp}}" type="{{format.format|lower|mimetype}}"/>
+          length="{{format.uncompressed_size}}" mtime="{{entry.Books.atom_timestamp}}" type="{{format.format|lower|mimetype}}" title="{{format.format}}"/>
     {% endfor %}
   </entry>
   {% endfor %}

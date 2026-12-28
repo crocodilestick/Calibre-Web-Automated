@@ -594,3 +594,14 @@ class TestUniq:
 
 # Mark all tests in this module as unit tests
 pytestmark = pytest.mark.unit
+
+
+@pytest.mark.unit
+def test_convert_book_format_reports_a_missing_book():
+    from cps import helper
+    with patch.object(helper, "calibre_db") as db, patch.object(helper.WorkerThread, "add") as add:
+        db.get_book.return_value = None
+        err = helper.convert_book_format(999999, "/lib", "EPUB", "MOBI", "admin")
+    assert err and "999999" in str(err)
+    db.get_book_format.assert_not_called()
+    add.assert_not_called()

@@ -9,6 +9,7 @@ msgstr ""
 "Last-Translator: PetriiCzech <petriiczech@gmail.com>\n"
 "Language-Team: \n"
 "Language: cs_CZ\n"
+"Plural-Forms: nplurals=3; plural=((n==1) ? 0 : (n>=2 && n<=4) ? 1 : 2);\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
@@ -7356,6 +7357,284 @@ msgstr "Synchronizovat vybrané police s Kobo"
 msgid "Show Read/Unread Section"
 msgstr "Zobrazit sekci Přečteno/Nepřečteno"
 
+#, python-format
+msgid "Signing in with %(provider)s is turned off on this server."
+msgstr "Přihlašování přes %(provider)s je na tomto serveru vypnuté."
+
+#, python-format
+msgid "%(provider)s refused the return address. Set the Redirect host under Settings > Sign-in, and register the same address with %(provider)s."
+msgstr "%(provider)s odmítl návratovou adresu. Nastavte Hostitele pro přesměrování v Nastavení > Přihlášení a stejnou adresu zaregistrujte u %(provider)s."
+
+#, python-format
+msgid "The %(provider)s sign-in didn't finish. Please try again."
+msgstr "Přihlášení přes %(provider)s se nedokončilo. Zkuste to prosím znovu."
+
+#, python-format
+msgid "The %(provider)s sign-in was cancelled or refused."
+msgstr "Přihlášení přes %(provider)s bylo zrušeno nebo odmítnuto."
+
+#, python-format
+msgid "%(provider)s reported a problem: %(reason)s"
+msgstr "%(provider)s nahlásil problém: %(reason)s"
+
+#, python-format
+msgid "This %(provider)s account is already linked to another CWA account."
+msgstr "Tento účet %(provider)s je už propojený s jiným účtem CWA."
+
+msgid "Another CWA account uses this login's email address, so it can't be linked here."
+msgstr "E-mailovou adresu tohoto přihlášení používá jiný účet CWA, takže ho tady propojit nelze."
+
+msgid "Something went wrong"
+msgstr "Něco se pokazilo"
+
+msgid "The server hit an error. Try again in a moment. The details are in the CWA log."
+msgstr "Na serveru došlo k chybě. Zkuste to za chvíli znovu. Podrobnosti najdete v protokolu CWA."
+
+msgid "Back to the library"
+msgstr "Zpět do knihovny"
+
+msgid "Technical details (only administrators see this)"
+msgstr "Technické podrobnosti (vidí je jen správci)"
+
+msgid "Recently Added"
+msgstr "Nedávno přidané"
+
+msgid "Highly Rated"
+msgstr "Vysoce hodnocené"
+
+msgid "Currently Reading"
+msgstr "Právě čtené"
+
+msgid "Yet to Read"
+msgstr "K přečtení"
+
+msgid "Recent Publications"
+msgstr "Nedávno vydané"
+
+msgid "Skipped: the book isn't in this account's library"
+msgstr "Přeskočeno: kniha není v knihovně tohoto účtu"
+
+#, python-format
+msgid "“%(title)s” by %(author)s"
+msgstr "„%(title)s“ od autora %(author)s"
+
+#, python-format
+msgid "“%(title)s”"
+msgstr "„%(title)s“"
+
+msgid "Request approved"
+msgstr "Žádost schválena"
+
+#, python-format
+msgid "Your request for %(book)s was approved."
+msgstr "Vaše žádost byla schválena: %(book)s."
+
+msgid "Your book is here"
+msgstr "Vaše kniha je tady"
+
+#, python-format
+msgid "%(book)s is in the library."
+msgstr "V knihovně je nově %(book)s."
+
+msgid "Request declined"
+msgstr "Žádost zamítnuta"
+
+msgid "Request failed"
+msgstr "Žádost selhala"
+
+#, python-format
+msgid "%(name)s asks for %(book)s."
+msgstr "%(name)s žádá o knihu %(book)s."
+
+msgid "New book request"
+msgstr "Nová žádost o knihu"
+
+#, python-format
+msgid "%(book)s, requested by %(name)s."
+msgstr "%(book)s, žádá %(name)s."
+
+msgid "Requested book failed"
+msgstr "Vyžádaná kniha selhala"
+
+msgid "There is no backup left to restore"
+msgstr "Nezbývá žádná záloha k obnovení"
+
+msgid "The library is busy with an import. Try again in a moment"
+msgstr "Knihovna je zaneprázdněná importem. Zkuste to za chvíli znovu"
+
+msgid "Could not restore the book. Settings > Logs has the reason"
+msgstr "Knihu se nepodařilo obnovit. Důvod najdete v Nastavení > Logy"
+
+#: cps/admin.py:237
+msgid "Invalid Subtitle Column"
+msgstr "Neplatný sloupec podtitulu"
+
+#: cps/admin.py:848
+msgid "Cloudflare Access verification needs both a team domain and an AUD tag"
+msgstr "Ověření přes Cloudflare Access potřebuje doménu týmu i značku AUD"
+
+#: cps/admin.py:855
+#, python-format
+msgid "Could not get signing keys from that Cloudflare Access team domain: %(error)s"
+msgstr "Z této týmové domény Cloudflare Access se nepodařilo získat podpisové klíče: %(error)s"
+
+#: cps/admin.py:878
+#, python-format
+msgid "This certificate and key can't be used: %(error)s"
+msgstr "Tento certifikát a klíč nelze použít: %(error)s"
+
+#: cps/admin.py:1225
+#, python-format
+msgid "Restore stopped and nothing was changed. Books without a readable metadata.opf file would be lost: %(count)s. They are listed in %(dir)s/restore.log."
+msgstr "Obnova byla zastavena a nic se nezměnilo. Knihy bez čitelného souboru metadata.opf, které by se ztratily: %(count)s. Jejich seznam je v %(dir)s/restore.log."
+
+#: cps/admin.py:1260
+#, python-format
+msgid "Books left out because they had no readable metadata.opf file: %(count)s. They are listed in the restore log."
+msgstr "Knihy vynechané kvůli chybějícímu čitelnému souboru metadata.opf: %(count)s. Jejich seznam je v protokolu obnovy."
+
+#: cps/cwa_functions.py:1339
+msgid "⛔ The job worker is not running, so new books are not imported and edits are not written into book files. Check the CWA log."
+msgstr "⛔ Služba úloh neběží, takže se nové knihy neimportují a úpravy se nezapisují do souborů knih. Podívejte se do protokolu CWA."
+
+#: cps/helper.py:108
+#, python-format
+msgid "%(format)s is not a book format"
+msgstr "%(format)s není formát knihy"
+
+#: cps/helper.py:111
+#, python-format
+msgid "Book not found: %(book)s"
+msgstr "Kniha nenalezena: %(book)s"
+
+#: cps/helper.py:1667
+msgid "Unar binary file not found"
+msgstr "Program Unar nebyl nalezen"
+
+#: cps/helper.py:1678
+msgid "Error executing Unar"
+msgstr "Chyba při spouštění programu Unar"
+
+#: cps/oauth_bb.py:572
+msgid "This login matches an administrator account it isn't linked to. Sign in with your password, then link it under Profile, Linked accounts."
+msgstr "Toto přihlášení odpovídá účtu správce, se kterým není propojené. Přihlaste se heslem a pak ho propojte v části Profil, Propojené účty."
+
+#: cps/opds.py:251
+msgid "Your shelf"
+msgstr "Vaše police"
+
+#: cps/progress_syncing/protocols/kosync.py:671
+msgid "Use Login, not Register. Your username and sync password are on the KOReader sync page in CWA."
+msgstr "Použijte Login, ne Register. Uživatelské jméno a heslo pro synchronizaci najdete v CWA na stránce Synchronizace KOReader."
+
+#: cps/services/gmail.py:80
+#, python-format
+msgid "Google reports: %(error)s"
+msgstr "Google hlásí: %(error)s"
+
+#: cps/services/gmail.py:82
+msgid "This address has no sign-in code. Copy the whole address, starting with http://localhost"
+msgstr "Tato adresa neobsahuje přihlašovací kód. Zkopírujte celou adresu, od http://localhost"
+
+#: cps/services/gmail.py:84
+msgid "This address belongs to another sign-in. Start again"
+msgstr "Tato adresa patří k jinému přihlášení. Začněte znovu"
+
+#: cps/services/gmail.py:90
+msgid "Allow every permission Google lists, including sending email"
+msgstr "Povolte všechna oprávnění, která Google uvádí, včetně odesílání e-mailů"
+
+#: cps/services/notification_events.py:80
+#, python-format
+msgid "%(count)s new book"
+msgid_plural "%(count)s new books"
+msgstr[0] "%(count)s nová kniha"
+msgstr[1] "%(count)s nové knihy"
+msgstr[2] "%(count)s nových knih"
+
+#: cps/services/notification_events.py:83
+msgid "News about your series"
+msgstr "Novinky o vašich sériích"
+
+#: cps/services/notification_events.py:85
+msgid "Import failed"
+msgstr "Import selhal"
+
+#: cps/services/notification_events.py:86
+#, python-format
+msgid "%(count)s file could not be imported or converted:"
+msgid_plural "%(count)s files could not be imported or converted:"
+msgstr[0] "%(count)s soubor se nepodařilo importovat nebo převést:"
+msgstr[1] "%(count)s soubory se nepodařilo importovat nebo převést:"
+msgstr[2] "%(count)s souborů se nepodařilo importovat nebo převést:"
+
+#: cps/services/notification_events.py:88
+msgid "CWA keeps a copy in processed_books/failed."
+msgstr "CWA uchovává kopii v processed_books/failed."
+
+#: cps/services/notification_events.py:90
+msgid "Books to review"
+msgstr "Knihy ke kontrole"
+
+#: cps/services/notification_events.py:90
+#, python-format
+msgid "%(count)s new book waits in Review."
+msgid_plural "%(count)s new books wait in Review."
+msgstr[0] "%(count)s nová kniha čeká v části Ke kontrole."
+msgstr[1] "%(count)s nové knihy čekají v části Ke kontrole."
+msgstr[2] "%(count)s nových knih čeká v části Ke kontrole."
+
+#: cps/services/notification_events.py:94
+#, python-format
+msgid "CWA %(version)s is out"
+msgstr "Vyšlo CWA %(version)s"
+
+#: cps/services/notification_events.py:95
+#, python-format
+msgid "This server runs %(installed)s."
+msgstr "Na tomto serveru běží %(installed)s."
+
+#: cps/services/notification_events.py:103
+#, python-format
+msgid "%(book)s, no date yet"
+msgstr "%(book)s, datum zatím neznámé"
+
+#: cps/services/notification_events.py:106
+#, python-format
+msgid "%(book)s, out now"
+msgstr "%(book)s, právě vyšlo"
+
+#: cps/services/notification_events.py:107
+#, python-format
+msgid "%(book)s, out %(date)s"
+msgstr "%(book)s, vychází: %(date)s"
+
+#: cps/services/notification_events.py:138
+#, python-format
+msgid "and %(count)s more"
+msgstr "a další (%(count)s)"
+
+#: cps/tasks/duplicate_scan.py:99
+msgid "Duplicate scan skipped: duplicate detection is off"
+msgstr "Hledání duplikátů přeskočeno: rozpoznávání duplikátů je vypnuté"
+
+#: cps/tasks/mail.py:361
+msgid "sent with its original title: calibre's ebook-meta is missing or failed"
+msgstr "odesláno s původním názvem: program ebook-meta z calibre chybí nebo selhal"
+
+#: cps/tasks/move_in.py:20
+msgid "Moving in from another book server"
+msgstr "Stěhování z jiného knižního serveru"
+
+#: cps/tasks/move_in.py:63
+msgid "Move in"
+msgstr "Stěhování"
+
+#: cps/templates/feed.xml:83
+#, python-format
+msgid "All books in %(series)s"
+msgstr "Všechny knihy v %(series)s"
+
 #~ msgid "title"
 #~ msgstr "název"
 
@@ -7525,3 +7804,55 @@ msgstr "Zobrazit sekci Přečteno/Nepřečteno"
 
 #~ msgid "Click the cover to load metadata to the form"
 #~ msgstr "Kliknutím na obal načtěte metadata do formuláře"
+
+#, fuzzy
+msgid "Enable KOReader Sync"
+msgstr "Povolit Hardcover Sync"
+
+#, fuzzy
+msgid ""
+"When enabled, CWA exposes the /kosync endpoints and stores KOReader-"
+"compatible checksums in metadata.db for progress syncing. Works with "
+"KOReader's built-in progress sync and apps such as Readest; the CWA plugin"
+" is optional."
+msgstr ""
+"Pokud je tato možnost povolena, CWA zpřístupní koncové body /kosync a "
+"uloží kontrolní součty kompatibilní s KOReaderem do souboru metadata.db "
+"pro účely synchronizace průběhu. Vyžaduje plugin KOReader na vašem "
+"zařízení."
+
+#, fuzzy
+msgid "Loading…"
+msgstr "Načítání..."
+
+#, fuzzy
+msgid "Previous page"
+msgstr "Předchozí strana"
+
+#, fuzzy
+msgid "Next page"
+msgstr "Následujicí strana"
+
+#, fuzzy
+msgid "Contents"
+msgstr "Komentáře"
+
+#, fuzzy
+msgid "Reader Settings"
+msgstr "Nastavení"
+
+#, fuzzy
+msgid "Serif"
+msgstr "Série"
+
+#, fuzzy
+msgid "Font size"
+msgstr "Velikosti písma"
+
+#, fuzzy
+msgid "Scroll"
+msgstr "Posuvník"
+
+#, fuzzy
+msgid "Page"
+msgstr "Následujicí strana"

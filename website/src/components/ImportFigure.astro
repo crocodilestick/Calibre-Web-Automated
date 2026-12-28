@@ -1,0 +1,144 @@
+---
+// Automatic import, drawn: badly named files in the ingest folder turn into proper books, one after
+// another. The books are samples. Without motion every row stands finished.
+import { Image } from 'astro:assets';
+import lantern from '../assets/sync/lantern-keeper.webp';
+import night from '../assets/sync/night-shift.webp';
+import upriver from '../assets/sync/upriver.webp';
+import snow from '../assets/sync/first-snow.webp';
+
+const rows = [
+	{ file: 'lantern_keeper_FINAL(2).mobi', cover: lantern, title: 'The Lantern Keeper', did: 'Converted to EPUB, cover and series added' },
+	{ file: 'ebook-88213.epub', cover: night, title: 'Night Shift', did: 'Broken links repaired, title and author found' },
+	{ file: 'upriver scan.pdf', cover: upriver, title: 'Upriver', did: 'Kept as a PDF, cover and tags added' },
+	{ file: 'Unknown - first snow.azw3', cover: snow, title: 'First Snow', did: 'Converted to EPUB, emailed to your Kindle' },
+];
+---
+
+<div class="import" role="img" aria-label="Four badly named files in the ingest folder become books with covers, titles and a note of what CWA did">
+	<div class="bar"><span>/cwa-book-ingest</span><span class="n">4 files</span></div>
+	{
+		rows.map((r, i) => (
+			<div class="row" style={`--i:${i}`}>
+				<div class="raw">
+					<span class="blank">{r.file.split('.').pop()}</span>
+					<code>{r.file}</code>
+				</div>
+				<div class="done">
+					<Image src={r.cover} alt="" width={120} />
+					<div>
+						<s>{r.file}</s>
+						<b>{r.title}</b>
+						<span>{r.did}</span>
+					</div>
+					<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5" /></svg>
+				</div>
+			</div>
+		))
+	}
+</div>
+
+<style>
+	.import {
+		background: #13211d;
+		border: 1px solid #2b4239;
+		border-radius: 0.8rem;
+		overflow: hidden;
+		box-shadow: 0 18px 40px rgb(0 0 0 / 0.45);
+	}
+	.bar {
+		display: flex;
+		justify-content: space-between;
+		padding: 0.8rem 1.2rem;
+		background: #0b1513;
+		color: #9db2a8;
+		font: 0.85rem ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+	}
+	.row {
+		display: grid;
+		align-items: center;
+		padding: 0.8rem 1.2rem;
+		border-top: 1px solid #2b4239;
+	}
+	.raw,
+	.done {
+		grid-area: 1 / 1;
+		display: flex;
+		align-items: center;
+		gap: 1.1rem;
+		min-width: 0;
+	}
+	.done :global(img),
+	.blank {
+		flex: none;
+		width: 48px;
+		height: 72px;
+		border-radius: 3px;
+	}
+	.done :global(img) {
+		object-fit: cover;
+		box-shadow: 0 4px 10px rgb(0 0 0 / 0.4);
+	}
+	.blank {
+		box-sizing: border-box;
+		display: grid;
+		place-items: center;
+		border: 1px dashed #4a6358;
+		color: #9db2a8;
+		font-size: 0.68rem;
+		text-transform: uppercase;
+	}
+	code {
+		font: 0.92rem ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+		color: #9db2a8;
+		overflow-wrap: anywhere;
+	}
+	.done > div {
+		flex: 1;
+		min-width: 0;
+	}
+	b {
+		display: block;
+		font: 400 1.45rem/1.15 'Instrument Serif', Georgia, serif;
+		color: #ede4cf;
+	}
+	s {
+		display: block;
+		overflow: hidden;
+		text-overflow: ellipsis;
+		white-space: nowrap;
+		font: 0.78rem ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+		color: #7f968b;
+	}
+	.done span {
+		color: #c9c3b1;
+		font-size: 0.95rem;
+	}
+	svg {
+		flex: none;
+		color: #e0b04a;
+	}
+	.raw {
+		opacity: 0;
+	}
+	/* Every row runs the same 14 s round, each a little after the one above. */
+	@media (prefers-reduced-motion: no-preference) {
+		.raw {
+			animation: raw 14s calc(var(--i) * 1.1s) infinite both;
+		}
+		.done {
+			animation: done 14s calc(var(--i) * 1.1s) infinite both;
+		}
+	}
+	@keyframes raw {
+		0%, 13% { opacity: 1; transform: none; }
+		17%, 95% { opacity: 0; transform: translateX(14px); }
+		95.1% { transform: none; }
+		100% { opacity: 1; }
+	}
+	@keyframes done {
+		0%, 16% { opacity: 0; transform: translateX(-14px); }
+		22%, 92% { opacity: 1; transform: none; }
+		95%, 100% { opacity: 0; transform: none; }
+	}
+</style>

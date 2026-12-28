@@ -11,35 +11,57 @@ services:
       - TZ=Europe/London
       # Sets the listening port for the application. Defaults to 8083.
       # - CWA_PORT_OVERRIDE=8083
-      # Hardcover API Key required for Hardcover as a Metadata Provider, get one here: https://docs.hardcover.app/api/getting-started/
-      - HARDCOVER_TOKEN=your_hardcover_api_key_here
+      # Web worker processes. Default: one per CPU core, up to 4. More workers let more people,
+      # e-readers and OPDS apps use CWA at the same time, and a stuck worker no longer takes the
+      # whole site down. Each one uses about 150 MB idle and up to about 550 MB under heavy load.
+      # For smaller libraries or modest hardware (Raspberry Pi, small NAS), 2 is plenty for most
+      # people. 1 runs CWA as a single process, like CWA 4.x.
+      # - CWA_WEB_WORKERS=2
+      # Hardcover API token for everyone's metadata searches, get one here: https://docs.hardcover.app/api/getting-started/
+      # You can also paste it in the app: Settings > Metadata > Providers. The one saved there wins.
+      # - HARDCOVER_TOKEN=your_hardcover_api_key_here
+      # Docker secrets: prefix any variable with FILE__ to read its value from a file instead (#783), e.g.
+      # - FILE__HARDCOVER_TOKEN=/run/secrets/hardcover_token
       # Optional Google Books API key for the Google Metadata Provider (own daily quota instead of the shared keyless one), get one here: https://developers.google.com/books/docs/v1/using#APIKey
       # - GOOGLE_BOOKS_API_KEY=your_google_books_api_key_here
       # If your library is on a network share (e.g., NFS/SMB), disables WAL and chown to reduce locking/permission issues,
       # and switches file watching to polling (more reliable on network mounts) instead of inotify.
       # Accepts: true/false (default: false)
       - NETWORK_SHARE_MODE=false
-      # If you want to force polling mode regardless of share type, set CWA_WATCH_MODE=poll
+      # Override file watcher mode: 'poll' forces polling, 'inotify' forces inotify even when NETWORK_SHARE_MODE=true
+      # (useful when /calibre-library is on SMB/NFS but /cwa-book-ingest is on local storage).
       # - CWA_WATCH_MODE=poll
+      # Polling interval in seconds when using the fallback polling watcher (default: 5).
+      # - CWA_POLL_INTERVAL=5
       # If running behind multiple proxies (e.g., Cloudflare Tunnel + reverse proxy), set the total number of proxies
       # This ensures proper IP detection for session protection and rate limiting (default: 1)
       # - TRUSTED_PROXY_COUNT=2
       # Skip the automatic library detection/mount at startup. When enabled, the auto-library service will not run.
       # Accepts: true/yes/1 to disable auto-mount (default: false)
       # - DISABLE_LIBRARY_AUTOMOUNT=false
+      # Skip certificate checks when sending email, for local SMTP servers with self-signed certs
+      # such as Proton Mail Bridge (#763). Trusting the cert via /usr/local/share/ca-certificates is safer.
+      # - SMTP_ALLOW_UNVERIFIED_SSL=false
+      # Prefix for the login cookie names. Set it when other apps run on the same host on other
+      # ports, since browsers share cookies across ports and the apps keep logging each other out (#275).
+      # - COOKIE_PREFIX=cwa_
       # Define custom language codes. Useful if you upload eBooks with unrecognized language codes.
       # Format is "code:Language,code:Language". Can also override existing codes with other languages if desired.
       # - CWA_CUSTOM_LANGUAGE_CODES="ger:German,fre:French"
     volumes:
       # CW users migrating should stop their existing CW instance, make a copy of the config folder, and bind that here to carry over all of their user settings etc.
       - /path/to/config/folder:/config
-      # This is an ingest dir, NOT a library one. Anything added here will be automatically added to your library according to the settings you have configured in CWA Settings page. All files placed here are REMOVED AFTER PROCESSING
+      # This is an ingest dir, NOT a library one. Anything added here will be automatically added to your library according to your settings under Settings > Import. All files placed here are REMOVED AFTER PROCESSING
       - /path/to/the/folder/you/want/to/use/for/book/ingest:/cwa-book-ingest
+      # Books you want to keep as they are go here: CWA imports copies and NEVER CHANGES OR REMOVES THE FILES. A folder you
+      # already have works too, also read-only (add :ro). Without this line CWA creates "originals" in your config folder.
+      - /path/to/the/folder/for/books/to/keep:/cwa-originals
       # If you don't have an existing library, CWA will automatically create one at the bind provided here
       - /path/to/your/calibre/library:/calibre-library
-      # If you use calibre plugins, you can bind your plugins folder here to have CWA attempt to add them to it's workflow (WIP)
-      # If you are starting with a fresh install, you also need to copy customize.py.json to the Calibre config volume above, in /path/to/config/folder/.config/calibre/customize.py.json, see the README for more info
-      - /path/to/your/calibre/plugins/folder:/config/.config/calibre/plugins
+      # Calibre plugins: add them in Settings > Integrations. To share a folder of plugin zips instead:
+      # - /path/to/your/calibre/plugins/folder:/config/.config/calibre/plugins
+      # Optional: extra CA certificates to trust (TLS-inspecting firewall, self-hosted CA for OAuth). Files must end in .crt
+      # - /path/to/your/ca-certificates:/usr/local/share/ca-certificates/custom:ro
     ports:
       # Change the first number to change the port you want to access the Web UI, not the second
       - 8083:8083

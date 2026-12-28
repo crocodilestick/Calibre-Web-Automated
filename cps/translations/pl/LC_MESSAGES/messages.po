@@ -7448,7 +7448,286 @@ msgstr "Synchronizuj wybrane półki z Kobo"
 msgid "Show Read/Unread Section"
 msgstr "Pokaż sekcję przeczytane/nieprzeczytane"
 
+#, python-format
+msgid "Signing in with %(provider)s is turned off on this server."
+msgstr "Logowanie przez %(provider)s jest wyłączone na tym serwerze."
+
+#, python-format
+msgid "%(provider)s refused the return address. Set the Redirect host under Settings > Sign-in, and register the same address with %(provider)s."
+msgstr "%(provider)s odrzucił adres powrotny. Ustaw Host przekierowania w Ustawienia > Logowanie i zarejestruj ten sam adres w %(provider)s."
+
+#, python-format
+msgid "The %(provider)s sign-in didn't finish. Please try again."
+msgstr "Logowanie przez %(provider)s nie zostało ukończone. Spróbuj ponownie."
+
+#, python-format
+msgid "The %(provider)s sign-in was cancelled or refused."
+msgstr "Logowanie przez %(provider)s zostało anulowane lub odrzucone."
+
+#, python-format
+msgid "%(provider)s reported a problem: %(reason)s"
+msgstr "%(provider)s zgłosił problem: %(reason)s"
+
+#, python-format
+msgid "This %(provider)s account is already linked to another CWA account."
+msgstr "To konto %(provider)s jest już połączone z innym kontem CWA."
+
+msgid "Another CWA account uses this login's email address, so it can't be linked here."
+msgstr "Inne konto CWA używa adresu e-mail tego logowania, więc nie można go połączyć tutaj."
+
+msgid "Something went wrong"
+msgstr "Coś poszło nie tak"
+
+msgid "The server hit an error. Try again in a moment. The details are in the CWA log."
+msgstr "Na serwerze wystąpił błąd. Spróbuj ponownie za chwilę. Szczegóły znajdziesz w dzienniku CWA."
+
+msgid "Back to the library"
+msgstr "Wróć do biblioteki"
+
+msgid "Technical details (only administrators see this)"
+msgstr "Szczegóły techniczne (widzą je tylko administratorzy)"
+
+msgid "Recently Added"
+msgstr "Ostatnio dodane"
+
+msgid "Highly Rated"
+msgstr "Wysoko oceniane"
+
+msgid "Currently Reading"
+msgstr "Obecnie czytane"
+
+msgid "Yet to Read"
+msgstr "Do przeczytania"
+
+msgid "Recent Publications"
+msgstr "Najnowsze publikacje"
+
+msgid "Skipped: the book isn't in this account's library"
+msgstr "Pominięto: książki nie ma w bibliotece tego konta"
+
+#, python-format
+msgid "“%(title)s” by %(author)s"
+msgstr "„%(title)s” (%(author)s)"
+
+#, python-format
+msgid "“%(title)s”"
+msgstr "„%(title)s”"
+
+msgid "Request approved"
+msgstr "Prośba zaakceptowana"
+
+#, python-format
+msgid "Your request for %(book)s was approved."
+msgstr "Twoja prośba o książkę %(book)s została zaakceptowana."
+
+msgid "Your book is here"
+msgstr "Twoja książka już jest"
+
+#, python-format
+msgid "%(book)s is in the library."
+msgstr "Książka %(book)s jest w bibliotece."
+
+msgid "Request declined"
+msgstr "Prośba odrzucona"
+
+msgid "Request failed"
+msgstr "Prośba nie powiodła się"
+
+#, python-format
+msgid "%(name)s asks for %(book)s."
+msgstr "%(name)s prosi o książkę %(book)s."
+
+msgid "New book request"
+msgstr "Nowa prośba o książkę"
+
+#, python-format
+msgid "%(book)s, requested by %(name)s."
+msgstr "Książka %(book)s, prośba od: %(name)s."
+
+msgid "Requested book failed"
+msgstr "Nie udało się dodać książki z prośby"
+
+msgid "There is no backup left to restore"
+msgstr "Nie ma już kopii zapasowej do przywrócenia"
+
+msgid "The library is busy with an import. Try again in a moment"
+msgstr "Biblioteka jest zajęta importem. Spróbuj ponownie za chwilę"
+
+msgid "Could not restore the book. Settings > Logs has the reason"
+msgstr "Nie udało się przywrócić książki. Powód znajdziesz w Ustawienia > Dzienniki"
+
 #, fuzzy
+
+#: cps/admin.py:237
+msgid "Invalid Subtitle Column"
+msgstr "Nieprawidłowa kolumna podtytułu"
+
+#: cps/admin.py:848
+msgid "Cloudflare Access verification needs both a team domain and an AUD tag"
+msgstr "Weryfikacja Cloudflare Access wymaga zarówno domeny zespołu, jak i tagu AUD"
+
+#: cps/admin.py:855
+#, python-format
+msgid "Could not get signing keys from that Cloudflare Access team domain: %(error)s"
+msgstr "Nie udało się pobrać kluczy podpisu z tej domeny zespołu Cloudflare Access: %(error)s"
+
+#: cps/admin.py:878
+#, python-format
+msgid "This certificate and key can't be used: %(error)s"
+msgstr "Nie można użyć tego certyfikatu i klucza: %(error)s"
+
+#: cps/admin.py:1225
+#, python-format
+msgid "Restore stopped and nothing was changed. Books without a readable metadata.opf file would be lost: %(count)s. They are listed in %(dir)s/restore.log."
+msgstr "Przywracanie zatrzymane, niczego nie zmieniono. Książki bez czytelnego pliku metadata.opf, które zostałyby utracone: %(count)s. Ich lista jest w %(dir)s/restore.log."
+
+#: cps/admin.py:1260
+#, python-format
+msgid "Books left out because they had no readable metadata.opf file: %(count)s. They are listed in the restore log."
+msgstr "Książki pominięte z powodu braku czytelnego pliku metadata.opf: %(count)s. Ich lista jest w dzienniku przywracania."
+
+#: cps/cwa_functions.py:1339
+msgid "⛔ The job worker is not running, so new books are not imported and edits are not written into book files. Check the CWA log."
+msgstr "⛔ Usługa zadań nie działa, więc nowe książki nie są importowane, a zmiany nie są zapisywane w plikach książek. Sprawdź dziennik CWA."
+
+#: cps/helper.py:108
+#, python-format
+msgid "%(format)s is not a book format"
+msgstr "%(format)s nie jest formatem książki"
+
+#: cps/helper.py:111
+#, python-format
+msgid "Book not found: %(book)s"
+msgstr "Nie znaleziono książki: %(book)s"
+
+#: cps/helper.py:1667
+msgid "Unar binary file not found"
+msgstr "Nie znaleziono pliku programu Unar"
+
+#: cps/helper.py:1678
+msgid "Error executing Unar"
+msgstr "Błąd podczas uruchamiania Unar"
+
+#: cps/oauth_bb.py:572
+msgid "This login matches an administrator account it isn't linked to. Sign in with your password, then link it under Profile, Linked accounts."
+msgstr "To logowanie pasuje do konta administratora, z którym nie jest powiązane. Zaloguj się hasłem, a potem powiąż je w Profil, Powiązane konta."
+
+#: cps/opds.py:251
+msgid "Your shelf"
+msgstr "Twoja półka"
+
+#: cps/progress_syncing/protocols/kosync.py:671
+msgid "Use Login, not Register. Your username and sync password are on the KOReader sync page in CWA."
+msgstr "Użyj Login, a nie Register. Nazwa użytkownika i hasło synchronizacji są w CWA na stronie Synchronizacja KOReader."
+
+#: cps/services/gmail.py:80
+#, python-format
+msgid "Google reports: %(error)s"
+msgstr "Google zgłasza: %(error)s"
+
+#: cps/services/gmail.py:82
+msgid "This address has no sign-in code. Copy the whole address, starting with http://localhost"
+msgstr "Ten adres nie zawiera kodu logowania. Skopiuj cały adres, zaczynając od http://localhost"
+
+#: cps/services/gmail.py:84
+msgid "This address belongs to another sign-in. Start again"
+msgstr "Ten adres należy do innego logowania. Zacznij od nowa"
+
+#: cps/services/gmail.py:90
+msgid "Allow every permission Google lists, including sending email"
+msgstr "Zezwól na wszystkie uprawnienia wymienione przez Google, także na wysyłanie e-maili"
+
+#: cps/services/notification_events.py:80
+#, python-format
+msgid "%(count)s new book"
+msgid_plural "%(count)s new books"
+msgstr[0] "%(count)s nowa książka"
+msgstr[1] "%(count)s nowe książki"
+msgstr[2] "%(count)s nowych książek"
+
+#: cps/services/notification_events.py:83
+msgid "News about your series"
+msgstr "Nowości w Twoich cyklach"
+
+#: cps/services/notification_events.py:85
+msgid "Import failed"
+msgstr "Import nieudany"
+
+#: cps/services/notification_events.py:86
+#, python-format
+msgid "%(count)s file could not be imported or converted:"
+msgid_plural "%(count)s files could not be imported or converted:"
+msgstr[0] "Nie udało się zaimportować lub przekonwertować %(count)s pliku:"
+msgstr[1] "Nie udało się zaimportować lub przekonwertować %(count)s plików:"
+msgstr[2] "Nie udało się zaimportować lub przekonwertować %(count)s plików:"
+
+#: cps/services/notification_events.py:88
+msgid "CWA keeps a copy in processed_books/failed."
+msgstr "CWA przechowuje kopię w processed_books/failed."
+
+#: cps/services/notification_events.py:90
+msgid "Books to review"
+msgstr "Książki do sprawdzenia"
+
+#: cps/services/notification_events.py:90
+#, python-format
+msgid "%(count)s new book waits in Review."
+msgid_plural "%(count)s new books wait in Review."
+msgstr[0] "%(count)s nowa książka czeka w „Do sprawdzenia”."
+msgstr[1] "%(count)s nowe książki czekają w „Do sprawdzenia”."
+msgstr[2] "%(count)s nowych książek czeka w „Do sprawdzenia”."
+
+#: cps/services/notification_events.py:94
+#, python-format
+msgid "CWA %(version)s is out"
+msgstr "Jest już CWA %(version)s"
+
+#: cps/services/notification_events.py:95
+#, python-format
+msgid "This server runs %(installed)s."
+msgstr "Na tym serwerze działa %(installed)s."
+
+#: cps/services/notification_events.py:103
+#, python-format
+msgid "%(book)s, no date yet"
+msgstr "%(book)s, brak daty"
+
+#: cps/services/notification_events.py:106
+#, python-format
+msgid "%(book)s, out now"
+msgstr "%(book)s, już dostępna"
+
+#: cps/services/notification_events.py:107
+#, python-format
+msgid "%(book)s, out %(date)s"
+msgstr "%(book)s, premiera: %(date)s"
+
+#: cps/services/notification_events.py:138
+#, python-format
+msgid "and %(count)s more"
+msgstr "i jeszcze %(count)s"
+
+#: cps/tasks/duplicate_scan.py:99
+msgid "Duplicate scan skipped: duplicate detection is off"
+msgstr "Pominięto wyszukiwanie duplikatów: wykrywanie duplikatów jest wyłączone"
+
+#: cps/tasks/mail.py:361
+msgid "sent with its original title: calibre's ebook-meta is missing or failed"
+msgstr "wysłano z oryginalnym tytułem: brakuje programu ebook-meta z calibre lub wystąpił w nim błąd"
+
+#: cps/tasks/move_in.py:20
+msgid "Moving in from another book server"
+msgstr "Przeprowadzka z innego serwera książek"
+
+#: cps/tasks/move_in.py:63
+msgid "Move in"
+msgstr "Przeprowadzka"
+
+#: cps/templates/feed.xml:83
+#, python-format
+msgid "All books in %(series)s"
+msgstr "Wszystkie książki z %(series)s"
+
 #~ msgid "title"
 #~ msgstr "Tytuł"
 
@@ -7674,3 +7953,43 @@ msgstr "Pokaż sekcję przeczytane/nieprzeczytane"
 
 #~ msgid "Series Index"
 #~ msgstr "Indeks serii"
+
+#, fuzzy
+msgid "Enable KOReader Sync"
+msgstr "Włącz synchronizację Hardcover"
+
+#, fuzzy
+msgid "Loading…"
+msgstr "Ładowanie..."
+
+#, fuzzy
+msgid "Previous page"
+msgstr "Poprzednia strona"
+
+#, fuzzy
+msgid "Next page"
+msgstr "Następna strona"
+
+#, fuzzy
+msgid "Contents"
+msgstr "Komentarze"
+
+#, fuzzy
+msgid "Reader Settings"
+msgstr "Ustawienia"
+
+#, fuzzy
+msgid "Serif"
+msgstr "Cykle"
+
+#, fuzzy
+msgid "Font size"
+msgstr "Rozmiary czcionki"
+
+#, fuzzy
+msgid "Scroll"
+msgstr "Pasek przewijania"
+
+#, fuzzy
+msgid "Page"
+msgstr "Następna strona"

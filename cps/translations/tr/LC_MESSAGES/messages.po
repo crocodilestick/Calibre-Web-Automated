@@ -7432,6 +7432,281 @@ msgstr "Seçilen Kitaplıkları Kobo İle Eşitle"
 msgid "Show Read/Unread Section"
 msgstr "Okunan/Okunmaya Bölümünü Göster"
 
+#, python-format
+msgid "Signing in with %(provider)s is turned off on this server."
+msgstr "%(provider)s ile giriş bu sunucuda kapalı."
+
+#, python-format
+msgid "%(provider)s refused the return address. Set the Redirect host under Settings > Sign-in, and register the same address with %(provider)s."
+msgstr "%(provider)s dönüş adresini reddetti. Ayarlar > Giriş altında Yönlendirme ana adresi değerini belirle ve aynı adresi %(provider)s tarafında kaydet."
+
+#, python-format
+msgid "The %(provider)s sign-in didn't finish. Please try again."
+msgstr "%(provider)s ile giriş tamamlanmadı. Lütfen tekrar dene."
+
+#, python-format
+msgid "The %(provider)s sign-in was cancelled or refused."
+msgstr "%(provider)s ile giriş iptal edildi veya reddedildi."
+
+#, python-format
+msgid "%(provider)s reported a problem: %(reason)s"
+msgstr "%(provider)s bir sorun bildirdi: %(reason)s"
+
+#, python-format
+msgid "This %(provider)s account is already linked to another CWA account."
+msgstr "Bu %(provider)s hesabı zaten başka bir CWA hesabına bağlı."
+
+msgid "Another CWA account uses this login's email address, so it can't be linked here."
+msgstr "Bu oturum açma bilgisinin e-posta adresini başka bir CWA hesabı kullanıyor, bu yüzden buraya bağlanamaz."
+
+msgid "Something went wrong"
+msgstr "Bir şeyler ters gitti"
+
+msgid "The server hit an error. Try again in a moment. The details are in the CWA log."
+msgstr "Sunucuda bir hata oluştu. Birazdan tekrar dene. Ayrıntılar CWA günlüğünde."
+
+msgid "Back to the library"
+msgstr "Kütüphaneye dön"
+
+msgid "Technical details (only administrators see this)"
+msgstr "Teknik ayrıntılar (yalnızca yöneticiler görür)"
+
+msgid "Recently Added"
+msgstr "Son Eklenenler"
+
+msgid "Highly Rated"
+msgstr "Yüksek Puanlılar"
+
+msgid "Currently Reading"
+msgstr "Şu An Okunanlar"
+
+msgid "Yet to Read"
+msgstr "Okunacaklar"
+
+msgid "Recent Publications"
+msgstr "Yeni Yayınlar"
+
+msgid "Skipped: the book isn't in this account's library"
+msgstr "Atlandı: kitap bu hesabın kütüphanesinde değil"
+
+#, python-format
+msgid "“%(title)s” by %(author)s"
+msgstr "%(author)s - “%(title)s”"
+
+#, python-format
+msgid "“%(title)s”"
+msgstr "“%(title)s”"
+
+msgid "Request approved"
+msgstr "İstek onaylandı"
+
+#, python-format
+msgid "Your request for %(book)s was approved."
+msgstr "İsteğiniz onaylandı: %(book)s."
+
+msgid "Your book is here"
+msgstr "Kitabınız geldi"
+
+#, python-format
+msgid "%(book)s is in the library."
+msgstr "Artık kütüphanede: %(book)s."
+
+msgid "Request declined"
+msgstr "İstek reddedildi"
+
+msgid "Request failed"
+msgstr "İstek başarısız"
+
+#, python-format
+msgid "%(name)s asks for %(book)s."
+msgstr "%(name)s şunu istiyor: %(book)s."
+
+msgid "New book request"
+msgstr "Yeni kitap isteği"
+
+#, python-format
+msgid "%(book)s, requested by %(name)s."
+msgstr "%(book)s, isteyen: %(name)s."
+
+msgid "Requested book failed"
+msgstr "İstenen kitap başarısız oldu"
+
+msgid "There is no backup left to restore"
+msgstr "Geri yüklenecek yedek kalmadı"
+
+msgid "The library is busy with an import. Try again in a moment"
+msgstr "Kütüphane bir içe aktarmayla meşgul. Birazdan yeniden deneyin"
+
+msgid "Could not restore the book. Settings > Logs has the reason"
+msgstr "Kitap geri yüklenemedi. Nedeni Ayarlar > Günlükler bölümünde"
+
+#: cps/admin.py:237
+msgid "Invalid Subtitle Column"
+msgstr "Geçersiz alt başlık sütunu"
+
+#: cps/admin.py:848
+msgid "Cloudflare Access verification needs both a team domain and an AUD tag"
+msgstr "Cloudflare Access doğrulaması hem bir takım alan adı hem de bir AUD etiketi gerektirir"
+
+#: cps/admin.py:855
+#, python-format
+msgid "Could not get signing keys from that Cloudflare Access team domain: %(error)s"
+msgstr "Bu Cloudflare Access takım alan adından imzalama anahtarları alınamadı: %(error)s"
+
+#: cps/admin.py:878
+#, python-format
+msgid "This certificate and key can't be used: %(error)s"
+msgstr "Bu sertifika ve anahtar kullanılamıyor: %(error)s"
+
+#: cps/admin.py:1225
+#, python-format
+msgid "Restore stopped and nothing was changed. Books without a readable metadata.opf file would be lost: %(count)s. They are listed in %(dir)s/restore.log."
+msgstr "Geri yükleme durduruldu ve hiçbir şey değiştirilmedi. Okunabilir metadata.opf dosyası olmadığı için kaybolacak kitaplar: %(count)s. Listeleri %(dir)s/restore.log dosyasında."
+
+#: cps/admin.py:1260
+#, python-format
+msgid "Books left out because they had no readable metadata.opf file: %(count)s. They are listed in the restore log."
+msgstr "Okunabilir metadata.opf dosyası olmadığı için dışarıda bırakılan kitaplar: %(count)s. Listeleri geri yükleme günlüğünde."
+
+#: cps/cwa_functions.py:1339
+msgid "⛔ The job worker is not running, so new books are not imported and edits are not written into book files. Check the CWA log."
+msgstr "⛔ Görev hizmeti çalışmıyor; bu yüzden yeni kitaplar içe aktarılmıyor ve düzenlemeler kitap dosyalarına yazılmıyor. CWA günlüğüne bakın."
+
+#: cps/helper.py:108
+#, python-format
+msgid "%(format)s is not a book format"
+msgstr "%(format)s bir kitap biçimi değil"
+
+#: cps/helper.py:111
+#, python-format
+msgid "Book not found: %(book)s"
+msgstr "Kitap bulunamadı: %(book)s"
+
+#: cps/helper.py:1667
+msgid "Unar binary file not found"
+msgstr "Unar program dosyası bulunamadı"
+
+#: cps/helper.py:1678
+msgid "Error executing Unar"
+msgstr "Unar çalıştırılırken hata oluştu"
+
+#: cps/oauth_bb.py:572
+msgid "This login matches an administrator account it isn't linked to. Sign in with your password, then link it under Profile, Linked accounts."
+msgstr "Bu oturum açma, bağlı olmadığı bir yönetici hesabıyla eşleşiyor. Parolanızla giriş yapın, ardından Profil, Bağlı hesaplar altından bağlayın."
+
+#: cps/opds.py:251
+msgid "Your shelf"
+msgstr "Rafınız"
+
+#: cps/progress_syncing/protocols/kosync.py:671
+msgid "Use Login, not Register. Your username and sync password are on the KOReader sync page in CWA."
+msgstr "Register yerine Login kullanın. Kullanıcı adınız ve eşitleme parolanız CWA’daki KOReader eşitleme sayfasında."
+
+#: cps/services/gmail.py:80
+#, python-format
+msgid "Google reports: %(error)s"
+msgstr "Google şunu bildiriyor: %(error)s"
+
+#: cps/services/gmail.py:82
+msgid "This address has no sign-in code. Copy the whole address, starting with http://localhost"
+msgstr "Bu adreste oturum açma kodu yok. http://localhost ile başlayan adresin tamamını kopyalayın"
+
+#: cps/services/gmail.py:84
+msgid "This address belongs to another sign-in. Start again"
+msgstr "Bu adres başka bir oturum açmaya ait. Baştan başlayın"
+
+#: cps/services/gmail.py:90
+msgid "Allow every permission Google lists, including sending email"
+msgstr "E-posta gönderme dahil Google’ın listelediği tüm izinleri verin"
+
+#: cps/services/notification_events.py:80
+#, python-format
+msgid "%(count)s new book"
+msgid_plural "%(count)s new books"
+msgstr[0] "%(count)s yeni kitap"
+msgstr[1] "%(count)s yeni kitap"
+
+#: cps/services/notification_events.py:83
+msgid "News about your series"
+msgstr "Serilerinizle ilgili haberler"
+
+#: cps/services/notification_events.py:85
+msgid "Import failed"
+msgstr "İçe aktarma başarısız"
+
+#: cps/services/notification_events.py:86
+#, python-format
+msgid "%(count)s file could not be imported or converted:"
+msgid_plural "%(count)s files could not be imported or converted:"
+msgstr[0] "%(count)s dosya içe aktarılamadı veya dönüştürülemedi:"
+msgstr[1] "%(count)s dosya içe aktarılamadı veya dönüştürülemedi:"
+
+#: cps/services/notification_events.py:88
+msgid "CWA keeps a copy in processed_books/failed."
+msgstr "CWA, processed_books/failed klasöründe bir kopya saklar."
+
+#: cps/services/notification_events.py:90
+msgid "Books to review"
+msgstr "İncelenecek kitaplar"
+
+#: cps/services/notification_events.py:90
+#, python-format
+msgid "%(count)s new book waits in Review."
+msgid_plural "%(count)s new books wait in Review."
+msgstr[0] "%(count)s yeni kitap İnceleme sayfasında bekliyor."
+msgstr[1] "%(count)s yeni kitap İnceleme sayfasında bekliyor."
+
+#: cps/services/notification_events.py:94
+#, python-format
+msgid "CWA %(version)s is out"
+msgstr "CWA %(version)s yayımlandı"
+
+#: cps/services/notification_events.py:95
+#, python-format
+msgid "This server runs %(installed)s."
+msgstr "Bu sunucuda %(installed)s çalışıyor."
+
+#: cps/services/notification_events.py:103
+#, python-format
+msgid "%(book)s, no date yet"
+msgstr "%(book)s, henüz tarih yok"
+
+#: cps/services/notification_events.py:106
+#, python-format
+msgid "%(book)s, out now"
+msgstr "%(book)s, şimdi çıktı"
+
+#: cps/services/notification_events.py:107
+#, python-format
+msgid "%(book)s, out %(date)s"
+msgstr "%(book)s, çıkış: %(date)s"
+
+#: cps/services/notification_events.py:138
+#, python-format
+msgid "and %(count)s more"
+msgstr "ve %(count)s tane daha"
+
+#: cps/tasks/duplicate_scan.py:99
+msgid "Duplicate scan skipped: duplicate detection is off"
+msgstr "Tekrar taraması atlandı: tekrar algılama kapalı"
+
+#: cps/tasks/mail.py:361
+msgid "sent with its original title: calibre's ebook-meta is missing or failed"
+msgstr "özgün başlığıyla gönderildi: calibre’nin ebook-meta aracı eksik veya başarısız oldu"
+
+#: cps/tasks/move_in.py:20
+msgid "Moving in from another book server"
+msgstr "Başka bir kitap sunucusundan taşınma"
+
+#: cps/tasks/move_in.py:63
+msgid "Move in"
+msgstr "Taşınma"
+
+#: cps/templates/feed.xml:83
+#, python-format
+msgid "All books in %(series)s"
+msgstr "%(series)s içindeki tüm kitaplar"
+
 #~ msgid "title"
 #~ msgstr "Başlık"
 
@@ -7566,3 +7841,55 @@ msgstr "Okunan/Okunmaya Bölümünü Göster"
 #, fuzzy
 #~ msgid "Repeat for confirmation"
 #~ msgstr "Özellik Yapılandırması"
+
+#, fuzzy
+msgid "Enable KOReader Sync"
+msgstr "Basılı kitap eşleştirmeyi aktifleştir"
+
+#, fuzzy
+msgid ""
+"When enabled, CWA exposes the /kosync endpoints and stores KOReader-"
+"compatible checksums in metadata.db for progress syncing. Works with "
+"KOReader's built-in progress sync and apps such as Readest; the CWA plugin"
+" is optional."
+msgstr ""
+"Etkinleştirildiğinde, CWA /kosync uç noktalarını kullanıma sunar ve "
+"ilerleme senkronizasyonu için KOReader uyumlu sağlama toplamlarını "
+"metadata.db dosyasına kaydeder. Cihazınızda KOReader eklentisinin yüklü "
+"olması gerekir."
+
+#, fuzzy
+msgid "Loading…"
+msgstr "Yükleniyor..."
+
+#, fuzzy
+msgid "Previous page"
+msgstr "Önceki Sayfa"
+
+#, fuzzy
+msgid "Next page"
+msgstr "Sonraki Sayfa"
+
+#, fuzzy
+msgid "Contents"
+msgstr "Yorumlar"
+
+#, fuzzy
+msgid "Reader Settings"
+msgstr "Kullanıcı Ayarları"
+
+#, fuzzy
+msgid "Serif"
+msgstr "Seriler"
+
+#, fuzzy
+msgid "Font size"
+msgstr "Yazı Tipi Boyutları"
+
+#, fuzzy
+msgid "Scroll"
+msgstr "Kaydırma Çubuğu"
+
+#, fuzzy
+msgid "Page"
+msgstr "Sonraki Sayfa"

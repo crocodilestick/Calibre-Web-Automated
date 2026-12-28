@@ -4,6 +4,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # See CONTRIBUTORS for full list of authors.
 
+from .. import paths as cwa_paths
 import hmac
 import os
 from functools import wraps
@@ -22,7 +23,7 @@ from flask import url_for
 from werkzeug.local import LocalProxy
 
 import sys
-sys.path.insert(1, '/app/calibre-web-automated/scripts/')
+sys.path.insert(1, cwa_paths.scripts_dir())
 from cwa_db import CWA_DB
 
 from .config import COOKIE_NAME
@@ -102,8 +103,10 @@ def expand_login_view(login_view):
     :param login_view: The name of the login view or a URL for the login view.
     :type login_view: str
     """
-    if login_view.startswith(("https://", "http://", "/")):
+    if login_view.startswith(("https://", "http://")):
         return login_view
+    if login_view.startswith("/"):  # a page of the web app, behind a proxy's path prefix
+        return request.script_root + login_view
 
     return url_for(login_view)
 

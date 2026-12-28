@@ -4,23 +4,34 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # See CONTRIBUTORS for full list of authors.
 
+import json
 import sqlite3
 import sys
 import os
+import threading
 from sqlite3 import Error as sqlError
 import re
 from datetime import datetime
 
 from tabulate import tabulate
 
+from cwa_paths import paths
+
 
 class CWA_DB:
-    def __init__(self, verbose=False):
+    # Schema setup (CREATE TABLE IF NOT EXISTS, column checks, default settings) runs once per
+    # process for each cwa.db file, not on every CWA_DB() (several per web request). Keyed by
+    # the file's identity; a cached entry only counts while PRAGMA schema_version matches, so
+    # any DDL since (another process, a dropped table, a recreated file) runs it again.
+    _init_lock = threading.Lock()
+    _initialized: dict = {}
+
+    def __init__(self, verbose=False, force_init=False):
         self.verbose = verbose
 
         self.db_file = "cwa.db"
-        # CWA_DB_PATH lets tests point at an isolated directory; production always uses /config/
-        self.db_path = os.path.join(os.environ.get("CWA_DB_PATH", "/config"), "")
+        # CWA_DB_PATH (or CWA_CONFIG_DIR) moves it; the image uses /config/
+        self.db_path = os.path.join(paths.cwa_db_dir(), "")
         self.con, self.cur = self.connect_to_db() # type: ignore
 
         # Support both Docker and CI environments for schema path
@@ -30,12 +41,27 @@ class CWA_DB:
             "cwa_enforcement",
             "cwa_import",
             "cwa_conversions",
+            "cwa_format_origins",
             "epub_fixes",
             "cwa_user_activity",
             "cwa_duplicate_cache",
             "cwa_duplicate_book_keys",
             "cwa_duplicate_resolutions",
         ]
+        if force_init or not self._use_cached_init():
+            with CWA_DB._init_lock:
+                if force_init or not self._use_cached_init():
+                    self._initialize_schema()
+        try:
+            self.cwa_settings = self.get_cwa_settings()
+        except sqlError:
+            # A cached setup that no longer fits the file (copied over in place, say):
+            # run the full setup once more.
+            with CWA_DB._init_lock:
+                self._initialize_schema()
+            self.cwa_settings = self.get_cwa_settings()
+
+    def _initialize_schema(self) -> None:
         self.tables, self.schema = self.make_tables()
 
         self.cwa_default_settings = self.get_cwa_default_settings()
@@ -43,8 +69,68 @@ class CWA_DB:
         self.match_stat_table_columns_with_schema()
         self.ensure_scheduled_jobs_schema()
         self.set_default_settings()
-        self.cwa_settings = self.get_cwa_settings()
+        key, version = self._db_identity(), self._schema_version()
+        if key is not None and version is not None:
+            CWA_DB._initialized[key] = (version, tuple(self.tables), tuple(self.schema),
+                                        dict(self.cwa_default_settings))
 
+    def _use_cached_init(self) -> bool:
+        """Take tables, schema and defaults from this process's earlier setup of the same
+        file, when nothing changed the schema since. False means run the setup."""
+        key = self._db_identity()
+        cached = CWA_DB._initialized.get(key) if key is not None else None
+        if cached is None or cached[0] != self._schema_version():
+            return False
+        _version, tables, schema, defaults = cached
+        self.tables, self.schema = list(tables), list(schema)
+        self.cwa_default_settings = dict(defaults)
+        return True
+
+    def _db_identity(self):
+        try:
+            path = os.path.abspath(self.db_path + self.db_file)
+            st = os.stat(path)
+            return (path, st.st_dev, st.st_ino)
+        except OSError:
+            return None
+
+    def _schema_version(self):
+        try:
+            row = self.cur.execute("PRAGMA schema_version").fetchone()
+            return int(row[0]) if row else None
+        except sqlError:
+            return None
+
+
+    def close(self) -> None:
+        """Close the connection to cwa.db. Safe to call more than once."""
+        cur = getattr(self, "cur", None)
+        if cur is not None:
+            try:
+                cur.close()
+            except Exception:
+                pass
+            self.cur = None
+        con = getattr(self, "con", None)
+        if con is not None:
+            try:
+                con.close()
+            except Exception:
+                pass
+            self.con = None
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, exc_type, exc_val, exc_tb):
+        self.close()
+        return False
+
+    def __del__(self):
+        # Most callers make a CWA_DB per request and drop it. Closing here keeps sqlite3
+        # from raising a ResourceWarning for the connection; a recorded warning keeps a
+        # reference to the connection, so its file handle stayed open.
+        self.close()
 
     def connect_to_db(self) -> tuple[sqlite3.Connection, sqlite3.Cursor] | None:
         """Establishes connection with the db or makes one if one doesn't already exist"""
@@ -108,6 +194,11 @@ class CWA_DB:
             return f" AND user_id = {user_ids[0]}"
         user_ids_csv = ",".join(str(uid) for uid in user_ids)
         return f" AND user_id IN ({user_ids_csv})"
+
+    @staticmethod
+    def _last_days(days) -> str:
+        """SQL filter for the last ``days`` days; None is all time."""
+        return f"timestamp >= date('now', '-{int(days)} days')" if days else "1=1"
 
 
     def get_cwa_default_settings(self):
@@ -182,6 +273,13 @@ class CWA_DB:
         if newly_added_settings:
             self.sync_new_settings_with_defaults(newly_added_settings)
         
+        # 5.0: the one Amazon store setting became a list of stores, each its own provider
+        if 'metadata_amazon_stores' in newly_added_settings and 'metadata_amazon_domain' in cwa_setting_names:
+            self.migrate_amazon_store()
+
+        if 'value_rules_on_new_values' in cwa_setting_names:
+            self.keep_nextgen_rules_mode()
+
         # Fix for issue #903: Repair incorrectly parsed default values from older versions
         self.fix_malformed_setting_values()
         
@@ -197,6 +295,50 @@ class CWA_DB:
                     print(f"[cwa-db] The following error occurred when trying to remove {setting} from cwa.db:\n{e}")
     
     
+    def keep_nextgen_rules_mode(self) -> None:
+        """Calibre-Web NextGen's switch for its metadata rules (cps/from_nextgen.py copies those)
+        goes to the options of ours: "known" lets in only values already in use, "off" pauses
+        the rules."""
+        try:
+            mode = self.cur.execute("SELECT value_rules_on_new_values FROM cwa_settings").fetchone()[0]
+            option = {"known": "known_only", "off": "paused"}.get(mode)
+            if option:
+                self.cur.execute("INSERT OR IGNORE INTO cwa_value_options (field, name, value) VALUES ('tags', ?, 1)", (option,))
+                self.con.commit()
+        except Exception as e:
+            print(f"[cwa-db] Could not keep the switch for NextGen's metadata rules: {e}")
+
+    def migrate_amazon_store(self) -> None:
+        """Before 5.0 one setting chose the store the "amazon" provider searched. Now every
+        store is a provider of its own (amazon_<store>): keep the chosen store, its place in
+        the provider order and its on/off switch."""
+        try:
+            self.cur.execute("SELECT metadata_amazon_domain, metadata_provider_hierarchy, metadata_providers_enabled FROM cwa_settings")
+            domain, hierarchy, enabled = self.cur.fetchone()
+            domain = str(domain or "com").strip().lower() or "com"
+            new_id = "amazon_" + domain.replace(".", "_")
+            try:
+                order = json.loads(hierarchy or "[]")
+                order = [new_id if p == "amazon" else p for p in order] if isinstance(order, list) else order
+            except ValueError:
+                order = None
+            try:
+                switches = json.loads(enabled or "{}")
+                if isinstance(switches, dict) and "amazon" in switches:
+                    switches[new_id] = switches.pop("amazon")
+            except ValueError:
+                switches = None
+            self.cur.execute("UPDATE cwa_settings SET metadata_amazon_stores=?", (domain,))
+            if order is not None:
+                self.cur.execute("UPDATE cwa_settings SET metadata_provider_hierarchy=?", (json.dumps(order),))
+            if switches is not None:
+                self.cur.execute("UPDATE cwa_settings SET metadata_providers_enabled=?", (json.dumps(switches),))
+            self.con.commit()
+            print(f"[cwa-db] Amazon store amazon.{domain} is now the provider {new_id}")
+        except Exception as e:
+            print(f"[cwa-db] Warning: could not carry over the Amazon store setting: {e}")
+
+
     def sync_new_settings_with_defaults(self, newly_added_settings) -> None:
         """Sync newly added settings to match schema defaults
         
@@ -360,8 +502,6 @@ class CWA_DB:
                     if command.startswith('--') or not command:
                         continue
                     command = command.replace(',', ';')
-                    with open('/config/.cwa_db_debug', 'a') as f:
-                        f.write(command)
                     self.cur.execute(f"ALTER TABLE cwa_settings ADD {command}")  
                     self.con.commit()
                     return True
@@ -514,6 +654,7 @@ class CWA_DB:
             'ingest_stale_temp_minutes': 120,
             'ingest_stale_temp_interval': 600,
             'cover_download_max_mb': 15,
+            'backup_keep_days': 0,
             'auto_metadata_ignore_sentinel': ''
         }
         
@@ -523,7 +664,7 @@ class CWA_DB:
                 cwa_settings[key] = default_value
 
         # Define which settings should remain as integers (not converted to boolean)
-        integer_settings = ['ingest_timeout_minutes', 'ingest_stale_temp_minutes', 'ingest_stale_temp_interval', 'auto_send_delay_minutes', 'hardcover_auto_fetch_batch_size', 'hardcover_auto_fetch_schedule_hour', 'duplicate_scan_hour', 'duplicate_scan_chunk_size', 'duplicate_scan_debounce_seconds', 'duplicate_auto_resolve_cooldown_minutes', 'archived_cleanup_schedule_hour', 'cover_download_max_mb']
+        integer_settings = ['ingest_timeout_minutes', 'ingest_stale_temp_minutes', 'ingest_stale_temp_interval', 'auto_send_delay_minutes', 'hardcover_auto_fetch_batch_size', 'hardcover_auto_fetch_schedule_hour', 'duplicate_scan_hour', 'duplicate_scan_chunk_size', 'duplicate_scan_debounce_seconds', 'duplicate_auto_resolve_cooldown_minutes', 'archived_cleanup_schedule_hour', 'cover_download_max_mb', 'backup_keep_days']
         
         # Define which settings should remain as floats (not converted to boolean)
         float_settings = ['hardcover_auto_fetch_min_confidence', 'hardcover_auto_fetch_rate_limit']
@@ -615,63 +756,17 @@ class CWA_DB:
                 print(f"\n{tabulate(newest_ten, headers=headers, tablefmt='rounded_grid')}\n")
 
 
-    def get_import_history(self, verbose: bool):
-        results = self.cur.execute("SELECT timestamp, filename, original_backed_up FROM cwa_import ORDER BY timestamp DESC;").fetchall()
-        if verbose:
-            results.reverse()
-            return results
-        else:
-            newest_ten = []
-            x = 0
-            for result in results:
-                newest_ten.insert(0, result)
-                x += 1
-                if x == 10:
-                    break
-            return newest_ten
-
-
-    def get_conversion_history(self, verbose: bool):
-        results = self.cur.execute("SELECT timestamp, filename, original_format, end_format, original_backed_up FROM cwa_conversions ORDER BY timestamp DESC;").fetchall()
-        if verbose:
-            results.reverse()
-            return results
-        else:
-            newest_ten = []
-            x = 0
-            for result in results:
-                newest_ten.insert(0, result)
-                x += 1
-                if x == 10:
-                    break
-            return newest_ten
-
-
-    def get_epub_fixer_history(self, fixes:bool, verbose: bool):
-        results_no_fixes = self.cur.execute("SELECT timestamp, filename, manually_triggered, num_of_fixes_applied, original_backed_up FROM epub_fixes ORDER BY timestamp DESC;").fetchall()
-        results_with_fixes = self.cur.execute("SELECT timestamp, filename, file_path, fixes_applied FROM epub_fixes ORDER BY timestamp DESC;").fetchall()
-        if fixes:
-            results = results_with_fixes
-        else:
-            results = results_no_fixes
-
-        if verbose:
-            results.reverse()
-            return results
-        else:
-            newest_ten = []
-            x = 0
-            for result in results:
-                newest_ten.insert(0, result)
-                x += 1
-                if x == 10:
-                    break
-            return newest_ten
-
-
     def import_add_entry(self, filename, original_backed_up):
         timestamp = datetime.now().strftime('%Y-%m-%d %H:%M:%S')
         self.cur.execute("INSERT INTO cwa_import(timestamp, filename, original_backed_up) VALUES (?, ?, ?);", (timestamp, filename, original_backed_up))
+        self.con.commit()
+
+
+    def import_add_entries(self, filenames, original_backed_up):
+        """import_add_entry for many files, in one transaction."""
+        timestamp = datetime.now().strftime('%Y-%m-%d %H:%M:%S')
+        self.cur.executemany("INSERT INTO cwa_import(timestamp, filename, original_backed_up) VALUES (?, ?, ?);",
+                             [(timestamp, name, original_backed_up) for name in filenames])
         self.con.commit()
 
 
@@ -680,10 +775,63 @@ class CWA_DB:
         self.cur.execute("INSERT INTO cwa_conversions(timestamp, filename, original_format, end_format, original_backed_up) VALUES (?, ?, ?, ?, ?);", (timestamp, filename, original_format, end_format, original_backed_up))
         self.con.commit()
 
+    def format_origin_set(self, book_id: int, book_format: str, original_format: str, source_filename: str = "") -> None:
+        """Record that a book's format was produced by converting an ingested file of original_format."""
+        timestamp = datetime.now().strftime('%Y-%m-%d %H:%M:%S')
+        self.cur.execute("""
+            INSERT INTO cwa_format_origins(timestamp, book_id, format, original_format, source_filename)
+            VALUES (?, ?, ?, ?, ?)
+            ON CONFLICT(book_id, format) DO UPDATE SET
+                timestamp = excluded.timestamp,
+                original_format = excluded.original_format,
+                source_filename = excluded.source_filename
+        """, (timestamp, int(book_id), book_format.upper(), original_format.upper(), source_filename))
+        self.con.commit()
+
+    def format_origin_clear(self, book_id: int, book_format: str | None = None) -> None:
+        """Forget origin records for one format of a book, or for the whole book when book_format is None."""
+        if book_format is None:
+            self.cur.execute("DELETE FROM cwa_format_origins WHERE book_id = ?", (int(book_id),))
+        else:
+            self.cur.execute("DELETE FROM cwa_format_origins WHERE book_id = ? AND format = ?",
+                             (int(book_id), book_format.upper()))
+        self.con.commit()
+
+    def format_origins_for_books(self, book_ids) -> dict[int, dict[str, str]]:
+        """Return {book_id: {FORMAT: ORIGINAL_FORMAT}} for the converted formats of the given books."""
+        book_ids = [int(book_id) for book_id in book_ids]
+        origins: dict[int, dict[str, str]] = {}
+        # Stay well under SQLite's bound-parameter limit
+        for start in range(0, len(book_ids), 500):
+            chunk = book_ids[start:start + 500]
+            placeholders = ",".join("?" for _ in chunk)
+            self.cur.execute(f"SELECT book_id, format, original_format FROM cwa_format_origins "
+                             f"WHERE book_id IN ({placeholders})", chunk)
+            for book_id, book_format, original_format in self.cur.fetchall():
+                origins.setdefault(book_id, {})[book_format] = original_format
+        return origins
+
     def epub_fixer_add_entry(self, filename, manually_triggered, num_of_fixes_applied, original_backed_up, file_path, fixes_applied=""):
         timestamp = datetime.now().strftime('%Y-%m-%d %H:%M:%S')
-        self.cur.execute("INSERT INTO epub_fixes(timestamp, filename, manually_triggered, num_of_fixes_applied, original_backed_up, file_path, fixes_applied) VALUES (?, ?, ?, ?, ?, ?, ?);", (timestamp, filename, manually_triggered, num_of_fixes_applied, original_backed_up, file_path, fixes_applied))
+        row = (timestamp, filename, manually_triggered, num_of_fixes_applied, original_backed_up, file_path, fixes_applied)
+        if getattr(self, "defer_commits", False):
+            # Batched ingest: keep the row and write the chunk's rows in one short
+            # transaction (commit_deferred). Holding a write transaction open for the
+            # whole chunk instead would block the worker's own writes to cwa.db.
+            self.__dict__.setdefault("_deferred_fixes", []).append(row)
+            return
+        self.cur.execute(self._EPUB_FIX_INSERT, row)
         self.con.commit()
+
+    _EPUB_FIX_INSERT = ("INSERT INTO epub_fixes(timestamp, filename, manually_triggered, num_of_fixes_applied,"
+                        " original_backed_up, file_path, fixes_applied) VALUES (?, ?, ?, ?, ?, ?, ?);")
+
+    def commit_deferred(self) -> None:
+        """Write the rows kept while defer_commits was set, in one transaction."""
+        rows = self.__dict__.pop("_deferred_fixes", [])
+        if rows and self.con is not None:
+            self.cur.executemany(self._EPUB_FIX_INSERT, rows)
+            self.con.commit()
 
     def get_stat_totals(self) -> dict[str,int]:
         totals = {"cwa_enforcement":0,
@@ -882,6 +1030,30 @@ class CWA_DB:
             print(f"[cwa-db] ERROR fetching pending scheduled jobs for {job_type}: {e}")
             return []
 
+    def scheduled_get_overdue(self, min_age_seconds: int = 120, max_age_seconds: int = 3600):
+        """Return jobs still 'scheduled' whose run time passed between max_age_seconds and
+        min_age_seconds ago: the worker that held them is gone (web worker recycled or
+        crashed). Older rows (missed during downtime) are left alone, as before."""
+        try:
+            from datetime import timedelta
+            now = datetime.utcnow()
+            newest = (now - timedelta(seconds=int(min_age_seconds))).strftime('%Y-%m-%dT%H:%M:%SZ')
+            oldest = (now - timedelta(seconds=int(max_age_seconds))).strftime('%Y-%m-%dT%H:%M:%SZ')
+            rows = self.cur.execute(
+                """
+                SELECT id, job_type, book_id, user_id, username, title, run_at_utc
+                FROM cwa_scheduled_jobs
+                WHERE state='scheduled' AND run_at_utc < ? AND run_at_utc >= ?
+                ORDER BY run_at_utc ASC
+                """,
+                (newest, oldest)
+            ).fetchall()
+            cols = [d[0] for d in self.cur.description]
+            return [dict(zip(cols, r)) for r in rows]
+        except Exception as e:
+            print(f"[cwa-db] ERROR fetching overdue scheduled jobs: {e}")
+            return []
+
     def log_activity(self, user_id, user_name, event_type, item_id=None, item_title=None, extra_data=None):
         """Logs a user activity event to the database with device detection."""
         try:
@@ -928,6 +1100,17 @@ class CWA_DB:
         except Exception as e:
             print(f"[cwa-db] Error logging activity: {e}")
 
+    def forget_user(self, user_id: int) -> None:
+        """The account is being deleted, and the next new one can get its id. What it did stays in
+        the server's statistics, under a number of its own that no account gets."""
+        tables = ("cwa_user_activity", "cwa_metadata_refreshes")
+        with self.con:
+            # From -2 down: -1 is "Unknown User" in the statistics.
+            number = min([-1] + [self.cur.execute(f"SELECT MIN(user_id) FROM {table}").fetchone()[0] or 0
+                                 for table in tables]) - 1
+            for table in tables:
+                self.cur.execute(f"UPDATE {table} SET user_id = ? WHERE user_id = ?", (number, user_id))
+
     def get_active_users(self):
         """Returns list of distinct users who have activity logged."""
         try:
@@ -941,110 +1124,6 @@ class CWA_DB:
         except Exception as e:
             print(f"[cwa-db] Error fetching active users: {e}")
             return []
-    def get_hourly_activity_heatmap(self, days=None, start_date=None, end_date=None, user_id=None):
-        """Returns activity count by hour of day and day of week for heatmap visualization.
-        
-        Returns list of tuples: (day_of_week, hour, count)
-        day_of_week: 0=Sunday, 1=Monday, ..., 6=Saturday
-        hour: 0-23
-        """
-        try:
-            # Build date filter
-            if start_date and end_date:
-                date_filter = f"timestamp BETWEEN date('{start_date}') AND date('{end_date}', '+1 day')"
-            else:
-                days = days or 30
-                date_filter = f"timestamp >= date('now', '-{days} days')"
-            
-            # Add user filter if provided
-            user_filter = self._build_user_filter(user_id)
-            combined_filter = date_filter + user_filter
-            
-            self.cur.execute(f"""
-                SELECT 
-                    CAST(strftime('%w', timestamp) AS INTEGER) as day_of_week,
-                    CAST(strftime('%H', timestamp) AS INTEGER) as hour,
-                    COUNT(*) as activity_count
-                FROM cwa_user_activity
-                WHERE {combined_filter}
-                GROUP BY day_of_week, hour
-                ORDER BY day_of_week, hour
-            """)
-            return self.cur.fetchall()
-        except Exception as e:
-            print(f"[cwa-db] Error getting hourly activity heatmap: {e}")
-            return []
-
-    def get_reading_velocity(self, days=None, start_date=None, end_date=None, user_id=None):
-        """Returns books read per week for velocity trend chart.
-        
-        Returns list of tuples: (week_start_date, books_read_count)
-        """
-        try:
-            # Build date filter
-            if start_date and end_date:
-                date_filter = f"timestamp BETWEEN date('{start_date}') AND date('{end_date}', '+1 day')"
-            else:
-                days = days or 90  # Default to 90 days for velocity trends
-                date_filter = f"timestamp >= date('now', '-{days} days')"
-            
-            # Add user filter if provided
-            user_filter = self._build_user_filter(user_id)
-            combined_filter = date_filter + user_filter
-            
-            self.cur.execute(f"""
-                SELECT 
-                    date(timestamp, 'weekday 0', '-6 days') as week_start,
-                    COUNT(DISTINCT item_id) as books_read
-                FROM cwa_user_activity
-                WHERE event_type = 'READ'
-                    AND {combined_filter}
-                GROUP BY week_start
-                ORDER BY week_start
-            """)
-            return self.cur.fetchall()
-        except Exception as e:
-            print(f"[cwa-db] Error getting reading velocity: {e}")
-            return []
-
-    def get_format_preferences(self, days=None, start_date=None, end_date=None, user_id=None):
-        """Returns format preferences by user for stacked bar chart.
-        
-        Returns list of tuples: (user_name, format, count)
-        """
-        try:
-            # Build date filter
-            if start_date and end_date:
-                date_filter = f"timestamp BETWEEN date('{start_date}') AND date('{end_date}', '+1 day')"
-            else:
-                days = days or 30
-                date_filter = f"timestamp >= date('now', '-{days} days')"
-            
-            # Add user filter if provided
-            user_filter = self._build_user_filter(user_id)
-            combined_filter = date_filter + user_filter
-            
-            self.cur.execute(f"""
-                SELECT 
-                    COALESCE(user_name, 'Unknown User') as user_name,
-                    UPPER(COALESCE(
-                        CASE WHEN json_valid(extra_data) 
-                            THEN json_extract(extra_data, '$.format')
-                            ELSE extra_data
-                        END,
-                        'UNKNOWN'
-                    )) as format,
-                    COUNT(*) as count
-                FROM cwa_user_activity
-                WHERE event_type IN ('DOWNLOAD', 'READ', 'EMAIL')
-                    AND {combined_filter}
-                GROUP BY user_name, format
-                ORDER BY user_name, count DESC
-            """)
-            return self.cur.fetchall()
-        except Exception as e:
-            print(f"[cwa-db] Error getting format preferences: {e}")
-            return []
 
     def get_discovery_sources(self, days=None, start_date=None, end_date=None, user_id=None):
         """Returns count of book discoveries grouped by source.
@@ -1056,8 +1135,7 @@ class CWA_DB:
             if start_date and end_date:
                 date_filter = f"timestamp BETWEEN date('{start_date}') AND date('{end_date}', '+1 day')"
             else:
-                days = days or 30
-                date_filter = f"timestamp >= date('now', '-{days} days')"
+                date_filter = self._last_days(days)
             
             # Add user filter if provided
             user_filter = self._build_user_filter(user_id)
@@ -1094,8 +1172,7 @@ class CWA_DB:
             if start_date and end_date:
                 date_filter = f"timestamp BETWEEN date('{start_date}') AND date('{end_date}', '+1 day')"
             else:
-                days = days or 30
-                date_filter = f"timestamp >= date('now', '-{days} days')"
+                date_filter = self._last_days(days)
             
             # Add user filter if provided
             user_filter = self._build_user_filter(user_id)
@@ -1131,8 +1208,7 @@ class CWA_DB:
             if start_date and end_date:
                 date_filter = f"timestamp BETWEEN date('{start_date}') AND date('{end_date}', '+1 day')"
             else:
-                days = days or 30
-                date_filter = f"timestamp >= date('now', '-{days} days')"
+                date_filter = self._last_days(days)
             
             self.cur.execute(f"""
                 SELECT 
@@ -1161,7 +1237,7 @@ class CWA_DB:
             import sqlite3
             
             # Connect to Calibre's metadata.db
-            metadata_db_path = "/calibre-library/metadata.db"
+            metadata_db_path = paths.metadata_db_path()
             metadata_con = sqlite3.connect(metadata_db_path, timeout=10)
             metadata_cur = metadata_con.cursor()
             
@@ -1169,8 +1245,7 @@ class CWA_DB:
             if start_date and end_date:
                 date_filter = f"timestamp BETWEEN date('{start_date}') AND date('{end_date}', '+1 day')"
             else:
-                days = days or 365  # Default to 1 year for growth chart
-                date_filter = f"timestamp >= date('now', '-{days} days')"
+                date_filter = self._last_days(days)
             
             metadata_cur.execute(f"""
                 SELECT 
@@ -1198,7 +1273,7 @@ class CWA_DB:
             import sqlite3
             
             # Connect to Calibre's metadata.db
-            metadata_db_path = "/calibre-library/metadata.db"
+            metadata_db_path = paths.metadata_db_path()
             metadata_con = sqlite3.connect(metadata_db_path, timeout=10)
             metadata_cur = metadata_con.cursor()
             
@@ -1225,10 +1300,10 @@ class CWA_DB:
                 from datetime import datetime, timedelta
                 start_dt = datetime.strptime(start_date, '%Y-%m-%d')
                 end_dt = datetime.strptime(end_date, '%Y-%m-%d')
-                duration = (end_dt - start_dt).days
+                duration = (end_dt - start_dt).days + 1
                 prev_start = (start_dt - timedelta(days=duration)).strftime('%Y-%m-%d')
                 prev_end = start_date
-                prev_filter = f"timestamp BETWEEN date('{prev_start}') AND date('{prev_end}')"
+                prev_filter = f"timestamp >= date('{prev_start}') AND timestamp < date('{prev_end}')"
             elif days:
                 prev_filter = f"timestamp >= date('now', '-{days * 2} days') AND timestamp < date('now', '-{days} days')"
             else:
@@ -1281,7 +1356,7 @@ class CWA_DB:
             import sqlite3
             
             # Connect to Calibre's metadata.db
-            metadata_db_path = "/calibre-library/metadata.db"
+            metadata_db_path = paths.metadata_db_path()
             metadata_con = sqlite3.connect(metadata_db_path, timeout=10)
             metadata_cur = metadata_con.cursor()
             
@@ -1341,10 +1416,10 @@ class CWA_DB:
                 from datetime import datetime, timedelta
                 start_dt = datetime.strptime(start_date, '%Y-%m-%d')
                 end_dt = datetime.strptime(end_date, '%Y-%m-%d')
-                duration = (end_dt - start_dt).days
+                duration = (end_dt - start_dt).days + 1
                 prev_start = (start_dt - timedelta(days=duration)).strftime('%Y-%m-%d')
                 prev_end = start_date
-                prev_filter = f"timestamp BETWEEN date('{prev_start}') AND date('{prev_end}')"
+                prev_filter = f"timestamp >= date('{prev_start}') AND timestamp < date('{prev_end}')"
             elif days:
                 prev_filter = f"timestamp >= date('now', '-{days * 2} days') AND timestamp < date('now', '-{days} days')"
             else:
@@ -1401,7 +1476,7 @@ class CWA_DB:
             import sqlite3
             
             # Connect to Calibre's metadata.db
-            metadata_db_path = "/calibre-library/metadata.db"
+            metadata_db_path = paths.metadata_db_path()
             metadata_con = sqlite3.connect(metadata_db_path, timeout=10)
             metadata_cur = metadata_con.cursor()
             
@@ -1438,7 +1513,7 @@ class CWA_DB:
             import sqlite3
             
             # Connect to Calibre's metadata.db
-            metadata_db_path = "/calibre-library/metadata.db"
+            metadata_db_path = paths.metadata_db_path()
             metadata_con = sqlite3.connect(metadata_db_path, timeout=10)
             metadata_cur = metadata_con.cursor()
             
@@ -1510,8 +1585,7 @@ class CWA_DB:
             if start_date and end_date:
                 date_filter = f"timestamp BETWEEN date('{start_date}') AND date('{end_date}', '+1 day')"
             else:
-                days = days or 30
-                date_filter = f"timestamp >= date('now', '-{days} days')"
+                date_filter = self._last_days(days)
             
             # Add user filter if provided
             user_filter = self._build_user_filter(user_id)
@@ -1605,9 +1679,8 @@ class CWA_DB:
                 date_filter = f"timestamp BETWEEN date('{start_date}') AND date('{end_date}', '+1 day')"
                 date_filter_prev = None
             else:
-                days = days or 30
-                date_filter = f"timestamp >= date('now', '-{days} days')"
-                date_filter_prev = f"timestamp >= date('now', '-{days * 2} days') AND timestamp < date('now', '-{days} days')"
+                date_filter = self._last_days(days)
+                date_filter_prev = days and f"timestamp >= date('now', '-{days * 2} days') AND timestamp < date('now', '-{days} days')"
             
             # Add user filter if provided
             user_filter = self._build_user_filter(user_id)
@@ -1698,8 +1771,7 @@ class CWA_DB:
             if start_date and end_date:
                 date_filter = f"timestamp BETWEEN date('{start_date}') AND date('{end_date}', '+1 day')"
             else:
-                days = days or 30
-                date_filter = f"timestamp >= date('now', '-{days} days')"
+                date_filter = self._last_days(days)
             
             # Add user filter if provided
             user_filter = self._build_user_filter(user_id)
@@ -1750,8 +1822,7 @@ class CWA_DB:
             if start_date and end_date:
                 date_filter = f"timestamp BETWEEN date('{start_date}') AND date('{end_date}', '+1 day')"
             else:
-                days = days or 30
-                date_filter = f"timestamp >= date('now', '-{days} days')"
+                date_filter = self._last_days(days)
             
             # Add user filter if provided
             user_filter = self._build_user_filter(user_id)
@@ -1800,21 +1871,12 @@ class CWA_DB:
             if start_date and end_date:
                 date_filter = f"timestamp BETWEEN date('{start_date}') AND date('{end_date}', '+1 day')"
             else:
-                days = days or 30
-                date_filter = f"timestamp >= date('now', '-{days} days')"
+                date_filter = self._last_days(days)
             
             # Add user filter if provided
             user_filter = self._build_user_filter(user_id)
             combined_filter = date_filter + user_filter
             
-            # Debug: Check what event types actually exist
-            debug_query = f"SELECT DISTINCT event_type FROM cwa_user_activity WHERE {combined_filter}"
-            print(f"[cwa-db] Checking event types with filter: {debug_query}")
-            self.cur.execute(debug_query)
-            event_types = self.cur.fetchall()
-            print(f"[cwa-db] Found event types: {event_types}")
-            
-            # Debug: Check what events exist
             query = f"""
                 SELECT 
                     CASE
@@ -1844,11 +1906,9 @@ class CWA_DB:
                 LIMIT {limit}
             """
             
-            print(f"[cwa-db] Endpoint frequency query: {query}")
             self.cur.execute(query)
             
             results = self.cur.fetchall()
-            print(f"[cwa-db] Endpoint frequency results: {results}")
             return results
             
         except Exception as e:
@@ -1872,8 +1932,7 @@ class CWA_DB:
             if start_date and end_date:
                 date_filter = f"timestamp BETWEEN date('{start_date}') AND date('{end_date}', '+1 day')"
             else:
-                days = days or 30
-                date_filter = f"timestamp >= date('now', '-{days} days')"
+                date_filter = self._last_days(days)
             
             # Add user filter if provided
             user_filter = self._build_user_filter(user_id)
@@ -1900,6 +1959,146 @@ class CWA_DB:
             traceback.print_exc()
             return []
 
+    # Machinery tables behind the stats page's day-by-day strips, in display order.
+    SERVICE_TABLES = (
+        ("imports", "Imports", "cwa_import"),
+        ("conversions", "Conversions", "cwa_conversions"),
+        ("enforcement", "Enforcement", "cwa_enforcement"),
+        ("epub_fixes", "EPUB fixes", "epub_fixes"),
+    )
+
+    def get_service_daily_counts(self, days=None, start_date=None, end_date=None, today=None):
+        """Daily row counts for each Machinery service (imports, conversions, enforcement,
+        EPUB fixes), with every day of the range present, empty days as 0.
+
+        The range is start_date..end_date, else the last `days` days ending today, else
+        (days=None) everything from the earliest recorded row. These tables store local
+        time, so days are local calendar days.
+
+        Returns {"days": [YYYY-MM-DD, ...], "services": [{"service", "label", "total",
+        "counts": [...]}, ...]}, counts aligned with days.
+        """
+        from datetime import date as _date, datetime as _datetime, timedelta as _timedelta
+        today = today or _date.today()
+        if start_date and end_date:
+            first = _datetime.strptime(start_date, "%Y-%m-%d").date()
+            last = _datetime.strptime(end_date, "%Y-%m-%d").date()
+        elif days:
+            first, last = today - _timedelta(days=int(days) - 1), today
+        else:
+            earliest = None
+            for __, __, table in self.SERVICE_TABLES:
+                row = self.cur.execute(f"SELECT MIN(date(timestamp)) FROM {table}").fetchone()
+                if row and row[0] and (earliest is None or row[0] < earliest):
+                    earliest = row[0]
+            first = _datetime.strptime(earliest, "%Y-%m-%d").date() if earliest else today
+            last = max(today, first)
+        span = [(first + _timedelta(days=i)).isoformat() for i in range((last - first).days + 1)]
+        services = []
+        for key, label, table in self.SERVICE_TABLES:
+            by_day = {}
+            try:
+                by_day = dict(self.cur.execute(
+                    f"SELECT date(timestamp) AS day, COUNT(*) FROM {table} "
+                    "WHERE date(timestamp) BETWEEN ? AND ? GROUP BY day",
+                    (span[0], span[-1])).fetchall()) if span else {}
+            except Exception as e:
+                print(f"[cwa-db] Error getting daily counts for {table}: {e}")
+            counts = [by_day.get(day, 0) for day in span]
+            services.append({"service": key, "label": label, "total": sum(counts), "counts": counts})
+        return {"days": span, "services": services}
+
+    # The client categories of get_api_usage_breakdown, as an SQL expression.
+    _API_CLIENT_SQL = """CASE
+            WHEN event_type = 'KOBO_SYNC' THEN 'Kobo Sync'
+            WHEN event_type = 'OPDS_ACCESS' THEN 'OPDS Feed'
+            WHEN event_type = 'EMAIL' THEN 'Email Delivery'
+            WHEN event_type IN ('DOWNLOAD', 'READ', 'SEARCH', 'LOGIN') THEN 'Web UI'
+            ELSE 'Other'
+        END"""
+
+    def get_api_client_hourly(self, days=None, start_date=None, end_date=None, user_id=None):
+        """API traffic per client (the categories of get_api_usage_breakdown) by hour of day,
+        over the same range and events, so each client's total matches the breakdown.
+
+        Returns {"hours": [0..23], "clients": [{"client", "total", "counts": [24 ints]}, ...]},
+        busiest client first.
+        """
+        if start_date and end_date:
+            date_filter = f"timestamp BETWEEN date('{start_date}') AND date('{end_date}', '+1 day')"
+        else:
+            date_filter = self._last_days(days)
+        combined_filter = date_filter + self._build_user_filter(user_id)
+        clients = {}
+        try:
+            rows = self.cur.execute(f"""
+                SELECT {self._API_CLIENT_SQL} AS client,
+                       CAST(strftime('%H', timestamp) AS INTEGER) AS hour,
+                       COUNT(*)
+                FROM cwa_user_activity
+                WHERE {combined_filter}
+                GROUP BY client, hour
+            """).fetchall()
+        except Exception as e:
+            print(f"[cwa-db] Error getting API client hourly split: {e}")
+            rows = []
+        for client, hour, count in rows:
+            if hour is None or not 0 <= hour < 24:
+                continue
+            clients.setdefault(client, [0] * 24)[hour] += count
+        result = [{"client": name, "total": sum(counts), "counts": counts} for name, counts in clients.items()]
+        result.sort(key=lambda c: (-c["total"], c["client"]))
+        return {"hours": list(range(24)), "clients": result}
+
+    def get_activity_event_changes(self, days=None, start_date=None, end_date=None, user_id=None):
+        """Count of each activity event type in the range and in the equally long period just
+        before it. All time (days=None) has nothing before it, so ``events`` is empty then.
+
+        Returns {"current": {"start", "end"}, "previous": {"start", "end"},
+        "events": [{"event_type", "current", "previous", "change", "change_pct"}, ...]},
+        busiest event type first. change_pct is None when the previous period had none.
+        Period dates are inclusive YYYY-MM-DD (UTC, as the activity log stores it).
+        """
+        from datetime import datetime as _datetime, timedelta as _timedelta, timezone as _timezone
+        if start_date and end_date:
+            first = _datetime.strptime(start_date, "%Y-%m-%d").date()
+            last = _datetime.strptime(end_date, "%Y-%m-%d").date()
+            length = (last - first).days + 1
+            prev_first, prev_last = first - _timedelta(days=length), first - _timedelta(days=1)
+            current_filter = f"timestamp BETWEEN date('{first}') AND date('{last}', '+1 day')"
+            previous_filter = f"timestamp >= date('{prev_first}') AND timestamp < date('{first}')"
+        elif not days:
+            return {"current": None, "previous": None, "events": []}
+        else:
+            days = int(days)
+            now = _datetime.now(_timezone.utc).date()
+            first, last = now - _timedelta(days=days), now
+            prev_first, prev_last = now - _timedelta(days=2 * days), first - _timedelta(days=1)
+            current_filter = f"timestamp >= date('now', '-{days} days')"
+            previous_filter = (f"timestamp >= date('now', '-{2 * days} days') "
+                               f"AND timestamp < date('now', '-{days} days')")
+        user_filter = self._build_user_filter(user_id)
+
+        def counts(where):
+            try:
+                return dict(self.cur.execute(
+                    f"SELECT event_type, COUNT(*) FROM cwa_user_activity WHERE {where}{user_filter} "
+                    "AND event_type IS NOT NULL GROUP BY event_type").fetchall())
+            except Exception as e:
+                print(f"[cwa-db] Error getting activity event changes: {e}")
+                return {}
+
+        now_counts, prev_counts = counts(current_filter), counts(previous_filter)
+        events = []
+        for event in set(now_counts) | set(prev_counts):
+            cur, prev = now_counts.get(event, 0), prev_counts.get(event, 0)
+            events.append({"event_type": event, "current": cur, "previous": prev, "change": cur - prev,
+                           "change_pct": round((cur - prev) / prev * 100, 1) if prev else None})
+        events.sort(key=lambda e: (-e["current"], -e["previous"], e["event_type"]))
+        return {"current": {"start": first.isoformat(), "end": last.isoformat()},
+                "previous": {"start": prev_first.isoformat(), "end": prev_last.isoformat()},
+                "events": events}
+
     def get_rating_statistics(self, days=None, start_date=None, end_date=None):
         """Returns rating statistics from metadata.db.
         
@@ -1916,7 +2115,7 @@ class CWA_DB:
         try:
             import sqlite3
             
-            metadata_db_path = "/calibre-library/metadata.db"
+            metadata_db_path = paths.metadata_db_path()
             metadata_con = sqlite3.connect(metadata_db_path, timeout=10)
             metadata_cur = metadata_con.cursor()
             
@@ -1927,10 +2126,10 @@ class CWA_DB:
                 from datetime import datetime, timedelta
                 start_dt = datetime.strptime(start_date, '%Y-%m-%d')
                 end_dt = datetime.strptime(end_date, '%Y-%m-%d')
-                period_days = (end_dt - start_dt).days
+                period_days = (end_dt - start_dt).days + 1
                 prev_start = (start_dt - timedelta(days=period_days)).strftime('%Y-%m-%d')
                 prev_end = start_date
-                prev_date_filter = f"WHERE b.timestamp BETWEEN date('{prev_start}') AND date('{prev_end}', '+1 day')"
+                prev_date_filter = f"WHERE b.timestamp >= date('{prev_start}') AND b.timestamp < date('{prev_end}')"
             elif days:
                 date_filter = f"WHERE b.timestamp >= date('now', '-{days} days')"
                 prev_date_filter = f"WHERE b.timestamp >= date('now', '-{days * 2} days') AND b.timestamp < date('now', '-{days} days')"
@@ -2061,7 +2260,7 @@ class CWA_DB:
                 return []
             
             # Pass 2: Enrich with book titles from metadata.db
-            metadata_db_path = "/calibre-library/metadata.db"
+            metadata_db_path = paths.metadata_db_path()
             metadata_con = sqlite3.connect(metadata_db_path, timeout=10)
             metadata_cur = metadata_con.cursor()
             
@@ -2131,8 +2330,7 @@ class CWA_DB:
             if start_date and end_date:
                 date_filter = f"timestamp BETWEEN date('{start_date}') AND date('{end_date}', '+1 day')"
             else:
-                days = days or 30
-                date_filter = f"timestamp >= date('now', '-{days} days')"
+                date_filter = self._last_days(days)
             
             # Add user filter if provided
             user_filter = self._build_user_filter(user_id)
@@ -2164,8 +2362,7 @@ class CWA_DB:
             if start_date and end_date:
                 date_filter = f"timestamp BETWEEN date('{start_date}') AND date('{end_date}', '+1 day')"
             else:
-                days = days or 30
-                date_filter = f"timestamp >= date('now', '-{days} days')"
+                date_filter = self._last_days(days)
             
             # Add user filter if provided
             user_filter = self._build_user_filter(user_id)
@@ -2196,8 +2393,7 @@ class CWA_DB:
             if start_date and end_date:
                 date_filter = f"timestamp BETWEEN date('{start_date}') AND date('{end_date}', '+1 day')"
             else:
-                days = days or 30
-                date_filter = f"timestamp >= date('now', '-{days} days')"
+                date_filter = self._last_days(days)
             
             # Add user filter if provided
             user_filter = self._build_user_filter(user_id)
@@ -2207,7 +2403,10 @@ class CWA_DB:
                 SELECT 
                     COALESCE(user_name, 'Unknown User') as user_name,
                     UPPER(COALESCE(
-                        json_extract(extra_data, '$.format'),
+                        CASE WHEN json_valid(extra_data)
+                            THEN json_extract(extra_data, '$.format')
+                            ELSE extra_data
+                        END,
                         'Unknown'
                     )) as format,
                     COUNT(*) as count
@@ -2236,8 +2435,7 @@ class CWA_DB:
             if start_date and end_date:
                 date_filter = f"timestamp BETWEEN date('{start_date}') AND date('{end_date}', '+1 day')"
             else:
-                days = days or 30  # Default to 30 days
-                date_filter = f"timestamp >= date('now', '-{days} days')"
+                date_filter = self._last_days(days)
             
             # Add user filter if provided
             user_filter = self._build_user_filter(user_id)
@@ -2462,6 +2660,7 @@ class CWA_DB:
                     'author': group.get('author', ''),
                     'count': group.get('count', 0),
                     'group_hash': group.get('group_hash', ''),
+                    'dismissed_by': list(group.get('dismissed_by') or ()),
                     'book_ids': [book.id for book in group.get('books', [])]
                 }
                 serializable_groups.append(serializable_group)
@@ -2517,17 +2716,21 @@ class CWA_DB:
             print(f"[cwa-db] Error logging duplicate resolution: {e}")
             return False
 
-    def get_resolution_history(self, limit=100):
-        """Get recent resolution history"""
+    def count_resolutions(self):
+        return self.cur.execute("SELECT COUNT(*) FROM cwa_duplicate_resolutions").fetchone()[0]
+
+    def get_resolution_history(self, limit=100, entry_id=None):
+        """Get recent resolution history, or only the entry with entry_id"""
         import json
         try:
             self.cur.execute("""
                 SELECT id, timestamp, group_hash, group_title, group_author, 
                        kept_book_id, deleted_book_ids, strategy, trigger_type, user_id, notes
                 FROM cwa_duplicate_resolutions 
-                ORDER BY timestamp DESC 
+                WHERE ? IS NULL OR id = ?
+                ORDER BY timestamp DESC, id DESC
                 LIMIT ?
-            """, (limit,))
+            """, (entry_id, entry_id, limit))
             
             results = []
             for row in self.cur.fetchall():

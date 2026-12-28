@@ -60,8 +60,8 @@ def test_search_uses_configured_store(monkeypatch):
         calls.append((url, kwargs.get("headers") or {}))
         return _FakeResponse()
 
-    monkeypatch.setattr(amazon, "get_amazon_domain", lambda: "it")
     provider = Amazon()
+    provider.store = "it"
     monkeypatch.setattr(provider, "session", type("S", (), {"get": staticmethod(fake_get)})())
     provider.active = True
 
@@ -72,11 +72,11 @@ def test_search_uses_configured_store(monkeypatch):
     assert headers.get("Accept-Language", "").startswith("it-IT")
 
 
-def test_get_amazon_domain_falls_back_to_com(monkeypatch):
+def test_stores_fall_back_to_com_without_a_database(monkeypatch):
     import scripts.cwa_db as cwa_db
 
     def broken_db():
         raise RuntimeError("no database")
 
     monkeypatch.setattr(cwa_db, "CWA_DB", broken_db)
-    assert amazon.get_amazon_domain() == "com"
+    assert amazon.get_stores() == ["com"]

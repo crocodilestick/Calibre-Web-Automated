@@ -7,7 +7,8 @@
 
 import traceback
 
-from flask import render_template
+from flask import render_template, request
+from flask_babel import gettext as _
 from werkzeug.exceptions import default_exceptions
 try:
     from werkzeug.exceptions import FailedDependency
@@ -21,25 +22,33 @@ log = logger.create()
 
 # custom error page
 
+def _for_admin():
+    """Whether to show the technical details; they tell a stranger too much about the server."""
+    try:
+        from .cw_login import current_user
+        return bool(current_user and current_user.is_authenticated and current_user.role_admin())
+    except Exception:  # the error may be in loading the user
+        return False
+
+
 def error_http(error):
     headers = {'WWW-Authenticate': f'Basic realm="{config.config_calibre_web_title or "calibre-web-automated"}"'} if error.code == 401 else {}
     return render_template('http_error.html',
+                           home=request.script_root + "/",
                            error_code="Error {0}".format(error.code),
                            error_name=error.name,
                            issue=False,
-                           unconfigured=not config.db_configured,
                            instance=config.config_calibre_web_title
                            ), error.code, headers
 
 
 def internal_error(error):
     return render_template('http_error.html',
-                           error_code="500 Internal Server Error",
-                           error_name='The server encountered an internal error and was unable to complete your '
-                                      'request. There is an error in the application.',
+                           home=request.script_root + "/",
+                           error_code="Error 500",
+                           error_name=_("Something went wrong"),
                            issue=True,
-                           unconfigured=False,
-                           error_stack=traceback.format_exc().split("\n"),
+                           error_stack=traceback.format_exc() if _for_admin() else None,
                            instance=config.config_calibre_web_title
                            ), 500
 

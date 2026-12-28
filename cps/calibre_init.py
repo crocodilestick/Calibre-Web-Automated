@@ -4,6 +4,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # See CONTRIBUTORS for full list of authors.
 
+from . import paths as cwa_paths
 import os
 import sqlite3
 
@@ -51,7 +52,7 @@ def init_calibre_db_from_config(config, settings_path):
 def init_calibre_db_from_app_db(app_db_path=None):
     """Initialize CalibreDB by reading config from app.db (for background workers)."""
     if app_db_path is None:
-        base_path = os.environ.get("CALIBRE_DBPATH", "/config")
+        base_path = cwa_paths.config_dir()
         if base_path.endswith(".db"):
             if os.path.basename(base_path) != "app.db":
                 app_db_path = os.path.join(os.path.dirname(base_path), "app.db")

@@ -5,75 +5,86 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # See CONTRIBUTORS for full list of authors.
 
-from uuid import uuid4
 import os
+import shutil
+import tempfile
+from uuid import uuid4
 
 from .file_helper import get_temp_dir
-from .subproc_wrapper import process_open
+from .library.writer import CalibredbWriter, WriterError
 from . import logger, config
+from . import paths as cwa_paths
 from .constants import SUPPORTED_CALIBRE_BINARIES
+from .utils.epub_layout_meta import read_layout_metas, restore_layout_metas
 
 log = logger.create()
 
 
+# A reader waits this long for its turn with calibredb, then gets the stored file.
+EXPORT_LOCK_WAIT = 60
+EXPORT_TIMEOUT = 120
+
+
 def do_calibre_export(book_id, book_format):
+    """(folder, file name without extension) of a copy of the book with its metadata written
+    in, or (None, None) when calibre could not make one.
+
+    The folder holds this copy alone; delete it when done. calibredb refuses to start while
+    another one runs, so it waits for its turn with every other user of the library."""
+    folder = None
     try:
-        quotes = [4, 6]
-        tmp_dir = get_temp_dir()
         calibredb_binarypath = get_calibre_binarypath("calibredb")
-        temp_file_name = str(uuid4())
+        if not calibredb_binarypath:
+            return None, None
         my_env = os.environ.copy()
         if config.config_calibre_split:
             my_env['CALIBRE_OVERRIDE_DATABASE_PATH'] = os.path.join(config.config_calibre_dir, "metadata.db")
-        library_path = config.get_book_path()
-        opf_command = [calibredb_binarypath, 'export', '--dont-write-opf', '--with-library', library_path,
-                       '--to-dir', tmp_dir, '--formats', book_format, "--template", "{}".format(temp_file_name),
-                       str(book_id)]
-        p = process_open(opf_command, quotes, my_env)
-        _, err = p.communicate()
-        if err:
-            log.error('Metadata embedder encountered an error: %s', err)
-
-        # calibredb export with --template may create either:
-        # 1. A subdirectory with the template name containing the file
-        # 2. A file directly with a modified name
-
-        # First check if a subdirectory was created
-        export_dir = os.path.join(tmp_dir, temp_file_name)
-        if os.path.isdir(export_dir):
-            # Look for the book file with the specified format
-            for filename in os.listdir(export_dir):
-                if filename.lower().endswith('.' + book_format.lower()):
-                    # Found the exported file - return the directory and the filename without extension
-                    actual_filename = os.path.splitext(filename)[0]
-                    return export_dir, actual_filename
-
-            log.warning(f'No {book_format} file found in export directory: {export_dir}')
-        else:
-            # No subdirectory - look for files directly in tmp_dir
-            # STRICT CHECK: Only look for the file we requested
-            expected_filename = temp_file_name + '.' + book_format.lower()
-            for filename in os.listdir(tmp_dir):
-                if filename.lower() == expected_filename.lower():
-                    actual_filename = os.path.splitext(filename)[0]
-                    return tmp_dir, actual_filename
-
-            log.warning(f'No file named {expected_filename} found in {tmp_dir}')
-
-        # Fallback to original behavior
-        return tmp_dir, temp_file_name
+        folder = tempfile.mkdtemp(prefix="export-", dir=get_temp_dir())
+        writer = CalibredbWriter(config.get_book_path(), calibredb=calibredb_binarypath, env=my_env,
+                                 lock_wait=EXPORT_LOCK_WAIT)
+        writer.export_format(book_id, book_format, folder, str(uuid4()), timeout=EXPORT_TIMEOUT)
+        # calibredb puts the file in the folder itself or in one named after the template.
+        for parent, __, names in os.walk(folder):
+            for name in names:
+                if name.lower().endswith('.' + book_format.lower()):
+                    path = os.path.join(folder, name)
+                    if parent != folder:
+                        os.rename(os.path.join(parent, name), path)
+                        shutil.rmtree(parent, ignore_errors=True)
+                    _keep_layout_meta(book_id, book_format, path)
+                    return folder, os.path.splitext(name)[0]
+        log.warning("calibredb exported no %s file for book %s", book_format, book_id)
+    except WriterError as ex:
+        log.error("Metadata embedder encountered an error: %s %s", ex, (ex.output or "").strip()[-500:])
     except OSError as ex:
-        # ToDo real error handling
         log.error_or_exception(ex)
-        return None, None
+    if folder:
+        shutil.rmtree(folder, ignore_errors=True)
+    return None, None
+
+
+def _keep_layout_meta(book_id, book_format, exported_path):
+    """Put back fixed-layout metadata the export dropped (#1537)."""
+    if str(book_format).lower() not in ("epub", "kepub"):
+        return
+    try:
+        from . import calibre_db
+        book = calibre_db.get_book(book_id)
+        data = next((d for d in book.data if d.format.lower() == str(book_format).lower()), None) if book else None
+        if not data:
+            return
+        source = os.path.join(config.get_book_path(), book.path, data.name + "." + str(book_format).lower())
+        if restore_layout_metas(exported_path, read_layout_metas(source)):
+            log.debug("Restored fixed-layout metadata in the export of book %s", book_id)
+    except Exception as ex:  # never fail a download over this
+        log.debug("Could not check fixed-layout metadata for book %s: %s", book_id, ex)
 
 
 def get_calibre_binarypath(binary):
-    binariesdir = config.config_binariesdir
-    if binariesdir:
-        try:
-            return os.path.join(binariesdir, SUPPORTED_CALIBRE_BINARIES[binary])
-        except KeyError as ex:
-            log.error("Binary not supported by Calibre-Web Automated: %s", SUPPORTED_CALIBRE_BINARIES[binary])
-            pass
-    return ""
+    """Path of a calibre tool, detected where calibre is (cps/paths.py); "" when it is nowhere."""
+    name = SUPPORTED_CALIBRE_BINARIES.get(binary) or binary + (".exe" if os.name == "nt" else "")
+    found = cwa_paths.find_calibre_tool(name, config._legacy_tool("config_binariesdir"))
+    if not found:
+        log.error("calibre's %s was not found (PATH, %s)", name,
+                  ", ".join(cwa_paths._calibre_known_dirs()))
+    return found

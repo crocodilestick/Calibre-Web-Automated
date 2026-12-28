@@ -5,6 +5,7 @@
 # See CONTRIBUTORS for full list of authors.
 
 import os
+import posixpath
 import re
 import zipfile
 from xml.dom import minidom
@@ -16,17 +17,17 @@ import subprocess
 
 import logging
 import tempfile
-import atexit
 import traceback
 from datetime import datetime
 import json
 import shutil
 from typing import Optional, Tuple
-
-import pwd
-import grp
+from urllib.parse import unquote
 
 from cwa_db import CWA_DB
+from cwa_paths import paths
+import cwa_lock
+import ingest_files
 
 try:
     from charset_normalizer import from_bytes as _charset_from_bytes
@@ -43,6 +44,8 @@ except Exception:
 
 # Compile regex pattern once at module level for performance
 LANGUAGE_TAG_PATTERN = re.compile(r'^[a-z]{2,3}(-[a-z]{2,4})?$', re.IGNORECASE)
+# Bytes that were not valid UTF-8, as Python's surrogateescape handler keeps them
+_SURROGATE_ESCAPE_RE = re.compile('[\udc80-\udcff]+')
 
 # ISO 639-2 defines two 3-letter sets: bibliographic (B) and terminological (T). calibre's
 # canonicalize_lang() only accepts the T codes and silently discards the B variants, which leaves
@@ -55,11 +58,10 @@ ISO_639_2B_TO_T = {
 }
 
 ### Global Variables
-dirs_json = "/app/calibre-web-automated/dirs.json"
-change_logs_dir = "/app/calibre-web-automated/metadata_change_logs"
-metadata_temp_dir = "/app/calibre-web-automated/metadata_temp"
+change_logs_dir = paths.metadata_change_logs_dir()
+metadata_temp_dir = paths.metadata_temp_dir()
 # Log file path
-epub_fixer_log_file = "/config/epub-fixer.log"
+epub_fixer_log_file = paths.config_path("epub-fixer.log")
 
 ### LOGGING
 # Define the logger
@@ -67,7 +69,10 @@ logger = logging.getLogger(__name__)
 logger.setLevel(logging.INFO)  # Set the logging level
 # Create a FileHandler if possible, otherwise use StreamHandler
 try:
-    file_handler = logging.FileHandler(epub_fixer_log_file, mode='w', encoding='utf-8')
+    # Append: ingest, convert-library and the job worker import this module to fix one
+    # file each, often at the same time. Only a run from the command line (a manual
+    # single file or --all) starts the log afresh, in main().
+    file_handler = logging.FileHandler(epub_fixer_log_file, mode='a', encoding='utf-8')
     # Create a Formatter and set it for the handler
     LOG_FORMAT = '%(message)s'
     formatter = logging.Formatter(LOG_FORMAT)
@@ -82,34 +87,8 @@ except FileNotFoundError:
     stream_handler.setFormatter(formatter)
     logger.addHandler(stream_handler)
 
-# Define user and group
-USER_NAME = "abc"
-GROUP_NAME = "abc"
-
 # Kill trigger path
 KILL_TRIGGER_PATH = os.path.join(tempfile.gettempdir(), ".kill_epub_fixer_trigger")
-
-# Get UID and GID (skip if user doesn't exist, e.g., in CI environments)
-uid = None
-gid = None
-try:
-    uid = pwd.getpwnam(USER_NAME).pw_uid
-    gid = grp.getgrnam(GROUP_NAME).gr_gid
-except KeyError:
-    # User/group doesn't exist (e.g., in CI/test environments)
-    # This is okay - just skip ownership operations
-    pass
-
-# Set permissions for log file (skip on network shares or if uid/gid not available)
-if uid is not None and gid is not None:
-    try:
-        nsm = os.getenv("NETWORK_SHARE_MODE", "false").strip().lower() in ("1", "true", "yes", "on")
-        if not nsm:
-            subprocess.run(["chown", f"{uid}:{gid}", epub_fixer_log_file], check=True)
-        else:
-            print(f"[cwa-kindle-epub-fixer] NETWORK_SHARE_MODE=true detected; skipping chown of {epub_fixer_log_file}", flush=True)
-    except subprocess.CalledProcessError as e:
-        print(f"[cwa-kindle-epub-fixer] An error occurred while attempting to set ownership of {epub_fixer_log_file} to abc:abc. See the following error:\n{e}", flush=True)
 
 
 def print_and_log(string, log=True) -> None:
@@ -128,49 +107,57 @@ def exit_if_cancelled() -> None:
             ...
         sys.exit(0)
 
-LOCK_FILE_PATH = os.path.join(tempfile.gettempdir(), 'kindle_epub_fixer.lock')
-lock_acquired = False
+### LOCK
+# Only one command-line run (manual single file or --all over the library) at a time;
+# a second one exits with code 2. Importing the module takes no lock: ingest,
+# convert-library and the job worker each fix their own staged copy, so they never touch
+# the same file, and a lock at import made each of them give up whenever any other
+# fixer was running ("CANCELLING... already running"). The kernel drops the lock when
+# its holder dies, so a run that was killed never blocks the next one.
+RUN_LOCK = "kindle_epub_fixer"
 
-### LOCK FILES
-# Creates a lock file unless one already exists meaning an instance of the script is
-# already running, then the script is closed, the user is notified and the program
-# exits with code 2
-def acquire_lock():
-    global lock_acquired
-    try:
-        with open(LOCK_FILE_PATH, 'x'):
-            pass
-        lock_acquired = True
-    except FileExistsError:
+
+def _start_cli_run() -> None:
+    if not cwa_lock.acquire(RUN_LOCK):
         print_and_log("[cwa-kindle-epub-fixer] CANCELLING... kindle-epub-fixer was initiated but is already running")
         logger.info(f"\nCWA Kindle EPUB Fixer Service - Run Ended: {datetime.now()}")
         sys.exit(2)
+    _restart_log()
 
-# Defining function to delete the lock on script exit
-def removeLock():
-    global lock_acquired
-    if not lock_acquired:
-        return
-    try:
-        os.remove(LOCK_FILE_PATH)
-    except FileNotFoundError:
-        ...
-    finally:
-        lock_acquired = False
 
-# Will automatically run when the script exits
-atexit.register(removeLock)
+def _restart_log() -> None:
+    """A command-line run gets a log of its own (the UI shows the last run's log)."""
+    for handler in logger.handlers:
+        if isinstance(handler, logging.FileHandler):
+            try:
+                handler.acquire()
+                handler.stream.seek(0)
+                handler.stream.truncate()
+            except Exception:
+                pass
+            finally:
+                handler.release()
+
+
+def _same_charset(a: str, b: str) -> bool:
+    norm = lambda c: c.strip().lower().replace("_", "-").replace("utf8", "utf-8")
+    return norm(a) == norm(b)
 
 
 class EPUBFixer:
-    def __init__(self, manually_triggered:bool=False, current_position:str=None):
-        if not lock_acquired:
-            acquire_lock()
-
+    def __init__(self, manually_triggered:bool=False, current_position:str=None, db=None,
+                 quiet:bool=False, keep_unchanged:bool=False):
         self.manually_triggered = manually_triggered
+        # quiet: only the per-book summary line, not the dozen step lines (batched ingest
+        # logs thousands of books). keep_unchanged: when nothing needed fixing, write no
+        # output and no backup; the caller keeps using the original file.
+        self.quiet = quiet
+        self.keep_unchanged = keep_unchanged
         self.current_position = current_position # string in the form of "n/n"
 
-        self.db = CWA_DB()
+        # A caller fixing many books (batched ingest) passes one CWA_DB: opening one
+        # runs the schema and settings checks, a few dozen commits each time.
+        self.db = db if db is not None else CWA_DB()
         self.cwa_settings = self.db.cwa_settings
 
         self.fixed_problems = []
@@ -184,8 +171,7 @@ class EPUBFixer:
         self.file_decode_confidence = {}
         self.decode_warnings = []
 
-        self.aggressive_mode = bool(self.cwa_settings.get('kindle_epub_fixer_aggressive', 0))
-        self.encoding_confidence_threshold = 0.7 if not self.aggressive_mode else 0.4
+        self.encoding_confidence_threshold = 0.7
 
     def _normalize_encoding_name(self, encoding: Optional[str]) -> Optional[str]:
         if not encoding:
@@ -203,6 +189,28 @@ class EPUBFixer:
             return 'utf-16-le'
         if data.startswith(b'\xfe\xff'):
             return 'utf-16-be'
+        return None
+
+    @staticmethod
+    def _sniff_utf16_without_bom(data: bytes) -> Optional[str]:
+        """UTF-16 without a BOM, told apart by its NUL bytes (XML 1.0 appendix F).
+
+        A markup file starts with '<' (maybe after whitespace), which UTF-16
+        stores as 3C 00 or 00 3C. Those bytes also pass as valid UTF-8, so
+        without this check the chapter would be read as UTF-8 full of NULs.
+        """
+        head = data[:64]
+        for i in range(0, len(head) - 3, 2):
+            lo, hi = head[i], head[i + 1]
+            if hi == 0 and lo in (0x20, 0x09, 0x0a, 0x0d):
+                continue
+            if lo == 0 and hi in (0x20, 0x09, 0x0a, 0x0d):
+                continue
+            if lo == 0x3c and hi == 0 and head[i + 2] != 0 and head[i + 3] == 0:
+                return 'utf-16-le'
+            if lo == 0 and hi == 0x3c and head[i + 2] == 0 and head[i + 3] != 0:
+                return 'utf-16-be'
+            return None
         return None
 
     def _extract_xml_declared_encoding(self, data: bytes) -> Optional[str]:
@@ -233,6 +241,10 @@ class EPUBFixer:
         if bom:
             return bom, 1.0, 'bom'
 
+        utf16 = self._sniff_utf16_without_bom(data)
+        if utf16:
+            return utf16, 1.0, 'utf16_sniff'
+
         xml_decl = self._extract_xml_declared_encoding(data)
         if xml_decl:
             return xml_decl, 1.0, 'xml_decl'
@@ -252,9 +264,21 @@ class EPUBFixer:
 
         if _charset_from_bytes is not None:
             try:
-                best = _charset_from_bytes(data).best()
+                matches = _charset_from_bytes(data)
+                best = matches.best()
+                if best and best.encoding and best.encoding != 'cp1252':
+                    # Short Western text often scores the same in several code pages
+                    # (cp1250, cp1252, cp1257); on a tie Windows-1252 is far the likeliest,
+                    # and picking cp1250 turns "naïve" into "naďve".
+                    for match in matches:
+                        if (match.encoding == 'cp1252' and match.chaos <= best.chaos
+                                and match.coherence >= best.coherence):
+                            best = match
+                            break
                 if best and best.encoding:
-                    return best.encoding, float(best.confidence or 0.0), 'charset_normalizer'
+                    # CharsetMatch has no confidence attribute; chaos is the
+                    # share of the text that looks like mojibake (0.0 to 1.0).
+                    return best.encoding, max(0.0, 1.0 - float(best.chaos or 0.0)), 'charset_normalizer'
             except Exception:
                 pass
 
@@ -268,11 +292,46 @@ class EPUBFixer:
 
         return None, 0.0, 'unknown'
 
+    @staticmethod
+    def _decode_utf8_with_cp1252_repair(data: bytes) -> Tuple[Optional[str], int]:
+        """Decode bytes that should be UTF-8 but carry Windows-1252 bytes.
+
+        Every byte that is not part of a valid UTF-8 sequence is read as
+        Windows-1252 instead, so a chapter saved in Windows-1252 (or a UTF-8
+        chapter with some Windows-1252 text pasted in) keeps its accents and
+        curly quotes. Send to Kindle shows those bytes as U+FFFD otherwise.
+        Returns (None, 0) when the stray bytes do not look like Windows-1252:
+        a byte Windows-1252 leaves undefined, or long runs of high bytes, which
+        is how whole words in Cyrillic, Greek or CJK legacy encodings look.
+        Accented Western text has one or two stray bytes between ASCII letters.
+        """
+        text = data.decode('utf-8', errors='surrogateescape')
+        bad = _SURROGATE_ESCAPE_RE.findall(text)
+        if not bad:
+            return None, 0
+        in_long_runs = sum(len(run) for run in bad if len(run) >= 3)
+        if in_long_runs * 2 > sum(len(run) for run in bad):
+            return None, 0
+        try:
+            raw = ''.join(bad).encode('utf-8', errors='surrogateescape')
+            raw.decode('cp1252')
+        except UnicodeDecodeError:
+            return None, 0
+        repaired = len(raw)
+        text = _SURROGATE_ESCAPE_RE.sub(
+            lambda m: m.group(0).encode('utf-8', errors='surrogateescape').decode('cp1252'),
+            text,
+        )
+        return text, repaired
+
     def _decode_text_entry(self, filename: str, data: bytes) -> Optional[str]:
         self.file_original_bytes[filename] = data
 
         encoding, confidence, source = self._detect_encoding(data, filename)
         encoding = self._normalize_encoding_name(encoding)
+        if encoding in ('ascii', 'us-ascii'):
+            # ASCII is a subset of UTF-8: nothing to convert.
+            encoding = 'utf-8'
         self.file_encodings[filename] = encoding
         self.file_encoding_sources[filename] = source
         self.file_decode_confidence[filename] = confidence
@@ -290,36 +349,34 @@ class EPUBFixer:
         is_utf16 = encoding.startswith('utf-16')
         allow_utf16 = is_utf16 and source in ('bom', 'xml_decl')
 
-        if is_utf16 and not allow_utf16:
-            if self.aggressive_mode and confidence >= 0.85:
-                self.decode_warnings.append(
-                    f"UTF-16 detected without BOM/declaration for {filename}; converting to UTF-8 (aggressive mode)"
-                )
-            else:
-                self.decode_warnings.append(
-                    f"UTF-16 detected without BOM/declaration for {filename}; leaving bytes unchanged"
-                )
-                return None
+        if is_utf16 and not allow_utf16 and source != 'utf16_sniff':
+            # A statistical guess of UTF-16 with nothing in the bytes' layout
+            # to back it is too often wrong to rewrite the file on.
+            self.decode_warnings.append(
+                f"UTF-16 detected without BOM/declaration for {filename}; leaving bytes unchanged"
+            )
+            return None
 
         try:
             text = data.decode(encoding, errors='strict')
         except Exception:
-            if self.aggressive_mode:
-                try:
-                    text = data.decode(encoding, errors='replace')
-                    self.decode_warnings.append(
-                        f"Decoded {filename} with replacement characters using {encoding}"
-                    )
-                except Exception:
-                    self.decode_warnings.append(
-                        f"Failed to decode {filename} using {encoding}; leaving bytes unchanged"
-                    )
-                    return None
-            else:
-                self.decode_warnings.append(
-                    f"Failed to decode {filename} using {encoding}; leaving bytes unchanged"
+            text = None
+            if encoding in ('utf-8', 'utf8', 'utf-8-sig'):
+                text, repaired = self._decode_utf8_with_cp1252_repair(
+                    data[3:] if data.startswith(b'\xef\xbb\xbf') else data
                 )
-                return None
+                if text is not None:
+                    self.fixed_problems.append(
+                        f"Repaired {repaired} Windows-1252 byte(s) in {filename}, which is labelled UTF-8 "
+                        f"(Kindle shows such bytes as replacement characters)"
+                    )
+        if text is None:
+            # Never decode with replacement characters: that destroys the
+            # original bytes for good, and Kindle shows U+FFFD either way.
+            self.decode_warnings.append(
+                f"Failed to decode {filename} using {encoding}; leaving bytes unchanged"
+            )
+            return None
 
         if is_utf16 and allow_utf16:
             target_encoding = encoding
@@ -358,8 +415,12 @@ class EPUBFixer:
                 return tag
 
             content_match = content_attr_pattern.search(tag)
-            if not content_match or not charset_pattern.search(content_match.group(2)):
+            current = charset_pattern.search(content_match.group(2)) if content_match else None
+            if not current:
                 return tag
+            if _same_charset(current.group(0)[len(current.group(1)):], charset):
+                replaced_http_equiv = True
+                return tag  # already the right charset, maybe in other letter case
 
             content_value = charset_pattern.sub(
                 lambda charset_match: f"{charset_match.group(1)}{charset}",
@@ -373,8 +434,11 @@ class EPUBFixer:
         if replaced_http_equiv:
             return updated_content
 
-        meta_charset_pattern = re.compile(r'<meta\b[^>]+charset=["\']?[^"\'>\s]+[^>]*>', re.IGNORECASE)
-        if meta_charset_pattern.search(content):
+        meta_charset_pattern = re.compile(r'<meta\b[^>]+charset=["\']?([^"\'>\s;]+)[^>]*>', re.IGNORECASE)
+        found = meta_charset_pattern.search(content)
+        if found:
+            if _same_charset(found.group(1), charset):
+                return content  # <meta charset="utf-8"> already says it: nothing to change
             return meta_charset_pattern.sub(http_equiv_meta, content, count=1)
 
         head_pattern = re.compile(r'<head[^>]*>', re.IGNORECASE)
@@ -407,7 +471,7 @@ class EPUBFixer:
     def _get_metadata_db_path(self) -> str:
         """Get the path to metadata.db considering split library configuration."""
         try:
-            con = sqlite3.connect("/config/app.db", timeout=30)
+            con = sqlite3.connect(paths.app_db_path(), timeout=30)
             cur = con.cursor()
             split_library = cur.execute('SELECT config_calibre_split FROM settings;').fetchone()[0]
 
@@ -421,7 +485,7 @@ class EPUBFixer:
                 return os.path.join(library_location, "metadata.db")
         except Exception:
             # Fallback to default location
-            return "/calibre-library/metadata.db"
+            return paths.metadata_db_path()
 
     def _recalculate_checksum_after_modification(self, book_id: int, file_format: str, file_path: str) -> None:
         """Calculate and store new checksum after modifying an EPUB file."""
@@ -472,8 +536,11 @@ class EPUBFixer:
         """Backup original file"""
         if self.cwa_settings['auto_backup_epub_fixes']:
             try:
-                output_path = f"/config/processed_books/fixed_originals/"
-                shutil.copy2(epub_path, output_path)
+                output_path = paths.processed_books_dir("fixed_originals") + os.sep
+                if self.manually_triggered:
+                    shutil.copy2(epub_path, output_path)
+                else:  # a new book: another one's original of the same name stays
+                    ingest_files.keep_copy(epub_path, output_path)
             except Exception as e:
                 print_and_log(f"[cwa-kindle-epub-fixer] ERROR - Error occurred when backing up {epub_path} to {output_path}:\n{e}", log=self.manually_triggered)
 
@@ -575,6 +642,123 @@ class EPUBFixer:
         self.files[filename] = cleaned
         self.fixed_problems.append("Removed duplicate XML declaration(s) in META-INF/container.xml")
 
+    def _find_opf_path(self) -> Optional[str]:
+        """Path of the package document: from container.xml, else the only .opf"""
+        container = self.files.get('META-INF/container.xml')
+        if container is not None:
+            try:
+                dom = minidom.parseString(container)
+                for rootfile in dom.getElementsByTagName('rootfile'):
+                    if rootfile.getAttribute('media-type') == 'application/oebps-package+xml':
+                        full_path = rootfile.getAttribute('full-path')
+                        if full_path in self.files:
+                            return full_path
+            except Exception:
+                pass
+        opfs = [name for name in self.files if name.lower().endswith('.opf')]
+        return opfs[0] if len(opfs) == 1 else None
+
+    @staticmethod
+    def _local_name(node) -> str:
+        return (node.localName or node.nodeName or '').split(':')[-1]
+
+    def fix_missing_spine_items(self):
+        """Drop spine items whose file is not in the ZIP.
+
+        Send to Kindle refuses such a book with E999 (tested on 9 December 2026:
+        https://github.com/sjoblom/kindle-e999-study, file 12), while a table of
+        contents link to a missing file is accepted. A href that only differs
+        from a real file in case is pointed at that file instead.
+        """
+        opf_path = self._find_opf_path()
+        if not opf_path:
+            return
+        opf_content = self._get_text_content(opf_path)
+        if opf_content is None:
+            return
+        try:
+            dom = minidom.parseString(opf_content)
+        except Exception:
+            return
+
+        opf_dir = posixpath.dirname(opf_path)
+        present = set(self.files) | set(self.binary_files)
+        by_lower = {}
+        for name in present:
+            by_lower.setdefault(name.lower(), []).append(name)
+
+        elements = dom.getElementsByTagName('*')
+        items = [e for e in elements if self._local_name(e) == 'item' and e.getAttribute('href')]
+        spine_ids = [e.getAttribute('idref') for e in elements if self._local_name(e) == 'itemref']
+
+        new_content = opf_content
+        fixes = []
+        missing_spine = []
+        for item in items:
+            href = item.getAttribute('href')
+            target = posixpath.normpath(posixpath.join(opf_dir, unquote(href.split('#')[0])))
+            if target in present or re.match(r'^[a-z][a-z0-9+.-]*:', href, re.IGNORECASE):
+                continue
+            item_id = item.getAttribute('id')
+            candidates = by_lower.get(target.lower(), [])
+            if len(candidates) == 1:
+                fixed_href = posixpath.relpath(candidates[0], opf_dir or '.')
+                pattern = re.compile(r'(\bhref\s*=\s*["\'])' + re.escape(href) + r'(["\'])')
+                if len(pattern.findall(new_content)) == 1:
+                    new_content = pattern.sub(lambda m: m.group(1) + fixed_href + m.group(2), new_content)
+                    fixes.append(
+                        f"Manifest item {href} pointed at a missing file; changed it to {fixed_href}, which only differs in case"
+                    )
+                    continue
+            if item_id and item_id in spine_ids:
+                missing_spine.append((item_id, href))
+            else:
+                print_and_log(
+                    f"[cwa-kindle-epub-fixer] Warning: manifest item {href} is not in the EPUB",
+                    log=self.manually_triggered,
+                )
+
+        if missing_spine:
+            missing_ids = {item_id for item_id, _ in missing_spine}
+            if all(idref in missing_ids for idref in spine_ids):
+                print_and_log(
+                    "[cwa-kindle-epub-fixer] Warning: none of the files in the reading order exist; "
+                    "Kindle will refuse this book (E999)",
+                    log=self.manually_triggered,
+                )
+                missing_spine = []
+            for item_id, href in missing_spine:
+                id_value = r'\s*=\s*["\']' + re.escape(item_id) + r'["\']'
+                itemref_re = re.compile(
+                    r'[ \t]*<(?:\w+:)?itemref\b[^>]*\bidref' + id_value
+                    + r'[^>]*?(?:/>|>\s*</(?:\w+:)?itemref>)[ \t]*\r?\n?'
+                )
+                item_re = re.compile(
+                    r'[ \t]*<(?:\w+:)?item\b[^>]*\bid' + id_value
+                    + r'[^>]*?(?:/>|>\s*</(?:\w+:)?item>)[ \t]*\r?\n?'
+                )
+                candidate = itemref_re.sub('', new_content)
+                candidate = item_re.sub('', candidate, count=1)
+                if candidate == new_content:
+                    continue
+                new_content = candidate
+                fixes.append(
+                    f"Removed {href} from the reading order: it is listed but not in the EPUB (Kindle refuses this with E999)"
+                )
+
+        if new_content == opf_content:
+            return
+        try:
+            minidom.parseString(new_content)
+        except Exception as e:
+            print_and_log(
+                f"[cwa-kindle-epub-fixer] Warning: could not repair the manifest of {opf_path}: {e}",
+                log=self.manually_triggered,
+            )
+            return
+        self.files[opf_path] = new_content
+        self.fixed_problems.extend(fixes)
+
     def fix_body_id_link(self):
         """Fix linking to body ID showing up as unresolved hyperlink"""
         body_id_list = []
@@ -671,7 +855,9 @@ class EPUBFixer:
             opf_content = self._get_text_content(opf_filename)
             if opf_content is None:
                 return
-            if not self.aggressive_mode and 'xmlns:dc' not in opf_content:
+            if 'xmlns:dc' not in opf_content:
+                # Adding <dc:language> here would use an unbound prefix and
+                # leave the OPF unparseable.
                 print_and_log(f"[cwa-kindle-epub-fixer] Skipping language update for {opf_filename} (missing xmlns:dc)", log=self.manually_triggered)
                 return
 
@@ -775,10 +961,12 @@ class EPUBFixer:
                         f'    <dc:language>{language}</dc:language>\n  </metadata>'
                     )
                 else:
-                    # Replace existing language tag content
+                    # Replace existing language tag content. Also match an empty
+                    # self-closing tag (<dc:language/>) and one with attributes:
+                    # Amazon delivers a book with no language as fixed layout.
                     opf_content = re.sub(
-                        r'<dc:language>.*?</dc:language>',
-                        f'<dc:language>{language}</dc:language>',
+                        r'<dc:language(\s[^>]*?)?\s*(?:/>|>.*?</dc:language>)',
+                        lambda m: f'<dc:language{(m.group(1) or "").rstrip()}>{language}</dc:language>',
                         opf_content,
                         count=1,
                         flags=re.DOTALL
@@ -837,32 +1025,15 @@ class EPUBFixer:
                 content = self._get_text_content(filename)
                 if content is None:
                     continue
-                if self.aggressive_mode:
-                    try:
-                        dom = minidom.parseString(content)
-                    except Exception:
-                        continue
-                    stray_img = []
+                no_src_pattern = re.compile(r'<img\b(?![^>]*\bsrc\s*=)[^>]*>', re.IGNORECASE)
+                empty_src_pattern = re.compile(r'<img\b[^>]*\bsrc\s*=\s*(?:"\s*"|\'\s*\')[^>]*>', re.IGNORECASE)
 
-                    for img in dom.getElementsByTagName('img'):
-                        if not img.getAttribute('src'):
-                            stray_img.append(img)
+                updated = empty_src_pattern.sub('', content)
+                updated = no_src_pattern.sub('', updated)
 
-                    if stray_img:
-                        for img in stray_img:
-                            img.parentNode.removeChild(img)
-                        self.fixed_problems.append(f"Remove stray image tag(s) in {filename}")
-                        self.files[filename] = dom.toxml()
-                else:
-                    no_src_pattern = re.compile(r'<img\b(?![^>]*\bsrc\s*=)[^>]*>', re.IGNORECASE)
-                    empty_src_pattern = re.compile(r'<img\b[^>]*\bsrc\s*=\s*(?:"\s*"|\'\s*\')[^>]*>', re.IGNORECASE)
-
-                    updated = empty_src_pattern.sub('', content)
-                    updated = no_src_pattern.sub('', updated)
-
-                    if updated != content:
-                        self.fixed_problems.append(f"Remove stray image tag(s) in {filename}")
-                        self.files[filename] = updated
+                if updated != content:
+                    self.fixed_problems.append(f"Remove stray image tag(s) in {filename}")
+                    self.files[filename] = updated
 
     def strip_embedded_fonts(self):
         """Remove embedded font files and @font-face CSS declarations for Kindle compatibility"""
@@ -1097,7 +1268,21 @@ class EPUBFixer:
             print_and_log(f"[cwa-kindle-epub-fixer] Warning: Could not strip Amazon identifiers: {e}", log=self.manually_triggered)
 
     def write_epub(self, output_path):
-        """Write EPUB file"""
+        """Write the EPUB. A copy first: opening the book itself for writing empties it, and a
+        restart at that moment left it empty."""
+        unfinished = str(output_path) + ".fixing"
+        try:
+            self._write_epub(unfinished)
+            try:
+                os.chmod(unfinished, os.stat(output_path).st_mode & 0o7777)
+            except OSError:  # a new file, or a network share that refuses chmod
+                pass
+            os.replace(unfinished, output_path)
+        except BaseException:
+            Path(unfinished).unlink(missing_ok=True)
+            raise
+
+    def _write_epub(self, output_path):
         with zipfile.ZipFile(output_path, 'w', zipfile.ZIP_DEFLATED) as zip_ref:
             # First write mimetype file
             if 'mimetype' in self.files:
@@ -1149,6 +1334,10 @@ class EPUBFixer:
                                     fixed_problems)
 
 
+    def _step(self, message: str) -> None:
+        if not self.quiet:
+            print_and_log(message, log=self.manually_triggered)
+
     def process(self, input_path, output_path=None, default_language='en'):
         """Process a single EPUB file"""
         if not output_path:
@@ -1157,12 +1346,8 @@ class EPUBFixer:
         # Extract book_id and format from path for checksum management
         book_id, book_format = self._extract_book_info_from_path(input_path)
 
-        # Back Up Original File
-        print_and_log("[cwa-kindle-epub-fixer] Backing up original file...", log=self.manually_triggered)
-        self.backup_original_file(input_path)
-
         # Load EPUB
-        print_and_log("[cwa-kindle-epub-fixer] Loading provided EPUB...", log=self.manually_triggered)
+        self._step("[cwa-kindle-epub-fixer] Loading provided EPUB...")
         self.read_epub(input_path)
 
         if self.decode_warnings:
@@ -1170,26 +1355,37 @@ class EPUBFixer:
                 print_and_log(f"[cwa-kindle-epub-fixer] Warning: {warning}", log=self.manually_triggered)
 
         # Run fixing procedures
-        print_and_log("[cwa-kindle-epub-fixer] Checking linking to body ID to prevent unresolved hyperlinks...", log=self.manually_triggered)
+        self._step("[cwa-kindle-epub-fixer] Checking linking to body ID to prevent unresolved hyperlinks...")
         self.fix_body_id_link()
-        print_and_log("[cwa-kindle-epub-fixer] Checking META-INF/container.xml integrity...", log=self.manually_triggered)
+        self._step("[cwa-kindle-epub-fixer] Checking META-INF/container.xml integrity...")
         self.fix_container_xml()
-        print_and_log("[cwa-kindle-epub-fixer] Checking UTF-8 encoding declaration...", log=self.manually_triggered)
+        self._step("[cwa-kindle-epub-fixer] Checking every file in the reading order exists...")
+        self.fix_missing_spine_items()
+        self._step("[cwa-kindle-epub-fixer] Checking UTF-8 encoding declaration...")
         self.fix_encoding()
-        print_and_log("[cwa-kindle-epub-fixer] Checking language field tag is valid...", log=self.manually_triggered)
+        self._step("[cwa-kindle-epub-fixer] Checking language field tag is valid...")
         self.fix_book_language(default_language, input_path)
-        print_and_log("[cwa-kindle-epub-fixer] Checking for stray images...", log=self.manually_triggered)
+        self._step("[cwa-kindle-epub-fixer] Checking for stray images...")
         self.fix_stray_img()
 
         # Notify user and/or write to log
         self.export_issue_summary(input_path)
 
+        if self.keep_unchanged and not self.fixed_problems:
+            # Nothing to fix: no backup, no rewritten copy. Still recorded in cwa.db.
+            self.add_entry_to_db(input_path, input_path)
+            return self.fixed_problems
+
+        # Back Up Original File (before an in-place write replaces it)
+        self._step("[cwa-kindle-epub-fixer] Backing up original file...")
+        self.backup_original_file(input_path)
+
         # Write EPUB
-        print_and_log("[cwa-kindle-epub-fixer] Writing EPUB...", log=self.manually_triggered)
+        self._step("[cwa-kindle-epub-fixer] Writing EPUB...")
         if Path(output_path).is_dir():
             output_path = output_path + os.path.basename(input_path)
         self.write_epub(output_path)
-        print_and_log("[cwa-kindle-epub-fixer] EPUB successfully written.", log=self.manually_triggered)
+        self._step("[cwa-kindle-epub-fixer] EPUB successfully written.")
 
         # Calculate and store new checksum after modification
         if book_id and self.fixed_problems:
@@ -1197,14 +1393,14 @@ class EPUBFixer:
             self._recalculate_checksum_after_modification(book_id, book_format, output_path)
 
         # Add entry to cwa.db
-        print_and_log("[cwa-kindle-epub-fixer] Adding run to cwa.db...", log=self.manually_triggered)
+        self._step("[cwa-kindle-epub-fixer] Adding run to cwa.db...")
         self.add_entry_to_db(input_path, output_path)
-        print_and_log("[cwa-kindle-epub-fixer] Run successfully added to cwa.db.", log=self.manually_triggered)
+        self._step("[cwa-kindle-epub-fixer] Run successfully added to cwa.db.")
         return self.fixed_problems
 
 
 def get_library_location() -> str:
-    con = sqlite3.connect("/config/app.db", timeout=30)
+    con = sqlite3.connect(paths.app_db_path(), timeout=30)
     cur = con.cursor()
     split_library = cur.execute('SELECT config_calibre_split FROM settings;').fetchone()[0]
 
@@ -1213,11 +1409,8 @@ def get_library_location() -> str:
         con.close()
         return split_path
     else:
-        dirs = {}
-        with open('/app/calibre-web-automated/dirs.json', 'r') as f:
-            dirs: dict[str, str] = json.load(f)
-        library_dir = f"{dirs['calibre_library_dir']}/"
-        return library_dir
+        con.close()
+        return f"{paths.library_dir()}/"
 
 def get_all_epubs_in_library() -> list[str]:
     """ Returns a list if the book dir given contains files of one or more of the supported formats"""
@@ -1228,8 +1421,6 @@ def get_all_epubs_in_library() -> list[str]:
 
 
 def main():
-    acquire_lock()
-
     parser = argparse.ArgumentParser(
         prog='kindle-epub-fixer',
         description='Checks the encoding of a given EPUB file and automatically corrects any errors that could \
@@ -1243,7 +1434,8 @@ def main():
     parser.add_argument('--all', '-a', required=False, default=False, action='store_true', help='Will attempt to fix any issues in every EPUB in th user\'s library')
 
     args = parser.parse_args()
-    # logger.info(f"CWA Kindle EPUB Fixer Service - Run Started: {datetime.now()}\n")
+    if args.input_file or args.all:
+        _start_cli_run()
 
     ### CATCH INCOMPATIBLE COMBINATIONS OF ARGUMENTS
     if not args.input_file and not args.all:

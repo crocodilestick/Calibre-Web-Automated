@@ -68,6 +68,10 @@ def normalize_string(s: str) -> str:
     
     # Convert to lowercase
     s = s.lower()
+
+    # Punctuation separates words ("Moby-Dick", "J.K."), except inside one ("Hitchhiker's")
+    s = re.sub(r"['’`]", '', s)
+    s = re.sub(r'[^\w\s&]', ' ', s)
     
     # Remove common articles and conjunctions
     articles = ['the', 'a', 'an', 'and', '&']
@@ -75,8 +79,8 @@ def normalize_string(s: str) -> str:
     words = [w for w in words if w not in articles]
     s = ' '.join(words)
     
-    # Remove special characters except spaces and alphanumeric
-    s = re.sub(r'[^\w\s]', '', s)
+    # Whatever is left of "&"
+    s = s.replace('&', '')
     
     # Collapse multiple spaces
     s = re.sub(r'\s+', ' ', s)
@@ -126,13 +130,17 @@ def author_list_similarity(authors1: List[str], authors2: List[str]) -> tuple[fl
     # Normalize author names
     norm_authors1 = [normalize_string(a) for a in authors1]
     norm_authors2 = [normalize_string(a) for a in authors2]
+    if len(norm_authors1) > len(norm_authors2):
+        norm_authors1, norm_authors2 = norm_authors2, norm_authors1
     
     # Calculate per-author similarities
     max_scores = []
     for auth1 in norm_authors1:
         # Find best match for this author in the other list
         best_score = max([
-            normalized_levenshtein_similarity(auth1, auth2)
+            # "Liu Cixin" and "Cixin Liu" are one person
+            1.0 if auth1 and sorted(auth1.split()) == sorted(auth2.split())
+            else normalized_levenshtein_similarity(auth1, auth2)
             for auth2 in norm_authors2
         ])
         max_scores.append(best_score)

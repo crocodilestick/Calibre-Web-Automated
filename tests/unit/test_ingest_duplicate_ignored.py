@@ -18,7 +18,6 @@ a genuinely unparseable calibredb output keeps the existing fallback.
 
 import importlib
 import sqlite3
-import subprocess
 from pathlib import Path
 from types import SimpleNamespace
 
@@ -94,16 +93,13 @@ def _make_processor(monkeypatch, tmp_path, calibredb_stdout, calibredb_stderr):
     monkeypatch.setattr(
         ingest_processor, "gdrive_sync_if_enabled", lambda: calls.append(("gdrive",))
     )
-    monkeypatch.setattr(
-        ingest_processor.subprocess,
-        "run",
-        lambda *a, **k: subprocess.CompletedProcess(
-            args=a[0] if a else [],
-            returncode=0,
-            stdout=calibredb_stdout,
-            stderr=calibredb_stderr,
-        ),
+    # The library writer runs calibredb add; it hands back calibredb's output.
+    output = (calibredb_stdout or "") + "\n" + (calibredb_stderr or "")
+    processor.library_writer = lambda: SimpleNamespace(
+        add_book=lambda *a, **k: SimpleNamespace(book_ids=[], output=output)
     )
+    processor.import_busy = False
+    processor.original_sha256 = None
     return processor, ingest_file, metadata_db, calls
 
 
@@ -154,3 +150,35 @@ def test_unparseable_output_keeps_existing_fallback(monkeypatch, tmp_path):
     assert processor.last_added_book_id == 16
     assert processor.last_import_was_duplicate is False
     assert ("fetch_metadata", (), {"book_id": 16}) in calls
+
+
+def test_added_book_is_on_the_review_list_before_the_fetch(monkeypatch, tmp_path):
+    processor, ingest_file, metadata_db, calls = _make_processor(
+        monkeypatch, tmp_path, "Merged book ids: 42\n", ""
+    )
+    processor.ingest_folder = str(tmp_path)
+    processor.uploaded_by, processor.request_ref = 3, None
+    monkeypatch.setattr(importlib.import_module("book_review"), "record_imports",
+                        lambda entries, db: calls.append(("review", entries, db)))
+
+    processor.add_book_to_library(str(ingest_file))
+
+    names = [c[0] for c in calls]
+    assert names.index("review") < names.index("fetch_metadata")
+    (_, (entry,), db), = [c for c in calls if c[0] == "review"]
+    assert (entry["book_id"], entry["source"], entry["uploaded_by"], db) == (42, "upload", 3, str(metadata_db))
+    assert entry["merged"] is processor.last_import_was_merge is True
+
+
+def test_the_upload_page_learns_what_became_of_the_file(monkeypatch, tmp_path):
+    processor, ingest_file, _, _ = _make_processor(monkeypatch, tmp_path, "Added book ids: 42\n", "")
+    outcome_of = importlib.import_module("ingest_processor")._outcome_of
+    processor.filename, processor.ingest_ignored_formats = "dup-test.epub", ["txt"]
+    processor.last_import_was_duplicate = False
+    assert outcome_of(processor) == {}  # a failed conversion never gets as far as adding a book
+    processor.add_book_to_library(str(ingest_file))
+    assert outcome_of(processor) == {"book_id": 42}
+    processor.last_import_was_duplicate, processor.duplicate_of = True, 7
+    assert outcome_of(processor) == {"duplicate": True, "book_id": 7}
+    processor.filename = "notes.txt"
+    assert outcome_of(processor) == {"ignored": True}

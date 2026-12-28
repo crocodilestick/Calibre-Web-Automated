@@ -11,9 +11,18 @@ from types import SimpleNamespace as NS
 
 import pytest
 
-import cps.metadata_helper as m
+from cps import metadata_match as mm
 
 pytestmark = pytest.mark.unit
+
+
+def _match(results, isbn, book_title, book_authors):
+    return mm.best_match(results, mm.Book(title=book_title, authors=book_authors, isbn=isbn))
+
+
+def _select(results, isbn, book_title, book_authors):
+    match = _match(results, isbn, book_title, book_authors)
+    return match and match[1]
 
 
 def _cand(title, authors=None):
@@ -34,7 +43,7 @@ NEIGHBOURING_VOLUMES = [
 class TestVolumeNumbers:
     @pytest.mark.parametrize("book,cand,author", NEIGHBOURING_VOLUMES)
     def test_neighbouring_volume_is_rejected(self, book, cand, author):
-        assert m._select_metadata_result(
+        assert _select(
             [_cand(cand, [author])], None,
             book_title=book, book_authors=[author],
         ) is None
@@ -42,7 +51,7 @@ class TestVolumeNumbers:
     @pytest.mark.parametrize("book,cand,author", NEIGHBOURING_VOLUMES)
     def test_right_volume_wins_over_neighbour_ranked_first(self, book, cand, author):
         right = _cand(book, [author])
-        assert m._select_metadata_result(
+        assert _select(
             [_cand(cand, [author]), right], None,
             book_title=book, book_authors=[author],
         ) is right
@@ -53,38 +62,35 @@ class TestVolumeNumbers:
             ("Some Series, Part II", "Some Series Part II"),
         ):
             result = _cand(cand, ["An Author"])
-            assert m._select_metadata_result(
+            assert _select(
                 [result], None, book_title=book, book_authors=["An Author"],
             ) is result
 
     def test_ordinary_number_words_are_not_volumes(self):
         # "one" and "i" outside a volume marker are just words.
-        assert m._title_numbers("One Hundred Years of Solitude") == set()
-        assert m._title_numbers("Lord of the Rings") == set()
+        assert mm.title_numbers("One Hundred Years of Solitude") == set()
+        assert mm.title_numbers("Lord of the Rings") == set()
 
 
 class TestUnknownAuthorPlaceholder:
-    def test_unknown_placeholder_book_matches_on_title(self):
+    def test_unknown_placeholder_book_matches_on_title_as_possible(self):
         result = _cand("Cross", ["James Patterson"])
-        placeholder = NS(name="Unknown")
-        assert m._select_metadata_result(
-            [result], None, book_title="Cross", book_authors=[placeholder],
-        ) is result
+        assert _match([result], None, "Cross", [NS(name="Unknown")]) == (mm.POSSIBLE, result)
 
     def test_unknown_placeholder_keeps_title_strictness(self):
-        assert m._select_metadata_result(
+        assert _select(
             [_cand("Cross Fire", ["James Patterson"])], None,
             book_title="Cross", book_authors=[NS(name="Unknown")],
         ) is None
 
     def test_unknown_placeholder_does_not_weaken_volume_check(self):
-        assert m._select_metadata_result(
+        assert _select(
             [_cand("Saga, Volume 2", ["Brian K. Vaughan"])], None,
             book_title="Saga, Volume 1", book_authors=[NS(name="Unknown")],
         ) is None
 
     def test_real_author_mismatch_is_still_rejected(self):
-        assert m._select_metadata_result(
+        assert _select(
             [_cand("Cross", ["Al Ewing"])], None,
             book_title="Cross", book_authors=[NS(name="James Patterson")],
         ) is None
@@ -93,15 +99,15 @@ class TestUnknownAuthorPlaceholder:
 class TestOrdinalsAndYearsAreNotVolumes:
     def test_ordinal_in_an_edition_name_is_not_a_volume_number(self):
         # "60th" is not a bare number, so it adds nothing to the number set
-        assert m._title_numbers("Fahrenheit 451: 60th Anniversary Edition") == {451}
-        assert not m._volume_numbers_conflict(
+        assert mm.title_numbers("Fahrenheit 451: 60th Anniversary Edition") == {451}
+        assert not mm.volume_numbers_conflict(
             "Fahrenheit 451", "Fahrenheit 451: 60th Anniversary Edition")
 
     def test_hyphenated_number_title_still_matches_itself(self):
-        assert m._title_similarity(
+        assert mm.title_similarity(
             "Catch-22", "Catch-22 (50th Anniversary Edition)") == 1.0
 
     def test_a_year_in_a_title_still_tells_volumes_apart(self):
-        assert m._volume_numbers_conflict(
+        assert mm.volume_numbers_conflict(
             "The Best American Short Stories 2019",
             "The Best American Short Stories 2020")

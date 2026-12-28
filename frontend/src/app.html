@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<meta name="color-scheme" content="dark" />
+		<meta name="theme-color" content="#0e1a17" />
+		<link rel="icon" href="%sveltekit.assets%/favicon.svg" />
+		<!-- Install to the home screen. Paths inside the manifest are relative to it, so a
+		     reverse-proxy prefix keeps working. Browsers fetch the manifest without cookies unless
+		     told otherwise, and a login proxy such as Cloudflare Access would then refuse it. -->
+		<link rel="manifest" href="%sveltekit.assets%/manifest.webmanifest" crossorigin="use-credentials" />
+		<link rel="apple-touch-icon" href="%sveltekit.assets%/icons/apple-touch-icon.png" />
+		<meta name="apple-mobile-web-app-title" content="CWA" />
+		<meta name="mobile-web-app-capable" content="yes" />
+		<title>Calibre-Web Automated</title>
+		<script>
+			// Until the app has drawn, nothing else can say what is wrong: a startup file that didn't
+			// arrive or a fault while drawing would leave an empty page, and an installed app has no
+			// reload button. Texts are ones the app already has, so they are translated.
+			(() => {
+				const SLOW = 20000;
+				let note, detail;
+				const drawn = () => document.querySelector('#cwa-app > :not(script)');
+				const say = (text) => window.__cwa_i18n?.messages?.[text] ?? text;
+				const add = (tag, text, css) => {
+					const el = note.appendChild(document.createElement(tag));
+					el.textContent = text;
+					el.style.cssText = css;
+					return el;
+				};
+				function show(reason, missing) {
+					if (!document.body || drawn()) return;
+					if (!note) {
+						note = document.createElement('div');
+						note.id = 'cwa-boot-error';
+						note.setAttribute('role', 'alert');
+						note.style.cssText = 'position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1rem;padding:1.5rem;text-align:center;font-family:system-ui,sans-serif';
+						add('p', say('Something went wrong'), 'margin:0;font-size:1.5rem');
+						if (missing) add('p', say("Couldn't reach the server. Reload to try again."), 'margin:0');
+						detail = add('p', '', 'margin:0;max-width:40rem;font-size:.8rem;opacity:.7;overflow-wrap:anywhere');
+						const retry = add('button', say('Try again'), 'font:inherit;color:inherit;background:none;border:1px solid;border-radius:.5rem;padding:.6rem 1.2rem;cursor:pointer');
+						retry.type = 'button';
+						retry.onclick = () => location.reload();
+						document.body.append(note);
+					}
+					// The first reason is the cause; later ones follow from it.
+					if (reason && !detail.textContent) detail.textContent = String(reason).slice(0, 400);
+				}
+				// A moment's grace: an error that doesn't stop the app is followed by the app.
+				const failed = (reason, missing) => setTimeout(show, 1500, reason, missing);
+				const onError = (e) => (e.message ? failed(e.message) : failed(e.target?.src || e.target?.href, true));
+				const onReject = (e) => {
+					const reason = String(e.reason?.message || e.reason);
+					failed(reason, /imported module|importing a module script/i.test(reason));
+				};
+				const slow = setTimeout(show, SLOW, '', true);
+				addEventListener('error', onError, true);
+				addEventListener('unhandledrejection', onReject);
+				const watch = new MutationObserver(() => {
+					if (!drawn()) return;
+					watch.disconnect();
+					clearTimeout(slow);
+					removeEventListener('error', onError, true);
+					removeEventListener('unhandledrejection', onReject);
+					note?.remove();
+				});
+				watch.observe(document, { childList: true, subtree: true });
+			})();
+		</script>
+		<!-- The reader's language (cps/spa.py), before anything draws. -->
+		<script src="%sveltekit.assets%/i18n.js"></script>
+		<script>
+			// Apply a saved theme and night palette before first paint to avoid a flash.
+			// Palette grounds match PALETTES in src/lib/state/theme.svelte.ts.
+			try {
+				const root = document.documentElement;
+				const meta = document.querySelector('meta[name="theme-color"]');
+				// [night ground, daylight paper] per palette.
+				const grounds = { ink: ["#0e1420", "#e6e8ec"], amethyst: ["#160f1c", "#ece6ee"], ember: ["#2a1309", "#f2e5d8"], garnet: ["#2a0a0e", "#f1e3e2"], oxblood: ["#1a0f10", "#ede4e1"], walnut: ["#17120e", "#eee6db"], ebony: ["#0c0b0a", "#ebeae7"] };
+				const p = localStorage.getItem('cwa-palette');
+				const known = p && Object.hasOwn(grounds, p);
+				const light = localStorage.getItem('cwa-theme') === "light";
+				if (known) root.dataset.palette = p;
+				if (light) root.dataset.theme = "light";
+				meta.content = known ? grounds[p][light ? 1 : 0] : light ? "#efe8da" : "#0e1a17";
+			} catch {}
+		</script>
+		%sveltekit.head%
+	</head>
+	<body data-sveltekit-preload-data="hover">
+		<!-- Browsers without modules, such as those on older e-readers, can't run the app. -->
+		<script nomodule>
+			document.write('<p style="font:1.2em sans-serif;margin:2em">This browser is too old for CWA. Open this page in a newer browser, or add this server\'s OPDS catalog to your reading app: ' + location.host + '/opds</p>');
+		</script>
+		<div id="cwa-app" style="display: contents">%sveltekit.body%</div>
+	</body>
+</html>

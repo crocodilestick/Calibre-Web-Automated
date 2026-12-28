@@ -5,6 +5,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # See CONTRIBUTORS for full list of authors.
 
+import functools
 import os
 import re
 import json
@@ -21,8 +22,9 @@ import sqlite3
 from sqlalchemy import create_engine, event
 from sqlalchemy import Table, Column, ForeignKey, CheckConstraint
 from sqlalchemy import String, Integer, Boolean, TIMESTAMP, Float
-from sqlalchemy.orm import relationship, sessionmaker, scoped_session, joinedload, selectinload, object_session
+from sqlalchemy.orm import aliased, relationship, sessionmaker, scoped_session, joinedload, selectinload, lazyload, object_session, Session
 from sqlalchemy.orm.collections import InstrumentedList
+from sqlalchemy.orm.attributes import set_committed_value
 from sqlalchemy.ext.declarative import DeclarativeMeta
 from sqlalchemy.exc import OperationalError
 try:
@@ -31,14 +33,17 @@ try:
 except ImportError:
     from sqlalchemy.ext.declarative import declarative_base
 from sqlalchemy.pool import StaticPool, QueuePool
-from sqlalchemy.sql.expression import and_, true, false, text, func, or_
+from sqlalchemy.sql.expression import and_, true, false, text, func, or_, literal_column
+from sqlalchemy.sql import Select, select
+from sqlalchemy.sql.elements import TextClause
 from sqlalchemy.ext.associationproxy import association_proxy
 from .cw_login import current_user
 from flask_babel import gettext as _
 from flask_babel import get_locale
-from flask import flash
+from flask import flash, g, has_request_context
 
-from . import logger, ub, isoLanguages
+from . import book_filter, logger, ub, isoLanguages
+from .library import writer
 from .pagination import Pagination
 from .string_helper import strip_whitespaces
 
@@ -78,6 +83,30 @@ books_publishers_link = Table('books_publishers_link', Base.metadata,
                               Column('book', Integer, ForeignKey('books.id'), primary_key=True),
                               Column('publisher', Integer, ForeignKey('publishers.id'), primary_key=True)
                               )
+
+# calibre 9+ only: page counts from "Count pages" (pages = 0 until counted).
+# Check HAS_PAGES_TABLE before querying it; older libraries don't have the table.
+books_pages_link = Table('books_pages_link', Base.metadata,
+                         Column('book', Integer, ForeignKey('books.id'), primary_key=True),
+                         Column('pages', Integer)
+                         )
+HAS_PAGES_TABLE = False
+
+
+def pages_column():
+    """Correlated subquery for a book's page count (NULL when uncounted). Only when HAS_PAGES_TABLE."""
+    from sqlalchemy import select
+    # calibre writes 0 while waiting and negative codes when counting failed: only > 0 is a count
+    from sqlalchemy import case
+    return select(case((books_pages_link.c.pages > 0, books_pages_link.c.pages), else_=None)) \
+        .where(books_pages_link.c.book == Books.id).correlate(Books).scalar_subquery()
+
+
+def ids_in(column, ids):
+    """``column IN ids`` for any number of ids. A plain in_() binds one variable per id, and
+    SQLite refuses a statement with more than 32766 of them."""
+    listed = func.json_each(json.dumps(sorted(ids))).table_valued("value")
+    return column.in_(select(listed.c.value))
 
 
 class Library_Id(Base):
@@ -120,6 +149,8 @@ class Identifiers(Base):
             return "Google Books"
         elif format_type == "kobo":
             return "Kobo"
+        elif format_type == "itunes":
+            return "Apple Books"
         elif format_type == "barnesnoble":
             return "Barnes & Noble"
         elif format_type == "litres":
@@ -179,6 +210,8 @@ class Identifiers(Base):
             return "https://hardcover.app/books/{0}".format(self.val)
         elif format_type == "ibdb":
             return "https://ibdb.dev/book/{0}".format(self.val)
+        elif format_type == "itunes":
+            return "https://books.apple.com/book/id{0}".format(self.val)
         elif format_type == "storygraph":
             return "https://app.thestorygraph.com/books/{0}".format(self.val)
         elif format_type == "smashwords":
@@ -434,7 +467,10 @@ class Books(Base):
 
     @property
     def atom_timestamp(self):
-        return self.timestamp.strftime('%Y-%m-%dT%H:%M:%S+00:00') or ''
+        # OPDS <updated> and link mtime mean "last changed", so clients notice edits
+        # (#1146); the added date is only the fallback.
+        stamp = self.last_modified or self.timestamp
+        return stamp.strftime('%Y-%m-%dT%H:%M:%S+00:00') if stamp else ''
 
     @property
     def custom_extra_fill(self):
@@ -562,6 +598,144 @@ class AlchemyEncoder(json.JSONEncoder):
         return json.JSONEncoder.default(self, o)
 
 
+_PIN_KEY = "_calibre_db_session"
+# How long a thread without a session waits for a running reconnect to finish.
+RECONNECT_WAIT_SECONDS = 30
+
+
+def _pinned_request_session():
+    if not has_request_context():
+        return None
+    return g.get(_PIN_KEY)
+
+
+def _pin_request_session(session):
+    if has_request_context():
+        setattr(g, _PIN_KEY, session)
+
+
+def release_request_session():
+    """Drop and close the session pinned to the current request, if any."""
+    if not has_request_context():
+        return
+    session = g.pop(_PIN_KEY, None)
+    if session is not None:
+        try:
+            session.close()
+        except Exception:
+            pass
+
+
+# Calibre queries call Python functions (lower, title_sort) once per row from inside
+# SQLite, and every call has to take the GIL back. Several threads doing that at once hand
+# the GIL back and forth per row: 4 concurrent searches on 20k books took 16.6 s, against
+# 1.1 s run one after another. So calibre queries run one at a time, with all rows fetched
+# inside the lock (prebuffer_rows), which is what the single-threaded gevent server did
+# implicitly. Everything else about a request still runs in parallel.
+_query_lock = threading.RLock()
+_in_query = threading.local()  # depth of _query_lock held by this thread
+
+
+class CalibreSession(Session):
+    def execute(self, statement, params=None, *, execution_options=None, **kw):
+        if not _is_read(statement):
+            return super().execute(statement, params, execution_options=execution_options, **kw)
+        # Flush pending changes first, outside the lock: a write can wait up to the SQLite
+        # busy timeout for another thread's transaction, and that thread may itself be
+        # waiting for this lock.
+        nested = getattr(_in_query, "depth", 0) > 0
+        if self.autoflush and not self._flushing and not nested:
+            self._autoflush()
+        if not nested:
+            # Same reason: building the user's restrictions may read app.db.
+            CalibreDB.book_restriction()
+        options = {"prebuffer_rows": True}
+        if execution_options:
+            options.update(execution_options)
+        with _query_lock:
+            _in_query.depth = getattr(_in_query, "depth", 0) + 1
+            try:
+                if not nested:
+                    return super().execute(statement, params, execution_options=options, **kw)
+                # A SELECT inside another one (an eager load) must never flush: the flush
+                # would wait for SQLite's write lock while this thread holds the query
+                # lock, and the thread holding the write lock may be waiting for the query
+                # lock (stalls until the 30 s busy timeout). The outer query already flushed.
+                with self.no_autoflush:
+                    return super().execute(statement, params, execution_options=options, **kw)
+            finally:
+                _in_query.depth -= 1
+
+
+def undo_on_rollback(session, undo):
+    """Call undo() if the session's transaction is rolled back; forget it once it commits.
+    For changes outside the database, such as moved files."""
+    session.info.setdefault("undo_on_rollback", []).append(undo)
+
+
+@event.listens_for(CalibreSession, "after_commit")
+def _forget_undo(session):
+    session.info.pop("undo_on_rollback", None)
+
+
+@event.listens_for(CalibreSession, "after_rollback")
+def _run_undo(session):
+    for undo in reversed(session.info.pop("undo_on_rollback", [])):
+        undo()
+
+
+def _is_read(statement):
+    """Only plain SELECTs take the query lock; writes and anything unknown do not."""
+    if isinstance(statement, Select):
+        return True
+    if isinstance(statement, TextClause):
+        return statement.text.lstrip().lower().startswith("select")
+    return False
+
+
+def _name_words(name):
+    return sorted(re.findall(r"\w+", (name or "").casefold()))
+
+
+def _ordered_authors(book):
+    """book.authors in the order of book.author_sort ("Sort A & Sort B"); authors the
+    sort string doesn't name follow in their stored order."""
+    # An author can vanish mid-ingest; skip the None instead of a 500 (#1358).
+    remaining = [a for a in (book.authors or []) if a is not None]
+    ordered = []
+    for name in (book.author_sort or "").split("&"):
+        name = strip_whitespaces(name)
+        if not name:
+            continue
+        matches = [a for a in remaining if a.sort == name]
+        if not matches:
+            # author_sort out of step with the authors' own sort (written in display
+            # order, or with stray commas by another tool): try the display name (#1079).
+            matches = [a for a in remaining if a.name == name]
+        if not matches:
+            # Older CWA versions stored "Jane Austen" as the author's sort name, while
+            # author_sort has "Austen, Jane".
+            matches = [a for a in remaining if _name_words(a.name) == _name_words(name)]
+        for author in matches:
+            ordered.append(author)
+            remaining.remove(author)
+    return ordered + remaining
+
+
+# Relationships the classic book-list templates (index.html, author.html) never show.
+# Every Books relationship is lazy="selectin", so each list page ran a query per relationship
+# for the page and again for the random books; on those pages they now load only if touched.
+_UNSHOWN_ON_LISTS = ("comments", "identifiers", "publishers", "languages", "tags")
+
+
+def _book_list_options(light):
+    options = [selectinload(Books.authors), selectinload(Books.data),
+               selectinload(Books.series), selectinload(Books.ratings)]
+    if light:
+        options += [lazyload(getattr(Books, name)) for name in _UNSHOWN_ON_LISTS]
+    return options
+
+
 class CalibreDB:
     _init = False
     engine = None
@@ -571,15 +745,35 @@ class CalibreDB:
     # instances alive once they reach the end of their respective scopes
     instances = WeakSet()
     _reconnect_lock = threading.RLock()  # Reentrant lock to prevent concurrent reconnect operations
+    _db_file_id = None  # (path, st_dev, st_ino) of the metadata.db the engine opened
 
     # The session is per thread: one Session (and so one SQLite connection) shared between the
     # web thread and worker threads deadlocks when either runs a Python UDF (GIL vs the
     # connection mutex). Setting it to None still marks this instance as disconnected.
+    #
+    # Within a request the session is also pinned: a reconnect (ingest calls
+    # /cwa-internal/reconnect-db after every batch) swaps session_factory, and a request that
+    # picked up the new registry halfway through mixed objects from two sessions
+    # ("Object '<Authors>' is already attached to session ..."). The pinned session keeps
+    # serving the request on the old engine until teardown closes it.
     @property
     def session(self):
-        if self._session is None or CalibreDB.session_factory is None:
-            return self._session
-        session = CalibreDB.session_factory()
+        # The pin wins even while a reconnect has this instance marked disconnected
+        # (_session None): that request already holds a working session.
+        session = _pinned_request_session()
+        if session is None:
+            if self._session is None or CalibreDB.session_factory is None:
+                # Mid-reconnect: dispose() marked every instance disconnected and setup_db()
+                # is rebuilding under _reconnect_lock. Worker threads (duplicate scan,
+                # thumbnails) have no pinned session, so wait for the reconnect to finish
+                # instead of handing them None. The reconnecting thread holds the lock
+                # (RLock) and so never waits here.
+                if CalibreDB._reconnect_lock.acquire(timeout=RECONNECT_WAIT_SECONDS):
+                    CalibreDB._reconnect_lock.release()
+                if self._session is None or CalibreDB.session_factory is None:
+                    return self._session
+            session = CalibreDB.session_factory()
+            _pin_request_session(session)
         if session.expire_on_commit != self._expire_on_commit:
             session.expire_on_commit = self._expire_on_commit
         return session
@@ -602,7 +796,11 @@ class CalibreDB:
         if self._init:
             self.init_session(expire_on_commit)
 
-        self.instances.add(self)
+        # dispose() and setup_db() walk this set under _reconnect_lock; adding to it from
+        # another thread mid-walk failed background tasks with "Set changed size during
+        # iteration" (seen in the soak during reconnects).
+        with CalibreDB._reconnect_lock:
+            self.instances.add(self)
 
     def init_session(self, expire_on_commit=True):
         if self.session_factory is None:
@@ -805,18 +1003,25 @@ class CalibreDB:
 
             db_writable = os.access(dbpath, os.W_OK)
 
+            writer.drop_wal_of_replaced_db(dbpath)
             try:
                 cls.engine = create_engine('sqlite://',
                                            echo=False,
                                            isolation_level="SERIALIZABLE",
                                            connect_args={'check_same_thread': False, 'timeout': 30},
-                                           poolclass=QueuePool, pool_size=5, max_overflow=30,
+                                           poolclass=QueuePool, pool_size=10, max_overflow=64,
                                            pool_timeout=60)
                 # Each thread gets its own connection: SQLite's per-connection mutex and the GIL
                 # deadlock when two threads share one connection and either runs a Python UDF.
                 def _attach(dbapi_connection, connection_record, _db=dbpath, _app=app_db_path):
                     _on_sqlite_connect(dbapi_connection, connection_record)
+                    writer.drop_wal_of_replaced_db(_db)
                     cur = dbapi_connection.cursor()
+                    # As calibre itself runs: without it the ON DELETE CASCADE of
+                    # books_pages_link and book_format_checksums never fires and their
+                    # orphans later abort writes with "Foreign key violation" (#1523).
+                    # Must run outside a transaction, so here at connect time.
+                    cur.execute("PRAGMA foreign_keys=ON")
                     cur.execute("attach database ? as calibre", (_db,))
                     cur.execute("attach database ? as app_settings", (_app,))
                     cur.close()
@@ -863,11 +1068,19 @@ class CalibreDB:
                 Books._has_isbn_column = any(row[1] == "isbn" for row in cols)
             except Exception:
                 Books._has_isbn_column = False
+            global HAS_PAGES_TABLE
+            try:
+                HAS_PAGES_TABLE = conn.execute(text(
+                    "SELECT 1 FROM calibre.sqlite_master WHERE type = 'table' AND name = 'books_pages_link'"
+                )).first() is not None
+            except Exception:
+                HAS_PAGES_TABLE = False
 
             cls.session_factory = scoped_session(sessionmaker(autocommit=False,
                                                               autoflush=True,
-                                                              bind=cls.engine, future=True))
-            for inst in cls.instances:
+                                                              bind=cls.engine, future=True,
+                                                              class_=CalibreSession))
+            for inst in list(cls.instances):
                 inst.init_session()
 
             # Ensure progress syncing tables exist in metadata.db (book checksums)
@@ -880,8 +1093,31 @@ class CalibreDB:
             ):
                 ensure_calibre_db_tables(conn)
 
+            try:
+                st = os.stat(dbpath)
+                cls._db_file_id = (dbpath, st.st_dev, st.st_ino)
+                writer.remember_db_files(dbpath)
+            except OSError:
+                cls._db_file_id = None
             cls._init = True
         # End of with cls._reconnect_lock
+
+    @classmethod
+    def library_file_replaced(cls):
+        """True when metadata.db at the opened path is now a different file: a sync
+        tool wrote a new copy and renamed it over the old one, which open connections
+        keep reading (#1701)."""
+        file_id = cls._db_file_id
+        if not file_id:
+            return False
+        try:
+            st = os.stat(file_id[0])
+        except OSError:
+            return False
+        if (st.st_dev, st.st_ino) != file_id[1:]:
+            return True
+        writer.remember_db_files(file_id[0])
+        return False
 
     def get_book(self, book_id):
         self.ensure_session()
@@ -895,16 +1131,23 @@ class CalibreDB:
                  if rel is not None]
         return [selectinload(rel) for rel in rels]
 
-    def get_filtered_book(self, book_id, allow_show_archived=False):
+    def get_filtered_book(self, book_id, allow_show_archived=False, load_relations=True):
         self.ensure_session()
         # Eagerly load every relationship, custom columns included, so editing still works
         # if a db reconnect detaches the book mid-request (#1536). selectinload runs one
         # small query per relationship; joinedload on all of them multiplied the rows
         # (authors x tags x formats x identifiers ...) into one large join.
-        return (self.session.query(Books)
-                .options(*self._book_load_options())
+        # Callers that only read the book's own columns (covers) skip that: a page of
+        # covers ran a dozen queries per cover (#1509).
+        query = self.session.query(Books)
+        if load_relations:
+            query = query.options(*self._book_load_options())
+        else:
+            # Books' relationships default to selectin, so switch them off explicitly.
+            query = query.options(lazyload('*'))
+        return (query
                 .filter(Books.id == book_id)
-                .filter(self.common_filters(allow_show_archived))
+                .filter(self.common_filters(allow_show_archived, include_held=self._may_open_held()))
                 .first())
 
     def get_book_read_archived(self, book_id, read_column, allow_show_archived=False):
@@ -928,11 +1171,12 @@ class CalibreDB:
         return (bd.filter(Books.id == book_id)
                 .join(ub.ArchivedBook, and_(Books.id == ub.ArchivedBook.book_id,
                                             int(current_user.id) == ub.ArchivedBook.user_id), isouter=True)
-                .filter(self.common_filters(allow_show_archived)).first())
+                .filter(self.common_filters(allow_show_archived, include_held=self._may_open_held())).first())
 
     def get_book_by_uuid(self, book_uuid):
+        """For devices, which know books by uuid. A held book is on none of them yet."""
         self.ensure_session()
-        return self.session.query(Books).filter(Books.uuid == book_uuid).first()
+        return self.session.query(Books).filter(Books.uuid == book_uuid).filter(self.not_held()).first()
 
     def get_book_format(self, book_id, file_format):
         self.ensure_session()
@@ -969,7 +1213,29 @@ class CalibreDB:
             log.error("Database error: {}".format(e))
 
     # Language and content filters for displaying in the UI
-    def common_filters(self, allow_show_archived=False, return_all_languages=False, viewing_tag_id=None):
+    @staticmethod
+    def not_held():
+        """Condition on Books that leaves out the ones waiting for review ("Hold new books for
+        review"): books marked held, and everything an import is adding right now.
+
+        common_filters() has it. A query that skips common_filters() and shows, sends or
+        matches books must add it. See scripts/book_review.py."""
+        review, floor = ub.BookReview, ub.BookReviewFloor
+        same_book = aliased(Books)  # another library can have a different book with this id
+        held = (select(review.book_id)
+                .join(same_book, and_(same_book.id == review.book_id, same_book.uuid == review.book_uuid))
+                .where(review.held == literal_column("1")).correlate(None))  # spelled out for the partial index
+        highest = select(floor.book_id).where(floor.id == 1).correlate(None).scalar_subquery()
+        # "+ 0" keeps SQLite from walking the ids for this instead of using the sort order's index
+        return and_(Books.id.notin_(held), Books.id + 0 <= func.coalesce(highest, 2 ** 62))
+
+    @staticmethod
+    def _may_open_held():
+        """Admins open held books one at a time (from the Review page); no list shows them."""
+        return bool(getattr(current_user, 'role_admin', lambda: False)())
+
+    def common_filters(self, allow_show_archived=False, return_all_languages=False, viewing_tag_id=None,
+                       include_held=False):
         if not allow_show_archived:
             archived_books = (ub.session.query(ub.ArchivedBook)
                               .filter(ub.ArchivedBook.user_id==int(current_user.id))
@@ -980,47 +1246,76 @@ class CalibreDB:
         else:
             archived_filter = true()
 
-        if current_user.filter_language() == "all" or return_all_languages:
+        # Issue #906: When viewing a specific tag category, include that tag in allowed tags.
+        # Only admins see more books this way: book_filter keeps everyone else to their own.
+        viewing_tag = None
+        if viewing_tag_id is not None and current_user.list_allowed_tags() != ['']:
+            viewing_tag = self.session.query(Tags.name).filter(Tags.id == viewing_tag_id).scalar()
+        from . import libraries  # it needs this module
+        return and_(self._restrictions(current_user, return_all_languages, viewing_tag), archived_filter,
+                    libraries.chosen_restriction(), true() if include_held else self.not_held())
+
+    @classmethod
+    def book_restriction(cls):
+        """The restrictions book_filter adds to this request's queries, or None."""
+        return book_filter.current_restriction(cls._build_restriction, lambda: cls.config)
+
+    @classmethod
+    def _build_restriction(cls, user):
+        return cls._restrictions(user, notify=False)
+
+    @classmethod
+    def _restrictions(cls, user, return_all_languages=False, viewing_tag=None, notify=True):
+        """What the user may see: library, language, denied and allowed tags, denied and allowed column values.
+
+        Tags and languages are matched with IN on the link tables. SQLite reads such a subquery
+        once per query, while the EXISTS that Books.tags.any() makes runs once per book.
+        """
+        from . import libraries  # it needs this module
+
+        def tagged(names):
+            return Books.id.in_(select(books_tags_link.c.book)
+                                .join(Tags, Tags.id == books_tags_link.c.tag)
+                                .where(Tags.name.in_(names)))
+
+        if user.filter_language() == "all" or return_all_languages:
             lang_filter = true()
         else:
-            lang_filter = Books.languages.any(Languages.lang_code == current_user.filter_language())
-        negtags_list = current_user.list_denied_tags()
-        postags_list = current_user.list_allowed_tags()
-        neg_content_tags_filter = false() if negtags_list == [''] else Books.tags.any(Tags.name.in_(negtags_list))
-        
-        # Issue #906: When viewing a specific tag category, include that tag in allowed tags
-        if viewing_tag_id is not None and postags_list != ['']:
-            # Get the tag name for the viewing_tag_id
-            viewing_tag = self.session.query(Tags).filter(Tags.id == viewing_tag_id).first()
-            if viewing_tag and viewing_tag.name not in postags_list:
-                # Temporarily add the viewed tag to the allowed list for this query
-                postags_list = postags_list + [viewing_tag.name]
-        
-        pos_content_tags_filter = true() if postags_list == [''] else Books.tags.any(Tags.name.in_(postags_list))
-        if self.config.config_restricted_column:
+            lang_filter = Books.id.in_(select(books_languages_link.c.book)
+                                       .join(Languages, Languages.id == books_languages_link.c.lang_code)
+                                       .where(Languages.lang_code == user.filter_language()))
+        negtags_list = user.list_denied_tags()
+        postags_list = user.list_allowed_tags()
+        neg_content_tags_filter = false() if negtags_list == [''] else tagged(negtags_list)
+
+        if viewing_tag and postags_list != ['']:
+            postags_list = postags_list + [viewing_tag]
+        pos_content_tags_filter = true() if postags_list == [''] else tagged(postags_list)
+        restricted_column = cls.config.config_restricted_column
+        if restricted_column:
             try:
-                pos_cc_list = current_user.allowed_column_value.split(',')
+                pos_cc_list = (user.allowed_column_value or "").split(',')
                 pos_content_cc_filter = true() if pos_cc_list == [''] else \
-                    getattr(Books, 'custom_column_' + str(self.config.config_restricted_column)). \
-                    any(cc_classes[self.config.config_restricted_column].value.in_(pos_cc_list))
-                neg_cc_list = current_user.denied_column_value.split(',')
+                    getattr(Books, 'custom_column_' + str(restricted_column)). \
+                    any(cc_classes[restricted_column].value.in_(pos_cc_list))
+                neg_cc_list = (user.denied_column_value or "").split(',')
                 neg_content_cc_filter = false() if neg_cc_list == [''] else \
-                    getattr(Books, 'custom_column_' + str(self.config.config_restricted_column)). \
-                    any(cc_classes[self.config.config_restricted_column].value.in_(neg_cc_list))
+                    getattr(Books, 'custom_column_' + str(restricted_column)). \
+                    any(cc_classes[restricted_column].value.in_(neg_cc_list))
             except (KeyError, AttributeError, IndexError):
                 pos_content_cc_filter = false()
                 neg_content_cc_filter = true()
-                log.error("Custom Column No.{} does not exist in calibre database".format(
-                    self.config.config_restricted_column))
-                flash(_("Custom Column No.%(column)d does not exist in calibre database",
-                        column=self.config.config_restricted_column),
-                      category="error")
+                log.error("Custom Column No.{} does not exist in calibre database".format(restricted_column))
+                if notify:
+                    flash(_("Custom Column No.%(column)d does not exist in calibre database",
+                            column=restricted_column),
+                          category="error")
 
         else:
             pos_content_cc_filter = true()
             neg_content_cc_filter = false()
-        return and_(lang_filter, pos_content_tags_filter, ~neg_content_tags_filter,
-                    pos_content_cc_filter, ~neg_content_cc_filter, archived_filter)
+        return and_(libraries.restriction(user), lang_filter, pos_content_tags_filter, ~neg_content_tags_filter,
+                    pos_content_cc_filter, ~neg_content_cc_filter)
 
     def generate_linked_query(self, config_read_column, database):
         # Safety: session can be briefly None during DB reconnects
@@ -1074,20 +1369,25 @@ class CalibreDB:
         self.ensure_session()
         viewing_tag_id = kwargs.get('viewing_tag_id')
         pagesize = pagesize or self.config.config_books_per_page
-        if current_user.show_detail_random():
-            random_query = self.generate_linked_query(config_read_column, database)
-            # Eagerly load template relationships to prevent detached lazy-load
-            # failures if another request tears down the shared scoped session.
-            if database == Books:
-                random_query = random_query.options(
-                    joinedload(Books.authors),
-                    joinedload(Books.data),
-                    joinedload(Books.series),
-                    joinedload(Books.ratings),
-                )
-            randm = (random_query.filter(self.common_filters(allow_show_archived, viewing_tag_id=viewing_tag_id))
-                     .order_by(func.random())
-                     .limit(self.config.config_random_books).all())
+        if kwargs.get('random', True) and current_user.show_detail_random():
+            common = self.common_filters(allow_show_archived, viewing_tag_id=viewing_tag_id)
+            # Pick the random ids on the plain books rows first, then load those few books.
+            # ORDER BY random() over the eager-load joins sorted every author, file and
+            # series row of the library on each page view.
+            random_ids = [row[0] for row in self.generate_linked_query(config_read_column, database)
+                          .with_entities(database.id).filter(common)
+                          .order_by(func.random()).limit(self.config.config_random_books).all()]
+            randm = []
+            if random_ids:
+                random_query = self.generate_linked_query(config_read_column, database)
+                # Eagerly load template relationships to prevent detached lazy-load
+                # failures if another request tears down the shared scoped session.
+                if database == Books:
+                    random_query = random_query.options(*_book_list_options(kwargs.get("book_list")))
+                by_id = {}
+                for row in random_query.filter(database.id.in_(random_ids)).all():
+                    by_id.setdefault(row[0].id, row)
+                randm = [by_id[i] for i in random_ids if i in by_id]
         else:
             randm = false()
         if join_archive_read:
@@ -1098,12 +1398,7 @@ class CalibreDB:
         # Eagerly load template relationships to prevent DetachedInstanceError
         # during rendering under concurrent status/notification requests.
         if database == Books:
-            query = query.options(
-                joinedload(Books.authors),
-                joinedload(Books.data),
-                joinedload(Books.series),
-                joinedload(Books.ratings),
-            )
+            query = query.options(*_book_list_options(kwargs.get("book_list")))
         
         off = int(int(pagesize) * (page - 1))
 
@@ -1141,39 +1436,21 @@ class CalibreDB:
 
     # Orders all Authors in the list according to authors sort
     def order_authors(self, entries, list_return=False, combined=False):
+        """Put each book's authors in the order of its author_sort.
+
+        Works on the authors already loaded with the book (the list queries eager-load
+        them), so a page of 60 books costs no extra queries; it used to run one query per
+        author name. For the combined (Books, read column) rows the order is stored with
+        set_committed_value: assigning the relationship marked every book dirty, and the
+        next query on the page flushed them all, on a read-only GET.
+        """
         self.ensure_session()
         for entry in entries:
-            if combined:
-                sort_authors = entry.Books.author_sort.split('&')
-                ids = [a.id for a in entry.Books.authors]
-
-            else:
-                sort_authors = entry.author_sort.split('&')
-                ids = [a.id for a in entry.authors]
-            authors_ordered = list()
-            # error = False
-            for auth in sort_authors:
-                auth = strip_whitespaces(auth)
-                # Skip empty author strings to prevent spurious errors
-                if not auth:
-                    continue
-                results = self.session.query(Authors).filter(Authors.sort == auth).all()
-                # ToDo: How to handle not found author name
-                if not len(results):
-                    log.error("Author '{}' not found to display name in right order".format(auth))
-                    # error = True
-                    break
-                for r in results:
-                    if r.id in ids:
-                        authors_ordered.append(r)
-                        ids.remove(r.id)
-            for author_id in ids:
-                result = self.session.query(Authors).filter(Authors.id == author_id).first()
-                authors_ordered.append(result)
-
+            book = entry.Books if combined else entry
+            authors_ordered = _ordered_authors(book)
             if list_return:
                 if combined:
-                    entry.Books.authors = authors_ordered
+                    set_committed_value(book, "authors", authors_ordered)
                 else:
                     entry.ordered_authors = authors_ordered
             else:
@@ -1186,32 +1463,56 @@ class CalibreDB:
         self.create_functions()
         # self.session.connection().connection.connection.create_function("lower", 1, lcase)
         entries = self.session.query(database).filter(tag_filter). \
-            filter(func.lower(database.name).ilike("%" + query + "%")).all()
+            filter(text_matches(database.name, query) if query else true())
+        # A name that only hidden books use says what is hidden.
+        restriction = self.book_restriction()
+        if restriction is not None:
+            entries = entries.filter(database.books.any(restriction))
+        if not self._may_open_held():  # names that only books waiting for review have
+            entries = entries.filter(database.books.any(self.not_held()))
         # json_dumps = json.dumps([dict(name=escape(r.name.replace(*replace))) for r in entries])
-        json_dumps = json.dumps([dict(name=r.name.replace(*replace)) for r in entries])
+        json_dumps = json.dumps([dict(name=r.name.replace(*replace)) for r in entries.all()])
         return json_dumps
 
-    def check_exists_book(self, authr, title):
+    def search_filter(self, term, config):
+        """The books a search for these words finds."""
         self.ensure_session()
         self.create_functions()
         # self.session.connection().connection.connection.create_function("lower", 1, lcase)
-        q = list()
-        author_terms = re.split(r'\s*&\s*', authr)
-        for author_term in author_terms:
-            q.append(Books.authors.any(func.lower(Authors.name).ilike("%" + author_term + "%")))
 
-        return self.session.query(Books) \
-            .filter(and_(Books.authors.any(and_(*q)), func.lower(Books.title).ilike("%" + title + "%"))).first()
+        def linked(link, column, target, condition):
+            # books.id IN (books linked to a matching tag/author/series/publisher): lower()
+            # is a Python function in SQLite, and this calls it once per tag, author, series
+            # or publisher. The correlated EXISTS that .any() writes called it once per book
+            # and link row, which made a search on 20k books cost ~100 ms inside the query lock.
+            return Books.id.in_(select(link.c.book).where(column.in_(select(target.id).where(condition))))
 
-    def search_query(self, term, config, *join):
-        self.ensure_session()
-        strip_whitespaces(term).lower()
-        self.create_functions()
-        # self.session.connection().connection.connection.create_function("lower", 1, lcase)
-        q = list()
-        author_terms = re.split("[, ]+", term)
-        for author_term in author_terms:
-            q.append(Books.authors.any(func.lower(Authors.name).ilike("%" + author_term + "%")))
+        # every word of the term has to match one of the book's authors
+        author_terms = [t for t in re.split("[, ]+", term) if t] or [term]
+        q = [linked(books_authors_link, books_authors_link.c.author, Authors,
+                    text_matches(Authors.name, author_term)) for author_term in author_terms]
+        cc = self.get_cc_columns(config, filter_config_custom_read=True)
+        filter_expression = [linked(books_tags_link, books_tags_link.c.tag, Tags, text_matches(Tags.name, term)),
+                             linked(books_series_link, books_series_link.c.series, Series, text_matches(Series.name, term)),
+                             and_(*q),
+                             linked(books_publishers_link, books_publishers_link.c.publisher, Publishers,
+                                    text_matches(Publishers.name, term)),
+                             text_matches(Books.title, term)]
+        # An exact ISBN, ASIN or other identifier finds its book (#261); ISBN hyphens are ignored.
+        bare = re.sub(r"[\s-]", "", term).lower()
+        if bare:
+            filter_expression.append(Books.identifiers.any(
+                func.lower(func.replace(Identifiers.val, "-", "")) == bare))
+        for c in cc:
+            if c.datatype not in ["datetime", "rating", "bool", "int", "float"]:
+                filter_expression.append(
+                    getattr(Books,
+                            'custom_column_' + str(c.id)).any(
+                        text_matches(cc_classes[c.id].value, term)))
+        return or_(*filter_expression)
+
+    def search_query(self, term, config, *join, eager=True):
+        matches = self.search_filter(term, config)
         query = self.generate_linked_query(config.config_read_column, Books)
         if len(join) == 6:
             query = query.outerjoin(join[0], join[1]).outerjoin(join[2]).outerjoin(join[3], join[4]).outerjoin(join[5])
@@ -1221,22 +1522,10 @@ class CalibreDB:
             query = query.outerjoin(join[0], join[1])
         elif len(join) == 1:
             query = query.outerjoin(join[0])
-
-        cc = self.get_cc_columns(config, filter_config_custom_read=True)
-        filter_expression = [Books.tags.any(func.lower(Tags.name).ilike("%" + term + "%")),
-                             Books.series.any(func.lower(Series.name).ilike("%" + term + "%")),
-                             Books.authors.any(and_(*q)),
-                             Books.publishers.any(func.lower(Publishers.name).ilike("%" + term + "%")),
-                             func.lower(Books.title).ilike("%" + term + "%")]
-        for c in cc:
-            if c.datatype not in ["datetime", "rating", "bool", "int", "float"]:
-                filter_expression.append(
-                    getattr(Books,
-                            'custom_column_' + str(c.id)).any(
-                        func.lower(cc_classes[c.id].value).ilike("%" + term + "%")))
         # Eagerly load the data relationship to prevent session errors
-        query = query.options(joinedload(Books.data))
-        return query.filter(self.common_filters(True)).filter(or_(*filter_expression))
+        if eager:
+            query = query.options(joinedload(Books.data))
+        return query.filter(self.common_filters(True)).filter(matches)
 
     def get_cc_columns(self, config, filter_config_custom_read=False):
         self.ensure_session()
@@ -1256,12 +1545,17 @@ class CalibreDB:
         return cc
 
     # read search results from calibre-database and return it (function is used for feed and simple search
-    def get_search_results(self, term, config, offset=None, order=None, limit=None, *join):
+    def get_search_results(self, term, config, offset=None, order=None, limit=None, *join, db_filter=None):
         self.ensure_session()
         order = order[0] if order else [Books.sort]
         pagination = None
-        result = self.search_query(term, config, *join).order_by(*order).all()
-        result_count = len(result)
+        # Every match is needed only as an id (the count, and "add search results to
+        # shelf"); full rows with their eager loads are built for the page alone. Loading
+        # every matching book made a broad search cost a quarter second at 20K books.
+        ids = list(dict.fromkeys(
+            row[0] for row in self.search_query(term, config, *join, eager=False)
+            .filter(true() if db_filter is None else db_filter).order_by(*order).with_entities(Books.id).all()))
+        result_count = len(ids)
         if offset is not None and limit is not None:
             offset = int(offset)
             limit_all = offset + int(limit)
@@ -1270,8 +1564,20 @@ class CalibreDB:
             offset = 0
             limit_all = result_count
 
-        ub.store_combo_ids(result)
-        entries = self.order_authors(result[offset:limit_all], list_return=True, combined=True)
+        ub.searched_ids[current_user.id] = ids
+        page_ids = ids[offset:limit_all]
+        rows = []
+        if page_ids:
+            by_id = {}
+            # The ids already passed the search and permission filters; running the
+            # search again for the page rows doubled the cost of a broad search.
+            page_query = (self.generate_linked_query(config.config_read_column, Books)
+                          .options(joinedload(Books.data))
+                          .filter(ids_in(Books.id, page_ids)))
+            for row in page_query.all():
+                by_id.setdefault(row[0].id, row)
+            rows = [by_id[i] for i in page_ids if i in by_id]
+        entries = self.order_authors(rows, list_return=True, combined=True)
 
         return entries, result_count, pagination
 
@@ -1343,7 +1649,10 @@ class CalibreDB:
         # global session
         # Use lock to prevent concurrent dispose/reconnect operations
         with cls._reconnect_lock:
-            for inst in cls.instances:
+            # The request that reconnects moves to the new factory; other requests finish on
+            # the session they pinned.
+            release_request_session()
+            for inst in list(cls.instances):
                 old_session = inst.session
                 inst.session = None
                 if old_session:
@@ -1356,6 +1665,7 @@ class CalibreDB:
                             old_session.bind.dispose()
                         except Exception:
                             pass
+            release_request_session()  # reading inst.session above pinned it again
 
             for attr in list(Books.__dict__.keys()):
                 if attr.startswith("custom_column_"):
@@ -1371,36 +1681,71 @@ class CalibreDB:
                 if table is not None:
                     Base.metadata.remove(table)
 
-    def reconnect_db(self, config, app_db_path):
-        # Use lock to ensure atomic reconnect operation
+    def reconnect_db(self, config, app_db_path, broadcast=True):
+        """Rebuild the engine and sessions. With broadcast, also bump the shared library
+        counter so the other web workers reconnect too (cps/services/generation.py);
+        a worker catching up on someone else's reconnect passes broadcast=False."""
         with self._reconnect_lock:
-            # Be resilient if database wasn't initialized yet
+            self._reconnect_db_locked(config, app_db_path)
+        if broadcast:
             try:
-                self.dispose()
-            except Exception:
-                # Ignore dispose errors during reconnect
-                pass
+                from .services import generation
+                generation.bump(generation.LIBRARY)
+            except Exception as ex:
+                log.warning("Could not tell other workers about the reconnect: %s", ex)
 
-            # engine is a class-level attribute that may be None before first setup
-            try:
-                if getattr(self, 'engine', None) is not None:
-                    self.engine.dispose()
-            except Exception:
-                # Ignore engine dispose errors; we'll rebuild below
-                pass
+    def _reconnect_db_locked(self, config, app_db_path):
+        # Be resilient if database wasn't initialized yet
+        try:
+            self.dispose()
+        except Exception:
+            # Ignore dispose errors during reconnect
+            pass
 
-            # Rebuild engine/session factory and update config
-            self.setup_db(config.config_calibre_dir, app_db_path)
-            self.update_config(config)
+        # engine is a class-level attribute that may be None before first setup
+        try:
+            if getattr(self, 'engine', None) is not None:
+                self.engine.dispose()
+        except Exception:
+            # Ignore engine dispose errors; we'll rebuild below
+            pass
+
+        # Rebuild engine/session factory and update config
+        self.setup_db(config.config_calibre_dir, app_db_path)
+        self.update_config(config)
 
 
 def lcase(s):
     try:
-        return unidecode.unidecode(s.lower())
+        return _lcase_cached(s)
     except Exception as ex:
         _log = logger.create()
         _log.error_or_exception(ex)
         return s.lower()
+
+
+@functools.lru_cache(maxsize=1 << 17)
+def _lcase_cached(s):
+    # SQLite calls lower() once per row of a search, and unidecode is most of that cost;
+    # titles, authors and tags repeat from one search to the next.
+    return unidecode.unidecode(s.lower())
+
+
+def escape_like(text):
+    """For LIKE ... ESCAPE '\\': % and _ in what somebody typed are ordinary characters."""
+    return text.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
+
+
+def text_matches(column, typed, start="%", end="%"):
+    """column holds the typed text, ignoring case and accents (start="" for "begins with").
+
+    The connection needs create_functions(): its lower() is lcase(), so the text is folded the
+    same way here. Text that folds to nothing, such as a lone emoji, matches nothing.
+    """
+    folded = lcase(typed)
+    if typed.strip() and not folded.strip():
+        return false()
+    return func.lower(column).like(start + escape_like(folded) + end, escape="\\")
 
 
 _UDF_REGISTERED = "cwa_udfs_registered"
@@ -1437,6 +1782,9 @@ def _on_sqlite_connect(dbapi_connection, connection_record):
         connection_record.info[_UDF_REGISTERED] = True
     except sqliteOperationalError as ex:
         log.error("Could not register SQL functions on new calibre connection: %s", ex)
+
+
+book_filter.attach(CalibreSession, Books, CalibreDB._build_restriction, lambda: CalibreDB.config)
 
 
 class Category:

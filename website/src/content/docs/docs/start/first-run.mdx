@@ -1,0 +1,34 @@
+---
+title: First run
+description: What to do in the first ten minutes after installing CWA.
+---
+
+import { Steps } from '@astrojs/starlight/components';
+
+Ten minutes after the container starts, you can have a secure admin account, your library in place and the automation set the way you want.
+
+<Steps>
+
+1. **Sign in and change the password.** Open `http://<your-server>:8083`, sign in as **admin** / **admin123**, then open your profile (your name at the bottom of the sidebar) and set a new password.
+
+2. **Check the library.** If you mounted an existing Calibre library, your books are already on the shelves. If the folder was empty, CWA made a new library there. CWA finds the `metadata.db` by itself; you don't need to type a path. If it finds no library, for example on a pip install, CWA opens **Where do your books live?** instead: choose **I have a Calibre library** or **Start a new, empty library**, give the **Folder on the server** (or press **Browse**), then press **Create the library** or **Open this library**. In Docker that is a path inside the container, usually `/calibre-library`. **My library is on Google Drive** is there too when Google Drive support is installed. If a library goes missing later, for example on an unplugged drive, the same page says so; reconnect the drive and press **Open this library**.
+
+3. **Import a book.** Copy an ebook into your ingest folder. Within seconds it's converted if needed, tagged and on the shelf, and the file is removed from the ingest folder. See [Adding books](/docs/use/adding-books/).
+
+4. **Choose your formats.** In **Settings → Import**, pick the format books are converted to (EPUB by default) and which formats to leave alone.
+
+5. **Pick metadata sources.** In **Settings → Metadata**, choose whether new books fetch metadata and covers on import, and which providers to ask. Hardcover needs an API key; see [Metadata](/docs/use/metadata/).
+
+6. **Add the people who'll use it.** **Settings → Users → Add user** creates accounts with their own shelves, reading status and permissions. From the second adult on, everyone gets their own library of the same books. For a child, turn on **This is a child’s account**: they see only the books you choose. [Libraries](/docs/security/libraries/#three-ways-to-set-it-up) has the steps for two adults, for children and for one person sorting by genre.
+
+7. **Connect your e-reader.** [Which sync should I use?](/docs/devices/choose/) picks the right route for a Kobo, KOReader device, Kindle or phone.
+
+</Steps>
+
+:::tip
+Press `/` anywhere to search books and settings. Typing "ingest" or "kobo" takes you straight to the right setting.
+:::
+
+## Coming from the classic interface
+
+The classic Calibre-Web interface is gone in 5.0. Its addresses still work: a bookmark such as `/book/12` or `/shelf/3` opens the same book or shelf in the web app.

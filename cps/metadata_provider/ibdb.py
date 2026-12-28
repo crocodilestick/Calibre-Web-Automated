@@ -6,6 +6,7 @@
 # See CONTRIBUTORS for full list of authors.
 
 # Google Books api document: https://developers.google.com/books/docs/v1/using
+import re
 from typing import Dict, List, Optional
 from urllib.parse import quote
 from datetime import datetime
@@ -18,6 +19,9 @@ from cps.services.Metadata import MetaRecord, MetaSourceInfo, Metadata
 
 log = logger.create()
 
+# Some synopses have their line breaks as "&lt;br&gt;", which would show as text.
+_CODED_TAG = re.compile(r"&lt;(/?(?:br|p|i|b|em|strong|ul|ol|li)\s*/?)&gt;", re.IGNORECASE)
+
 
 class IBDb(Metadata):
     __name__ = "IBDb"
@@ -26,6 +30,7 @@ class IBDb(Metadata):
     META_URL = "https://ibdb.dev/"
     BOOK_URL = "https://ibdb.dev/book/"
     SEARCH_URL = "https://ibdb.dev/api/search?q="
+    provides = frozenset(("title", "authors", "description", "cover", "publisher", "published_date", "identifiers"))
 
     def search(
         self, query: str, generic_cover: str = "", locale: str = "en"
@@ -85,14 +90,13 @@ class IBDb(Metadata):
         )
 
         match.cover = self._parse_cover(result=result, generic_cover=generic_cover)
-        match.description = result.get("synopsis", "")
+        match.description = result.get("synopsis") or ""
+        if match.description.strip().lower() == "null":     # some entries hold the word
+            match.description = ""
+        match.description = _CODED_TAG.sub(r"<\1>", match.description)
         match.languages = self._parse_languages(result=result, locale=locale)
         match.publisher = result.get("publisher", "")
-        try:
-            datetime.strptime(result.get("publishedDate", ""), "%Y-%m-%d")
-            match.publishedDate = result.get("publishedDate", "")
-        except ValueError:
-            match.publishedDate = ""
+        match.publishedDate = self._parse_date(result.get("publicationDate"))
         match.rating = 0
         match.series, match.series_index = "", 1
         match.tags = []
@@ -105,6 +109,18 @@ class IBDb(Metadata):
         if (result.get("authors")):
             return [author.get("name", "-no-name-") for author in result.get("authors", [])]
         return []
+
+    @staticmethod
+    def _parse_date(value) -> str:
+        """IBDb sends a full date, a year and month, or just a year. Always returned as a
+        full date, which is what the edit pages take."""
+        value = str(value or "").strip()
+        for fmt in ("%Y-%m-%d", "%Y-%m", "%Y"):
+            try:
+                return datetime.strptime(value, fmt).strftime("%Y-%m-%d")
+            except ValueError:
+                continue
+        return ""
 
     @staticmethod
     def _parse_cover(result: Dict, generic_cover: str) -> str:

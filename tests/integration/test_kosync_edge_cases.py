@@ -12,6 +12,7 @@ import json
 
 
 @pytest.mark.docker_integration
+@pytest.mark.usefixtures("koreader_sync_on")
 @pytest.mark.slow
 class TestKOSyncValidationEdgeCases:
     """Test edge cases and boundary conditions"""
@@ -290,6 +291,7 @@ class TestKOSyncValidationEdgeCases:
 
 
 @pytest.mark.docker_integration
+@pytest.mark.usefixtures("koreader_sync_on")
 @pytest.mark.slow
 class TestKOSyncAuthenticationEdgeCases:
     """Test authentication edge cases"""

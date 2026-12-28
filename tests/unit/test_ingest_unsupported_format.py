@@ -36,6 +36,7 @@ class _StubProcessor:
     def __init__(self, filepath, failed_dir, tmp_conversion_dir):
         self.filepath = filepath
         self.filename = os.path.basename(filepath)
+        self.last_import_was_duplicate, self.duplicate_of = False, None
         self.ingest_ignored_formats = {"tmp", "part", "crdownload", "uploading"}
         self.is_target_format = False
         self.can_convert = False
@@ -48,9 +49,30 @@ class _StubProcessor:
         self._failed_dir = failed_dir
         self.backup_calls = []
         self.cwa_settings = {}
+        self.import_busy = False
+        self.last_added_book_id = None
 
     def is_file_in_use(self, timeout=None):
         return True
+
+    @property
+    def book_file(self):
+        return self.filepath
+
+    def is_ignored(self):
+        return Path(self.filename).suffix[1:].lower() in self.ingest_ignored_formats
+
+    def use_book_name(self):
+        pass
+
+    def may_leave_ingest(self):
+        return True
+
+    def run_import_plugins(self):
+        pass
+
+    def needs_plugin(self):
+        return False
 
     def is_supported_audiobook(self):
         return False

@@ -5,6 +5,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # See CONTRIBUTORS for full list of authors.
 
+import functools
 import threading
 import abc
 import uuid
@@ -55,12 +56,17 @@ class ImprovedQueue(queue.Queue):
 # Class for all worker tasks in the background
 class WorkerThread(threading.Thread):
     _instance = None
+    _instance_lock = threading.Lock()
 
     @classmethod
     def get_instance(cls):
-        if cls._instance is None:
-            cls._instance = WorkerThread()
-        return cls._instance
+        # Requests run on several threads. Two that both found no instance each started a
+        # worker, and the second one's task list then waited for ever for the file lock the
+        # first holds (shared_tasks.Publisher), and every request that queued a task with it.
+        with cls._instance_lock:
+            if cls._instance is None:
+                cls._instance = WorkerThread()
+            return cls._instance
 
     def __init__(self):
         threading.Thread.__init__(self)
@@ -74,23 +80,50 @@ class WorkerThread(threading.Thread):
 
     @classmethod
     def add(cls, user, task, hidden=False):
+        from . import task_jobs
+        if task_jobs.active():
+            try:
+                if task_jobs.enqueue(user, task, hidden) is not None:
+                    return
+            except Exception as ex:  # the job table must never lose a task
+                log.warning("Could not queue %s on the job worker (%s); running it here", task, ex)
         ins = cls.get_instance()
-        ins.num += 1
         username = user if user is not None else 'System'
         log.debug("Add Task for user: {} - {}".format(username, task))
-        ins.queue.put(QueuedTask(
-            num=ins.num,
-            user=username,
-            added=datetime.now(),
-            task=task,
-            hidden=hidden
-        ))
+        highest_job = _max_job_id()
+        with ins.doLock:        # each task its own number, in the order they are queued
+            ins.num = max(ins.num, highest_job) + 1
+            ins.queue.put(QueuedTask(
+                num=ins.num,
+                user=username,
+                added=datetime.now(),
+                task=task,
+                hidden=hidden
+            ))
+        _changed(ins)
+
+    @property
+    def own_tasks(self):
+        """The tasks this process runs."""
+        with self.doLock:
+            tasks = self.queue.to_list() + self.dequeued
+        return sorted(tasks, key=lambda x: x.num)
 
     @property
     def tasks(self):
-        with self.doLock:
-            tasks = self.queue.to_list() + self.dequeued
-            return sorted(tasks, key=lambda x: x.num)
+        """Every task, those of the other web workers and the job worker included."""
+        from . import shared_tasks
+        return shared_tasks.with_others(self.tasks_added_here)
+
+    @property
+    def tasks_added_here(self):
+        """This process's tasks and the jobs, whose numbers can be compared with ``marker``."""
+        return sorted(self.own_tasks + _job_tasks(), key=lambda x: x.num)
+
+    @property
+    def marker(self):
+        """The highest task number so far, for "tasks added since" checks."""
+        return max(self.num, _max_job_id())
 
     def cleanup_tasks(self):
         with self.doLock:
@@ -130,6 +163,7 @@ class WorkerThread(threading.Thread):
             with self.doLock:
                 # add to list so that in-progress tasks show up
                 self.dequeued.append(item)
+            _changed(self)
 
             # once we hit our trigger, start cleaning up dead tasks
             if len(self.dequeued) > TASK_CLEANUP_TRIGGER:
@@ -142,15 +176,36 @@ class WorkerThread(threading.Thread):
 
             # remove self_cleanup tasks and hidden "System Tasks" from list
             if item.task.self_cleanup or item.hidden:
-                self.dequeued.remove(item)
+                # cleanup_tasks may have dropped it already (a cancelled one goes first)
+                with self.doLock:
+                    self.dequeued = [x for x in self.dequeued if x is not item]
 
+            _changed(self)
             self.queue.task_done()
 
     def end_task(self, task_id):
+        from . import task_jobs
+        if str(task_id).startswith("job-"):
+            task_jobs.cancel(task_id)
+            return
         ins = self.get_instance()
-        for __, __, __, task, __ in ins.tasks:
-            if str(task.id) == str(task_id) and task.is_cancellable:
-                task.stat = STAT_CANCELLED if task.stat == STAT_WAITING else STAT_ENDED
+        if not ins.end_own_task(task_id):
+            from . import shared_tasks
+            shared_tasks.cancel(task_id)
+
+    def end_own_task(self, task_id):
+        """Cancel a task of this process. False if it isn't here."""
+        for __, __, __, task, __ in self.own_tasks:
+            if str(task.id) == str(task_id):
+                if task.is_cancellable:
+                    if task.stat == STAT_WAITING:
+                        task.stat = STAT_CANCELLED
+                        task.done_event.set()       # it never runs: let go of wait_for()
+                    else:
+                        task.stat = STAT_ENDED
+                    _changed(self)
+                return True
+        return False
 
     def cancel_tasks_for_book(self, book_id):
         """Cancel all pending tasks associated with a specific book ID
@@ -162,12 +217,26 @@ class WorkerThread(threading.Thread):
             int: Number of tasks cancelled
         """
         cancelled_count = 0
-        ins = self.get_instance()
-        
         try:
-            with ins.doLock:
+            from . import task_jobs
+            if task_jobs.mode() == "jobs":
+                cancelled_count += task_jobs.cancel_for_book(book_id)
+        except Exception as e:
+            log.warning("[worker] Could not cancel queued jobs for book %s: %s", book_id, e)
+        try:
+            from . import shared_tasks
+            cancelled_count += shared_tasks.cancel_for_book(book_id)
+        except Exception as e:
+            log.warning("[worker] Could not cancel other web workers' tasks for book %s: %s", book_id, e)
+        return cancelled_count + self.get_instance().cancel_own_tasks_for_book(book_id)
+
+    def cancel_own_tasks_for_book(self, book_id):
+        """Cancel this process's waiting tasks of a book. Returns how many."""
+        cancelled_count = 0
+        try:
+            with self.doLock:
                 # Access queue and dequeued directly to avoid recursive lock from .tasks property
-                tasks_snapshot = list(ins.queue.to_list() + ins.dequeued)
+                tasks_snapshot = list(self.queue.to_list() + self.dequeued)
         except Exception as e:
             log.warning("[worker] Could not get tasks snapshot: %s", str(e))
             return 0
@@ -191,11 +260,14 @@ class WorkerThread(threading.Thread):
             try:
                 task.stat = STAT_CANCELLED
                 task.error = f"Cancelled: Book {book_id} was removed from library"
+                task.done_event.set()
                 log.info("[worker] Cancelled task %s for book %s", task.name, book_id)
                 cancelled_count += 1
             except Exception as e:
                 log.warning("[worker] Failed to cancel task %s: %s", task.name, str(e))
-        
+
+        if cancelled_count:
+            _changed(self)
         return cancelled_count
 
     def has_active_task_of_type(self, task_class_name, extra_check=None):
@@ -222,8 +294,59 @@ class WorkerThread(threading.Thread):
         return False
 
 
+def _changed(worker):
+    from . import shared_tasks
+    shared_tasks.changed(worker)
+
+
+def _job_tasks():
+    """Tasks on the job worker's table (CWA_TASKS=jobs), shown with the local ones."""
+    from . import task_jobs
+    if task_jobs.mode() != "jobs":
+        return []
+    try:
+        return task_jobs.queued_tasks()
+    except Exception as e:
+        log.warning("[worker] Could not read background jobs: %s", e)
+        return []
+
+
+def _max_job_id():
+    from . import task_jobs
+    if task_jobs.mode() != "jobs":
+        return 0
+    try:
+        return task_jobs.max_job_id()
+    except Exception:
+        return 0
+
+
+def wait_for(task, timeout):
+    """Wait for a task queued with WorkerThread.add. Returns (finished, stat, error)."""
+    if getattr(task, "job_id", None) is not None:
+        from . import task_jobs
+        return task_jobs.wait(task, timeout)
+    finished = task.done_event.wait(timeout=timeout)
+    return finished, task.stat, task.error
+
+
 class CalibreTask:
     __metaclass__ = abc.ABCMeta
+
+    def __init_subclass__(cls, **kwargs):
+        """Remember the arguments each task was built with, so it can be stored
+        as a job and rebuilt in the task runner (see task_jobs)."""
+        super().__init_subclass__(**kwargs)
+        init = cls.__dict__.get("__init__")
+        if init is None:
+            return
+
+        @functools.wraps(init)
+        def __init__(self, *args, **kw):
+            if "_spec" not in self.__dict__:   # the outermost constructor only
+                self.__dict__["_spec"] = (args, kw)
+            init(self, *args, **kw)
+        cls.__init__ = __init__
 
     def __init__(self, message):
         self._progress = 0
@@ -264,6 +387,7 @@ class CalibreTask:
             log.error_or_exception(ex)
 
         self.end_time = datetime.now()
+        self.done_event.set()       # also when run() returned early because it was cancelled
 
     @property
     def stat(self):

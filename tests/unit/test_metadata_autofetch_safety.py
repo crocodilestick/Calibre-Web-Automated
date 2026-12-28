@@ -25,6 +25,7 @@ they exercise the real ``_apply_metadata_to_book`` logic.
 import pytest
 
 import cps.metadata_helper as m
+from cps import metadata_match as mm
 
 pytestmark = pytest.mark.unit
 
@@ -128,26 +129,29 @@ def _meta(**kw):
 # --- #402: ISBN-priority selection -------------------------------------------
 
 class TestISBNPrioritySelection:
+    def _best(self, results, isbn):
+        match = mm.best_match(results, mm.Book(title="The Goldfinch", authors=["Donna Tartt"], isbn=isbn))
+        return match and match[1]
+
+    def _cand(self, **identifiers):
+        return _meta(title="The Goldfinch", authors=["Donna Tartt"], identifiers=identifiers)
+
     def test_picks_isbn_match_over_first_result(self):
-        from types import SimpleNamespace as NS
-        wrong = NS(identifiers={})
-        right = NS(identifiers={"isbn": "978-0-316-05543-7"})
         # hyphenation differs, normalization must still match
-        assert m._select_metadata_result([wrong, right], "9780316055437") is right
+        wrong, right = self._cand(), self._cand(isbn="978-0-316-05543-7")
+        assert self._best([wrong, right], "9780316055437") is right
 
-    def test_falls_back_to_first_when_no_book_isbn(self):
-        from types import SimpleNamespace as NS
-        first = NS(identifiers={})
-        assert m._select_metadata_result([first, NS(identifiers={"isbn": "x"})], None) is first
+    def test_isbn10_and_isbn13_are_the_same_isbn(self):
+        wrong, right = self._cand(), self._cand(isbn="0-316-05543-3")
+        assert self._best([wrong, right], "9780316055437") is right
 
-    def test_falls_back_to_first_when_no_candidate_matches(self):
-        from types import SimpleNamespace as NS
-        first = NS(identifiers={"isbn": "111"})
-        assert m._select_metadata_result([first, NS(identifiers={"isbn": "222"})], "999") is first
+    def test_falls_back_to_the_title_when_no_candidate_has_the_isbn(self):
+        first = self._cand(isbn="9780316055444")
+        assert self._best([first, self._cand()], "9780316055437") is first
 
     def test_book_isbn_prefers_isbn13(self):
         b = _Book(identifiers=[_Ident("isbn", "1111111111"), _Ident("isbn13", "9782222222222")])
-        assert m._book_isbn(b) == "9782222222222"
+        assert mm.book_isbn(b) == "9782222222222"
 
 
 # --- #403: smart mode guards every canonical field ---------------------------

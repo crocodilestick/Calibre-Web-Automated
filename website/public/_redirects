@@ -1,0 +1,6 @@
+# Real HTTP redirects, served by Cloudflare. Temporary (302), so the target can change later.
+/donate https://ko-fi.com/crocodilestick 302
+/donate/ https://ko-fi.com/crocodilestick 302
+/docs/start/from-nextgen/ /docs/start/switching/#from-calibre-web-nextgen 301
+/docs/start/from-nextgen /docs/start/switching/#from-calibre-web-nextgen 301
+/:lang/docs/start/from-nextgen/ /:lang/docs/start/switching/#from-calibre-web-nextgen 301

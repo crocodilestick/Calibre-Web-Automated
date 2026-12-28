@@ -1,59 +1,45 @@
 <!DOCTYPE html>
-<html class="http-error">
+{# Shown for errors outside the web app's own pages, in the app's colours. Self-contained, so it
+   still renders when static files or the user can't be loaded. #}
+<html lang="en">
   <head>
-    <title>{{ instance }} | HTTP Error ({{ error_code }})</title>
+    <title>{{ error_code }} | {{ instance }}</title>
     <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1">
-    <meta name="mobile-web-app-capable" content="yes">
-    {% if g.google_site_verification|length > 0 %}
-      <meta name="google-site-verification" content="{{g.google_site_verification}}">
-    {% endif %}    
-
-    <!-- Bootstrap -->
-    <link rel="apple-touch-icon" sizes="140x140" href="{{ url_for('static', filename='favicon.ico') }}">
-    <link rel="shortcut icon" href="{{ url_for('static', filename='favicon.ico') }}">
-    <link href="{{ url_for('static', filename='css/libs/bootstrap.min.css') }}" rel="stylesheet" media="screen">
-    <link href="{{ url_for('static', filename='css/style.css') }}" rel="stylesheet" media="screen">
-    {% if g.current_theme == 1 %}
-       <link href="{{ url_for('static', filename='css/caliBlur.css') }}" rel="stylesheet" media="screen">
-    {% endif %}
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="color-scheme" content="dark">
+    <meta name="theme-color" content="#0e1a17">
+    <link rel="icon" href="{{ url_for('static', filename='favicon.ico') }}">
+    <style>
+      * { box-sizing: border-box; }
+      body { margin: 0; min-height: 100vh; display: flex; align-items: center; justify-content: center;
+             padding: 2rem 1.25rem; background: #0e1a17; color: #ede4cf;
+             font: 1rem/1.5 "Space Grotesk", ui-sans-serif, system-ui, sans-serif; }
+      main { width: 100%; max-width: 34rem; text-align: center; }
+      .code { margin: 0; color: #8fa79c; font-size: .8rem; letter-spacing: .14em; text-transform: uppercase; }
+      h1 { margin: .5rem 0 .75rem; font: 400 2.5rem/1.1 "Instrument Serif", ui-serif, Georgia, serif; }
+      p { margin: 0 0 1rem; color: #9db2a8; }
+      a.home { display: inline-block; margin: .75rem 0 1.5rem; padding: .75rem 1.5rem; border-radius: 999px;
+               background: #e0b04a; color: #1a140a; font-weight: 600; text-decoration: none; }
+      a { color: #e0b04a; }
+      a:focus-visible, summary:focus-visible { outline: 2px solid #ede4cf; outline-offset: 3px; }
+      details { text-align: left; border: 1px solid #2b4239; border-radius: .75rem; background: #15241f; padding: .75rem 1rem; }
+      summary { cursor: pointer; }
+      pre { overflow-x: auto; margin: .75rem 0; font-size: .75rem; line-height: 1.5; color: #9db2a8; }
+    </style>
   </head>
   <body>
-  <div class="container-fluid" style="overflow-y: auto">
-  <div class="row">
-    <div class="col">
-        <h1  class="text-center">{{instance}}</h1>
-        <h1  class="text-center">{{ error_code }}</h1>
-        <h3>{{ error_name }}</h3>
-    </div>
-  </div>
-  <div class="row">
-    <div class="col-md-offset-4 text-left">
-        {% if unconfigured %}
-            <div>{{_('Calibre-Web Automated Instance is unconfigured, please contact your administrator')}}</div>
-        {% endif %}
-      {% for element in error_stack %}
-        <div>{{ element }}</div>
-      {% endfor %}
-    </div>
-   </div>
-  {% if issue %}
-    <div class="row">
-    <div class="col errorlink">Please report this issue with all related information:
-        <a href="https://github.com/crocodilestick/calibre-web-automated/issues/new/choose">{{_('Create Issue')}}</a>
-    </div>
-      </div>
-    {% endif %}
-    <div class="row">
-      <div class="col errorlink">
-      {% if not unconfigured %}
-        <a href="{{url_for('web.index')}}" title="{{ _('Return to Home') }}">{{_('Return to Home')}}</a>
-      {% else %}
-        <a href="{{url_for('web.logout')}}" title="{{ _('Logout User') }}">{{ _('Logout User') }}</a>
+    <main>
+      <p class="code">{{ error_code }}</p>
+      <h1>{{ error_name }}</h1>
+      {% if issue %}<p>{{ _('The server hit an error. Try again in a moment. The details are in the CWA log.') }}</p>{% endif %}
+      <a class="home" href="{{ home }}">{{ _('Back to the library') }}</a>
+      {% if error_stack %}
+        <details>
+          <summary>{{ _('Technical details (only administrators see this)') }}</summary>
+          <pre>{{ error_stack }}</pre>
+          <a href="https://github.com/crocodilestick/calibre-web-automated/issues/new/choose">{{ _('Create Issue') }}</a>
+        </details>
       {% endif %}
-      </div>
-    </div>
-  </div>
+    </main>
   </body>
 </html>

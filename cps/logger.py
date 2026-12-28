@@ -5,14 +5,27 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # See CONTRIBUTORS for full list of authors.
 
+import fcntl
 import os
 import sys
 import inspect
 import logging
-from logging import Formatter, StreamHandler
+import re
+import threading
+from collections import deque
+from logging import StreamHandler, Handler
 from logging.handlers import RotatingFileHandler
 
 from .constants import CONFIG_DIR as _CONFIG_DIR
+
+
+# A Kobo's address holds the token that signs it in, and logs get shared in bug reports.
+_KOBO_TOKEN = re.compile(r"(/kobo/)[0-9a-fA-F]{32}")
+
+
+class Formatter(logging.Formatter):
+    def format(self, record):
+        return _KOBO_TOKEN.sub(r"\1***", super().format(record))
 
 
 ACCESS_FORMATTER_GEVENT  = Formatter("%(message)s")
@@ -24,6 +37,32 @@ DEFAULT_LOG_FILE    = os.path.join(_CONFIG_DIR, "calibre-web.log")
 DEFAULT_ACCESS_LOG  = os.path.join(_CONFIG_DIR, "access.log")
 LOG_TO_STDERR       = '/dev/stderr'
 LOG_TO_STDOUT       = '/dev/stdout'
+
+
+class SharedRotatingFileHandler(RotatingFileHandler):
+    """A rotating log file that several web workers write to. One rotates while the others wait,
+    and a worker whose file was rotated away moves on to the new one."""
+
+    def emit(self, record):
+        folder, name = os.path.split(self.baseFilename)
+        try:
+            with open(os.path.join(folder, f".{name}.lock"), "a") as lock:
+                fcntl.flock(lock, fcntl.LOCK_EX)
+                if self.stream is not None and not self._is_current():
+                    self.stream.close()
+                    self.stream = self._open()
+                if self.stream is not None:
+                    self.stream.seek(0, os.SEEK_END)  # past the others' lines, or the size is measured wrong
+                super().emit(record)
+        except Exception:
+            self.handleError(record)
+
+    def _is_current(self):
+        try:
+            return os.path.samestat(os.stat(self.baseFilename), os.fstat(self.stream.fileno()))
+        except OSError:
+            return False
+
 
 logging.addLevelName(logging.WARNING, "WARN")
 logging.addLevelName(logging.CRITICAL, "CRIT")
@@ -97,6 +136,54 @@ def _absolute_log_file(log_file, default_log_file):
     return default_log_file
 
 
+_ANSI = re.compile(r"\x1b\[[0-9;]*m")
+
+
+class RecentLogHandler(Handler):
+    """Keeps the newest formatted log lines in memory.
+
+    CWA always streams its main log to stdout (the container output), so there is no file
+    for the log viewers to read. This buffer lets them show recent output anyway.
+    """
+
+    def __init__(self, capacity=5000):
+        super().__init__()
+        self._lines = deque(maxlen=capacity)
+        self._guard = threading.Lock()
+
+    def emit(self, record):
+        try:
+            text = _ANSI.sub("", self.format(record))
+        except Exception:  # never let the viewer buffer break logging
+            return
+        with self._guard:
+            self._lines.extend(text.splitlines() or [""])
+
+    @property
+    def capacity(self):
+        return self._lines.maxlen
+
+    def tail(self, count):
+        """The newest `count` lines and whether older lines exist beyond them."""
+        with self._guard:
+            lines = list(self._lines)
+        if count <= 0:
+            return [], bool(lines)
+        return lines[-count:], len(lines) > count
+
+    def close(self):
+        # setup() closes every root handler when the target changes; this one lives on.
+        pass
+
+
+RECENT_LOG = RecentLogHandler()
+RECENT_LOG.setFormatter(FORMATTER)
+
+
+def is_stream(log_file):
+    return log_file in (LOG_TO_STDOUT, LOG_TO_STDERR)
+
+
 def get_logfile(log_file):
     return _absolute_log_file(log_file, DEFAULT_LOG_FILE)
 
@@ -123,7 +210,7 @@ def setup(log_file, log_level=None):
     if log_file != LOG_TO_STDERR and log_file != LOG_TO_STDOUT:
         log_file = _absolute_log_file(log_file, DEFAULT_LOG_FILE)
 
-    previous_handler = r.handlers[0] if r.handlers else None
+    previous_handler = next((h for h in r.handlers if h is not RECENT_LOG), None)
     if previous_handler:
         # if the log_file has not changed, don't create a new handler
         if getattr(previous_handler, 'baseFilename', None) == log_file:
@@ -139,18 +226,19 @@ def setup(log_file, log_level=None):
             file_handler.baseFilename = log_file
     else:
         try:
-            file_handler = RotatingFileHandler(log_file, maxBytes=100000, backupCount=2, encoding='utf-8')
+            file_handler = SharedRotatingFileHandler(log_file, maxBytes=100000, backupCount=2, encoding='utf-8')
         except (IOError, PermissionError):
             if log_file == DEFAULT_LOG_FILE:
                 raise
-            file_handler = RotatingFileHandler(DEFAULT_LOG_FILE, maxBytes=100000, backupCount=2, encoding='utf-8')
+            file_handler = SharedRotatingFileHandler(DEFAULT_LOG_FILE, maxBytes=100000, backupCount=2, encoding='utf-8')
             log_file = ""
     file_handler.setFormatter(FORMATTER)
 
-    for h in r.handlers:
+    for h in list(r.handlers):
         r.removeHandler(h)
         h.close()
     r.addHandler(file_handler)
+    r.addHandler(RECENT_LOG)
     logging.captureWarnings(True)
     return "" if log_file == DEFAULT_LOG_FILE else log_file
 
@@ -166,11 +254,11 @@ def create_access_log(log_file, log_name, formatter):
     access_log.propagate = False
     access_log.setLevel(logging.INFO)
     try:
-        file_handler = RotatingFileHandler(log_file, maxBytes=50000, backupCount=2, encoding='utf-8')
+        file_handler = SharedRotatingFileHandler(log_file, maxBytes=50000, backupCount=2, encoding='utf-8')
     except (IOError, PermissionError):
         if log_file == DEFAULT_ACCESS_LOG:
             raise
-        file_handler = RotatingFileHandler(DEFAULT_ACCESS_LOG, maxBytes=50000, backupCount=2, encoding='utf-8')
+        file_handler = SharedRotatingFileHandler(DEFAULT_ACCESS_LOG, maxBytes=50000, backupCount=2, encoding='utf-8')
         log_file = ""
 
     file_handler.setFormatter(formatter)

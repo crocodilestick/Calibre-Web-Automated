@@ -1,4 +1,4 @@
-name: Update Translations and Wiki Status
+name: Update Translations
 
 on:
   push:
@@ -6,9 +6,15 @@ on:
       - main
     paths:
       - 'cps/**'
+      - 'frontend/src/**'
+      - 'frontend/i18n/**'
+      - 'scripts/update_webapp_translations.py'
+      - 'website/src/content/**'
+      - 'website/src/sidebar.mjs'
+      - 'website/i18n/*.mjs'
+      - 'scripts/update_wiki_translations.py'
       - 'scripts/compile_translations.sh'
       - 'scripts/update_translations.sh'
-      - 'scripts/generate_translation_status.py'
       - '.github/workflows/update-translations.yml'
   workflow_dispatch:
 
@@ -40,6 +46,15 @@ jobs:
       - name: Install gettext
         run: sudo apt-get update && sudo apt-get install -y gettext
 
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Install the web app's dependencies
+        run: npm ci
+        working-directory: frontend
+
       - name: Regenerate, commit, and push translation updates
         run: |
           git config --global user.name "github-actions[bot]"
@@ -47,15 +62,17 @@ jobs:
           for i in 1 2 3 4 5; do
             git fetch origin main
             git reset --hard origin/main
-            # Weblate owns the .po files (msgmerge add-on); this job only refreshes messages.pot
+            # Weblate owns the .po files (msgmerge add-on); this job only refreshes the templates
             SKIP_PO_MERGE=1 bash scripts/update_translations.sh
-            git add -f messages.pot
+            SKIP_PO_MERGE=1 python scripts/update_webapp_translations.py
+            SKIP_PO_MERGE=1 python scripts/update_wiki_translations.py
+            git add -f messages.pot webapp.pot website/i18n/wiki.pot
             if git diff --cached --quiet; then
               echo "No translation changes to commit"
               echo "TRANSLATION_COMMITTED=0" >> $GITHUB_ENV
               exit 0
             fi
-            git commit -m "Update messages.pot [skip ci]"
+            git commit -m "Update translation templates [skip ci]"
             if git push; then
               echo "TRANSLATION_COMMITTED=1" >> $GITHUB_ENV
               echo "TRANSLATION_COMMIT_SHA=$(git rev-parse HEAD)" >> $GITHUB_ENV
@@ -81,22 +98,3 @@ jobs:
             -H "Authorization: Bearer ${{ secrets.GITHUB_TOKEN }}" \
             https://api.github.com/repos/${{ github.repository }}/actions/workflows/docker-image-build-dev.yml/dispatches \
             -d "{\"ref\":\"main\",\"inputs\":{\"ref\":\"${DEV_BUILD_SHA}\",\"branch\":\"main\"}}"
-
-      - name: Clone wiki repo
-        env:
-          GITHUB_TOKEN: ${{ secrets.GH_PAT }}
-        run: |
-          git clone https://x-access-token:${GITHUB_TOKEN}@github.com/${{ github.repository }}.wiki.git wiki-tmp
-
-      - name: Generate translation status table (in wiki repo)
-        run: |
-          python scripts/generate_translation_status.py wiki-tmp/Contributing-Translations.md
-
-      - name: Commit and push wiki update
-        run: |
-          cd wiki-tmp
-          git config --global user.name "github-actions[bot]"
-          git config --global user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add Contributing-Translations.md
-          git commit -m "Update translation status table [skip ci]" || echo "No changes to commit"
-          git push

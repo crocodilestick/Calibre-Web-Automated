@@ -20,7 +20,6 @@ Note: calls feed_get_cover.__wrapped__ directly to bypass the
 context. This is a unit test of the routing contract, not an auth test.
 """
 
-import sys
 from types import SimpleNamespace
 from unittest.mock import patch
 
@@ -67,10 +66,6 @@ class TestOpdsCoverFormat:
 
     @staticmethod
     def _serve(path):
-        # get_book_cover_internal() imports has_request_context/request from
-        # flask lazily, so a stand-in module is enough to set the path
-        fake_flask = SimpleNamespace(has_request_context=lambda: True,
-                                     request=SimpleNamespace(path=path))
         book = SimpleNamespace(id=1, has_cover=True)
         thumbs = {fmt: SimpleNamespace(filename=f"1.{fmt}") for fmt in ("webp", "jpg")}
         with patch.object(helper, "get_book_cover_thumbnail_by_format",
@@ -79,7 +74,8 @@ class TestOpdsCoverFormat:
                 patch.object(helper, "send_from_directory",
                              side_effect=lambda d, name: name), \
                 patch.object(helper, "use_IM", False), \
-                patch.dict(sys.modules, {"flask": fake_flask}):
+                patch.object(helper, "has_request_context", lambda: True), \
+                patch.object(helper, "request", SimpleNamespace(path=path)):
             mock_fs.return_value.get_cache_file_exists.return_value = True
             mock_fs.return_value.get_cache_file_dir.return_value = "/cache"
             return helper.get_book_cover_internal(book, constants.COVER_THUMBNAIL_MEDIUM)

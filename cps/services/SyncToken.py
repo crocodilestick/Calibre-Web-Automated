@@ -30,7 +30,7 @@ def to_epoch_timestamp(datetime_object):
 def get_datetime_from_json(json_object, field_name):
     try:
         return datetime.utcfromtimestamp(json_object[field_name])
-    except (KeyError, OSError, OverflowError):
+    except (KeyError, OSError, OverflowError, ValueError):
         # OSError is thrown on Windows if timestamp is <1970 or >2038
         return datetime.min
 
@@ -44,6 +44,7 @@ class SyncToken:
     Attributes:
         books_last_created: Datetime representing the newest book that the device knows about.
         books_last_modified: Datetime representing the last modified book that the device knows about.
+        reply_id: The last reply with books in it that the device received (cps/kobo_delivery.py).
     """
 
     SYNC_TOKEN_HEADER = "x-kobo-synctoken"  # nosec
@@ -78,7 +79,8 @@ class SyncToken:
         books_last_modified=datetime.min,
         archive_last_modified=datetime.min,
         reading_state_last_modified=datetime.min,
-        tags_last_modified=datetime.min
+        tags_last_modified=datetime.min,
+        reply_id=""
         # books_last_id=-1
     ):  # nosec
         self.raw_kobo_store_token = raw_kobo_store_token
@@ -87,6 +89,7 @@ class SyncToken:
         self.archive_last_modified = archive_last_modified
         self.reading_state_last_modified = reading_state_last_modified
         self.tags_last_modified = tags_last_modified
+        self.reply_id = reply_id
         # self.books_last_id = books_last_id
 
     @staticmethod
@@ -111,11 +114,12 @@ class SyncToken:
 
             data_json = sync_token_json["data"]
             validate(sync_token_json, SyncToken.data_schema_v1)
-        except (exceptions.ValidationError, ValueError):
+            raw_kobo_store_token = data_json["raw_kobo_store_token"]
+        except (exceptions.ValidationError, KeyError, TypeError, ValueError):
+            # Also the token of another server the device synced with before
             log.error("Sync token contents do not follow the expected json schema.")
             return SyncToken()
 
-        raw_kobo_store_token = data_json["raw_kobo_store_token"]
         try:
             books_last_modified = get_datetime_from_json(data_json, "books_last_modified")
             books_last_created = get_datetime_from_json(data_json, "books_last_created")
@@ -133,6 +137,7 @@ class SyncToken:
             archive_last_modified=archive_last_modified,
             reading_state_last_modified=reading_state_last_modified,
             tags_last_modified=tags_last_modified,
+            reply_id=str(data_json.get("reply_id") or ""),
         )
 
     def set_kobo_store_header(self, store_headers):
@@ -156,6 +161,7 @@ class SyncToken:
                 "archive_last_modified": to_epoch_timestamp(self.archive_last_modified),
                 "reading_state_last_modified": to_epoch_timestamp(self.reading_state_last_modified),
                 "tags_last_modified": to_epoch_timestamp(self.tags_last_modified),
+                "reply_id": self.reply_id,
             },
         }
         return b64encode_json(token)

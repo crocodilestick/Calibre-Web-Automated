@@ -10,6 +10,7 @@ import json
 import re
 from datetime import datetime
 from typing import Any, Dict, List, Optional, Tuple, Union
+from urllib.parse import quote
 import os
 import time
 from http.cookies import SimpleCookie
@@ -23,9 +24,50 @@ from bs4 import BeautifulSoup as BS
 from bs4.element import Tag
 from cps import logger
 from cps.isoLanguages import get_lang3, get_language_name
+from cps.services import lookups, metadata_stores
 from cps.services.Metadata import MetaRecord, MetaSourceInfo, Metadata
 
 log = logger.create()
+
+# Kobo stores that can be added in the CWA settings (metadata_kobo_stores), as
+# "country", "path language", name. The idea of choosing stores and the search encoding
+# fix come from ro2342 (crocodilestick/Calibre-Web-Automated#1684).
+KOBO_STORES = {
+    "us": ("us", "en", "United States"),
+    "gb": ("gb", "en", "United Kingdom"),
+    "ie": ("ie", "en", "Ireland"),
+    "ca": ("ca", "en", "Canada"),
+    "ca-fr": ("ca", "fr", "Canada (French)"),
+    "au": ("au", "en", "Australia"),
+    "nz": ("nz", "en", "New Zealand"),
+    "de": ("de", "de", "Germany"),
+    "at": ("at", "de", "Austria"),
+    "fr": ("fr", "fr", "France"),
+    "be": ("be", "nl", "Belgium (Dutch)"),
+    "be-fr": ("be", "fr", "Belgium (French)"),
+    "nl": ("nl", "nl", "Netherlands"),
+    "it": ("it", "it", "Italy"),
+    "es": ("es", "es", "Spain"),
+    "mx": ("mx", "es", "Mexico"),
+    "pt": ("pt", "pt", "Portugal"),
+    "br": ("br", "pt", "Brazil"),
+    "jp": ("jp", "ja", "Japan"),
+    "tw": ("tw", "zh", "Taiwan"),
+    "tr": ("tr", "tr", "Turkey"),
+}
+
+
+def store_name(store: str) -> str:
+    return f"Kobo {KOBO_STORES[store][2]}"
+
+
+def get_stores() -> List[str]:
+    """The Kobo stores added in Settings > Metadata, each a provider of its own."""
+    return metadata_stores.saved_stores("metadata_kobo_stores", KOBO_STORES)
+
+
+class KoboBlocked(Exception):
+    """Kobo sent Cloudflare's "are you a browser" page in place of its own."""
 
 
 class Kobo(Metadata):
@@ -34,6 +76,9 @@ class Kobo(Metadata):
     Accepts a query string and a language ISO-2 code (e.g., "en", "ja").
     Scrapes Kobo search results and follows detail pages to extract:
     Title, Authors, Year, Series Name, Series Number, Language, Cover, Synopsis.
+
+    This provider picks the store by language. extra_providers() adds one per store in the
+    settings (Kobo Brazil, Kobo Canada...), which always searches its own.
     """
 
     __name__ = "Kobo"
@@ -41,6 +86,8 @@ class Kobo(Metadata):
 
     DESCRIPTION = "Kobo Books"
     META_URL = "https://www.kobo.com/"
+    store: Optional[str] = None  # a KOBO_STORES key: search only this store
+    provides = frozenset(("title", "authors", "description", "cover", "publisher", "published_date", "series"))
 
     # Centralized selectors and patterns for maintainability
     SERIES_DT_TESTID = "series-product-type-and-number"
@@ -70,7 +117,8 @@ class Kobo(Metadata):
         "[itemprop='description']",
         ".text-synopsis",
     ]
-    BOOK_DT_PREFIX_RE = re.compile(r"^\s*Book\b", re.I)
+    # "Book 3 -" as each store writes it; "Livre audio" is an audiobook
+    BOOK_DT_PREFIX_RE = re.compile(r"^\s*(?:Book|Livro|Libro|Buch|Band|Livre(?!\s+audio)|Tome|Boek|Deel)\b", re.I)
     CARD_SELECTORS = (
         "[data-testid=\"book-card-search-result-items\"], [data-testid=\"search-result-widget\"]"
     )
@@ -86,7 +134,7 @@ class Kobo(Metadata):
         ),
         "accept-language": "en-US,en;q=0.9",
         "upgrade-insecure-requests": "1",
-        "accept-encoding": "gzip, deflate, br, zstd",
+        "accept-encoding": "gzip, deflate",
         "referer": "https://www.kobo.com/",
         "sec-ch-ua": '"Google Chrome";v="120", "Chromium";v="120", "Not:A-Brand";v="99"',
         "sec-ch-ua-mobile": "?0",
@@ -135,13 +183,40 @@ class Kobo(Metadata):
     DEFAULT_TIMEOUT = 10
     WARMUP_TIMEOUT = 8
 
+    # Kobo's catalogue differs per country store: the US/English store holds few
+    # French or German books (#1427). Map a language (ISO 639-1 or 639-2) to the
+    # store that sells it as "country/path-language".
+    STORES = {
+        "en": ("us", "en"), "eng": ("us", "en"),
+        "fr": ("fr", "fr"), "fra": ("fr", "fr"), "fre": ("fr", "fr"),
+        "de": ("de", "de"), "deu": ("de", "de"), "ger": ("de", "de"),
+        "es": ("es", "es"), "spa": ("es", "es"),
+        "it": ("it", "it"), "ita": ("it", "it"),
+        "nl": ("nl", "nl"), "nld": ("nl", "nl"), "dut": ("nl", "nl"),
+        "pt": ("pt", "pt"), "por": ("pt", "pt"),
+        "ja": ("jp", "ja"), "jpn": ("jp", "ja"),
+        "zh": ("tw", "zh"), "zho": ("tw", "zh"), "chi": ("tw", "zh"),
+        "tr": ("tr", "tr"), "tur": ("tr", "tr"),
+    }
+
+    @classmethod
+    def _store_for(cls, lang: Optional[str]) -> Tuple[str, str]:
+        code = str(lang or "").strip().lower().replace("_", "-")
+        return cls.STORES.get(code) or cls.STORES.get(code.split("-")[0]) or ("us", "en")
+
     def search(
-        self, query: str, generic_cover: str = "", locale: str = "en"
+        self, query: str, generic_cover: str = "", locale: str = "en",
+        book_language: Optional[str] = None,
     ) -> Optional[List[MetaRecord]]:
+        """book_language, when the caller knows it (the edit page sends the book's
+        first language), picks the store; otherwise the UI locale does."""
         if not self.active:
             return []
 
-        headers = self._headers_for_locale(locale)
+        store_lang = book_language if book_language and self._store_for(book_language) != ("us", "en") \
+            else locale
+        country, path_lang = KOBO_STORES[self.store][:2] if self.store else self._store_for(store_lang)
+        headers = self._store_headers(country, path_lang)
         headers = self._apply_cookies(headers)
 
         # Warm up session to pick up cookies that sometimes gate search
@@ -151,15 +226,20 @@ class Kobo(Metadata):
             pass
 
         # Build primary and fallback search URLs
-        primary_url = self._build_search_url(query=query, lang=locale or "en")
-        simple_q = "+".join(list(self.get_title_tokens(query, strip_joiners=False)) or [query])
-        fallback_url = f"https://www.kobo.com/search?query={simple_q}&fcmedia=Book"
+        path = f"search?query={self._encode_query(query)}&fcmedia=Book"
+        urls = [f"https://www.kobo.com/{country}/{path_lang}/{path}"]
+        if not self.store:  # Kobo picks a store by the server's address
+            urls.append(f"https://www.kobo.com/{path}")
 
         r = None
-        for url in (primary_url, fallback_url):
+        blocked = False
+        for url in urls:
             try:
                 r = self._get(url, headers=headers, timeout=self.DEFAULT_TIMEOUT, allow_redirects=True)
                 if r.status_code == 403:
+                    blocked = self._is_challenge(r)
+                    if blocked:
+                        break
                     continue
                 r.raise_for_status()
                 break
@@ -167,8 +247,15 @@ class Kobo(Metadata):
                 log.warning("Kobo search failed for %s: %s", url, e)
                 continue  # Try next URL instead of returning immediately
                 
-        if not r or r.status_code >= 400:
-            log.warning("Kobo search failed: no usable response (last status %s)", r.status_code if r else None)
+        if blocked:
+            log.warning("Kobo is blocking automated searches: it answered with a bot check")
+            lookups.gave_no_answer(lookups.BLOCKED)
+            return []
+        # "r is None", because a requests response with an error status is falsy
+        if r is None or r.status_code >= 400:
+            status = r.status_code if r is not None else None
+            log.warning("Kobo search failed: no usable response (last status %s)", status)
+            lookups.gave_no_answer(f"HTTP {status}" if status else "no response")
             return []
 
         soup = BS(r.text, "lxml")
@@ -181,10 +268,11 @@ class Kobo(Metadata):
         links = links[: self.SEARCH_MAX]
 
         results: List[Tuple[MetaRecord, int]] = []
+        blocked_links: List[str] = []
 
         def fetch_and_parse(link: str, index: int):
             try:
-                rec = self._fetch_detail(link, generic_cover, locale)
+                rec = self._fetch_detail(link, generic_cover, locale, headers)
                 if rec:
                     # Backfill series data from search page if missing
                     slug = self._extract_kobo_id_from_url(link)
@@ -196,6 +284,9 @@ class Kobo(Metadata):
                         if not rec.series_index:
                             rec.series_index = idx
                     return (rec, index)
+            except KoboBlocked:
+                blocked_links.append(link)
+                return None
             except Exception as ex:
                 log.warning("Kobo detail fetch failed for %s: %s", link, ex)
                 return None
@@ -213,24 +304,32 @@ class Kobo(Metadata):
             except concurrent.futures.TimeoutError:
                 log.warning("Kobo search detail timeout after %ss", self.DETAIL_TIMEOUT)
 
+        if blocked_links:
+            log.warning("Kobo answered with a bot check for %s of %s books", len(blocked_links), len(links))
+            if not results:
+                lookups.gave_no_answer(lookups.BLOCKED)
         results.sort(key=lambda x: x[1])
         return [x[0] for x in results]
 
-    def _build_search_url(self, query: str, lang: str) -> str:
-        lang = str(lang or "en").lower()
-        country = "jp" if lang == "ja" else "us"
-        path_lang = "ja" if lang == "ja" else "en"
-        tokens = list(self.get_title_tokens(query, strip_joiners=False)) or [query]
-        q = "+".join(tokens)
-        return f"https://www.kobo.com/{country}/{path_lang}/search?query={q}&fcmedia=Book"
+    @staticmethod
+    def _is_challenge(response) -> bool:
+        """Whether this is Cloudflare's bot check, which only a real browser gets past."""
+        if response.status_code != 403:
+            return False
+        headers = getattr(response, "headers", None) or {}
+        return str(headers.get("cf-mitigated", "")).lower() == "challenge" or "_cf_chl_opt" in (response.text or "")
 
-    def _headers_for_locale(self, locale: str) -> Dict[str, str]:
+    def _encode_query(self, query: str) -> str:
+        """Kobo answers 400 to raw accents, and a raw & or # ends the query early."""
+        tokens = list(self.get_title_tokens(query, strip_joiners=False)) or [query]
+        return "+".join(quote(token, safe="") for token in tokens)
+
+    def _store_headers(self, country: str, lang: str) -> Dict[str, str]:
         h = dict(self.headers)
-        loc = str(locale or "").lower()
-        if loc.startswith("ja"):
-            h["accept-language"] = "ja-JP,ja;q=0.9"
-        else:
+        if (country, lang) == ("us", "en"):
             h["accept-language"] = "en-US,en;q=0.9"
+        else:
+            h["accept-language"] = f"{lang}-{country.upper()},{lang};q=0.9,en;q=0.5"
         return h
 
     def _get(self, url: str, headers: Optional[Dict[str, str]] = None, timeout: int = None, allow_redirects: bool = True) -> Any:
@@ -351,11 +450,14 @@ class Kobo(Metadata):
             pass
         return out
 
-    def _fetch_detail(self, url: str, generic_cover: str, locale: str) -> Optional[MetaRecord]:
+    def _fetch_detail(self, url: str, generic_cover: str, locale: str,
+                      headers: Optional[Dict[str, str]] = None) -> Optional[MetaRecord]:
         # Data precedence: NEXT_DATA > hidden synopsis > DOM > meta/LD-JSON
-        headers = self._headers_for_locale(locale)
-        headers = self._apply_cookies(headers)
+        if headers is None:
+            headers = self._apply_cookies(self._store_headers(*self._store_for(locale)))
         r = self._get(url, headers=headers, timeout=10)
+        if self._is_challenge(r):
+            raise KoboBlocked(url)
         r.raise_for_status()
         soup = BS(r.text, "lxml")
         next_data = self._get_next_data_json(soup)
@@ -440,7 +542,7 @@ class Kobo(Metadata):
             title=title,
             authors=authors,
             url=url,
-            source=MetaSourceInfo(id=self.__id__, description=self.DESCRIPTION, link=self.META_URL),
+            source=MetaSourceInfo(id=self.__id__, description=self.__name__ if self.store else self.DESCRIPTION, link=self.META_URL),
         )
         match.cover = cover or generic_cover
         match.description = description
@@ -1323,3 +1425,9 @@ class Kobo(Metadata):
                 return clean_isbn
                 
         return None
+
+
+def extra_providers():
+    """One provider per store in the settings, all running this parser
+    (cps/search_metadata.py calls this on every provider reload)."""
+    return metadata_stores.store_providers(Kobo, "kobo", get_stores(), store_name)

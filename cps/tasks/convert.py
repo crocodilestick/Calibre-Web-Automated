@@ -8,34 +8,73 @@
 import os
 import re
 import glob
-from shutil import copyfile, copyfileobj
+import shutil
+import signal
+import tempfile
+from shutil import copyfile
 from markupsafe import escape
-from time import time
+from time import sleep, time
+from datetime import datetime, timezone
 from uuid import uuid4
 
 from sqlalchemy.exc import SQLAlchemyError
 from flask_babel import lazy_gettext as N_
 
-from cps.services.worker import CalibreTask
+from cps.services import kept_tasks
+from cps.services.worker import CalibreTask, STAT_STARTED
 from cps import db
 from cps import logger, config
 from cps.subproc_wrapper import process_open
 from flask_babel import gettext as _
-from cps.kobo_sync_status import remove_synced_book
+from cps.kobo_sync_status import resend_books
 from cps.ub import init_db_thread
 from cps.file_helper import get_temp_dir
 
 from cps.tasks.mail import TaskEmail
 from cps import gdriveutils, helper
 from cps.constants import SUPPORTED_CALIBRE_BINARIES
+from cps.library.kepub_names import encoded_names, plain_names
+from cps.library.writer import WriterError, get_writer
+from cps.paths import comic_args, no_stock_cover_args, parse_convert_args
 from cps.string_helper import strip_whitespaces
+from cps.utils import epub_xml
 
 log = logger.create()
 
 current_milli_time = lambda: int(round(time() * 1000))
 
 
+
+def _record_origin(book_id, new_format, old_format):
+    """Remember that this format was converted here, e.g. so a stale KEPUB can be
+    rebuilt from its EPUB later (#1452)."""
+    try:
+        from cwa_db import CWA_DB
+        CWA_DB().format_origin_set(book_id, new_format, old_format)
+    except Exception as ex:
+        log.debug("Could not record the origin of %s for book %s: %s", new_format, book_id, ex)
+
+
+def _touch_book(local_db, book_id):
+    """Mark the book changed, as calibre does when a format is added, so Kobo sync
+    of selected shelves sends a book that just got a Kobo format (#323)."""
+    local_db.session.query(db.Books).filter(db.Books.id == book_id).update(
+        {db.Books.last_modified: datetime.now(timezone.utc)}, synchronize_session=False)
+
+
+def _stored_path(local_db, book_id, book_format):
+    """Where a format of the book is right now, without its extension; None if it has none.
+    Asks the database, not the session: an edit may have renamed the folder meanwhile."""
+    row = local_db.session.query(db.Books.path, db.Data.name).filter(
+        db.Data.book == db.Books.id, db.Books.id == book_id,
+        db.Data.format == book_format.upper()).first()
+    return os.path.join(config.get_book_path(), row[0], row[1]) if row else None
+
+
 class TaskConvert(CalibreTask):
+    kept = False        # whether services/kept_tasks.py has a note of it
+    stopped = False     # the server is shutting down, and its converter was told to stop too
+
     def __init__(self, file_path, book_id, task_message, settings, ereader_mail, user=None):
         super(TaskConvert, self).__init__(task_message)
         self.worker_thread = None
@@ -47,6 +86,18 @@ class TaskConvert(CalibreTask):
         self.user = user
 
         self.results = dict()
+
+    @property
+    def stat(self):
+        return self._stat
+
+    @stat.setter
+    def stat(self, x):
+        self._stat = x
+        if self.kept and x == STAT_STARTED:
+            kept_tasks.started(self.id)
+        elif self.kept and self.dead and not self.stopped:
+            kept_tasks.forget(self.id)
 
     def run(self, worker_thread):
         self.worker_thread = worker_thread
@@ -98,24 +149,27 @@ class TaskConvert(CalibreTask):
                     EmailText = N_(u"%(book)s send to E-Reader", book=escape(self.title))                    
                     for email in self.ereader_mail.split(','):
                         email = strip_whitespaces(email)
-                        worker_thread.add(self.user, TaskEmail(self.settings['subject'],
-                                                               self.results["path"],
-                                                               filename,
-                                                               self.settings,
-                                                               email,
-                                                               EmailText,
-                                                               self.settings['body'],
-                                                               id=self.book_id,
-                                                               internal=True)
-                                          )
+                        helper.queue_book_email(self.user, TaskEmail(self.settings['subject'],
+                                                                     self.results["path"],
+                                                                     filename,
+                                                                     self.settings,
+                                                                     email,
+                                                                     EmailText,
+                                                                     self.settings['body'],
+                                                                     id=self.book_id,
+                                                                     internal=True),
+                                                self.settings['new_book_format'])
                 except Exception as ex:
                     return self._handleError(str(ex))
 
     def _convert_ebook_format(self):
         error_message = None
         local_db = db.CalibreDB(expire_on_commit=False, init=True)
-        file_path = self.file_path
         book_id = self.book_id
+        # The book may have been renamed while this task waited.
+        file_path = self.file_path
+        if not config.config_use_google_drive:
+            file_path = _stored_path(local_db, book_id, self.settings['old_book_format']) or file_path
         format_old_ext = '.' + self.settings['old_book_format'].lower()
         format_new_ext = '.' + self.settings['new_book_format'].lower()
 
@@ -137,6 +191,7 @@ class TaskConvert(CalibreTask):
                                      book=book_id, uncompressed_size=os.path.getsize(file_path + format_new_ext))
                 try:
                     local_db.session.merge(new_format)
+                    _touch_book(local_db, book_id)
                     local_db.session.commit()
                 except SQLAlchemyError as e:
                     local_db.session.rollback()
@@ -144,6 +199,9 @@ class TaskConvert(CalibreTask):
                     local_db.session.close()
                     self._handleError(N_("Oops! Database Error: %(error)s.", error=e))
                     return
+            # The book has this format: a second run would replace it, and it may be a file
+            # someone added. Only a file that has gone missing is made again.
+            if os.path.isfile(file_path + format_new_ext):
                 self._handleSuccess()
                 local_db.session.close()
                 return os.path.basename(file_path + format_new_ext)
@@ -152,33 +210,49 @@ class TaskConvert(CalibreTask):
                      book_id,
                      format_new_ext)
 
-        if config.config_kepubifypath and format_old_ext == '.epub' and format_new_ext == '.kepub':
-            check, error_message = self._convert_kepubify(file_path,
-                                                          format_old_ext,
-                                                          format_new_ext)
-        else:
-            # check if calibre converter-executable is existing
-            if not os.path.exists(config.config_converterpath):
-                self._handleError(N_("Calibre ebook-convert %(tool)s not found", tool=config.config_converterpath))
+        # Converted in a folder of its own and moved to the book when it is complete, so a
+        # restart leaves no half file with the book, and renaming the book does no harm.
+        work_dir = tempfile.mkdtemp(prefix="convert_", dir=get_temp_dir())
+        try:
+            output = os.path.join(work_dir, "book" + format_new_ext)
+            check, error_message = self._convert(local_db, file_path, output, format_old_ext, format_new_ext)
+            if check is None:
+                local_db.session.close()
                 return
-            has_cover = local_db.get_book(book_id).has_cover
-            check, error_message = self._convert_calibre(file_path, format_old_ext, format_new_ext, has_cover)
+            if not config.config_use_google_drive:
+                source = _stored_path(local_db, book_id, self.settings['old_book_format'])
+                if check != 0 and source and source != file_path:
+                    log.info("Book id %d was renamed while it was being converted, trying again", book_id)
+                    file_path = source
+                    check, error_message = self._convert(local_db, file_path, output,
+                                                         format_old_ext, format_new_ext)
+            if check == 0 and os.path.isfile(output):
+                file_path = self._store(local_db, file_path, output, format_new_ext)
+        except OSError as ex:
+            check, error_message = 1, N_("Ebook-converter failed: %(error)s", error=ex)
+        finally:
+            shutil.rmtree(work_dir, ignore_errors=True)
 
+        self.stopped = check == -signal.SIGTERM
         if check == 0:
+            local_db.session.expire_all()
             cur_book = local_db.get_book(book_id)
             if os.path.isfile(file_path + format_new_ext):
                 new_format = local_db.session.query(db.Data).filter(db.Data.book == book_id) \
                     .filter(db.Data.format == self.settings['new_book_format'].upper()).one_or_none()
                 if not new_format:
-                    new_format = db.Data(name=cur_book.data[0].name,
+                    new_format = db.Data(name=os.path.basename(file_path),
                                          book_format=self.settings['new_book_format'].upper(),
                                          book=book_id, uncompressed_size=os.path.getsize(file_path + format_new_ext))
                     try:
                         local_db.session.merge(new_format)
+                        _touch_book(local_db, book_id)
                         local_db.session.commit()
-                        if self.settings['new_book_format'].upper() in ['KEPUB', 'EPUB', 'EPUB3']:
+                        _record_origin(book_id, self.settings['new_book_format'], self.settings['old_book_format'])
+                        if (self.settings['new_book_format'].upper() in ['KEPUB', 'EPUB', 'EPUB3']
+                                and not self.settings.get('for_a_download')):
                             ub_session = init_db_thread()
-                            remove_synced_book(book_id, True, ub_session)
+                            resend_books([book_id], session=ub_session)
                             ub_session.close()
                     except SQLAlchemyError as e:
                         local_db.session.rollback()
@@ -203,17 +277,54 @@ class TaskConvert(CalibreTask):
         self._handleError(error_message)
         return
 
-    def _convert_kepubify(self, file_path, format_old_ext, format_new_ext):
+    def _convert(self, local_db, file_path, output, format_old_ext, format_new_ext):
+        """(exit code, error message); the exit code is None when there is no converter."""
+        # calibre writes KEPUB itself, so a missing kepubify (pip installs) no longer fails the task.
+        if (config.config_kepubifypath and os.path.isfile(config.config_kepubifypath)
+                and format_old_ext == '.epub' and format_new_ext == '.kepub'):
+            return self._convert_kepubify(file_path, output, format_old_ext)
+        # check if calibre converter-executable is existing
+        converter = config.config_converterpath
+        if not converter or not os.path.exists(converter):
+            self._handleError(N_("Calibre ebook-convert %(tool)s not found", tool=converter or "(not installed)"))
+            return None, None
+        has_cover = local_db.get_book(self.book_id).has_cover
+        return self._convert_calibre(file_path, output, format_old_ext, format_new_ext, has_cover)
+
+    def _store(self, local_db, file_path, output, format_new_ext):
+        """Put the converted file next to the book, wherever that is now. Returns its path
+        without the extension."""
+        for attempt in range(3):
+            if not config.config_use_google_drive:
+                file_path = _stored_path(local_db, self.book_id, self.settings['old_book_format']) or file_path
+            unfinished = file_path + format_new_ext + ".tmp"
+            try:
+                copyfile(output, unfinished)
+                os.replace(unfinished, file_path + format_new_ext)
+                return file_path
+            except FileNotFoundError:  # renamed since the line above asked
+                if attempt == 2:
+                    raise
+                sleep(0.5)
+
+    def _convert_kepubify(self, file_path, output, format_old_ext):
+        filename = file_path + format_old_ext
+        export_dir = None
         if config.config_embed_metadata and config.config_binariesdir:
-            tmp_dir, temp_file_name = helper.do_calibre_export(self.book_id, format_old_ext[1:])
-            filename = os.path.join(tmp_dir, temp_file_name + format_old_ext)
-            temp_file_path = tmp_dir
-        else:
-            filename = file_path + format_old_ext
-            temp_file_path = os.path.dirname(file_path)
-        quotes = [1, 3]
-        command = [config.config_kepubifypath, filename, '-o', temp_file_path, '-i']
+            export_dir, exported = helper.do_calibre_export(self.book_id, format_old_ext[1:])
+            if export_dir:
+                filename = os.path.join(export_dir, exported + format_old_ext)
         try:
+            return self._run_kepubify(filename, output)
+        finally:
+            if export_dir:
+                shutil.rmtree(export_dir, ignore_errors=True)
+
+    def _run_kepubify(self, filename, output):
+        temp_file_path = tempfile.mkdtemp(prefix="kepub_", dir=os.path.dirname(output))
+        quotes = [1, 3]
+        try:
+            command = [config.config_kepubifypath, plain_names(filename, temp_file_path), '-o', temp_file_path, '-i']
             p = process_open(command, quotes)
         except OSError as e:
             return 1, N_("Kepubify-converter failed: %(error)s", error=e)
@@ -231,33 +342,20 @@ class TaskConvert(CalibreTask):
 
         # move file
         if check == 0:
-            converted_file = glob.glob(glob.escape(os.path.splitext(filename)[0]) + "*.kepub.epub")
-            if len(converted_file) == 1:
-                copyfile(converted_file[0], (file_path + format_new_ext))
-                os.unlink(converted_file[0])
-            else:
-                if config.config_embed_metadata and config.config_binariesdir and os.path.isfile(filename):
-                    try:
-                        os.remove(filename)
-                    except OSError:
-                        pass
+            converted_file = glob.glob(os.path.join(glob.escape(temp_file_path), "*.kepub.epub"))
+            if len(converted_file) != 1:
                 return 1, N_("Converted file not found or more than one file in folder %(folder)s",
-                             folder=os.path.dirname(file_path))
-
-        if config.config_embed_metadata and config.config_binariesdir and os.path.isfile(filename):
-            try:
-                os.remove(filename)
-            except OSError:
-                pass
+                             folder=temp_file_path)
+            encoded_names(converted_file[0], filename)
+            epub_xml.tidy(converted_file[0])
+            os.replace(converted_file[0], output)
         return check, None
 
-    def _convert_calibre(self, file_path, format_old_ext, format_new_ext, has_cover):
+    def _convert_calibre(self, file_path, output, format_old_ext, format_new_ext, has_cover):
         path_tmp_opf = None
         try:
             # path_tmp_opf = self._embed_metadata()
             if config.config_embed_metadata:
-                quotes = [5]
-                tmp_dir = get_temp_dir()
                 calibredb_binarypath = os.path.join(config.config_binariesdir, SUPPORTED_CALIBRE_BINARIES["calibredb"])
                 my_env = os.environ.copy()
                 if config.config_calibre_split:
@@ -266,36 +364,34 @@ class TaskConvert(CalibreTask):
                 else:
                     library_path = config.config_calibre_dir
 
-                opf_command = [calibredb_binarypath, 'show_metadata', '--as-opf', str(self.book_id),
-                               '--with-library', library_path]
-                p = process_open(opf_command, quotes, my_env, newlines=False)
-                lines = list()
-                while p.poll() is None:
-                    lines.append(p.stdout.readline())
-                check = p.returncode
-                calibre_traceback = p.stderr.readlines()
-                if check == 0:
-                    path_tmp_opf = os.path.join(tmp_dir, "metadata_" + str(uuid4()) + ".opf")
-                    with open(path_tmp_opf, 'wb') as fd:
-                        fd.write(b''.join(lines))
-                else:
-                    error_message = ""
-                    for ele in calibre_traceback:
-                        if not ele.startswith('Traceback') and not ele.startswith('  File'):
+                # Through the library writer: it waits for any other calibredb on this
+                # library instead of failing with "Another calibre program is running".
+                try:
+                    opf = get_writer(library_path, kind="calibredb", calibredb=calibredb_binarypath,
+                                     env=my_env).show_metadata_opf(self.book_id)
+                except WriterError as ex:
+                    error_message = str(ex)
+                    for ele in (ex.output or "").splitlines():
+                        if ele.strip() and not ele.startswith('Traceback') and not ele.startswith('  File'):
                             error_message = N_("Calibre failed with error: %(error)s", error=ele)
-                    return check, error_message
+                    return ex.returncode or 1, error_message
+                path_tmp_opf = os.path.join(os.path.dirname(output), "metadata_" + str(uuid4()) + ".opf")
+                with open(path_tmp_opf, 'wb') as fd:
+                    fd.write(opf)
             quotes = [1, 2]
-            quotes_index = 3
             command = [config.config_converterpath, (file_path + format_old_ext),
-                       (file_path + format_new_ext)]
+                       output, *no_stock_cover_args(format_new_ext),
+                       *comic_args(format_old_ext, parse_convert_args(config.config_calibre))]
+            quotes_index = len(command)
             if config.config_embed_metadata:
-                quotes.append(4)
-                quotes_index = 5
+                quotes.append(quotes_index + 1)
                 command.extend(['--from-opf', path_tmp_opf])
-                if has_cover:
-                    quotes.append(6)
-                    command.extend(['--cover', os.path.join(os.path.dirname(file_path), 'cover.jpg')])
-                    quotes_index = 7
+                cover_file = os.path.join(os.path.dirname(file_path), 'cover.jpg')
+                # calibre gives up on the whole conversion when the file isn't there
+                if has_cover and os.path.isfile(cover_file):
+                    quotes.append(quotes_index + 3)
+                    command.extend(['--cover', cover_file])
+                quotes_index = len(command)
             if config.config_calibre:
                 parameters = re.findall(r"(--[\w-]+)(?:(\s(?:(\".+\")|(?:.+?)))(?:\s|$))?",
                                         config.config_calibre, re.IGNORECASE | re.UNICODE)

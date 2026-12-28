@@ -1,0 +1,202 @@
+---
+// Landing page for app developers who want CWA users to request books from their app.
+// The contract itself is the docs page contribute/library-api; the kit files live in
+// public/library-api/ and are served as plain downloads.
+import '../styles/night-shelf.css';
+import mark from '../assets/mark.svg';
+
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const docs = (p: string) => `${base}/docs/${p}/`;
+const kit = (f: string) => `${base}/library-api/${f}`;
+const issue = 'https://github.com/crocodilestick/Calibre-Web-Automated/issues/new?template=library-api-app.yml';
+const title = 'Library API: get your app into Calibre-Web Automated';
+
+const calls = [
+	['GET', '/info', 'Your app’s name, what it offers (ebooks, audiobooks) and any switches the admin can set.'],
+	['POST', '/search', 'A query in, a page of results out. Title, authors, formats, size, your own badges.'],
+	['POST', '/requests', 'Someone picked a result. Start fetching it and keep CWA’s reference.'],
+	['GET', '/requests/{ref}', 'How it’s going: queued, downloading, delivered or failed, with progress.'],
+];
+
+const steps = [
+	['Read the contract', 'One page, with every field and limit.', docs('contribute/library-api'), 'Library API v1'],
+	['Copy the example', 'A complete server in about 200 lines of standard-library Python. It offers a folder of books.', kit('example_server.py'), 'example_server.py'],
+	['Or generate a stub', 'Feed the OpenAPI file to your framework’s generator.', kit('openapi.yaml'), 'openapi.yaml'],
+	['Check your server', 'Calls it the way CWA does and says what to fix.', kit('check.py'), 'check.py'],
+	['Try it in CWA', 'Settings › Integrations › Add Library API app: paste your address and key.', docs('settings/integrations'), 'Integrations'],
+];
+---
+
+<!doctype html>
+<html lang="en" data-theme="dark">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<title>{title}</title>
+		<meta name="description" content="Four HTTP calls let Calibre-Web Automated users search your app and get books straight into their library. Spec, example server, OpenAPI file and a checker." />
+		<meta name="theme-color" content="#0e1a17" />
+		<link rel="icon" href={`${base}/favicon.svg`} type="image/svg+xml" />
+	</head>
+	<body>
+		<header class="top wrap">
+			<a class="brand" href={`${base}/`}>
+				<img src={mark.src} alt="" width="36" height="36" />
+				<span translate="no">Calibre&#8209;Web <em>Automated</em></span>
+			</a>
+			<nav aria-label="On this page">
+				<a href="#calls">The calls</a>
+				<a href="#start">Get started</a>
+				<a href="#listed">Get listed</a>
+			</nav>
+		</header>
+
+		<main>
+			<section class="hero wrap">
+				<p class="kicker">For app developers</p>
+				<h1>Library <em>API</em></h1>
+				<p class="lede">
+					Let people search your app from inside Calibre-Web Automated and have the book land in their library by itself.
+					Four HTTP calls, JSON both ways, no SDK and no account with us.
+				</p>
+				<div class="actions">
+					<a class="btn primary" href={docs('contribute/library-api')}>Read the contract</a>
+					<a class="btn" href={kit('example_server.py')}>Example server</a>
+					<a class="btn" href={kit('openapi.yaml')}>OpenAPI file</a>
+				</div>
+			</section>
+
+			<section class="wrap split">
+				<div>
+					<h2>What your users get</h2>
+					<ul>
+						<li>Your app as a search source in CWA, beside their library, with your results, badges and notes.</li>
+						<li>One click to request a book. CWA follows it from queued to imported, and shows progress on its Tasks page.</li>
+						<li>The finished book in the right library, with metadata, covers and any send-to-e-reader rule they’ve set.</li>
+					</ul>
+				</div>
+				<div>
+					<h2>What you build</h2>
+					<ul>
+						<li>Four endpoints under one base address, checked with an <code>X-API-Key</code> header.</li>
+						<li>A download that saves into CWA’s ingest folder, under a <code>.part</code> name until it’s complete.</li>
+						<li>That’s all. CWA never needs to be reachable from your app: it asks, you answer.</li>
+					</ul>
+				</div>
+			</section>
+
+			<section class="wrap" id="calls">
+				<h2>The four calls</h2>
+				<table>
+					<tbody>
+						{calls.map(([m, p, what]) => (
+							<tr>
+								<td><code>{m}</code></td>
+								<td><code>{p}</code></td>
+								<td>{what}</td>
+							</tr>
+						))}
+					</tbody>
+				</table>
+				<p class="note">
+					Version 1 is stable. Changes only add optional fields, and CWA ignores fields it doesn’t know, so you can send
+					more than it asks for.
+				</p>
+			</section>
+
+			<section class="wrap" id="start">
+				<h2>Get started in an afternoon</h2>
+				<ol class="steps">
+					{steps.map(([head, text, href, label]) => (
+						<li>
+							<h3>{head}</h3>
+							<p>{text}</p>
+							<a href={href}>{label}</a>
+						</li>
+					))}
+				</ol>
+				<p class="lead">Run the example against a folder of EPUBs, then point the checker at it:</p>
+				<pre><code>python3 example_server.py --books ./books --ingest /path/to/cwa-book-ingest --key secret
+python3 check.py http://localhost:5000/api/library/v1 --key secret --query austen --request --ingest /path/to/cwa-book-ingest</code></pre>
+				<p class="note">Both files need Python 3.9 or newer and nothing else.</p>
+			</section>
+
+			<section class="wrap" id="listed">
+				<h2>Get listed</h2>
+				<p class="lead">
+					Shipped support? <a href={issue}>Tell us about your app</a> with its address format and what it offers, and we’ll
+					add it to the docs so CWA users can find it. Questions about the contract go in the same place.
+				</p>
+			</section>
+		</main>
+
+		<footer class="wrap">
+			<span>Calibre-Web Automated · GPLv3</span>
+			<a href={docs('start/what-is-cwa')}>Docs</a>
+			<a href={docs('contribute/library-api')}>Library API v1</a>
+			<a href="https://github.com/crocodilestick/Calibre-Web-Automated">GitHub</a>
+		</footer>
+	</body>
+</html>
+
+<style is:global>
+	html { background: #0e1a17; color: #ede4cf; font-family: 'Space Grotesk', system-ui, sans-serif; -webkit-text-size-adjust: 100%; scroll-behavior: smooth; }
+	@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+	body { margin: 0; line-height: 1.55; }
+	a { color: #f0c766; }
+	h1, h2, h3 { font-weight: 400; line-height: 1.08; margin: 0; scroll-margin-top: 1.5rem; }
+	h1, h2 { font-family: 'Instrument Serif', Georgia, serif; }
+	h1 em, h2 em { color: #e0b04a; }
+	code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 0.9em; background: #1b2d27; padding: 0.1em 0.35em; border-radius: 0.3em; overflow-wrap: anywhere; }
+	pre { background: #0b1513; border: 1px solid #2b4239; border-radius: 0.6rem; padding: 0.8rem 1rem; margin: 0.5rem 0 0; overflow-x: auto; }
+	pre code { background: none; padding: 0; overflow-wrap: normal; }
+</style>
+
+<style>
+	.wrap { max-width: 1100px; margin-inline: auto; padding-inline: clamp(1rem, 4vw, 3rem); box-sizing: border-box; }
+	.top { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding-block: 1rem; flex-wrap: wrap; }
+	.brand { display: flex; align-items: center; gap: 0.6rem; color: #ede4cf; text-decoration: none; font-family: 'Fraunces Variable', Georgia, serif; font-variation-settings: 'SOFT' 100, 'WONK' 0; font-weight: 420; font-size: 1.35rem; white-space: nowrap; }
+	.brand img { border-radius: 0.5rem; box-shadow: 0 0 0 1px #2b4239; }
+	.brand em { color: #e0b04a; }
+	.top nav { display: flex; gap: clamp(0.8rem, 2vw, 1.6rem); }
+	.top nav a { color: #c9c3b1; text-decoration: none; font-weight: 500; }
+	.top nav a:hover { color: #f0c766; }
+
+	main > section + section { margin-top: clamp(3.5rem, 8vw, 6rem); }
+	.hero { padding-top: clamp(2rem, 6vw, 5rem); }
+	.kicker { color: #e0b04a; font-weight: 500; margin: 0 0 0.6rem; }
+	h1 { font-size: clamp(4rem, 12vw, 8rem); line-height: 0.95; }
+	h2 { font-size: clamp(2rem, 4vw, 2.6rem); margin-bottom: 1.2rem; }
+	h3 { font-size: 1.15rem; font-weight: 600; color: #ede4cf; }
+	.lede { font-size: clamp(1.1rem, 1.8vw, 1.35rem); color: #ede4cf; max-width: 40rem; margin: 1.2rem 0 1.8rem; }
+	.lead { color: #c9c3b1; max-width: 46rem; }
+	.note { color: #9c9888; font-size: 0.95rem; max-width: 46rem; }
+	.actions { display: flex; gap: 0.8rem; flex-wrap: wrap; }
+	.btn { padding: 0.75rem 1.2rem; border-radius: 0.6rem; border: 1px solid #2b4239; color: #ede4cf; text-decoration: none; font-weight: 500; }
+	.btn:hover { border-color: #e0b04a; }
+	.btn.primary { background: #e0b04a; border-color: #e0b04a; color: #1a140a; }
+	.btn.primary:hover { background: #f0c766; }
+
+	.split { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr)); gap: clamp(2rem, 5vw, 4rem); }
+	ul { margin: 0; padding-left: 1.1rem; }
+	li { color: #c9c3b1; margin: 0.6rem 0; }
+	li::marker { color: #e0b04a; }
+
+	table { width: 100%; border-collapse: collapse; margin-bottom: 1rem; }
+	td { padding: 0.8rem 0.9rem 0.8rem 0; border-bottom: 1px solid #2b4239; color: #c9c3b1; vertical-align: top; }
+	td:nth-child(-n + 2) { white-space: nowrap; }
+	@media (max-width: 640px) {
+		tr { display: grid; grid-template-columns: auto 1fr; border-bottom: 1px solid #2b4239; padding: 0.6rem 0; }
+		td { border: 0; padding: 0.2rem 0.6rem 0.2rem 0; }
+		td:last-child { grid-column: 1 / -1; }
+	}
+
+	.steps { list-style: none; padding: 0; margin: 0 0 2rem; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 10.5rem), 1fr)); gap: 1rem; counter-reset: step; }
+	.steps li { margin: 0; padding: 1.1rem; border: 1px solid #2b4239; border-radius: 0.8rem; background: #12211d; counter-increment: step; display: flex; flex-direction: column; gap: 0.5rem; }
+	.steps li::before { content: counter(step); color: #e0b04a; font-family: 'Instrument Serif', Georgia, serif; font-size: 2rem; line-height: 1; }
+	.steps p { margin: 0; flex: 1; }
+	.steps a { font-weight: 500; }
+
+	footer { display: flex; flex-wrap: wrap; gap: 1.2rem; padding-block: 3rem 2rem; margin-top: clamp(3rem, 8vw, 6rem); border-top: 1px solid #2b4239; color: #9c9888; }
+	footer a { color: #c9c3b1; text-decoration: none; }
+	footer a:hover { color: #f0c766; }
+</style>

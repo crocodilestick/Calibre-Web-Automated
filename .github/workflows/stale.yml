@@ -18,6 +18,8 @@ concurrency:
 
 jobs:
   general:
+    # Backlog upkeep for the public repo only, not this one's copy
+    if: github.repository == 'crocodilestick/Calibre-Web-Automated'
     runs-on: ubuntu-latest
     steps:
       - name: Mark stale
@@ -48,6 +50,8 @@ jobs:
             rebased on main.
 
   needs-info:
+    # Backlog upkeep for the public repo only, not this one's copy
+    if: github.repository == 'crocodilestick/Calibre-Web-Automated'
     runs-on: ubuntu-latest
     needs: general
     steps:

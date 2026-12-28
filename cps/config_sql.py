@@ -5,14 +5,15 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # See CONTRIBUTORS for full list of authors.
 
+from . import paths as cwa_paths
 import os
-import sys
 import json
 
 from sqlalchemy import Column, String, Integer, SmallInteger, Boolean, BLOB, JSON
 from sqlalchemy.exc import OperationalError
 from sqlalchemy.sql.expression import text
 from sqlalchemy import exists
+from sqlalchemy import inspect as sa_inspect
 from cryptography.fernet import Fernet
 import cryptography.exceptions
 from base64 import urlsafe_b64decode
@@ -23,7 +24,6 @@ except ImportError:
     from sqlalchemy.ext.declarative import declarative_base
 
 from . import constants, logger
-from .subproc_wrapper import process_wait
 from .string_helper import strip_whitespaces
 
 log = logger.create()
@@ -115,6 +115,16 @@ class _Settings(_Base):
     config_use_goodreads = Column(Boolean, default=False)
     config_goodreads_api_key = Column(String)
     config_hardcover_token = Column(String)
+
+    # Download sources: apps that fetch books into the ingest folder (cps/services/download_sources).
+    config_download_sources = Column(String)  # JSON list of sources, without secrets
+    config_download_sources_secrets_e = Column(String)  # JSON {source id: {key, push_secret}}
+    config_download_uploaders = Column(Boolean, default=True)  # users with upload rights may request
+    config_download_requested_shelf = Column(Boolean, default=True)
+    config_download_approval = Column(Boolean, default=False)  # an admin approves other people's requests first
+    config_download_ask_everyone = Column(Boolean, default=False)  # any user may ask for a book by title
+    config_upcoming_everyone = Column(Boolean, default=True)  # any user may put a book on the Upcoming list
+    config_notifications_e = Column(String)  # JSON, see cps/services/notifications.py
     
     config_register_email = Column(Boolean, default=False)
     config_login_type = Column(Integer, default=0)
@@ -125,6 +135,10 @@ class _Settings(_Base):
     config_kobo_subtitle_cc = Column(SmallInteger, default=0)
     config_kobo_subtitle_prefix = Column(String, default="")
     config_kobo_subtitle_suffix = Column(String, default="")
+
+    # Request button (#1297): a sidebar link to the admin's own request form or app.
+    config_request_url = Column(String, default="")
+    config_request_label = Column(String, default="")
 
     config_ldap_provider_url = Column(String, default='example.org')
     config_ldap_port = Column(SmallInteger, default=389)
@@ -152,6 +166,9 @@ class _Settings(_Base):
     config_upload_formats = Column(String, default=','.join(constants.EXTENSIONS_UPLOAD))
     config_unicode_filename = Column(Boolean, default=False)
     config_embed_metadata = Column(Boolean, default=True)
+    # Title written into books sent by e-mail, e.g. "{series} - {series_index:02} - {title}"
+    # (cps/send_title.py); empty sends the plain title.
+    config_send_title_template = Column(String, default="")
 
     config_updatechannel = Column(Integer, default=constants.UPDATE_STABLE)
 
@@ -169,9 +186,11 @@ class _Settings(_Base):
     schedule_duration = Column(Integer, default=10)
     # Controls scheduled thumbnail refresh only - thumbnails are always generated on-demand regardless
     schedule_generate_book_covers = Column(Boolean, default=True)
-    schedule_generate_series_covers = Column(Boolean, default=False)
     schedule_reconnect = Column(Boolean, default=False)
-    schedule_metadata_backup = Column(Boolean, default=False)
+    schedule_metadata_backup = Column(Boolean, default=True)
+    # Its arrival marks an install from before 5.0, whose metadata backup is switched on once
+    # (load_configuration). Switching it off afterwards sticks.
+    schedule_metadata_backup_v5 = Column(Boolean, default=True)
 
     config_password_policy = Column(Boolean, default=True)
     config_password_min_length = Column(Integer, default=8)
@@ -188,6 +207,30 @@ class _Settings(_Base):
 
     def __repr__(self):
         return self.__class__.__name__
+
+
+# Settings columns for external tools that older versions stored; now detected (see ConfigSQL).
+DETECTED_TOOL_COLUMNS = frozenset({"config_binariesdir", "config_converterpath",
+                                   "config_kepubifypath", "config_rarfile_location"})
+
+
+_saved_calibre_warned = set()
+
+
+def _warn_about_saved_calibre(saved):
+    """A working calibre folder that an older CWA saved, and that is not the one found
+    now, was most likely chosen on purpose: say once how to keep it (the setting is gone)."""
+    if not saved or saved in _saved_calibre_warned:
+        return
+    saved_tool = os.path.join(saved, "calibredb")
+    if not (os.path.isfile(saved_tool) and os.access(saved_tool, os.X_OK)):
+        return
+    found = cwa_paths.calibre_dir()
+    if found and os.path.realpath(os.path.join(found, "calibredb")) != os.path.realpath(saved_tool):
+        _saved_calibre_warned.add(saved)
+        log.warning("calibre is now found automatically and %s is used; the calibre folder saved "
+                    "in the old settings (%s) is ignored. To keep using that one, set the "
+                    "environment variable CWA_CALIBRE_DIR=%s", found, saved, saved)
 
 
 # Class holds all application specific settings in calibre-web automated
@@ -210,7 +253,7 @@ class ConfigSQL(object):
 
         # Fallback auto-detect: if calibre library not configured but default metadata.db exists, set it
         if (not self.config_calibre_dir or not os.path.isfile(os.path.join(self.config_calibre_dir, 'metadata.db'))):
-            fallback_db = '/calibre-library/metadata.db'
+            fallback_db = os.path.join(cwa_paths.library_mount_dir(), 'metadata.db')
             if os.path.isfile(fallback_db):
                 detected_dir = os.path.dirname(fallback_db)
                 if not self.config_calibre_dir:
@@ -220,29 +263,18 @@ class ConfigSQL(object):
                 self.config_calibre_dir = detected_dir
                 change = True
 
-        # Autodetect Calibre if not configured or empty string
-        if not self.config_binariesdir:
-            change = True
-            self.config_binariesdir = autodetect_calibre_binaries()
-            self.config_converterpath = autodetect_converter_binary(self.config_binariesdir)
-
-        # Autodetect Kepubify if not configured or empty string
-        if not self.config_kepubifypath:
-            change = True
-            self.config_kepubifypath = autodetect_kepubify_binary()
-
-        # Autodetect Unar if not configured or empty string
-        # (empty string can occur from failed previous autodetection or manual clearing)
-        if not self.config_rarfile_location:
-            change = True
-            self.config_rarfile_location = autodetect_unar_binary()
+        # calibre, kepubify and unar/unrar are found where they are on every use (see the
+        # config_binariesdir & co. properties below); nothing to detect or store here.
         if change:
             self.save()
 
     def _read_from_storage(self):
-        if self._settings is None:
-            log.debug("_ConfigSQL._read_from_storage")
-            self._settings = self._session.query(_Settings).first()
+        """The settings row as it is in app.db now.
+
+        Read afresh on every load and save: another web worker may have changed it. A row
+        kept from an earlier read made load() bring back old values, and save() write them
+        over what the other worker had saved."""
+        self._settings = self._session.query(_Settings).populate_existing().first()
         return self._settings
 
     def get_config_certfile(self):
@@ -315,9 +347,6 @@ class ConfigSQL(object):
         mct = self.config_allowed_column_value or ""
         return [strip_whitespaces(t) for t in mct.split(",")]
 
-    def get_log_level(self):
-        return logger.get_level_name(self.config_log_level)
-
     def get_mail_settings(self):
         return {k: v for k, v in self.__dict__.items() if k.startswith('mail_')}
 
@@ -365,11 +394,16 @@ class ConfigSQL(object):
     def load(self):
         """Load all configuration values from the underlying storage."""
         s = self._read_from_storage()  # type: _Settings
-        for k, v in s.__dict__.items():
-            if k[0] != '_':
+        legacy_tools = {}
+        for prop in sa_inspect(s).mapper.column_attrs:
+            k = prop.key
+            if k in DETECTED_TOOL_COLUMNS:
+                legacy_tools[k] = getattr(s, k) or None
+            elif k[0] != '_':
+                v = getattr(s, k)
                 if v is None:
                     # if the storage column has no value, apply the (possible) default
-                    column = s.__class__.__dict__.get(k)
+                    column = prop.columns[0]
                     if column.default is not None:
                         v = column.default.arg
                 if k.endswith("_e") and v is not None:
@@ -379,6 +413,9 @@ class ConfigSQL(object):
                         setattr(self, k, "")
                 else:
                     setattr(self, k, v)
+
+        self.__dict__["_legacy_tools"] = legacy_tools
+        _warn_about_saved_calibre(legacy_tools.get("config_binariesdir"))
 
         # Enforce unified logging to stdout for Docker deployments
         if self.config_logfile not in (logger.LOG_TO_STDOUT, logger.LOG_TO_STDERR):
@@ -417,7 +454,7 @@ class ConfigSQL(object):
         self.__dict__["dirty"] = list()
 
     def save(self):
-        """Apply all configuration values to the underlying storage."""
+        """Write the values changed since the last load; every other column keeps what app.db holds."""
         s = self._read_from_storage()  # type: _Settings
 
         for k in self.dirty:
@@ -425,7 +462,9 @@ class ConfigSQL(object):
                 continue
             if hasattr(s, k):
                 if k.endswith("_e"):
-                    setattr(s, k, self._fernet.encrypt(self.__dict__[k].encode()))
+                    value = self.__dict__[k]
+                    # An unset secret stays unset; encrypting None raised and lost the whole save.
+                    setattr(s, k, self._fernet.encrypt(value.encode()) if value is not None else None)
                 else:
                     setattr(s, k, self.__dict__[k])
 
@@ -437,6 +476,12 @@ class ConfigSQL(object):
             log.error('Database error: %s', e)
             self._session.rollback()
         self.load()
+        try:
+            # Other web workers reload their settings at their next request.
+            from .services import generation
+            generation.bump(generation.CONFIG)
+        except Exception as e:
+            log.warning("Could not tell other workers about the settings change: %s", e)
 
     def invalidate(self, error=None):
         if error:
@@ -462,6 +507,31 @@ class ConfigSQL(object):
     def __setattr__(self, attr_name, attr_value):
         super().__setattr__(attr_name, attr_value)
         self.__dict__["dirty"].append(attr_name)
+
+    # External tools are detected on every read, never stored (cps/paths.py). The old
+    # settings columns stay in app.db: a value an older CWA saved there is used only when
+    # nothing is found at all, so an upgrade with an odd calibre location keeps working,
+    # and a stale value (the converter path drifting away from the binaries folder) can
+    # never hide a working calibre again.
+    @property
+    def config_binariesdir(self):
+        return cwa_paths.calibre_dir(self._legacy_tool("config_binariesdir"))
+
+    @property
+    def config_converterpath(self):
+        return cwa_paths.find_calibre_tool(constants.SUPPORTED_CALIBRE_BINARIES["ebook-convert"],
+                                           self._legacy_tool("config_binariesdir"))
+
+    @property
+    def config_kepubifypath(self):
+        return cwa_paths.kepubify_path(self._legacy_tool("config_kepubifypath"))
+
+    @property
+    def config_rarfile_location(self):
+        return cwa_paths.rar_tool_path(self._legacy_tool("config_rarfile_location"))
+
+    def _legacy_tool(self, column):
+        return self.__dict__.get("_legacy_tools", {}).get(column)
 
 
 def _encrypt_fields(session, secret_key):
@@ -529,68 +599,6 @@ def _migrate_table(session, orm_class, secret_key=None):
     return new_columns
 
 
-def autodetect_calibre_binaries():
-    if sys.platform == "win32":
-        calibre_path = ["C:\\program files\\calibre\\",
-                        "C:\\program files(x86)\\calibre\\",
-                        "C:\\program files(x86)\\calibre2\\",
-                        "C:\\program files\\calibre2\\"]
-    elif sys.platform.startswith("freebsd"):
-        calibre_path = ["/usr/local/bin/"]
-    else:
-        calibre_path = ["/opt/calibre/"]
-    for element in calibre_path:
-        supported_binary_paths = [os.path.join(element, binary)
-                                  for binary in constants.SUPPORTED_CALIBRE_BINARIES.values()]
-        if all(os.path.isfile(binary_path) and os.access(binary_path, os.X_OK)
-               for binary_path in supported_binary_paths):
-            values = [process_wait([binary_path, "--version"],
-                                   pattern=r'\(calibre (.*)\)') for binary_path in supported_binary_paths]
-            if all(values):
-                version = values[0].group(1)
-                log.debug("calibre version %s", version)
-                return element
-    return ""
-
-
-def autodetect_converter_binary(calibre_path):
-    if sys.platform == "win32":
-        converter_path = os.path.join(calibre_path, "ebook-convert.exe")
-    else:
-        converter_path = os.path.join(calibre_path, "ebook-convert")
-    if calibre_path and os.path.isfile(converter_path) and os.access(converter_path, os.X_OK):
-        return converter_path
-    return ""
-
-
-def autodetect_unar_binary():
-    if sys.platform == "win32":
-        calibre_path = ["C:\\program files\\unar\\unar.exe",
-                        "C:\\program files(x86)\\unar\\unar.exe"]
-    elif sys.platform.startswith("freebsd"):
-        calibre_path = ["/usr/local/bin/unar"]
-    else:
-        calibre_path = ["/usr/bin/unar"]
-    for element in calibre_path:
-        if os.path.isfile(element) and os.access(element, os.X_OK):
-            return element
-    return ""
-
-
-def autodetect_kepubify_binary():
-    if sys.platform == "win32":
-        calibre_path = ["C:\\program files\\kepubify\\kepubify-windows-64Bit.exe",
-                        "C:\\program files(x86)\\kepubify\\kepubify-windows-64Bit.exe"]
-    elif sys.platform.startswith("freebsd"):
-        calibre_path = ["/usr/local/bin/kepubify"]
-    else:
-        calibre_path = ["/opt/kepubify/kepubify-linux-64bit", "/opt/kepubify/kepubify-linux-32bit"]
-    for element in calibre_path:
-        if os.path.isfile(element) and os.access(element, os.X_OK):
-            return element
-    return ""
-
-
 def _migrate_database(session, secret_key):
     # make sure the table is created, if it does not exist
     _Base.metadata.create_all(session.bind)
@@ -605,6 +613,11 @@ def load_configuration(session, secret_key):
         session.add(_Settings())
         session.commit()
         return True
+    if 'schedule_metadata_backup_v5' in new_columns:
+        # Fast imports leave metadata.opf to the nightly backup, and restoring the Calibre
+        # database reads those files, so 5.0 has the backup on by default.
+        session.query(_Settings).update({_Settings.schedule_metadata_backup: True})
+        session.commit()
     return 'config_subtitle_column' in new_columns
 
 

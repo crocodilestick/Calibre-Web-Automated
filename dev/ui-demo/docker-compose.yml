@@ -1,0 +1,51 @@
+# Live-reloading web app on a sample library, with no image builds.
+#
+#   docker compose -f dev/ui-demo/docker-compose.yml up
+#   open http://localhost:5173   (admin / admin123)
+#
+# Both services run stock images against your checkout: edits under frontend/src hot-reload
+# in the browser, edits under cps/ restart the backend worker (gunicorn + uvicorn, as in
+# CWA itself). See dev/ui-demo/README.md.
+name: cwa-ui-demo
+
+services:
+  api:
+    image: python:3.13   # full image: a few deps build from source and need gcc
+    command: ["sh", "/repo/dev/ui-demo/backend.sh"]
+    environment:
+      CWA_DEMO_HOST: 0.0.0.0
+      CWA_DEMO_DATA: /data
+      PYTHONDONTWRITEBYTECODE: "1"
+      PYTHONUNBUFFERED: "1"
+    volumes:
+      - ../..:/repo
+      - venv:/venv
+      - data:/data
+    ports:
+      - "8083:8083"   # the server itself; the app with live reload is on 5173
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8083/api/v1/auth/csrf')"]
+      interval: 5s
+      timeout: 5s
+      start_period: 15m
+      retries: 12
+
+  web:
+    image: node:22-alpine
+    command: ["sh", "/repo/dev/ui-demo/frontend.sh"]
+    environment:
+      CWA_BACKEND: http://api:8083
+      CWA_DEV_POLL: "1"   # file events don't always cross Docker Desktop bind mounts
+    volumes:
+      - ../..:/repo
+      - node_modules:/repo/frontend/node_modules
+    ports:
+      - "5173:5173"
+    depends_on:
+      api:
+        condition: service_healthy
+
+volumes:
+  venv:
+  node_modules:
+  data:

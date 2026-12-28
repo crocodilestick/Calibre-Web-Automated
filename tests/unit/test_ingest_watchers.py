@@ -104,6 +104,8 @@ def _start_ingest_service(tmp_path, uid, abc_uid):
         PATH=f"{bin_dir}:{env.get('PATH', '/usr/bin:/bin')}",
         FAKE_UID=str(uid), FAKE_ABC_UID=str(abc_uid),
         CWA_INGEST_SERVICE_TEST_MODE="0",
+        # The default (job worker) execs python; the bash watcher prints the banner
+        CWA_AUTOMATION="legacy",
         WATCH_FOLDER=str(tmp_path / "watch"),
         CWA_INGEST_PROCESSING_DIR=str(tmp_path / "processing"),
         CWA_INGEST_RECENT_DIR=str(tmp_path / "recent"),

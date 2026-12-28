@@ -1,0 +1,39 @@
+{
+  "name": "cwa-frontend",
+  "private": true,
+  "version": "0.0.1",
+  "type": "module",
+  "license": "GPL-3.0-or-later",
+  "scripts": {
+    "dev": "vite dev",
+    "build": "vite build",
+    "preview": "vite preview",
+    "prepare": "svelte-kit sync || echo ''",
+    "check": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json",
+    "test": "vitest run"
+  },
+  "devDependencies": {
+    "@sveltejs/adapter-static": "3.0.11",
+    "@sveltejs/kit": "2.70.4",
+    "@sveltejs/vite-plugin-svelte": "6.2.4",
+    "@tailwindcss/vite": "4.3.3",
+    "@types/node": "22.20.5",
+    "emojibase-data": "18.0.0",
+    "github-slugger": "2.0.0",
+    "lucide-static": "1.89.0",
+    "marked": "18.4.4",
+    "qrcode-generator": "2.0.4",
+    "svelte": "5.57.2",
+    "svelte-check": "4.7.6",
+    "tailwindcss": "4.3.3",
+    "typescript": "5.9.3",
+    "vite": "7.3.8",
+    "vitest": "4.1.12"
+  },
+  "dependencies": {
+    "@fontsource-variable/fraunces": "5.3.1",
+    "@fontsource-variable/literata": "5.3.1",
+    "@fontsource/instrument-serif": "5.3.0",
+    "@fontsource/space-grotesk": "5.3.0"
+  }
+}

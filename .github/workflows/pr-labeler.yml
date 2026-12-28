@@ -14,6 +14,8 @@ concurrency:
 
 jobs:
   label:
+    # Backlog upkeep for the public repo only, not this one's copy
+    if: github.repository == 'crocodilestick/Calibre-Web-Automated'
     runs-on: ubuntu-latest
     permissions:
       contents: read

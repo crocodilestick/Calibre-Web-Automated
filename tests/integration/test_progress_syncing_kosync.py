@@ -25,6 +25,7 @@ sys.path.insert(0, str(project_root))
 
 
 @pytest.mark.docker_integration
+@pytest.mark.usefixtures("koreader_sync_on")
 @pytest.mark.slow
 class TestKOSyncChecksumLookup:
     """Test KOSync book lookup by checksum."""
@@ -142,6 +143,7 @@ class TestKOSyncChecksumLookup:
 
 
 @pytest.mark.docker_integration
+@pytest.mark.usefixtures("koreader_sync_on")
 @pytest.mark.slow
 class TestKOSyncBookEnrichment:
     """Test that KOSync enriches responses with Calibre book info."""
@@ -257,6 +259,7 @@ class TestKOSyncHelperFunctions:
 
 
 @pytest.mark.docker_integration
+@pytest.mark.usefixtures("koreader_sync_on")
 @pytest.mark.slow
 class TestKOSyncAuthentication:
     """Test KOSync authentication mechanisms."""
@@ -300,6 +303,7 @@ class TestKOSyncAuthentication:
 
 
 @pytest.mark.docker_integration
+@pytest.mark.usefixtures("koreader_sync_on")
 @pytest.mark.slow
 class TestKOSyncDataValidation:
     """Test data validation in KOSync endpoints."""

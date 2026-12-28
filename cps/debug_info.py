@@ -49,6 +49,20 @@ def assemble_logfiles(file_name):
                          download_name=os.path.basename(file_name))
 
 
+# People attach the debug pack to public bug reports. config.to_dict() leaves out what is stored
+# encrypted and the API keys; these hold secrets too.
+_SECRET_SETTINGS = ("mail_password", "mail_gmail_token", "config_hardcover_token", "config_ldap_serv_password",
+                    "config_limiter_uri", "config_google_drive_watch_changes_response")
+
+
+def _shareable_settings():
+    settings = config.to_dict()
+    for key in _SECRET_SETTINGS:
+        if settings.get(key):
+            settings[key] = "(set, left out)"
+    return settings
+
+
 def send_debug():
     file_list = glob.glob(logger.get_logfile(config.config_logfile) + '*')
     file_list.extend(glob.glob(logger.get_accesslogfile(config.config_access_logfile) + '*'))
@@ -57,7 +71,7 @@ def send_debug():
             file_list.remove(element)
     memory_zip = BytesIO()
     with zipfile.ZipFile(memory_zip, 'w', compression=zipfile.ZIP_DEFLATED) as zf:
-        zf.writestr('settings.txt', json.dumps(config.to_dict(), sort_keys=True, indent=2))
+        zf.writestr('settings.txt', json.dumps(_shareable_settings(), sort_keys=True, indent=2))
         zf.writestr('libs.txt', json.dumps(collect_stats(), sort_keys=True, indent=2, cls=lazyEncoder))
         for fp in file_list:
             zf.write(fp, os.path.basename(fp))

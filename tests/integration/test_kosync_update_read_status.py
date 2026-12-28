@@ -22,6 +22,7 @@ sys.path.insert(0, str(project_root))
 
 
 @pytest.mark.docker_integration
+@pytest.mark.usefixtures("koreader_sync_on")
 @pytest.mark.slow
 class TestUpdateBookReadStatusThresholds:
     """Test percentage threshold logic for reading status"""
@@ -145,6 +146,7 @@ class TestUpdateBookReadStatusThresholds:
 
 
 @pytest.mark.docker_integration
+@pytest.mark.usefixtures("koreader_sync_on")
 @pytest.mark.slow
 class TestUpdateBookReadStatusRecordManagement:
     """Test record creation and updates"""
@@ -213,6 +215,7 @@ class TestUpdateBookReadStatusRecordManagement:
 
 
 @pytest.mark.docker_integration
+@pytest.mark.usefixtures("koreader_sync_on")
 @pytest.mark.slow
 class TestUpdateBookReadStatusEdgeCases:
     """Test edge cases and boundary conditions"""

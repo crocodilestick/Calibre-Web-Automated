@@ -13,6 +13,10 @@ from typing import Dict, Generator, List, Optional, Union
 
 from cps import constants
 
+# The interface a metadata provider is written against (the Metadata class and
+# MetaRecord). Community providers declare it in their index entry; bump it only on a
+# change that breaks existing providers.
+METADATA_API_VERSION = 1
 
 @dataclasses.dataclass
 class MetaSourceInfo:
@@ -41,17 +45,34 @@ class MetaRecord:
     format: Optional[str] = None
     confidence_score: Optional[float] = None
     match_reason: Optional[str] = ""
+    other_titles: Optional[List[str]] = dataclasses.field(default_factory=list)  # translations, spellings
+    readers: int = 0  # how many people have the book there, to tell it from a near-empty duplicate
 
 
 class Metadata:
     __name__ = "Generic"
     __id__ = "generic"
+    # Settings shown behind the wrench next to the provider in Settings > Metadata
+    # (see cps/services/provider_settings.py for the field format), plus a line of
+    # text and a link shown above them.
+    settings_fields: List[dict] = []
+    settings_help: str = ""
+    settings_link: str = ""
+    # The fields this provider can ever supply, as in cps/metadata_match.FIELDS. Automatic
+    # fetching skips it when the book lacks none of them. "identifiers" stands for an ISBN
+    # here. None means any field.
+    provides: Optional[frozenset] = None
 
     def __init__(self):
         self.active = True
 
     def set_status(self, state):
         self.active = state
+
+    def setting(self, key: str):
+        """The value saved for one of settings_fields (or its default)."""
+        from cps.services import provider_settings
+        return provider_settings.value(self, key)
 
     @abc.abstractmethod
     def search(

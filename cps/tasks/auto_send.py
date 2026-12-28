@@ -10,7 +10,7 @@ from datetime import datetime
 from flask_babel import lazy_gettext as N_
 
 from cps.services.worker import CalibreTask, STAT_FINISH_SUCCESS
-from cps import helper, ub, db, calibre_db, config, logger
+from cps import helper, ub, db, calibre_db, config, libraries, logger
 
 log = logger.create()
 
@@ -39,7 +39,6 @@ class TaskAutoSend(CalibreTask):
                 self._handleError(f"Book with ID {self.book_id} not found")
                 return
 
-            self.book_title = book.title
             self.progress = 0.3
 
             # Get user data
@@ -47,6 +46,17 @@ class TaskAutoSend(CalibreTask):
             if not user or not user.auto_send_enabled:
                 self._handleError(f"User {self.user_id} not found or auto-send disabled")
                 return
+
+            # A task runs outside a request, where nothing filters books for the account.
+            library = libraries.device_library(user)
+            if not (calibre_db_instance.session.query(db.Books.id).filter(db.Books.id == self.book_id)
+                    .filter(db.CalibreDB._restrictions(user, notify=False), db.CalibreDB.not_held())
+                    .filter(libraries.EVERYTHING if library is None else libraries.holds(library)).first()):
+                self.message = N_("Skipped: the book isn't in this account's library")
+                self.progress = 1.0
+                self._handleSuccess()
+                return
+            self.book_title = book.title
 
             if not user.kindle_mail:
                 self._handleError(f"User {user.name} has no eReader email addresses configured")

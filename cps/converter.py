@@ -44,6 +44,9 @@ def get_unar_version():
     unar_version = _get_command_version(config.config_rarfile_location, r'unar v\d')
     if unar_version == "not installed":
         unar_version = _get_command_version(config.config_rarfile_location, r'v\d+\.\d+', '--version')
+    if unar_version == "not installed":
+        # unrar (Debian's non-free package, which the 5.0 image ships)
+        unar_version = _get_command_version(config.config_rarfile_location, r'UNRAR.*\d')
     return unar_version
 
 

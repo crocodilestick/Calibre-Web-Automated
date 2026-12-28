@@ -1,0 +1,110 @@
+---
+title: OAuth and OpenID Connect
+description: Sign in with Authentik, Keycloak, Authelia, Pocket ID, Google, Microsoft Entra ID, GitHub or any OIDC provider.
+---
+
+import { Steps } from '@astrojs/starlight/components';
+
+CWA can hand sign-in to an identity provider. People press the sign-in button, log in at the provider, and come back signed in to CWA. With the generic OpenID Connect provider, accounts are created on first sign-in with the default permissions, and members of an admin group can be made admins automatically.
+
+GitHub and Google are built in. They only sign in people who already have a CWA account and linked it first; they never create one. Anything that speaks OpenID Connect works through the generic provider: Authentik, Keycloak, Authelia, Pocket ID, Zitadel, Microsoft Entra ID and others.
+
+## Set up a generic OIDC provider
+
+<Steps>
+
+1. **At your provider**, create an OAuth/OIDC application (often called a client) with:
+   - Redirect URI: `https://books.example.com/login/generic/authorized`
+   - Scopes: `openid profile email`, plus `groups` if you want admin groups
+
+   Note the client ID, client secret and the provider's metadata URL. It ends in `/.well-known/openid-configuration`, for example:
+   - Authentik: `https://auth.example.com/application/o/<app>/.well-known/openid-configuration`
+   - Keycloak: `https://sso.example.com/realms/<realm>/.well-known/openid-configuration`
+   - Entra ID: `https://login.microsoftonline.com/<tenant>/v2.0/.well-known/openid-configuration`
+
+2. **In CWA**, open **Settings → Sign-in** and set the **Login type** to **OAuth**.
+
+3. In the generic provider, enter the client ID, client secret and **Metadata URL**, then press **Test metadata URL**. The endpoints fill themselves in.
+
+4. Optionally set **Login button text**, the **Admin group**, and the **Username claim** and **E-mail claim** (defaults `preferred_username` and `email`).
+
+5. Press **Save sign-in**, then sign out and try the button on the sign-in page.
+
+</Steps>
+
+## Google
+
+Google only accepts an `https://` address (or `localhost`), so CWA must be reachable over HTTPS first: see [HTTPS, reverse proxies and tunnels](/docs/running/https/).
+
+<Steps>
+
+1. In the [Google Cloud console](https://console.cloud.google.com/apis/credentials), create a project if you have none, set up the OAuth consent screen, then choose **Create credentials → OAuth client ID** with the type **Web application**.
+2. Under **Authorized redirect URIs**, add `https://books.example.com/login/google/authorized` (your own address). Copy the client ID and client secret.
+3. In CWA, open **Settings → Sign-in**, set the **Login type** to **OAuth**, and paste the **Client ID** and **Client secret** into the Google card. A provider is active once both are filled in.
+4. Save. CWA restarts after the login type changes, so keep an admin's password at hand.
+5. Google never creates accounts. Each person signs in with their password once, opens **Profile → Linked accounts** and presses **Link** next to Google. From then on **Continue with Google** on the sign-in page signs them in.
+
+</Steps>
+
+## GitHub
+
+In GitHub, open **Settings → Developer settings → OAuth Apps → New OAuth App**. Set the **Authorization callback URL** to `https://books.example.com/login/github/authorized`, then paste the client ID and a new client secret into the GitHub card in **Settings → Sign-in**, with the **Login type** set to **OAuth**. Like Google, GitHub only signs in people who linked it under **Profile → Linked accounts**.
+
+## The fields
+
+| Setting | What it does |
+| --- | --- |
+| Redirect host | The public address CWA is reached at, such as `https://books.example.com`. Set it when the provider complains that the redirect URI doesn't match |
+| Client ID | The public name the provider gave CWA when you registered it |
+| Client secret | The password that belongs to the client ID. Keep it private |
+| Metadata URL | The provider's address ending in `/.well-known/openid-configuration`. CWA reads the other addresses from it |
+| Server URL | The provider's own address (the issuer), used when no metadata URL is given |
+| Scope | What CWA asks the provider for. Admin groups usually need `groups` added |
+| Username claim | Which detail from the provider becomes the CWA username. `preferred_username` by default |
+| E-mail claim | Which detail holds the email address. `email` by default |
+| Login button text | The words on the sign-in button |
+| Admin group | The group at the provider whose members may become admins |
+
+## After setup
+
+The sign-in page shows a **Continue with …** button for each provider you set up (Google, GitHub, or your **Login button text** for OpenID Connect). If a sign-in fails, for example because no CWA account is linked to that login, the page says why. People with an existing CWA account link it under **Profile → Linked accounts** first. Link while CWA is open at its **Redirect host** address, if you set one.
+
+- A login that already belongs to another CWA account can't be linked, and nobody's links change. With OpenID Connect, a login whose email address another account uses is refused too.
+
+:::caution[Who controls names at the provider]
+With OpenID Connect, a login with no link is matched to the CWA account with the same username, then the same email address, and only then gets a new account. Whoever can set names and emails at the provider can therefore choose which CWA account someone lands in. Use a provider where people can't change these themselves.
+
+Administrator accounts are the exception. A login that only matches one by name or email is refused until that admin has signed in with their password and linked it under **Profile → Linked accounts**. Admins who already sign in through the provider notice nothing. CWA still matches an admin by itself in two cases: the provider puts them in your **Admin group** and **Let the admin group decide who is an administrator** is on, or **Hide username and password** is on.
+:::
+
+:::note[Everyone signs in over HTTPS]
+With the login type set to **OAuth**, CWA only keeps people signed in over `https://`, also with a password. Opening CWA at a plain `http://` address, such as its address on your home network, then shows a message instead of the sign-in form, with a button to the **Redirect host** if you set one. Kobo, KOReader and OPDS don't use that sign-in and keep working.
+:::
+
+A sign-in through a provider is remembered on that device until the person signs out, like a password sign-in with **Keep me signed in**.
+
+:::caution[Keep a way back in]
+Keep at least one admin with a local password until OAuth works. If you lock yourself out, reset that admin's password from the command line: see [Resetting passwords](/docs/reference/passwords/).
+:::
+
+## Behind a reverse proxy
+
+- If the provider complains that the redirect URI doesn't match, set **Redirect host** to the public address, such as `https://books.example.com`. CWA then builds the callback from it instead of from the request.
+- Make sure the proxy sends `X-Forwarded-Proto`, so CWA knows the request came in over HTTPS.
+- With more than one proxy in front of CWA (Cloudflare Tunnel plus nginx, say), set `TRUSTED_PROXY_COUNT` to the number of proxies.
+
+## Signing in automatically
+
+With the generic provider set up, `CWA_OAUTH_AUTO_LOGIN_HOSTS=books.example.com` sends signed-out visitors on that hostname straight to the provider, from the web app's login page. Other hostnames, such as your LAN address, keep the normal sign-in page, and retries are limited so a failing provider can't cause a redirect loop.
+
+## Admin groups
+
+With an **Admin group** set, and **Let the admin group decide who is an administrator** turned on below it, members of that group become admins when they sign in. Someone who left the group loses admin at their next sign-in, but only when the provider still sends at least one group for them; if it sends no groups at all, their role stays as it is. The provider must send a `groups` claim, which usually needs the `groups` scope.
+
+## Turning off passwords
+
+Once everyone signs in through the provider, you can turn off the standard form with **Hide username and password** in **Settings → Sign-in**.
+
+## E-readers and apps
+
+OPDS apps, KOReader and Kobo can't do an OAuth sign-in. They use the user's CWA password, a [sync password](/docs/devices/koreader/) or a Kobo token instead. For OPDS, an admin can give an OAuth user a CWA password in **Settings → Users**, or the user can make a sync password in **Settings → KOReader**, which OPDS also accepts.

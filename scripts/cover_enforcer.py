@@ -5,20 +5,25 @@
 # See CONTRIBUTORS for full list of authors.
 
 import argparse
-import atexit
 import json
 import os
 import re
+import shutil
 import sqlite3
 import subprocess
 import sys
 import tempfile
 import time
+from contextlib import closing
 from datetime import datetime
 from pathlib import Path
 import unicodedata
 
 from cwa_db import CWA_DB
+from cwa_paths import paths
+import cwa_lock
+from cwa_file_updater import FileUpdater, FileUpdaterError
+from cwa_writer import WriterError, library_writer, writer as writer_module
 try:
     from cps.utils.filename_sanitizer import get_valid_filename_shared
 except ModuleNotFoundError:
@@ -66,31 +71,35 @@ except Exception:
     unidecode = None
 
 # Global Variables
-dirs_json = "/app/calibre-web-automated/dirs.json"
-change_logs_dir = "/app/calibre-web-automated/metadata_change_logs"
-metadata_temp_dir = "/app/calibre-web-automated/metadata_temp"
+change_logs_dir = paths.metadata_change_logs_dir()
+metadata_temp_dir = paths.metadata_temp_dir()
+# Per file; a book's two formats have to fit in cwa_automation_jobs.ENFORCER_TIMEOUT.
+POLISH_TIMEOUT = 400
+# In the name of the copy ebook-polish writes, before the extension: calibre goes by that.
+UNFINISHED = ".polishing"
 
 
-# Creates a lock file unless one already exists meaning an instance of the script is
-# already running, then the script is closed, the user is notified and the program
-# exits with code 2
-try:
-    lock = open(tempfile.gettempdir() + '/cover_enforcer.lock', 'x')
-    lock.close()
-except FileExistsError:
+# Only one enforcer runs at a time; exit with code 2 if another live run holds
+# the lock. The kernel releases it when the holder dies (see cwa_lock).
+if not cwa_lock.acquire("cover_enforcer"):
     print("[cover-metadata-enforcer]: CANCELLING... cover-metadata-enforcer was initiated but is already running")
     sys.exit(2)
 
-# Defining function to delete the lock on script exit
-def removeLock():
-    os.remove(tempfile.gettempdir() + '/cover_enforcer.lock')
 
-# Will automatically run when the script exits
-atexit.register(removeLock)
+def replace_file(new: str, old: str) -> None:
+    """Put `new` in the place of `old`, with its permissions, in one step. It is on disk before
+    that: after a power cut, Btrfs and XFS could otherwise have an empty book there."""
+    try:
+        os.chmod(new, os.stat(old).st_mode & 0o7777)
+    except OSError:  # some network shares refuse chmod
+        pass
+    with open(new, "rb") as f:
+        os.fsync(f.fileno())
+    os.replace(new, old)
 
 
 class Book:
-    def __init__(self, book_dir: str, file_path: str):
+    def __init__(self, book_dir: str, file_path: str, new_metadata_path: str | None = None):
         self.book_dir: str = book_dir
         self.file_path: str = file_path
 
@@ -101,9 +110,8 @@ class Book:
         self.book_id: str = (list(re.findall(r"\(\d*\)", book_dir))[-1])[1:-1]
         self.book_title, self.author_name, self.title_author = self.get_title_and_author()
 
-        self.calibre_env = os.environ.copy()
-        # Enables Calibre plugins to be used from /config/plugins
-        self.calibre_env["HOME"] = "/config"
+        # Enables Calibre plugins under the config dir
+        self.calibre_env = paths.calibre_env()
         # Gets split library info from app.db and sets library dir to the split dir if split library is enabled
         self.split_library = self.get_split_library()
         if self.split_library:
@@ -112,14 +120,14 @@ class Book:
 
         self.cover_path = book_dir + '/cover.jpg'
         self.old_metadata_path = book_dir + '/metadata.opf'
-        self.new_metadata_path = self.get_new_metadata_path()
+        self.new_metadata_path = new_metadata_path or self.get_new_metadata_path()
 
         self.log_info = None
 
 
     def get_split_library(self) -> dict[str, str] | None:
         """Checks whether or not the user has split library enabled. Returns None if they don't and the path of the Split Library location if True."""
-        con = sqlite3.connect("/config/app.db", timeout=60)
+        con = sqlite3.connect(paths.app_db_path(), timeout=60)
         cur = con.cursor()
         split_library = cur.execute('SELECT config_calibre_split FROM settings;').fetchone()[0]
 
@@ -136,10 +144,8 @@ class Book:
             return None
 
     def get_calibre_library(self) -> str:
-        """Gets Calibre-Library location from dirs.json"""
-        with open(dirs_json, 'r') as f:
-            dirs = json.load(f)
-        return dirs['calibre_library_dir'] # Returns without / on the end
+        """Gets the Calibre library location (without a trailing /)"""
+        return paths.library_dir().rstrip("/")
 
 
     def get_time(self) -> str:
@@ -157,43 +163,18 @@ class Book:
 
     def get_new_metadata_path(self) -> str:
         """Uses the export function of the calibredb utility to export any new metadata for the given book to metadata_temp, and returns the path to the new metadata.opf"""
-        # Add retry logic with exponential backoff to handle database locks
-        max_retries = 3
+        # The library writer waits for any other calibredb on this library (ingest, convert)
+        # instead of failing with "Another calibre program is running".
+        writer = library_writer(self.calibre_library, self.calibre_env)
+        max_retries = 2
         for attempt in range(max_retries):
             try:
-                # Add small delay before first attempt to allow other operations to complete
-                if attempt > 0:
-                    delay = 2 ** attempt  # Exponential backoff: 2s, 4s
-                    print(f"[cover-metadata-enforcer] Retrying calibredb export (attempt {attempt + 1}/{max_retries}) after {delay}s delay...", flush=True)
-                    time.sleep(delay)
-                else:
-                    # Small initial delay to ensure database writes are flushed
-                    time.sleep(0.5)
-                
-                result = subprocess.run(
-                    ["calibredb", "export", "--with-library", self.calibre_library, "--to-dir", metadata_temp_dir, self.book_id],
-                    env=self.calibre_env, check=False, capture_output=True, text=True, timeout=60
-                )
-                
-                if result.returncode == 0:
-                    temp_files = [os.path.join(dirpath,f) for (dirpath, dirnames, filenames) in os.walk(metadata_temp_dir) for f in filenames]
-                    opf_files = [f for f in temp_files if f.endswith('.opf')]
-                    if opf_files:
-                        return opf_files[0]
-                    else:
-                        raise FileNotFoundError("No .opf file found after calibredb export")
-                else:
-                    if attempt < max_retries - 1 and "database is locked" in result.stderr.lower():
-                        continue  # Retry on database lock
-                    else:
-                        raise subprocess.CalledProcessError(result.returncode, result.args, result.stdout, result.stderr)
-            except subprocess.TimeoutExpired:
-                if attempt < max_retries - 1:
+                return str(writer.export_opf(self.book_id, metadata_temp_dir, timeout=60))
+            except WriterError as e:
+                if e.timed_out and attempt < max_retries - 1:
+                    print(f"[cover-metadata-enforcer] calibredb export timed out, retrying...", flush=True)
                     continue
-                else:
-                    raise
-        
-        # If all retries failed
+                raise RuntimeError(f"Failed to export metadata for book {self.book_id}: {e}\n{e.output}") from e
         raise RuntimeError(f"Failed to export metadata for book {self.book_id} after {max_retries} attempts")
 
 
@@ -216,6 +197,11 @@ class Book:
 
 
 class Enforcer:
+    # Set while a batch runs: the calibre that stays open for it, and the folder with the
+    # metadata.opf of its books, read in one go.
+    updater: FileUpdater | None = None
+    opf_dir: str | None = None
+
     def __init__(self, args):
         self.db = CWA_DB()
         self.cwa_settings = self.db.cwa_settings
@@ -227,18 +213,18 @@ class Enforcer:
 
         self.illegal_characters = ["<", ">", ":", '"', "/", "\\", "|", "?", "*"]
 
-        self.calibre_env = os.environ.copy()
-        # Enables Calibre plugins to be used from /config/plugins
-        self.calibre_env["HOME"] = "/config"
+        # Enables Calibre plugins under the config dir
+        self.calibre_env = paths.calibre_env()
         # Gets split library info from app.db and sets library dir to the split dir if split library is enabled
         self.split_library = self.get_split_library()
         if self.split_library:
             self.calibre_library = self.split_library["split_path"]
             self.calibre_env['CALIBRE_OVERRIDE_DATABASE_PATH'] = os.path.join(self.split_library["db_path"], "metadata.db")
+        writer_module.drop_wal_of_replaced_db(writer_module.library_db_path(self.calibre_library, self.calibre_env))
 
         # Read Calibre-Web setting: config_unicode_filename (True -> transliterate non-English in filenames)
         try:
-            with sqlite3.connect("/config/app.db", timeout=60) as con:
+            with sqlite3.connect(paths.app_db_path(), timeout=60) as con:
                 cur = con.cursor()
                 self.unicode_filename = bool(cur.execute('SELECT config_unicode_filename FROM settings;').fetchone()[0])
         except Exception:
@@ -257,7 +243,7 @@ class Enforcer:
 
     def get_split_library(self) -> dict[str, str] | None:
         """Checks whether or not the user has split library enabled. Returns None if they don't and the path of the Split Library location if True."""
-        con = sqlite3.connect("/config/app.db", timeout=60)
+        con = sqlite3.connect(paths.app_db_path(), timeout=60)
         cur = con.cursor()
         split_library = cur.execute('SELECT config_calibre_split FROM settings;').fetchone()[0]
 
@@ -275,9 +261,7 @@ class Enforcer:
 
 
     def get_calibre_library(self) -> str:
-        with open(dirs_json, 'r') as f:
-            dirs = json.load(f)
-        return dirs['calibre_library_dir'] # Returns without / on the end
+        return paths.library_dir().rstrip("/")
 
 
     def _recalculate_checksum_after_modification(self, book_id: str, file_format: str, file_path: str) -> None:
@@ -399,9 +383,10 @@ class Enforcer:
 
     def get_book_dir_from_log(self, log_info: dict) -> str:
         """Resolve the on-disk book directory prioritizing ones that contain supported files.
-        Order of preference: DB path -> any (id)-suffix dirs -> reconstructed ASCII/raw (based on config).
-        Within each, prefer the one that actually contains EPUB/AZW3. When config_unicode_filename is True,
-        prefer the ASCII path over a diacritic sibling if both exist."""
+        Order of preference: DB path -> reconstructed ASCII/raw (O(1) checks) -> full-library
+        (id)-suffix scan only when no direct candidate exists on disk.
+        Within each, prefer the one that actually contains EPUB/AZW3. When config_unicode_filename
+        is True, prefer the ASCII path over a diacritic sibling if both exist."""
         book_id = str(log_info['book_id']).strip()
 
         candidate_dirs: list[str] = []
@@ -429,23 +414,7 @@ class Enforcer:
             if self.args and getattr(self.args, 'verbose', False):
                 print(f"[cover-metadata-enforcer] WARN: DB lookup failed for id={book_id}: {e}", flush=True)
 
-        # 2) All directories that end with (book_id)
-        target_suffix = f"({book_id})"
-        try:
-            for dirpath, dirnames, _ in os.walk(self.calibre_library):
-                for d in dirnames:
-                    if d.endswith(target_suffix):
-                        p = os.path.join(dirpath, d)
-                        p = p if p.endswith(os.sep) else p + os.sep
-                        if os.path.isdir(p):
-                            candidate_dirs.append(p)
-            if self.args and getattr(self.args, 'verbose', False):
-                if candidate_dirs:
-                    print(f"[cover-metadata-enforcer] Found {len(candidate_dirs)} candidate(s) including DB/ID-search", flush=True)
-        except Exception:
-            pass
-
-        # 3) Reconstruct from log names using EXACT CW sanitization
+        # 2) Reconstruct from log names using EXACT CW sanitization (O(1) stat checks)
         raw_title = str(log_info.get('title', '')).strip()
         # CW uses only the first author to build the folder
         raw_author_full = str(log_info.get('authors', '')).strip().replace(' & ', ', ')
@@ -476,6 +445,25 @@ class Enforcer:
         # Prefer ASCII first when config demands transliteration
         recon_order = [reconstructed_ascii, reconstructed_raw] if self.unicode_filename else [reconstructed_raw, reconstructed_ascii]
         candidate_dirs.extend([(p if p.endswith(os.sep) else p + os.sep) for p in recon_order])
+
+        # 3) Fallback: walk the library for (book_id)-suffix directories ONLY if none of
+        # the direct DB/reconstructed candidates exist on disk. Walking the entire library
+        # on every metadata edit is O(library_size) and stalls network shares.
+        if not any(os.path.isdir(c) for c in candidate_dirs):
+            target_suffix = f"({book_id})"
+            try:
+                for dirpath, dirnames, _ in os.walk(self.calibre_library):
+                    for d in dirnames:
+                        if d.endswith(target_suffix):
+                            p = os.path.join(dirpath, d)
+                            p = p if p.endswith(os.sep) else p + os.sep
+                            if os.path.isdir(p):
+                                candidate_dirs.append(p)
+                if self.args and getattr(self.args, 'verbose', False):
+                    if candidate_dirs:
+                        print(f"[cover-metadata-enforcer] Found {len(candidate_dirs)} candidate(s) via library walk fallback", flush=True)
+            except Exception:
+                pass
 
         # Deduplicate while preserving order
         seen = set()
@@ -540,43 +528,84 @@ class Enforcer:
 
         return supported_files
 
+    def has_cover(self, book_id) -> bool:
+        """Whether the library shows a cover for the book. Yes when that can't be read."""
+        db_dir = self.split_library["db_path"] if self.split_library else self.calibre_library
+        try:
+            with closing(sqlite3.connect(os.path.join(db_dir, "metadata.db"), timeout=30)) as con:
+                row = con.execute("SELECT has_cover FROM books WHERE id = ?", (int(book_id),)).fetchone()
+            return row is None or bool(row[0])
+        except (sqlite3.Error, TypeError, ValueError):
+            return True
+
+    def nothing_to_write(self, book_id, book_dir: str) -> bool:
+        """Whether the book has only formats that metadata can't be written into (a PDF, say).
+        No when its folder is missing, or when the library lists a supported format, whose file
+        must then be missing, or can't be read: those are failures."""
+        if not os.path.isdir(book_dir) or self.get_supported_files_from_dir(book_dir):
+            return False
+        db_dir = self.split_library["db_path"] if self.split_library else self.calibre_library
+        try:
+            with closing(sqlite3.connect(os.path.join(db_dir, "metadata.db"), timeout=30)) as con:
+                formats = {row[0].lower() for row in con.execute("SELECT format FROM data WHERE book = ?", (int(book_id),))}
+        except (sqlite3.Error, TypeError, ValueError, AttributeError):
+            return False
+        if not formats or not formats.isdisjoint(self.supported_formats):
+            return False
+        print(f"[cover-metadata-enforcer] Book {book_id} has no EPUB or AZW3 file, so there is no file to write its metadata into.", flush=True)
+        return True
+
     def enforce_cover(self, book_dir: str) -> list:
         """Will force the Cover & Metadata to update for the supported book files in the given directory"""
+        for leftover in Path(book_dir).glob(f"*{UNFINISHED}.*"):  # of a run that was killed
+            leftover.unlink(missing_ok=True)
         supported_files = self.get_supported_files_from_dir(book_dir)
         if supported_files:
             if len(supported_files) > 1:
                 print("[cover-metadata-enforcer] Multiple file formats for current book detected...", flush=True)
             book_objects = []
+            failed = []
             for file in supported_files:
-                book = Book(book_dir, file)
+                opf = self.opf_from_batch(book_dir)
+                book = Book(book_dir, file, opf) if opf else Book(book_dir, file)
                 self.replace_old_metadata(book.old_metadata_path, book.new_metadata_path)
                 
-                # Use subprocess instead of os.system for better error handling
-                # Add small delay to ensure any file locks are released
-                time.sleep(0.5)
-                
+                # ebook-polish can drop fixed-layout metadata; put it back after (#1537)
+                layout_metas = read_layout_metas(file) if read_layout_metas else []
+                new_opf = Path(book.new_metadata_path).read_text(encoding="utf-8", errors="replace")
+                polished = False
+                # calibre empties the file it writes to first, so a restart during the write
+                # left an empty book. It writes a copy, which replaces the book when complete.
+                unfinished = UNFINISHED.join(os.path.splitext(file))
                 try:
-                    if Path(book.cover_path).exists():
-                        result = subprocess.run(
-                            ['ebook-polish', '-c', book.cover_path, '-o', book.new_metadata_path, '-U', file, file],
-                            capture_output=True, text=True, timeout=120, check=False
-                        )
+                    # A removed cover stays on disk; only the database knows it is gone.
+                    cover = Path(book.cover_path).exists() and self.has_cover(book.book_id)
+                    result = self.polish([*(['-c', book.cover_path] if cover else []),
+                                          '-o', book.new_metadata_path, '-U', file, unfinished])
+                    polished = result.returncode == 0
+                    if polished:
+                        replace_file(unfinished, file)
                     else:
-                        result = subprocess.run(
-                            ['ebook-polish', '-o', book.new_metadata_path, '-U', file, file],
-                            capture_output=True, text=True, timeout=120, check=False
-                        )
-                    
-                    if result.returncode != 0:
                         print(f"[cover-metadata-enforcer] Warning: ebook-polish returned {result.returncode} for {file}", flush=True)
                         if result.stderr:
                             print(f"[cover-metadata-enforcer] Error output: {result.stderr.strip()}", flush=True)
                 except subprocess.TimeoutExpired:
                     print(f"[cover-metadata-enforcer] Error: ebook-polish timed out for {file}", flush=True)
                 except Exception as e:
+                    polished = False
                     print(f"[cover-metadata-enforcer] Error running ebook-polish for {file}: {e}", flush=True)
+                if not polished:
+                    Path(unfinished).unlink(missing_ok=True)
+                if layout_metas and restore_layout_metas(file, layout_metas):
+                    print(f"[cover-metadata-enforcer] Restored fixed-layout metadata in {os.path.basename(file)}", flush=True)
                 
+                if polished and drop_cleared_metadata and drop_cleared_metadata(file, new_opf):
+                    print(f"[cover-metadata-enforcer] Removed cleared metadata from {os.path.basename(file)}", flush=True)
+
                 self.empty_metadata_temp()
+                if not polished:
+                    failed.append(os.path.basename(file))
+                    continue
                 print(f"[cover-metadata-enforcer]: DONE: '{book.title_author}.{book.file_format}': Cover & Metadata updated", flush=True)
 
                 # Calculate and store new checksum after modification
@@ -584,11 +613,122 @@ class Enforcer:
 
                 book_objects.append(book)
 
+            if failed:
+                raise RuntimeError(f"ebook-polish could not update {', '.join(failed)}")
             return book_objects
         else:
             print(f"[cover-metadata-enforcer]: No supported file formats found in {book_dir}.", flush=True)
             print("[cover-metadata-enforcer]: *** NOTICE **** Only EPUB & AZW3 formats are currently supported.", flush=True)
             return []
+
+
+    def opf_from_batch(self, book_dir: str) -> str | None:
+        """The metadata.opf this batch already has for the book in that folder."""
+        if not self.opf_dir:
+            return None
+        opf = os.path.join(self.opf_dir, f"{re.findall(r'[(]([0-9]+)[)]', book_dir)[-1]}.opf")
+        return opf if os.path.isfile(opf) else None
+
+
+    def polish(self, args: list) -> subprocess.CompletedProcess:
+        """Run ebook-polish: in the calibre that is open for this batch, or on its own."""
+        if self.updater:
+            try:
+                return self.updater.polish(args, POLISH_TIMEOUT)
+            except FileUpdaterError as e:
+                print(f"[cover-metadata-enforcer] {e}; running ebook-polish on its own for this book", flush=True)
+                Path(args[-1]).unlink(missing_ok=True)
+        return subprocess.run([paths.calibre_bin('ebook-polish'), *args],
+                              capture_output=True, text=True, timeout=POLISH_TIMEOUT, check=False)
+
+
+    def enforce_logs(self, names: list, report, seconds: float) -> None:
+        """Handle many change logs with one start of calibre, starting no new book after
+        `seconds`. Calls report(log name, error or None, again) for each log it is done with;
+        again: the book was edited once more meanwhile, so the log has to be handled again."""
+        stop_at = time.monotonic() + seconds
+        # Every edit of a book that is waiting now, also ones not in names: the metadata is read
+        # after this, so one update covers them all. An edit in the same second reuses the log's
+        # name, so remember which file it was.
+        waiting: dict = {}
+        books = {self._parse_log_filename(name)[0]: None for name in names}
+        with os.scandir(change_logs_dir) as entries:
+            for entry in entries:
+                book_id, ts = self._parse_log_filename(entry.name)
+                if book_id in books and book_id.isdigit() and ts is not None and entry.name.endswith(".json"):
+                    try:
+                        waiting.setdefault(book_id, {})[entry.name] = self._file_state(entry.path)
+                    except FileNotFoundError:
+                        pass
+        for name in names:
+            if name not in waiting.get(self._parse_log_filename(name)[0], {}):
+                report(name, None, False)   # handled already, or not a change log
+
+        with tempfile.TemporaryDirectory(prefix="cwa-opf-") as folder:
+            self.updater = FileUpdater(paths.calibre_bin("calibre-debug"), self.calibre_env)
+            try:
+                if self.enforcer_on and waiting:
+                    try:
+                        with library_writer(self.calibre_library, self.calibre_env).exclusive():
+                            self.updater.write_opfs(self.calibre_library, [int(b) for b in waiting], folder)
+                        self.opf_dir = folder
+                    except (FileUpdaterError, WriterError) as e:
+                        print(f"[cover-metadata-enforcer] Reading the metadata book by book: {e}", flush=True)
+                for n, book_id in enumerate(b for b in books if b in waiting):
+                    if n and time.monotonic() >= stop_at:
+                        return
+                    logs = waiting[book_id]
+                    error = self._enforce_newest_log(max(logs))
+                    for name, state in logs.items():
+                        path = os.path.join(change_logs_dir, name)
+                        try:
+                            again = self._file_state(path) != state
+                        except FileNotFoundError:
+                            again = False
+                        if not again:
+                            self.delete_log(auto=False, log_path=path)
+                        if name in names:
+                            report(name, error, again)
+            finally:
+                self.updater.close()
+                self.updater = self.opf_dir = None
+
+
+    @staticmethod
+    def _file_state(path: str) -> tuple:
+        st = os.stat(path)
+        return st.st_mtime_ns, st.st_size
+
+
+    def _enforce_newest_log(self, name: str) -> str | None:
+        """Update the files of the log's book. Returns what went wrong, or None."""
+        log_info = self.read_log(auto=False, log_path=os.path.join(change_logs_dir, name))
+        if log_info is None:
+            return None
+        if not self.enforcer_on:
+            print(f"[cover-metadata-enforcer] Automatic Metadata Enforcement is off in the CWA Settings, so the changes to {log_info.get('title', 'Unknown')} stay in the library and aren't written into its files.", flush=True)
+            return None
+        try:
+            book_dir = self.get_book_dir_from_log(log_info)
+            if self.nothing_to_write(log_info["book_id"], book_dir):
+                return None
+            try:
+                book_objects = self.enforce_cover(book_dir)
+            except Exception:
+                # A new title or author saved meanwhile renames the folder under us
+                moved_to = self.get_book_dir_from_log(log_info)
+                if moved_to == book_dir:
+                    raise
+                print(f"[cover-metadata-enforcer] The book moved to {moved_to} meanwhile; updating it there", flush=True)
+                book_objects = self.enforce_cover(moved_to)
+            if not book_objects:
+                raise RuntimeError("No supported files or enforcement failed")
+            for book in book_objects:
+                self.db.enforce_add_entry_from_log({**log_info, "file_path": book.file_path})
+            return None
+        except Exception as e:
+            self.record_failed_enforcement(log_info, e)
+            return str(e) or type(e).__name__
 
 
     def enforce_all_covers(self) -> tuple[int, float, int] | tuple[bool, bool, bool]:
@@ -629,12 +769,14 @@ class Enforcer:
 
     def replace_old_metadata(self, old_metadata: str, new_metadata: str) -> None:
         """Switches the metadata in metadata_temp with the metadata in the Calibre-Library"""
-        os.system(f'cp "{new_metadata}" "{old_metadata}"')
+        # Not through a shell: the folder is named after the book, and a title can hold $(...)
+        shutil.copyfile(new_metadata, old_metadata)
 
 
     def print_library_list(self) -> None:
         """Uses the calibredb command line utility to list the books in the library"""
-        subprocess.run(["calibredb", "list", "--with-library", self.calibre_library], env=self.calibre_env, check=True)
+        for book_id, formats in sorted(library_writer(self.calibre_library, self.calibre_env).list_formats().items()):
+            print(f"{book_id}: {', '.join(formats)}")
 
 
     def delete_log(self, auto=True, log_path="None"):
@@ -699,11 +841,22 @@ class Enforcer:
 
     def empty_metadata_temp(self):
         """Empties the metadata_temp folder"""
-        os.system(f"rm -r {metadata_temp_dir}/*")
+        try:
+            entries = list(os.scandir(metadata_temp_dir))
+        except FileNotFoundError:
+            return
+        for entry in entries:
+            try:
+                if entry.is_dir(follow_symlinks=False):
+                    shutil.rmtree(entry.path)
+                else:
+                    os.remove(entry.path)
+            except OSError as e:
+                print(f"[cover-metadata-enforcer] Could not remove {entry.path}: {e}", flush=True)
 
 
-    def check_for_other_logs(self, processed_book_ids: set | None = None):
-        processed_book_ids = processed_book_ids or set()
+    def check_for_other_logs(self):
+        # A log of a book that was just done is an edit saved meanwhile, so it is handled too.
         log_files = [os.path.join(dirpath, f)
                      for (dirpath, _, filenames) in os.walk(change_logs_dir)
                      for f in filenames if f.endswith('.json')]
@@ -733,12 +886,10 @@ class Enforcer:
                     continue
 
                 book_id = str(log_info.get('book_id', '')).strip()
-                if book_id in processed_book_ids:
-                    self.delete_log(auto=False, log_path=log_path)
-                    continue
-
                 book_dir = self.get_book_dir_from_log(log_info)
                 try:
+                    if self.nothing_to_write(book_id, book_dir):
+                        continue
                     book_objects = self.enforce_cover(book_dir)
                     if book_objects:
                         for book in book_objects:
@@ -750,8 +901,13 @@ class Enforcer:
                 except Exception as e:
                     self.record_failed_enforcement(log_info, e)
                 finally:
-                    processed_book_ids.add(book_id)
                     self.delete_log(auto=False, log_path=log_path)
+
+
+try:
+    from cps.utils.epub_layout_meta import drop_cleared_metadata, read_layout_metas, restore_layout_metas
+except Exception:  # keep enforcing metadata even if the helper can't load
+    drop_cleared_metadata = read_layout_metas = restore_layout_metas = None
 
 
 def main():
@@ -765,6 +921,9 @@ def main():
     )
 
     parser.add_argument('--log', action='store', dest='log', required=False, help='Will enforce the covers and metadata of the books in the given log file.', default=None)
+    parser.add_argument('--logs', nargs='+', required=False, help='Like --log for several log files, with one start of calibre. Needs --results.', default=None)
+    parser.add_argument('--results', required=False, help='With --logs: the file that gets one line of JSON for each log that is done.', default=None)
+    parser.add_argument('--seconds', type=float, required=False, help='With --logs: start no new book after this long.', default=20)
     parser.add_argument('--dir', action='store', dest='dir', required=False, help='Will enforce the covers and metadata of the books in the given directory.', default=None)
     parser.add_argument('-all', action='store_true', dest='all', help='Will enforce covers & metadata for ALL books currently in your calibre-library-dir', default=False)
     parser.add_argument('-list', '-l', action='store_true', dest='list', help='List all books in your calibre-library-dir', default=False)
@@ -777,6 +936,14 @@ def main():
 
     if len(sys.argv) == 1:
         parser.print_help()
+    elif args.logs:
+        if not args.results:
+            parser.error('--logs needs --results')
+        with open(args.results, 'a', encoding='utf-8') as results:
+            def report(name, error, again):
+                results.write(json.dumps({'log': name, 'error': error, 'again': again}) + '\n')
+                results.flush()
+            enforcer.enforce_logs(args.logs, report, args.seconds)
     #########################     QUERY ARGS     ###########################
     elif args.log is not None and args.dir is not None:
         ### log and dir provided together
@@ -833,11 +1000,12 @@ def main():
                 print(f"[cover-metadata-enforcer] Skipping processing due to missing or invalid log file. This is normal if the file was already processed.")
                 sys.exit(0)
         
-        book_dir = enforcer.get_book_dir_from_log(log_info)
         if enforcer.enforcer_on:
+            book_dir = enforcer.get_book_dir_from_log(log_info)
             try:
-                book_objects = enforcer.enforce_cover(book_dir)
-                if not book_objects:
+                skip = enforcer.nothing_to_write(log_info.get('book_id'), book_dir)
+                book_objects = [] if skip else enforcer.enforce_cover(book_dir)
+                if not book_objects and not skip:
                     print(f"[cover-metadata-enforcer] Metadata for '{log_info['title']}' not successfully enforced")
                     enforcer.record_failed_enforcement(log_info, "No supported files or enforcement failed")
                     enforcer.delete_log()
@@ -847,13 +1015,18 @@ def main():
                     book.log_info['file_path'] = book.file_path
                     enforcer.db.enforce_add_entry_from_log(book.log_info)
                 enforcer.delete_log()
-                enforcer.check_for_other_logs(processed_book_ids={str(log_info.get('book_id', '')).strip()})
+                if latest_log_path and os.path.abspath(latest_log_path) != os.path.abspath(current_log_path):
+                    enforcer.delete_log(auto=False, log_path=latest_log_path)
+                # The job worker queues a job per log and sets this; the legacy watcher does not.
+                if os.environ.get("CWA_ENFORCER_NO_SWEEP") != "1":
+                    enforcer.check_for_other_logs()
             except Exception as e:
                 enforcer.record_failed_enforcement(log_info, e)
                 enforcer.delete_log()
                 sys.exit(1)
         else: # Enforcer has been disabled in the CWA Settings
-            print(f"[cover-metadata-enforcer] The CWA Automatic Metadata enforcement service is currently disabled in the settings. Therefore the metadata changes for {log_info['title'].replace(':', '_')} won't be enforced.\n\nThis means that the changes made will appear in the Web UI, but not be stored in the ebook files themselves.")
+            title = str(log_info.get('title', 'Unknown')).replace(':', '_')
+            print(f"[cover-metadata-enforcer] The CWA Automatic Metadata enforcement service is currently disabled in the settings. Therefore the metadata changes for {title} won't be enforced.\n\nThis means that the changes made will appear in the Web UI, but not be stored in the ebook files themselves.")
             enforcer.delete_log()
     else:
         parser.print_usage()

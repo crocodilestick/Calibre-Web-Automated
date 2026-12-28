@@ -25,20 +25,21 @@ except (ImportError, RuntimeError) as e:
 
 class BackgroundScheduler:
     _instance = None
+    _instance_lock = threading.Lock()
 
     def __new__(cls):
         if not use_APScheduler:
             return False
 
-        if cls._instance is None:
-            cls._instance = super(BackgroundScheduler, cls).__new__(cls)
-            cls.log = logger.create()
-            logger.logging.getLogger('tzlocal').setLevel(logger.logging.WARNING)
-            cls.scheduler = BScheduler()
-            cls.scheduler.start()
-            cls._schedule_lock = threading.Lock()  # Prevent concurrent task scheduling
-
-        return cls._instance
+        with cls._instance_lock:    # requests on several threads may ask for it first
+            if cls._instance is None:
+                cls.log = logger.create()
+                logger.logging.getLogger('tzlocal').setLevel(logger.logging.WARNING)
+                cls.scheduler = BScheduler()
+                cls.scheduler.start()
+                cls._schedule_lock = threading.Lock()  # Prevent concurrent task scheduling
+                cls._instance = super(BackgroundScheduler, cls).__new__(cls)
+            return cls._instance
 
     def schedule(self, func, trigger, name=None):
         if use_APScheduler:
@@ -68,19 +69,22 @@ class BackgroundScheduler:
                 self.schedule_task(task[0], user=user, trigger=trigger, name=task[1], hidden=task[2])
 
     # Expects a lambda expression for the task
-    def schedule_task_immediately(self, task, user=None, name=None, hidden=False):
+    def schedule_task_immediately(self, task, user=None, name=None, hidden=False, scheduled=False):
         if use_APScheduler:
             def immediate_task():
-                WorkerThread.add(user, task(), hidden)
+                worker_task = task()
+                worker_task.scheduled = scheduled
+                WorkerThread.add(user, worker_task, hidden)
             return self.schedule(func=immediate_task, trigger=DateTrigger(), name=name)
 
     # Expects a list of lambda expressions for the tasks
-    def schedule_tasks_immediately(self, tasks, user=None):
+    def schedule_tasks_immediately(self, tasks, user=None, scheduled=False):
         if use_APScheduler:
             # Use lock to prevent "Set changed size during iteration" when tasks are scheduled simultaneously
             with self._schedule_lock:
                 for task in tasks:
-                    self.schedule_task_immediately(task[0], user, name="immediately " + task[1], hidden=task[2])
+                    self.schedule_task_immediately(task[0], user, name="immediately " + task[1], hidden=task[2],
+                                                   scheduled=scheduled)
 
     # Remove all jobs
     def remove_all_jobs(self):

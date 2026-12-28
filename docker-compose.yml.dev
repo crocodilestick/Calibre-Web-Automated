@@ -1,55 +1,37 @@
 ---
+# The full image, built from this checkout, with your code mounted into it.
+#
+#   docker compose -f docker-compose.yml.dev up --build     # first time, and after changing the Dockerfile,
+#                                                           # requirements.txt or frontend/
+#   docker compose -f docker-compose.yml.dev restart        # after changing cps/ or scripts/
+#
+# Open http://localhost:8083 and sign in as admin / admin123. Everything it writes goes to .cwa-dev/
+# (config, ingest folder, library); delete that folder to start over.
+#
+# Use this for what needs the real container: ingest, conversion, metadata writing, Kobo and KOReader
+# sync, startup. For the web app and the API, dev/ui-demo reloads by itself and needs no build.
+# Guide: https://calibre-web-automated.org/docs/contribute/develop/
 services:
-  calibre-web-automated:
-    image: crocodilestick/calibre-web-automated:latest
-    container_name: calibre-web-automated
+  cwa-dev:
+    build: .
+    image: cwa:dev
+    container_name: cwa-dev
     environment:
-      # Only change these if you know what you're doing
+      # Your own ids (id -u, id -g), so you can delete what the container writes
       - PUID=1000
       - PGID=1000
-      # Edit to match your current timezone e.g. Europe/London, America/New_York - https://en.wikipedia.org/wiki/List_of_tz_database_time_zones
-      - TZ=Europe/London
-      # Sets the listening port for the application. Defaults to 8083.
-      # - CWA_PORT_OVERRIDE=8083
-      # Hardcover API Key required for Hardcover as a Metadata Provider, get one here: https://docs.hardcover.app/api/getting-started/
-      - HARDCOVER_TOKEN=your_hardcover_api_key_here
-      # If your library is on a network share (e.g., NFS/SMB), disables WAL and chown to reduce locking/permission issues,
-      # and switches file watching to polling (more reliable on network mounts) instead of inotify.
-      # Accepts: true/false (default: false)
-      - NETWORK_SHARE_MODE=false
-      # If you want to force polling mode regardless of share type, set CWA_WATCH_MODE=poll
-      # - CWA_WATCH_MODE=poll
-      # Skip the automatic library detection/mount at startup. When enabled, the auto-library service will not run.
-      # Accepts: true/yes/1 to disable auto-mount (default: false)
-      # - DISABLE_LIBRARY_AUTOMOUNT=false
-      # DEV SPECIFIC
-      ### Set DEBUG_ON to true to:
-      ###   1. Have Flask/Jinja2 auto-reload templates on each request (no restart needed)
-      ###   2. Watch cps/ for .py changes and auto-restart the server when any Python file changes
-      ### Requres dev specific binds to be set.
-      - DEVELOP_ON=true
+      - TZ=UTC
+      # One web process starts faster. Test changes to settings, caches or anything kept in memory with 4 as well.
+      - CWA_WEB_WORKERS=1
     volumes:
-      # CW users migrating should stop their existing CW instance, make a copy of the config folder, and bind that here to carry over all of their user settings ect.
-      - /path/to/config/folder:/config 
-      # This is an ingest dir, NOT a library one. Anything added here will be automatically added to your library according to the settings you have configured in CWA Settings page. All files placed here are REMOVED AFTER PROCESSING
-      - /path/to/the/folder/you/want/to/use/for/book/ingest:/cwa-book-ingest
-      # If you don't have an existing library, CWA will automatically create one at the bind provided here
-      - /path/to/your/calibre/library:/calibre-library
-      # If you use calibre plugins, you can bind your plugins folder here to have CWA attempt to add them to it's workflow (WIP)
-      - /path/to/your/calibre/plugins/folder:/config/.config/calibre/plugins
-
-      # DEV SPECIFIC BINDS
-      ### The current easiest way to develop CWA is to live edit a running instance.
-      ### To do so, use docker binds to bind the files your working on to their counterparts in the running container.
-      ### This will let you see your changes in realtime, test ect. You can use build.sh to prepare images with your changes.
-      ### For example:
-      # /your/dev/env/cps:/app/calibre-web-automated/cps
-      # /your/dev/env/scripts:/app/calibre-web-automated/scripts
-
+      - ./.cwa-dev/config:/config
+      - ./.cwa-dev/ingest:/cwa-book-ingest
+      - ./.cwa-dev/library:/calibre-library
+      # Your code, in place of the copy in the image. The compiled translations (.mo) are only in the image,
+      # so the server's own texts are English here.
+      - ./cps:/app/calibre-web-automated/cps
+      - ./scripts:/app/calibre-web-automated/scripts
+      # The web app without a new image: run "npm run build" in frontend/ first, then uncomment
+      # - ./frontend/build:/app/calibre-web-automated/frontend/build
     ports:
-      # Change the first number to change the port you want to access the Web UI, not the second
       - 8083:8083
-    # If you set CWA_PORT_OVERRIDE to a port below 1024, you may need to uncomment the following line:
-    # cap_add:
-    #   - NET_BIND_SERVICE
-    restart: unless-stopped

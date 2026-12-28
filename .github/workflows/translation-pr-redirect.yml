@@ -15,6 +15,8 @@ concurrency:
 
 jobs:
   redirect:
+    # Backlog upkeep for the public repo only, not this one's copy
+    if: github.repository == 'crocodilestick/Calibre-Web-Automated'
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -27,8 +29,9 @@ jobs:
       - name: Close translation-only PRs
         run: |
           set -euo pipefail
-          for n in $(gh pr list --repo "$GITHUB_REPOSITORY" --state open --limit 200 \
-                       --json number,author --jq '.[] | select(.author.login != "weblate") | .number'); do
+          # Weblate opens its PRs through its GitHub App, so the author is hosted-weblate[bot]
+          for n in $(gh api --paginate "repos/$GITHUB_REPOSITORY/pulls?state=open&per_page=100" \
+                       --jq '.[] | select(.user.login != "hosted-weblate[bot]") | .number'); do
             files=$(gh api "repos/$GITHUB_REPOSITORY/pulls/$n/files?per_page=100" --jq '.[].filename')
             [ -z "$files" ] && continue
             if echo "$files" | grep -qvE '^cps/translations/.+\.(po|mo)$'; then

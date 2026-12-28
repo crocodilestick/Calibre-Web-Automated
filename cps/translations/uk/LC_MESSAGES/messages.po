@@ -1556,31 +1556,30 @@ msgstr ""
 #: cps/oauth_bb.py:199
 #, python-format
 msgid "Register with %(provider)s"
-msgstr ""
+msgstr "Зареєструватися через %(provider)s"
 
 #: cps/oauth_bb.py:254
 msgid ""
 "Login failed: OAuth token validation error. This may be due to scope "
 "configuration mismatch. Please check your OAuth scopes configuration or "
 "contact your administrator."
-msgstr ""
+msgstr "Не вдалося увійти: помилка перевірки токена OAuth. Можливо, не збігаються налаштування scope. Перевірте налаштування scope для OAuth або зверніться до адміністратора."
 
 #: cps/oauth_bb.py:259
 msgid "Login failed: OAuth token expired. Please try logging in again."
-msgstr ""
+msgstr "Не вдалося увійти: термін дії токена OAuth минув. Спробуйте увійти ще раз."
 
 #: cps/oauth_bb.py:263
 msgid ""
 "Login failed: Could not connect to the OAuth provider's user info endpoint. "
 "Please try again or contact your administrator."
-msgstr ""
+msgstr "Не вдалося увійти: немає з’єднання з кінцевою точкою даних користувача постачальника OAuth. Спробуйте ще раз або зверніться до адміністратора."
 
 #: cps/oauth_bb.py:268
-#, fuzzy
 msgid ""
 "Login failed: The OAuth provider returned invalid user profile data. Please "
 "contact your administrator."
-msgstr "Папка Calibre DB"
+msgstr "Не вдалося увійти: постачальник OAuth повернув недійсні дані профілю. Зверніться до адміністратора."
 
 #: cps/oauth_bb.py:290
 #, python-format
@@ -1588,16 +1587,16 @@ msgid ""
 "Login failed: OAuth provider response is missing required fields: "
 "%(fields)s. Please check your OAuth configuration or contact your "
 "administrator."
-msgstr ""
+msgstr "Не вдалося увійти: у відповіді постачальника OAuth бракує обов’язкових полів: %(fields)s. Перевірте налаштування OAuth або зверніться до адміністратора."
 
 #: cps/oauth_bb.py:316 cps/oauth_bb.py:560
 msgid "Failed to link OAuth account. Please try again."
-msgstr ""
+msgstr "Не вдалося прив’язати обліковий запис OAuth. Спробуйте ще раз."
 
 #: cps/oauth_bb.py:531
 msgid ""
 "OAuth error: Provider returned invalid user information. Please try again."
-msgstr ""
+msgstr "Помилка OAuth: постачальник повернув недійсні дані користувача. Спробуйте ще раз."
 
 #: cps/oauth_bb.py:544 cps/remotelogin.py:149
 #, python-format
@@ -1607,7 +1606,7 @@ msgstr "Ви увійшли як користувач: '%(nickname)s'"
 #: cps/oauth_bb.py:554
 #, python-format
 msgid "Link to %(oauth)s Succeeded"
-msgstr ""
+msgstr "Прив’язку до %(oauth)s виконано"
 
 #: cps/oauth_bb.py:562
 #, python-format
@@ -1615,60 +1614,60 @@ msgid ""
 "Login failed: No user account is linked to your %(provider)s account. Please "
 "contact your administrator to create an account or link your existing "
 "account."
-msgstr ""
+msgstr "Не вдалося увійти: до вашого облікового запису %(provider)s не прив’язано жодного користувача. Зверніться до адміністратора, щоб створити обліковий запис або прив’язати наявний."
 
 #: cps/oauth_bb.py:570
 msgid "OAuth authentication failed. Please try again or contact administrator."
-msgstr ""
+msgstr "Помилка автентифікації OAuth. Спробуйте ще раз або зверніться до адміністратора."
 
 #: cps/oauth_bb.py:574
 msgid "OAuth system error. Please contact administrator."
-msgstr ""
+msgstr "Системна помилка OAuth. Зверніться до адміністратора."
 
 #: cps/oauth_bb.py:607
 #, python-format
 msgid "Unlink to %(oauth)s Succeeded"
-msgstr ""
+msgstr "Прив’язку до %(oauth)s успішно скасовано"
 
 #: cps/oauth_bb.py:612
 #, python-format
 msgid "Unlink to %(oauth)s Failed"
-msgstr ""
+msgstr "Не вдалося скасувати прив’язку до %(oauth)s"
 
 #: cps/oauth_bb.py:615
 #, python-format
 msgid "Not Linked to %(oauth)s"
-msgstr ""
+msgstr "Не прив’язано до %(oauth)s"
 
 #: cps/oauth_bb.py:820
 msgid "Failed to log in with GitHub."
-msgstr ""
+msgstr "Не вдалося увійти через GitHub."
 
 #: cps/oauth_bb.py:826
 msgid "Failed to fetch user info from GitHub."
-msgstr ""
+msgstr "Не вдалося отримати дані користувача з GitHub."
 
 #: cps/oauth_bb.py:847
 msgid "Failed to log in with Google."
-msgstr ""
+msgstr "Не вдалося увійти через Google."
 
 #: cps/oauth_bb.py:856
 msgid "Failed to fetch user info from Google."
-msgstr ""
+msgstr "Не вдалося отримати дані користувача з Google."
 
 #: cps/oauth_bb.py:881
 msgid "Failed to log in with Generic OAuth."
-msgstr ""
+msgstr "Не вдалося увійти через Generic OAuth."
 
 #: cps/oauth_bb.py:897
 msgid "OAuth authentication failed: Token validation error. Please try again."
-msgstr ""
+msgstr "Помилка автентифікації OAuth: не вдалося перевірити токен. Спробуйте ще раз."
 
 #: cps/oauth_bb.py:901
 msgid ""
 "OAuth authentication failed due to an unexpected error. Please contact "
 "administrator."
-msgstr ""
+msgstr "Помилка автентифікації OAuth через неочікувану помилку. Зверніться до адміністратора."
 
 #: cps/oauth_bb.py:909 cps/oauth_bb.py:927 cps/oauth_bb.py:945
 msgid ""
@@ -1679,26 +1678,26 @@ msgstr ""
 
 #: cps/oauth_bb.py:981
 msgid "GitHub Oauth error, please retry later."
-msgstr ""
+msgstr "Помилка GitHub Oauth, спробуйте пізніше."
 
 #: cps/oauth_bb.py:988
 #, python-brace-format
 msgid "GitHub Oauth error: {}"
-msgstr ""
+msgstr "Помилка GitHub Oauth: {}"
 
 #: cps/oauth_bb.py:1038
 msgid "Google Oauth error, please retry later."
-msgstr ""
+msgstr "Помилка Google Oauth, спробуйте пізніше."
 
 #: cps/oauth_bb.py:1045
 #, python-brace-format
 msgid "Google Oauth error: {}"
-msgstr ""
+msgstr "Помилка Google Oauth: {}"
 
 #: cps/oauth_bb.py:1081 cps/oauth_bb.py:1089
 #, python-brace-format
 msgid "OAuth error: {}"
-msgstr ""
+msgstr "Помилка OAuth: {}"
 
 #: cps/opds.py:483
 #, python-brace-format
@@ -5937,25 +5936,22 @@ msgid "Failed to skip match"
 msgstr ""
 
 #: cps/templates/http_error.html:34
-#, fuzzy
 msgid ""
 "Calibre-Web Automated Instance is unconfigured, please contact your "
 "administrator"
-msgstr "Папка Calibre DB"
+msgstr "Calibre-Web Automated ще не налаштовано, зверніться до адміністратора"
 
 #: cps/templates/http_error.html:44
-#, fuzzy
 msgid "Create Issue"
-msgstr "створити книжкову полицю"
+msgstr "Створити Issue"
 
 #: cps/templates/http_error.html:51
 msgid "Return to Home"
 msgstr ""
 
 #: cps/templates/http_error.html:53
-#, fuzzy
 msgid "Logout User"
-msgstr "Вийти"
+msgstr "Вийти з облікового запису користувача"
 
 #: cps/templates/index.html:119
 msgid "Mobile Notice"
@@ -7173,7 +7169,286 @@ msgstr ""
 msgid "Show Read/Unread Section"
 msgstr "Показати розділ Прочитані/Непрочитані"
 
+#, python-format
+msgid "Signing in with %(provider)s is turned off on this server."
+msgstr "Вхід через %(provider)s вимкнено на цьому сервері."
+
+#, python-format
+msgid "%(provider)s refused the return address. Set the Redirect host under Settings > Sign-in, and register the same address with %(provider)s."
+msgstr "%(provider)s відхилив адресу повернення. Задайте «Хост переспрямування» в розділі Налаштування > Вхід і зареєструйте ту саму адресу в %(provider)s."
+
+#, python-format
+msgid "The %(provider)s sign-in didn't finish. Please try again."
+msgstr "Вхід через %(provider)s не завершено. Спробуйте ще раз."
+
+#, python-format
+msgid "The %(provider)s sign-in was cancelled or refused."
+msgstr "Вхід через %(provider)s скасовано або відхилено."
+
+#, python-format
+msgid "%(provider)s reported a problem: %(reason)s"
+msgstr "%(provider)s повідомив про проблему: %(reason)s"
+
+#, python-format
+msgid "This %(provider)s account is already linked to another CWA account."
+msgstr "Цей обліковий запис %(provider)s уже прив’язаний до іншого облікового запису CWA."
+
+msgid "Another CWA account uses this login's email address, so it can't be linked here."
+msgstr "Адресу електронної пошти цього входу використовує інший обліковий запис CWA, тому прив’язати його тут не можна."
+
+msgid "Something went wrong"
+msgstr "Щось пішло не так"
+
+msgid "The server hit an error. Try again in a moment. The details are in the CWA log."
+msgstr "На сервері сталася помилка. Спробуйте ще раз за мить. Подробиці в журналі CWA."
+
+msgid "Back to the library"
+msgstr "Назад до бібліотеки"
+
+msgid "Technical details (only administrators see this)"
+msgstr "Технічні подробиці (їх бачать лише адміністратори)"
+
+msgid "Recently Added"
+msgstr "Нещодавно додані"
+
+msgid "Highly Rated"
+msgstr "З високою оцінкою"
+
+msgid "Currently Reading"
+msgstr "Читаю зараз"
+
+msgid "Yet to Read"
+msgstr "Ще не прочитано"
+
+msgid "Recent Publications"
+msgstr "Нещодавно видані"
+
+msgid "Skipped: the book isn't in this account's library"
+msgstr "Пропущено: книги немає в бібліотеці цього облікового запису"
+
+#, python-format
+msgid "“%(title)s” by %(author)s"
+msgstr "«%(title)s», %(author)s"
+
+#, python-format
+msgid "“%(title)s”"
+msgstr "«%(title)s»"
+
+msgid "Request approved"
+msgstr "Запит схвалено"
+
+#, python-format
+msgid "Your request for %(book)s was approved."
+msgstr "Ваш запит схвалено: %(book)s."
+
+msgid "Your book is here"
+msgstr "Ваша книга вже тут"
+
+#, python-format
+msgid "%(book)s is in the library."
+msgstr "Вже в бібліотеці: %(book)s."
+
+msgid "Request declined"
+msgstr "Запит відхилено"
+
+msgid "Request failed"
+msgstr "Запит не вдався"
+
+#, python-format
+msgid "%(name)s asks for %(book)s."
+msgstr "%(name)s просить: %(book)s."
+
+msgid "New book request"
+msgstr "Новий запит книги"
+
+#, python-format
+msgid "%(book)s, requested by %(name)s."
+msgstr "%(book)s, запит від: %(name)s."
+
+msgid "Requested book failed"
+msgstr "Запитану книгу не вдалося отримати"
+
+msgid "There is no backup left to restore"
+msgstr "Не залишилося резервної копії для відновлення"
+
+msgid "The library is busy with an import. Try again in a moment"
+msgstr "Бібліотека зайнята імпортом. Спробуйте ще раз за мить"
+
+msgid "Could not restore the book. Settings > Logs has the reason"
+msgstr "Не вдалося відновити книгу. Причину вказано в «Налаштування > Журнали»"
+
 #, fuzzy
+
+#: cps/admin.py:237
+msgid "Invalid Subtitle Column"
+msgstr "Неприпустимий стовпець підзаголовка"
+
+#: cps/admin.py:848
+msgid "Cloudflare Access verification needs both a team domain and an AUD tag"
+msgstr "Для перевірки через Cloudflare Access потрібні і домен команди, і тег AUD"
+
+#: cps/admin.py:855
+#, python-format
+msgid "Could not get signing keys from that Cloudflare Access team domain: %(error)s"
+msgstr "Не вдалося отримати ключі підпису з цього домену команди Cloudflare Access: %(error)s"
+
+#: cps/admin.py:878
+#, python-format
+msgid "This certificate and key can't be used: %(error)s"
+msgstr "Цей сертифікат і ключ не можна використати: %(error)s"
+
+#: cps/admin.py:1225
+#, python-format
+msgid "Restore stopped and nothing was changed. Books without a readable metadata.opf file would be lost: %(count)s. They are listed in %(dir)s/restore.log."
+msgstr "Відновлення зупинено, нічого не змінено. Книги без читабельного файлу metadata.opf, які було б втрачено: %(count)s. Їхній список є в %(dir)s/restore.log."
+
+#: cps/admin.py:1260
+#, python-format
+msgid "Books left out because they had no readable metadata.opf file: %(count)s. They are listed in the restore log."
+msgstr "Книги, пропущені через відсутність читабельного файлу metadata.opf: %(count)s. Їхній список є в журналі відновлення."
+
+#: cps/cwa_functions.py:1339
+msgid "⛔ The job worker is not running, so new books are not imported and edits are not written into book files. Check the CWA log."
+msgstr "⛔ Служба завдань не працює, тому нові книги не імпортуються, а зміни не записуються у файли книг. Перевірте журнал CWA."
+
+#: cps/helper.py:108
+#, python-format
+msgid "%(format)s is not a book format"
+msgstr "%(format)s не є форматом книги"
+
+#: cps/helper.py:111
+#, python-format
+msgid "Book not found: %(book)s"
+msgstr "Книгу не знайдено: %(book)s"
+
+#: cps/helper.py:1667
+msgid "Unar binary file not found"
+msgstr "Виконуваний файл Unar не знайдено"
+
+#: cps/helper.py:1678
+msgid "Error executing Unar"
+msgstr "Помилка під час запуску Unar"
+
+#: cps/oauth_bb.py:572
+msgid "This login matches an administrator account it isn't linked to. Sign in with your password, then link it under Profile, Linked accounts."
+msgstr "Цей вхід відповідає обліковому запису адміністратора, до якого він не прив’язаний. Увійдіть з паролем, а потім прив’яжіть його в розділі «Профіль», «Прив’язані облікові записи»."
+
+#: cps/opds.py:251
+msgid "Your shelf"
+msgstr "Ваша полиця"
+
+#: cps/progress_syncing/protocols/kosync.py:671
+msgid "Use Login, not Register. Your username and sync password are on the KOReader sync page in CWA."
+msgstr "Виберіть Login, а не Register. Ім’я користувача та пароль синхронізації вказано в CWA на сторінці «Синхронізація KOReader»."
+
+#: cps/services/gmail.py:80
+#, python-format
+msgid "Google reports: %(error)s"
+msgstr "Google повідомляє: %(error)s"
+
+#: cps/services/gmail.py:82
+msgid "This address has no sign-in code. Copy the whole address, starting with http://localhost"
+msgstr "У цій адресі немає коду входу. Скопіюйте адресу повністю, починаючи з http://localhost"
+
+#: cps/services/gmail.py:84
+msgid "This address belongs to another sign-in. Start again"
+msgstr "Ця адреса належить до іншого входу. Почніть заново"
+
+#: cps/services/gmail.py:90
+msgid "Allow every permission Google lists, including sending email"
+msgstr "Надайте всі дозволи, які перелічує Google, зокрема на надсилання листів"
+
+#: cps/services/notification_events.py:80
+#, python-format
+msgid "%(count)s new book"
+msgid_plural "%(count)s new books"
+msgstr[0] "%(count)s нова книга"
+msgstr[1] "%(count)s нові книги"
+msgstr[2] "%(count)s нових книг"
+
+#: cps/services/notification_events.py:83
+msgid "News about your series"
+msgstr "Новини про ваші серії"
+
+#: cps/services/notification_events.py:85
+msgid "Import failed"
+msgstr "Помилка імпорту"
+
+#: cps/services/notification_events.py:86
+#, python-format
+msgid "%(count)s file could not be imported or converted:"
+msgid_plural "%(count)s files could not be imported or converted:"
+msgstr[0] "Не вдалося імпортувати або перетворити %(count)s файл:"
+msgstr[1] "Не вдалося імпортувати або перетворити %(count)s файли:"
+msgstr[2] "Не вдалося імпортувати або перетворити %(count)s файлів:"
+
+#: cps/services/notification_events.py:88
+msgid "CWA keeps a copy in processed_books/failed."
+msgstr "CWA зберігає копію в processed_books/failed."
+
+#: cps/services/notification_events.py:90
+msgid "Books to review"
+msgstr "Книги на перевірку"
+
+#: cps/services/notification_events.py:90
+#, python-format
+msgid "%(count)s new book waits in Review."
+msgid_plural "%(count)s new books wait in Review."
+msgstr[0] "%(count)s нова книга чекає в розділі «Перевірка»."
+msgstr[1] "%(count)s нові книги чекають у розділі «Перевірка»."
+msgstr[2] "%(count)s нових книг чекають у розділі «Перевірка»."
+
+#: cps/services/notification_events.py:94
+#, python-format
+msgid "CWA %(version)s is out"
+msgstr "Вийшла CWA %(version)s"
+
+#: cps/services/notification_events.py:95
+#, python-format
+msgid "This server runs %(installed)s."
+msgstr "На цьому сервері працює %(installed)s."
+
+#: cps/services/notification_events.py:103
+#, python-format
+msgid "%(book)s, no date yet"
+msgstr "%(book)s, дати ще немає"
+
+#: cps/services/notification_events.py:106
+#, python-format
+msgid "%(book)s, out now"
+msgstr "%(book)s, уже вийшла"
+
+#: cps/services/notification_events.py:107
+#, python-format
+msgid "%(book)s, out %(date)s"
+msgstr "%(book)s, вихід: %(date)s"
+
+#: cps/services/notification_events.py:138
+#, python-format
+msgid "and %(count)s more"
+msgstr "і ще %(count)s"
+
+#: cps/tasks/duplicate_scan.py:99
+msgid "Duplicate scan skipped: duplicate detection is off"
+msgstr "Пошук дублікатів пропущено: виявлення дублікатів вимкнено"
+
+#: cps/tasks/mail.py:361
+msgid "sent with its original title: calibre's ebook-meta is missing or failed"
+msgstr "надіслано з початковою назвою: програми ebook-meta з calibre немає або вона завершилася з помилкою"
+
+#: cps/tasks/move_in.py:20
+msgid "Moving in from another book server"
+msgstr "Переїзд з іншого книжкового сервера"
+
+#: cps/tasks/move_in.py:63
+msgid "Move in"
+msgstr "Переїзд"
+
+#: cps/templates/feed.xml:83
+#, python-format
+msgid "All books in %(series)s"
+msgstr "Усі книги серії %(series)s"
+
 #~ msgid "title"
 #~ msgstr "Заголовок"
 
@@ -7273,3 +7548,35 @@ msgstr "Показати розділ Прочитані/Непрочитані"
 #, fuzzy
 #~ msgid "Repeat for confirmation"
 #~ msgstr "Особливі налаштування"
+
+#, fuzzy
+msgid "Enable KOReader Sync"
+msgstr "Дозволити завантаження книг на сервер"
+
+#, fuzzy
+msgid "Loading…"
+msgstr "Завантаження..."
+
+#, fuzzy
+msgid "Previous page"
+msgstr "Попередня сторінка"
+
+#, fuzzy
+msgid "Next page"
+msgstr "Наступна сторінка"
+
+#, fuzzy
+msgid "Contents"
+msgstr "Коментарі"
+
+#, fuzzy
+msgid "Reader Settings"
+msgstr "Налаштування Користувача"
+
+#, fuzzy
+msgid "Serif"
+msgstr "Серії"
+
+#, fuzzy
+msgid "Page"
+msgstr "Наступна сторінка"

@@ -7,9 +7,31 @@ if [ "$(id -u)" = "0" ] && [ "$(id -u abc 2>/dev/null)" != "0" ] && [ "${CWA_ING
     exec s6-setuidgid abc "$0" "$@"
 fi
 
+# The Python job worker does ingest (one process, a job table in cwa.db, retries,
+# a dead-letter state, batched EPUB imports).
+# CWA_AUTOMATION=legacy brings back this bash watcher for one more release.
+# CWA_LIBRARY_WRITER picks how batched EPUBs reach metadata.db:
+#   native (default)  plain SQL in one transaction per batch; falls back to the
+#                     calibre helper by itself on an unknown calibre schema
+#   cache             the long-lived calibre helper (the 5.0 preview default)
+#   calibredb         one calibredb call per book, no batching
+if [ "${CWA_AUTOMATION:-worker}" != "legacy" ] && [ "${CWA_INGEST_SERVICE_TEST_MODE:-0}" != "1" ]; then
+    echo "========== STARTING CWA WORKER (ingest) =========="
+    export CWA_LIBRARY_WRITER="${CWA_LIBRARY_WRITER:-native}"
+    CWA_APP_DIR="${CWA_APP_DIR:-/app/calibre-web-automated}"
+    cd "$CWA_APP_DIR/scripts" || exit 1
+    # Still root here means PUID=0: abc is root, by the admin's choice. The worker refuses
+    # root unless told, and then nothing is imported (#1572).
+    root_args=()
+    [ "$(id -u)" = "0" ] && root_args=(--allow-root)
+    exec python3 "$CWA_APP_DIR/scripts/cwa_worker.py" "${root_args[@]}" --handlers cwa_ingest_jobs,cwa_tasks,cwa_page_count_jobs,cwa_automation_jobs,cwa_metadata_jobs,cwa_story_jobs,cwa_merge_jobs
+fi
+
+echo "[cwa-ingest-service] CWA_AUTOMATION=legacy: using the bash ingest watcher (deprecated, removed in the next release)"
 echo "========== STARTING CWA-INGEST SERVICE =========="
 
-WATCH_FOLDER=${WATCH_FOLDER:-$(grep -o '"ingest_folder": "[^"]*' /app/calibre-web-automated/dirs.json | grep -o '[^"]*$')}
+WATCH_FOLDER=${WATCH_FOLDER:-$(grep -o '"ingest_folder": "[^"]*' /app/calibre-web-automated/dirs.json 2>/dev/null | grep -o '[^"]*$')}
+WATCH_FOLDER=${WATCH_FOLDER:-${CWA_INGEST_DIR:-/cwa-book-ingest}}
 echo "[cwa-ingest-service] Watching folder: $WATCH_FOLDER"
 
 # Create queue file for retry processing (persistent across restarts)
@@ -52,7 +74,7 @@ STABLE_CHECKS=${CWA_INGEST_STABLE_CHECKS:-6}
 STABLE_CONSEC_MATCH=${CWA_INGEST_STABLE_CONSEC_MATCH:-2}
 STABLE_INTERVAL=${CWA_INGEST_STABLE_INTERVAL:-0.5}
 MAX_QUEUE_SIZE=${CWA_INGEST_MAX_QUEUE_SIZE:-50}
-SUPPORTED_EXT_REGEX='(epub|mobi|azw3|azw|pdf|txt|rtf|cbz|cbr|cb7|cbc|fb2|fbz|docx|html|htmlz|lit|lrf|odt|prc|pdb|pml|rb|snb|tcr|txtz|kepub|m4b|m4a|mp4|acsm|kfx|kfx-zip)$'
+SUPPORTED_EXT_REGEX='\.(epub|mobi|azw4|azw3|azw|chm|djvu|djv|pdf|txt|text|md|markdown|textile|rtf|cbz|cbr|cb7|cbc|fb2|fbz|docx|docm|html|htm|xhtml|xhtm|shtml|shtm|htmlz|lit|lrf|odt|prc|pdb|pml|pmlz|rb|snb|tcr|txtz|kepub|m4b|m4a|mp4|acsm|kfx|kfx-zip|fb2\.zip)$'
 TEMP_SUFFIXES='crdownload download part uploading'
 PROCESSING_DIR="${CWA_INGEST_PROCESSING_DIR:-/tmp/cwa_ingest_processing}"
 RECENT_DIR="${CWA_INGEST_RECENT_DIR:-/tmp/cwa_ingest_recent}"
@@ -123,9 +145,20 @@ wait_for_stable_file() {
         return 0
 }
 
+get_poll_interval() {
+        local val="${CWA_POLL_INTERVAL:-5}"
+        if [[ "$val" =~ ^[0-9]+([.][0-9]+)?$ ]] && awk -v v="$val" 'BEGIN { exit !(v > 0) }'; then
+                echo "$val"
+        else
+                echo "5"
+        fi
+}
+
 run_fallback() {
-        echo "[cwa-ingest-service] Falling back to polling watcher" >&2
-        python3 /app/calibre-web-automated/scripts/watch_fallback.py --path "$WATCH_FOLDER" --interval 5 |
+        local poll_interval
+        poll_interval=$(get_poll_interval)
+        echo "[cwa-ingest-service] Falling back to polling watcher (interval=${poll_interval}s)" >&2
+        python3 /app/calibre-web-automated/scripts/watch_fallback.py --path "$WATCH_FOLDER" --interval "$poll_interval" |
         while read -r events filepath; do
                 handle_event "$filepath"
         done
@@ -442,6 +475,14 @@ handle_event() {
         for suf in $TEMP_SUFFIXES; do
                 [[ "$filepath" == *.$suf ]] && return 0
         done
+        # macOS metadata, not books: AppleDouble "._name" files, .DS_Store, __MACOSX folders (#1242)
+        if [[ "$filename" == ._* ]] || [[ "$filename" == .DS_Store ]] || [[ "$filepath" == */__MACOSX/* ]]; then
+                return 0
+        fi
+        # NAS bookkeeping: Synology @eaDir folders and @Syno* sidecars, recycle bins, snapshots (#431)
+        case "${filepath,,}" in
+                */@eadir/*|*/#recycle/*|*/#snapshot/*|*/@recycle/*|*/.@__thumb/*|*@synoeastream|*@synoresource) return 0 ;;
+        esac
         # ignore sidecar manifests
         if [[ "$filepath" == *.cwa.json ]] || [[ "$filepath" == *.cwa.failed.json ]]; then
                 echo "[cwa-ingest-service] Skipping sidecar manifest: $filepath (handled with data file)"
@@ -531,6 +572,33 @@ handle_event() {
         echo "idle" > "$STATUS_FILE"
 }
 
+select_watch_mode() {
+        local watch_mode="${CWA_WATCH_MODE:-}"
+        watch_mode="${watch_mode,,}"
+
+        if [ "$watch_mode" = "poll" ]; then
+                echo "poll"
+                return
+        fi
+
+        if [ "$watch_mode" = "inotify" ]; then
+                echo "inotify"
+                return
+        fi
+
+        if [ "${NETWORK_SHARE_MODE,,}" = "true" ] || [ "${NETWORK_SHARE_MODE}" = "1" ] || [ "${NETWORK_SHARE_MODE,,}" = "yes" ] || [ "${NETWORK_SHARE_MODE,,}" = "on" ]; then
+                echo "poll"
+                return
+        fi
+
+        if is_docker_desktop; then
+                echo "poll"
+                return
+        fi
+
+        echo "inotify"
+}
+
 if [ "${CWA_INGEST_SERVICE_TEST_MODE:-0}" = "1" ]; then
         return 0 2>/dev/null || exit 0
 fi
@@ -541,17 +609,10 @@ trap cleanup_background_jobs EXIT
 trap terminate_service TERM HUP INT
 
 run_watcher() {
-        if [ "${NETWORK_SHARE_MODE,,}" = "true" ] || [ "${NETWORK_SHARE_MODE}" = "1" ] || [ "${NETWORK_SHARE_MODE,,}" = "yes" ] || [ "${NETWORK_SHARE_MODE,,}" = "on" ]; then
-                echo "[cwa-ingest-service] NETWORK_SHARE_MODE=true -> using fallback watcher"
-                run_fallback; return
-        fi
-
-        if [ "${CWA_WATCH_MODE:-inotify}" = "poll" ]; then
-                run_fallback; return
-        fi
-
-        if is_docker_desktop; then
-                echo "[cwa-ingest-service] Docker Desktop detected -> using fallback watcher"
+        local selected_mode
+        selected_mode=$(select_watch_mode)
+        if [ "$selected_mode" = "poll" ]; then
+                echo "[cwa-ingest-service] Using fallback polling watcher (NETWORK_SHARE_MODE=${NETWORK_SHARE_MODE:-false}, CWA_WATCH_MODE=${CWA_WATCH_MODE:-auto})"
                 run_fallback; return
         fi
 

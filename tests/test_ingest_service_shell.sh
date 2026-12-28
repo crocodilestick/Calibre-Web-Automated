@@ -196,4 +196,49 @@ if [ "$(wc -l < "$processor_log" | tr -d ' ')" != "2" ]; then
 fi
 rm -rf "$sweep_dir"
 
+# Not books: macOS AppleDouble/.DS_Store/__MACOSX (#1242), NAS bookkeeping (#431).
+# Never handed to the processor, even when the name ends in a book extension.
+: > "$processor_log"
+junk_dir="$WATCH_FOLDER/junk"
+mkdir -p "$junk_dir/__MACOSX" "$junk_dir/@eaDir/book.epub" "$junk_dir/#recycle" "$junk_dir/Shelf/@EADIR"
+for junk in "$junk_dir/._book.epub" "$junk_dir/.DS_Store" "$junk_dir/__MACOSX/book.epub" \
+            "$junk_dir/@eaDir/book.epub/SYNOINDEX_MEDIA_INFO.epub" "$junk_dir/#recycle/old.epub" \
+            "$junk_dir/Shelf/@EADIR/thumb.epub" "$junk_dir/book.epub@SynoEAStream"; do
+        printf 'x' > "$junk"
+        handle_event "$junk" >/dev/null 2>&1
+done
+assert_processor_invocations 0
+# Zipped FB2 (#59) is picked up; a plain zip is not.
+printf 'x' > "$junk_dir/Книга.fb2.zip"
+printf 'x' > "$junk_dir/archive.zip"
+handle_event "$junk_dir/archive.zip" >/dev/null 2>&1
+assert_processor_invocations 0
+output=$(handle_event "$junk_dir/Книга.fb2.zip" 2>&1)
+assert_contains "$output" "Starting Ingest Processor"
+assert_processor_invocations 1
+rm -rf "$junk_dir"
+# Watch-mode selection and polling-interval validation:
+# - Default under NETWORK_SHARE_MODE=true stays poll
+# - Explicit CWA_WATCH_MODE=inotify overrides NETWORK_SHARE_MODE=true for local ingest folders
+# - Explicit CWA_WATCH_MODE=poll forces poll regardless of NETWORK_SHARE_MODE
+# - CWA_POLL_INTERVAL accepts positive numbers and falls back to 5 on invalid values
+assert_eq() {
+        local actual="$1"
+        local expected="$2"
+        local label="$3"
+        if [ "$actual" != "$expected" ]; then
+                printf 'Assertion failed (%s): expected "%s", got "%s"\n' "$label" "$expected" "$actual" >&2
+                exit 1
+        fi
+}
+
+assert_eq "$(NETWORK_SHARE_MODE=true CWA_WATCH_MODE= select_watch_mode)" "poll" "network share default"
+assert_eq "$(NETWORK_SHARE_MODE=true CWA_WATCH_MODE=inotify select_watch_mode)" "inotify" "explicit inotify override"
+assert_eq "$(NETWORK_SHARE_MODE=false CWA_WATCH_MODE=poll select_watch_mode)" "poll" "explicit poll override"
+assert_eq "$(CWA_POLL_INTERVAL= get_poll_interval)" "5" "default poll interval"
+assert_eq "$(CWA_POLL_INTERVAL=1.5 get_poll_interval)" "1.5" "custom fractional poll interval"
+assert_eq "$(CWA_POLL_INTERVAL=0 get_poll_interval)" "5" "zero poll interval falls back"
+assert_eq "$(CWA_POLL_INTERVAL=-2 get_poll_interval)" "5" "negative poll interval falls back"
+assert_eq "$(CWA_POLL_INTERVAL=abc get_poll_interval)" "5" "non-numeric poll interval falls back"
+
 echo "ingest service shell tests passed"

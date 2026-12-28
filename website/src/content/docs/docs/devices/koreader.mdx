@@ -1,0 +1,233 @@
+---
+title: KOReader and Readest
+description: Sync reading progress with KOReader's built-in Progress sync, fetch books by OPDS, and sync highlights with Readest. No plugin needed.
+---
+
+import { Steps } from '@astrojs/starlight/components';
+
+CWA speaks KOReader's own sync protocol, so KOReader's built-in **Progress sync**, Readest and other KOSync apps work without a plugin. Each device signs in with its own **sync password**.
+
+The setup page in CWA, **Settings → KOReader**, shows the exact addresses for your server and walks through the same steps. It has four tabs:
+
+- **With the CWA plugin:** the easiest way for KOReader. Pair by QR code, and your library, highlights and reading times come along. See [The CWA plugin](#the-cwa-plugin).
+- **Without the plugin:** KOReader's own sync, with nothing to install. The steps below follow this tab.
+- **Readest and other apps:** for [Readest](#sync-highlights-with-readest) and [other KOSync apps](#other-kosync-apps).
+- **Your devices:** every device that syncs, to rename or remove, and the switch for the whole server.
+
+ If you're not an admin, you get there from your name in the sidebar: under **KOReader sync**, press **Set up KOReader sync**.
+
+## Before you start
+
+An admin turns on sync under **KOReader sync for this server** in **Settings → KOReader → Your devices**.
+
+- **KOReader sync:** the switch for everyone on this server. Turning it on works out a checksum for every book in the background, so synced books can be recognised. Each person then adds their own devices.
+
+## 1. Create a sync password
+
+In **Settings → KOReader → Without the plugin**, give the device a name ("Kobo Libra") and press **Create sync password**. CWA shows it once: use it in the next step. Each app gets its own, and removing one under **Your devices** cuts off only that device.
+
+## 2. Enter it in KOReader
+
+For Readest, see [below](#sync-highlights-with-readest).
+
+<Steps>
+
+1. Open a book, tap the top of the screen, then choose **Tools → Progress sync**.
+2. Tap **Custom sync server** and enter the server address shown on CWA's KOReader page (it ends in `/kosync`).
+3. Tap **Register / Login**, enter your CWA username and the sync password, then tap **Login** (not Register).
+4. Under **Document matching method**, choose **Binary**. **Filename** works too, as long as files keep the names they had when they reached the device.
+5. Turn on **Automatically keep documents in sync**.
+6. If the menu has **Send document metadata** (KOReader 2026.07 and later), turn it on.
+
+</Steps>
+
+Books downloaded from CWA always sync. A copy from elsewhere syncs when the app sends the book's title and author and they match one book in your library.
+
+## 3. Get your books from CWA
+
+Add CWA's OPDS catalog in KOReader to browse and download books. It opens with what you're reading, what's new, your shelves, authors and series. Sign in with your username and the device's sync password. If everyone has their own [library](/docs/security/libraries/), the catalog shows yours.
+
+## Send books to KOReader by themselves
+
+Put a book on your **Send to device** shelf in CWA and KOReader downloads it the next time it syncs its catalogs. Needs KOReader 2025.08 or newer.
+
+<Steps>
+
+1. In CWA, open **Settings → KOReader → Without the plugin**, then **Send books to KOReader by themselves**, and press **Make my Send to device shelf**.
+2. In KOReader's file browser, tap the top of the screen, open the search menu and choose **OPDS catalog**.
+3. Tap the menu in the top left corner, then **Add catalog**. Enter the catalog address from CWA, your username and the sync password, and tick **Sync catalog**.
+4. Open the same menu and tap **Set sync folder** (**Set default sync folder** in KOReader versions after 2026.07).
+5. Open the menu again and tap **Sync all catalogs** to fetch books now. KOReader versions after 2026.07 can do this by themselves: make a profile in **Tools → Profiles** with the action **Sync all OPDS catalogs**, set to run on wake-up.
+
+</Steps>
+
+Taking a book off the shelf doesn't delete it from the device.
+
+With the [CWA plugin](#the-cwa-plugin) you can skip these steps. Pairing makes the shelf if you never had one, and the plugin downloads what you put on it.
+
+## Bring your highlights to CWA
+
+With the [CWA plugin](#the-cwa-plugin) paired, highlights sync both ways by themselves: highlights made in KOReader show on the book's page, in the web reader and in Readest at the same words, and highlights from the web reader, Readest or another KOReader device appear in KOReader. Edits and deletes sync too, and the newest change wins. A change made offline waits on the device and goes at the next connection.
+
+In KOReader, **Tools > CWA > Sync highlights now** syncs straight away, and **Sync highlights automatically** (on by default) turns automatic syncing off or on. Highlights made in a Kobo's own reader come down onto the same words too, with their note and colour; they are read-only in KOReader. Books that aren't in your CWA library keep their highlights on the device, and PDFs don't sync highlights.
+
+### Without the plugin
+
+KOReader's exporter can send highlights and notes to CWA, where they show on each book's page and in the web reader. KOReader calls the target Nextcloud Notes, but CWA answers it; you don't need Nextcloud. If you use the plugin as well, each highlight still shows once.
+
+<Steps>
+
+1. Open a book, then **Tools → Export highlights → Choose formats and services → Nextcloud Notes**.
+2. Tap **Setup Nextcloud Notes plugin**. Enter the URL from CWA's KOReader page, your username and a sync password as the app password.
+3. Tick **Export to Nextcloud Notes**, go back and tap **Export all notes in current book** or **Export all notes in all books in history**.
+
+</Steps>
+
+KOReader versions after 2026.07 call the menu **Export highlights and notes** and its entries **Export from current book** and **Export from all books in history**.
+
+This way highlights go one way only, from KOReader to CWA, and each export replaces that book's highlights with the ones on the device.
+
+## Bring your reading history
+
+KOReader's **Reading statistics** record the time spent on every page. In CWA they fill [My reading](/docs/use/reading/).
+
+With the [CWA plugin](#the-cwa-plugin) paired, there is nothing to set up. It sends everything KOReader has recorded so far, then what is new each time you close a book, or later when Wi-Fi comes back. KOReader's own cloud sync isn't used, so a Dropbox or WebDAV folder you set up there goes on as before. **Tools > CWA > Reading times** has **Send reading times now** and a switch to turn the sending off. If you switched KOReader's statistics off, nothing is sent.
+
+### Without the plugin
+
+KOReader can sync its statistics to a WebDAV server, and CWA answers as one.
+
+<Steps>
+
+1. Open a book, tap the top of the screen, then choose **Tools → Reading statistics → Settings → Cloud sync** and tap **Edit**.
+2. Tap **+** and choose **WebDAV**. Enter any name, the **WebDAV address** from CWA's KOReader page (it ends in `/kosync/statistics`), your username and this device's sync password. Leave the start folder empty and save.
+3. Tap the new entry, long-press the **KOReader** folder and tap **Choose**.
+4. Go back to **Reading statistics** and tap **Sync now**.
+5. To send it by itself, make a profile in **Tools → Profiles** with the action **Reading statistics: synchronize**, set to run on book closing.
+
+</Steps>
+
+Menu names differ a little between KOReader versions.
+
+- **One sync password per device.** CWA keeps a separate history for each and adds them up. Devices don't get each other's statistics.
+- Time in a book that isn't in your library counts, but the book isn't named.
+- Resetting statistics in KOReader doesn't take away what CWA already has.
+- Removing a device in CWA deletes the copy of its statistics file; the time already counted stays.
+
+## Sync highlights with Readest
+
+**Settings → KOReader → Readest and other apps** has the addresses. Under **Set up your reading app**, pick Readest or another app.
+
+Readest syncs highlights, notes, bookmarks, progress and read status with CWA in both directions. Readest calls the connection Grimmory, but CWA answers it.
+
+<Steps>
+
+1. In Readest, open **Settings → Integrations → Grimmory**.
+2. Enter your CWA address followed by `/grimmory`, your username and a sync password, then tap **Connect**.
+3. Open a book you downloaded from CWA. Readest finds it by its file.
+
+</Steps>
+
+**If your Readest has no Grimmory option**, use **Settings → Integrations → KOReader Sync** there instead: enter the `/kosync` address, your username and a sync password, set **Checksum Method** to **File Content** and turn on **Send Document Metadata**. It syncs your place without highlights. Use one of the two, so they don't compete.
+
+## Other KOSync apps
+
+Look in the app's settings for KOReader sync or KOSync, and enter the `/kosync` address, your username and a sync password. If it asks how to match books, choose binary or file content.
+
+## The CWA plugin
+
+The optional CWA plugin pairs the device by QR code, syncs highlights both ways (see [Bring your highlights to CWA](#bring-your-highlights-to-cwa)), sends your [reading times](#bring-your-reading-history) and can show [your library on the e-reader](#your-library-on-the-e-reader). It keeps no progress of its own: KOReader's own Progress sync does that, as in the steps above.
+
+In CWA, open **Settings → KOReader → With the CWA plugin**. The page has three parts: **Choose what to install**, **Copy it to your e-reader** and **Finish on the e-reader**.
+
+1. Tick anything you want [added to the download](#bookshelf-zenos-and-the-cwa-look) and press the download button.
+2. Leave KOReader (**Exit** in its menu) and connect the e-reader to your computer. A Kindle doesn't show up there while KOReader is open.
+3. Extract the download and copy every folder in it into KOReader's `koreader/plugins` folder (on a Kobo that is `.adds/koreader/plugins`, a hidden folder). Eject the e-reader and open KOReader, on a Kindle from KUAL.
+4. If you added ZenOS, tap through its welcome screen and tutorial to the end. CWA's setup doesn't appear before that.
+5. If you added anything, **CWA - Setup Wizard** opens. Tap **Set up**; KOReader restarts.
+6. KOReader offers to pair with your CWA server. To do it later, open **Tools > CWA > Pair with CWA**. The address is filled in; if it isn't, or the device can't open that one, enter the address you open CWA at (the same page shows it as **Plugin server address**, with a Copy button). `http://` is added when you leave it out, so `192.168.1.20:8083` is enough on a home network.
+7. The e-reader shows a QR code. Scan it with your phone, or open `/pair` on a phone or computer signed in to CWA and type the code, then **Find device**.
+8. Check the code matches and press **Approve device**. A code lasts 10 minutes.
+
+CWA makes the device its own sync password and sets up KOReader's Progress sync and an OPDS catalog called CWA. The plugin then asks whether to keep your place in sync by itself; say **Turn on**, or you send and fetch your place by hand. Rename or remove the device later in **Settings → KOReader → Your devices**. **Forget this server** in the plugin removes the pairing from the e-reader only; remove it in CWA to stop it syncing.
+
+From KOReader 2026.07 on, the plugin also turns on **Send document metadata** in Progress sync, so a book that didn't come from CWA can be recognised by its title and author. Turn it off again there if you don't want that; it stays off.
+
+Devices on the older version of the plugin, which synced progress itself, are asked to pair once after updating.
+
+### Update the plugin
+
+Once a day, while Wi-Fi is on and no book is open, the plugin looks whether your CWA server has a newer version, and offers it. Tap **Update**, and KOReader restarts with it. Your settings, pairing and books stay. **Tools > CWA > Look for a plugin update** looks straight away. If anything goes wrong on the way, the version you have goes on.
+
+Plugin versions before 2.3.0 can't do this: [copy the plugin](#the-cwa-plugin) to the device once more.
+
+### Bookshelf, ZenOS and the CWA look
+
+The download can bring more than the plugin. Tick what you want, or **Select all**, which we recommend on KOReader 2026.03 or newer (**☰ > Help** on the e-reader shows your version). The pictures beside each choice open large when you tap them. It all comes in one zip, which goes into the same `plugins` folder.
+
+- **Bookshelf and Bookends:** [Bookshelf](https://github.com/AndyHazz/bookshelf.koplugin) shows your books as spines on shelves or as covers, with your CWA library on its shelves: Home has all your books, and others group them by series, author and tag. [Bookends](https://github.com/AndyHazz/bookends.koplugin) shows the title, time left and more around the page while you read. Needs KOReader 2025.08 or newer.
+- **The CWA look:** CWA's Night Shelf theme for Bookshelf and Bookends, and its brass colour for ZenOS. It works with the plugins you tick and with ones already on the device.
+- **ZenOS:** [ZenOS](https://github.com/xZenLabs/zen-os) gives KOReader a new home page, menus and settings. Needs KOReader 2026.03 or newer.
+
+After the restart, **CWA - Setup Wizard** lists what it will set up, and KOReader restarts once more. **Set up** makes Bookshelf the start screen, puts the theme and its fonts on, gives the Home shelf coloured spines and turns off the status bars that would cover Bookends, ZenOS's and KOReader's own. If you use ZenOS, finish its first steps and tour first; the question comes after them. Then it offers to pair the device. Approve the code on your phone or computer, and KOReader restarts once more and puts your books on the shelves by itself. **Tools > CWA > Set up the look again** repeats the set-up, in the file browser. The first time you open a book with the Night Shelf page on, narrow margins at the top and bottom grow to make room for the title and the progress line. Set them narrower in the book's bottom menu and they stay that way. With Night Shelf on, KOReader's messages, button lists and dictionary wear it too; its menus stay as they are, and with ZenOS so do the dictionary and the menu for selected text. E-readers without colour get their own version in pure black, white and a few greys. On colour e-ink, the screen flashes once for each new page or tab, and a window flashes where it was when it closes, so fewer shadows stay behind. In night mode it flashes twice there, windows and the pages of a menu flash as they open too, and a book flashes with every page. Set a rate for the night under KOReader's **Full refresh rate** to change that for books. Pages then turn without an animation, unless you choose one in Bookshelf. Its **Anti-ghosting** setting, under its performance tweaks, changes how often the screen flashes. With ZenOS on a colour Kobo, the set-up turns on its **Vivid colors** (ZenOS settings, General > Color). A plugin you add later is asked about then. A Night Shelf page you changed in Bookends stays as you left it.
+
+On a jailbroken Kindle, saying yes also puts a book called **Calibre-Web Automated** in the Kindle's own library. Tap it to open KOReader without going through KUAL. After you leave KOReader, the Kindle needs about a minute and a half to show its home screen; a message says so. Don't want it? Delete it from the library like any book. ZenOS adds a book of its own that does the same; the wizard takes that one away. If no book shows up, your jailbreak is too old to show scripts as books, and nothing else changes.
+
+You can change each choice later: the start screen under KOReader's **Start with**, the theme, fonts and text sizes in Bookshelf's settings (another theme also brings back Bookshelf's own tabs and spines), the spine colours by editing the shelf, the reading page in Bookends' preset library.
+
+Bookshelf, Bookends and ZenOS are made by other people and free. CWA fetches the versions it was tested with from their GitHub pages, passes them on unchanged and keeps a copy in its config folder (about 14 MB). Update them later from their own menus; Bookshelf and Bookends can look for updates by themselves once you switch that on. Leave out a plugin the device already has: the download could replace a newer version. Deleting a plugin's folder leaves some of its files: ZenOS's fonts and icons in KOReader's folder and, on a Kindle, `ZenReader.sh` in `documents`; Bookshelf's six fonts in the fonts folder. When CWA can't reach GitHub, the download holds the rest and the page links to what is missing.
+
+### Your library on the e-reader
+
+With the plugin paired, every book in your CWA library can show on the e-reader with its cover, without filling its storage. Each one is a small placeholder; the book itself downloads when you open it. A PDF or comic keeps the cover, title and author it has in CWA after that. If you gave it a cover or details of your own in KOReader, yours stay.
+
+<Steps>
+
+1. Pair the device. If you chose Bookshelf or ZenOS in the download, your books then appear by themselves. Otherwise KOReader asks once whether to put your library on the device, and again when that is more than 100 books.
+2. Tap a book. It downloads and opens at the place you last read to, in the web reader or on another device.
+3. To have only some shelves on the device, choose them under **Tools > CWA > CWA library on this device > Books on this device**. The same menu has **Sync library now** and **Open the library folder**.
+
+</Steps>
+
+After that the library syncs by itself a few times a day, while Wi-Fi is on and no book is open. The same menu has the rest:
+
+- **Shelves as collections:** your CWA shelves become KOReader collections. Collections you made yourself never change.
+- **Download the "Send to device" shelf:** books on that shelf download by themselves at the next sync. If KOReader's OPDS catalog synced that shelf too, the plugin turns **Sync catalog** off for it, or you would get each book twice.
+- **Update changed books:** a downloaded book never changes by itself. When it was edited in CWA, fetch it again here or by long-pressing the book. Your place and highlights stay.
+- **Find CWA books already on this device:** recognises books you copied over earlier, so they get no placeholder. The first library sync does this by itself.
+- **Bring back deleted books:** deleting a placeholder hides that book on this device only.
+
+Books marked as finished or as being read stay the same on both sides. A book that leaves your CWA library also leaves the device, unless you changed it there or it has highlights CWA doesn't have yet. When many books would go at once, KOReader asks first.
+
+EPUB, KEPUB, PDF and CBZ books are included. Tested with KOReader 2025.10 and newer. The library doesn't work while KOReader keeps book metadata in its "hashdocsettings" folder (**Document > Book metadata location**).
+
+With [ZenOS](https://github.com/xZenLabs/zen-os), the books show on its Home, Authors and Series pages. Its Library tab shows KOReader's home folder, or your CWA books while that folder is empty.
+
+## Away from home, behind Cloudflare Access
+
+If Cloudflare Access guards your CWA address, it shows a login page that KOReader can't fill in. The [Cloudflare patch for KOReader](https://github.com/crocodilestick/koreader-cloudflare-auth-patch), by CWA's maker, gets the device past it with a service token: a name and secret for one device. Progress, highlights, your library and OPDS then work on any network, and nothing has to be left open for KOReader.
+
+<Steps>
+
+1. In Cloudflare's dashboard, open **Zero Trust > Access controls > Service credentials > Service Tokens** and press **Create Service Token**. Make one for each device, so you can cut off a lost one by itself. Copy the ID and the secret; the secret shows only once.
+2. Add a policy to the Access application of your CWA address, with the action **Service Auth** and this token. With **Allow**, the login page stays.
+3. Download `2-cloudflare-auth.lua` from the patch's page and open it in a text editor. Fill in `CF_ID` and `CF_SECRET`, and add your address to `ALLOWED_HOSTS`, without `https://`, such as `"books.example.com"`.
+4. Leave KOReader, connect the e-reader to your computer and copy the file into KOReader's `koreader/patches` folder (on a Kobo that is `.adds/koreader/patches`). Make the folder if there is none, then open KOReader.
+5. Pair the plugin, or set up Progress sync and OPDS, with your `https://` address.
+
+</Steps>
+
+- **Two locks:** the token only gets the device past Cloudflare. CWA still checks its sync password.
+- **Where the token goes:** only over HTTPS, and only to the addresses in `ALLOWED_HOSTS`.
+- **If you lose the device:** the token is in that file as plain text. Delete it under **Service Tokens** in Cloudflare, and remove the device in **Settings → KOReader → Your devices**.
+- **Other apps:** the patch works in KOReader only. The Kobo's own sync, Readest and other OPDS apps can't send the token, so [let their addresses through](/docs/running/https/#what-every-setup-needs).
+- **It still doesn't connect:** look for `CF-Auth` in `crash.log`, in KOReader's folder. If KOReader doesn't start any more, delete the file from `patches`.
+
+## If it doesn't work
+
+- **The app can't sign in:** use the sync password, not your CWA password, and check the address ends in `/kosync`.
+- **The app can't reach the server:** open the address in the device's browser. If that fails, use an address the device can reach.
+- **"CWA can't be reached" on opening a book, while the device says Wi-Fi is on:** an e-reader's Wi-Fi can stop without saying so. Restart the device.
+- **Signed in, but a book doesn't sync:** delete the book from the device and download it from CWA again.
+- After 10 wrong passwords in a minute, sync sign-ins pause briefly.
+- **KOReader on a Kindle falls asleep after 10 minutes:** setting KOReader's **Autosuspend** to off hands sleep to the Kindle's own 10-minute screensaver. Set a long Autosuspend timeout instead.

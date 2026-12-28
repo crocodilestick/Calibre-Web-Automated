@@ -11,60 +11,75 @@ import random
 import io
 import mimetypes
 import time
+import unicodedata
 import re
 import regex
 import shutil
+import subprocess
+import tempfile
+from contextlib import contextmanager
+import threading
+import zipfile
 import socket
-import platform
 from datetime import datetime, timedelta, timezone
 import requests
 import unidecode
+from PIL import ExifTags, Image as PILImage, ImageOps
 from uuid import uuid4
 
-from flask import send_from_directory, make_response, abort, url_for, Response
+from flask import has_request_context, request, send_from_directory, make_response, abort, Response
 from flask_babel import gettext as _
 from flask_babel import lazy_gettext as N_
 from flask_babel import get_locale
 from .cw_login import current_user
+from sqlalchemy.orm import object_session
 from sqlalchemy.sql.expression import true, false, and_, or_, text, func
 from sqlalchemy.exc import InvalidRequestError, OperationalError
-from werkzeug.datastructures import Headers
+from werkzeug.datastructures import FileStorage, Headers
 from werkzeug.security import generate_password_hash
 from markupsafe import escape
-from urllib.parse import quote, urlparse
+from urllib.parse import quote, urljoin, urlparse
 
 try:
     from . import cw_advocate
-    from .cw_advocate.exceptions import UnacceptableAddressException
+    from .cw_advocate.exceptions import ProxyDisabledException, UnacceptableAddressException
     use_advocate = True
 except ImportError as e:
     use_advocate = False
     advocate = requests
     UnacceptableAddressException = MissingSchema = BaseException
+    class ProxyDisabledException(Exception):
+        """Only advocate raises it."""
 
 from .ereader_emails import parse_ereader_email, format_ereader_email
 from . import calibre_db, cli_param
 from .string_helper import strip_whitespaces
 from .tasks.convert import TaskConvert
-from . import logger, config, db, ub, fs
+from . import logger, config, constants, db, drawn_cover, ub, fs, spa
 from . import gdriveutils as gd
 from .constants import (STATIC_DIR as _STATIC_DIR, CACHE_TYPE_THUMBNAILS, THUMBNAIL_TYPE_COVER, THUMBNAIL_TYPE_SERIES,
                         SUPPORTED_CALIBRE_BINARIES)
 from .subproc_wrapper import process_wait, process_open
 
-# Track books with pending thumbnail generation to prevent duplicate tasks
-_pending_thumbnail_books = set()
+# Track books with pending thumbnail generation to prevent duplicate tasks:
+# book id -> its task, a job id (CWA_TASKS=jobs), or None while it is being queued
+_pending_thumbnail_books = {}
+_pending_thumbnail_lock = threading.Lock()
 
 import sys
 sys.path.insert(1, '/app/calibre-web-automated/scripts/')
 from cwa_db import CWA_DB
-from .services.worker import WorkerThread, STAT_FINISH_SUCCESS
+from .services import kept_tasks, task_jobs
+from .services.worker import WorkerThread, STAT_FINISH_SUCCESS, wait_for
 from .tasks.mail import TaskEmail
 from .tasks.thumbnail import TaskClearCoverThumbnailCache, TaskGenerateCoverThumbnails
 from .tasks.metadata_backup import TaskBackupMetadata
 from .file_helper import get_temp_dir
+from .utils import epub_xml
+from .utils.epub_layout_meta import read_layout_metas, restore_layout_metas
 from .epub_helper import get_content_opf, create_new_metadata_backup, updateEpub, replace_metadata
 from .embed_helper import do_calibre_export
+from .library.kepub_names import encoded_names, left_out, plain_names
 
 log = logger.create()
 
@@ -78,7 +93,7 @@ def _directory_contains_only_nfs_placeholders(path):
 
 try:
     from wand.image import Image
-    from wand.exceptions import MissingDelegateError, BlobError
+    from wand.exceptions import MissingDelegateError
     use_IM = True
 except (ImportError, RuntimeError) as e:
     log.debug('Cannot import Image, generating covers from non jpg files will not work: %s', e)
@@ -88,8 +103,15 @@ except (ImportError, RuntimeError) as e:
 
 # Convert existing book entry to new format
 def convert_book_format(book_id, calibre_path, old_book_format, new_book_format, user_id,
-                        ereader_mail=None, subject=None, blocking=False):
+                        ereader_mail=None, subject=None, blocking=False, starts=0, message=None):
+    # It becomes the ending of a file name: "/../../x" would write outside the book's folder.
+    if not re.fullmatch(r"[A-Za-z0-9]+", new_book_format):
+        return _("%(format)s is not a book format", format=new_book_format)
     book = calibre_db.get_book(book_id)
+    if not book:
+        error_message = _("Book not found: %(book)s", book=book_id)
+        log.error("convert_book_format: %s", error_message)
+        return error_message
     data = calibre_db.get_book_format(book.id, old_book_format)
     if not data:
         error_message = _("%(format)s format not found for book id: %(book)d", format=old_book_format, book=book_id)
@@ -115,22 +137,49 @@ def convert_book_format(book_id, calibre_path, old_book_format, new_book_format,
         settings['body'] = _('This Email has been sent via Calibre-Web Automated.')
     else:
         settings = dict()
-    link = '<a href="{}">{}</a>'.format(url_for('web.show_book', book_id=book.id), escape(book.title))  # prevent xss
-    txt = "{} -> {}: {}".format(
-           old_book_format.upper(),
-           new_book_format.upper(),
-           link)
+    if not message:     # one that is queued again brings its own: the link needs a request
+        link = '<a href="{}">{}</a>'.format(spa.address('book/{}'.format(book.id)), escape(book.title))  # prevent xss
+        message = "{} -> {}: {}".format(old_book_format.upper(), new_book_format.upper(), link)
     settings['old_book_format'] = old_book_format
     settings['new_book_format'] = new_book_format
-    task = TaskConvert(file_path, book.id, txt, settings, ereader_mail, user_id)
+    # A device is waiting for this very file: it has the book then, and must not be sent it again.
+    settings['for_a_download'] = blocking
+    task = TaskConvert(file_path, book.id, message, settings, ereader_mail, user_id)
+    if not blocking and not task_jobs.active():     # nobody waits for a blocking one after a restart
+        task.kept = True
+        kept_tasks.keep(task.id, starts, book_id=book_id, old_book_format=old_book_format,
+                              new_book_format=new_book_format, user_id=user_id,
+                              ereader_mail=ereader_mail, subject=subject and str(subject), message=message)
     WorkerThread.add(user_id, task)
     if blocking:
-        finished = task.done_event.wait(timeout=120)
+        finished, stat, error = wait_for(task, 120)
         if not finished:
             return _("Conversion timed out for book id: %(book)d", book=book_id)
-        if task.stat != STAT_FINISH_SUCCESS:
-            return task.error or _("Conversion failed for book id: %(book)d", book=book_id)
+        if stat != STAT_FINISH_SUCCESS:
+            return error or _("Conversion failed for book id: %(book)d", book=book_id)
     return None
+
+
+def queue_kept_tasks():
+    """Conversions and emails of a web worker that is gone (services/kept_tasks.py)."""
+    def add(email=False, **task):
+        try:
+            if email:
+                task.pop("starts")
+                return send_mail(convert=0, calibrepath=config.get_book_path(), **task)
+            return convert_book_format(calibre_path=config.get_book_path(), **task)
+        finally:
+            calibre_db.session.close()
+    return kept_tasks.queue_again(add)
+
+
+def queue_book_email(user_id, task, book_format):
+    """Queue a TaskEmail with a book, and keep it over a restart until it is being sent."""
+    if not task_jobs.active():
+        task.kept = True
+        kept_tasks.keep(task.id, email=True, book_id=task.book_id, book_format=book_format,
+                        ereader_mail=task.recipient, user_id=user_id, subject=str(task.subject))
+    WorkerThread.add(user_id, task)
 
 
 # Texts are not lazy translated as they are supposed to get send out as is
@@ -213,18 +262,6 @@ def check_send_to_ereader(entry):
         return None
 
 
-# Check if a reader is existing for any of the book formats, if not, return empty list, otherwise return
-# list with supported formats
-def check_read_formats(entry):
-    extensions_reader = {'TXT', 'PDF', 'EPUB', 'KEPUB', 'CBZ', 'CBT', 'CBR', 'DJVU', 'DJV'}
-    book_formats = list()
-    if len(entry.data):
-        for ele in iter(entry.data):
-            if ele.format.upper() in extensions_reader:
-                book_formats.append(ele.format.lower())
-    return book_formats
-
-
 # Files are processed in the following order/priority:
 # 1: If epub file is existing, it's directly send to eReader email,
 # 2: If mobi file is existing, it's converted and send to eReader email,
@@ -250,9 +287,10 @@ def send_mail(book_id, book_format, convert, ereader_mail, calibrepath, user_id,
             email_text = N_("%(book)s send to eReader", book=link)
             for email in ereader_mail.split(','):
                 email = strip_whitespaces(email)
-                WorkerThread.add(user_id, TaskEmail(subject, book.path, converted_file_name,
+                queue_book_email(user_id, TaskEmail(subject, book.path, converted_file_name,
                                                     config.get_mail_settings(), email,
-                                                    email_text, _('This Email has been sent via Calibre-Web Automated.'), book.id))
+                                                    email_text, _('This Email has been sent via Calibre-Web Automated.'), book.id),
+                                 book_format)
             return None
     return _("The requested file could not be read. Maybe wrong permissions?")
 
@@ -297,6 +335,7 @@ def get_valid_filename(value, replace_whitespace=True, chars=128):
     if value[-1:] == '.':
         value = value[:-1]+'_'
     value = value.replace("/", "_").replace(":", "_").strip('\0')
+    value = unicodedata.normalize("NFC", value)
     if config.config_unicode_filename:
         try:
             value = (unidecode.unidecode(value))
@@ -371,10 +410,7 @@ def edit_book_read_status(book_id, read_status=None):
             read_book.read_status = ub.ReadBook.STATUS_FINISHED
             book = read_book
         if not book.kobo_reading_state:
-            kobo_reading_state = ub.KoboReadingState(user_id=current_user.id, book_id=book_id)
-            kobo_reading_state.current_bookmark = ub.KoboBookmark()
-            kobo_reading_state.statistics = ub.KoboStatistics()
-            book.kobo_reading_state = kobo_reading_state
+            book.kobo_reading_state = ub.kobo_state_for(int(current_user.id), book_id)
         ub.session.merge(book)
         ub.session_commit("Book {} readbit toggled".format(book_id))
     else:
@@ -404,8 +440,68 @@ def edit_book_read_status(book_id, read_status=None):
     return ""
 
 
+def mirror_read_status_to_column(book_id, finished):
+    """Copy a device-reported finished/unfinished state into the linked read column.
+
+    With "Read status column" set, the web UI, OPDS and magic shelves read the
+    calibre column, not ub.ReadBook, so a book KOReader or a Kobo reports as
+    finished must land there too (#1469). Does nothing without a linked column.
+    Returns True when the column changed. Never raises: progress is already saved.
+    """
+    column = config.config_read_column
+    if not column:
+        return False
+    try:
+        cc_class = db.cc_classes[column]
+        current = calibre_db.session.query(cc_class).filter(cc_class.book == book_id).first()
+        if current is not None:
+            if bool(current.value) == bool(finished):
+                return False
+            current.value = bool(finished)
+        elif finished:
+            calibre_db.session.add(cc_class(value=True, book=book_id))
+        else:
+            return False
+        calibre_db.session.commit()
+        return True
+    except KeyError:
+        log.error("Custom Column No.%s does not exist in calibre database", column)
+    except (OperationalError, InvalidRequestError) as ex:
+        calibre_db.session.rollback()
+        log.error("Read status column could not be set for book %s: %s", book_id, ex)
+    return False
+
+
 # Deletes a book from the local filestorage, returns True if deleting is successful, otherwise false
+def file_path(book, data):
+    """Where the file of one of a book's formats (a db.Data row) belongs."""
+    return os.path.normpath(os.path.join(config.get_book_path(), book.path, data.name + "." + data.format.lower()))
+
+
+def has_file(book, data):
+    """Whether that file is there and not empty. Google Drive files are taken on trust."""
+    if getattr(config, 'config_use_google_drive', False):
+        return True
+    try:
+        return os.path.getsize(file_path(book, data)) > 0
+    except OSError:
+        return False
+
+
+def _shares_folder(book):
+    """Whether another book has the same folder, as in a library that was damaged or put together by hand."""
+    try:
+        return calibre_db.session.query(db.Books.id).filter(db.Books.path == book.path,
+                                                            db.Books.id != book.id).first() is not None
+    except Exception as ex:
+        log.warning("Could not look up who else uses the folder of book %s: %s", book.id, ex)
+        return False
+
+
 def delete_book_file(book, calibrepath, book_format=None):
+    if not book_format and _shares_folder(book):
+        log.warning("Deleting book %s from the database only: another book uses its folder %s", book.id, book.path)
+        return True, None
     # check that path is 2 elements deep, check that target path has no sub folders
     if book.path.count('/') == 1:
         path = os.path.join(calibrepath, book.path)
@@ -450,8 +546,17 @@ def delete_book_file(book, calibrepath, book_format=None):
                    id=book.id,
                    path=book.path)
 
+def _same_file(path_a, path_b):
+    try:
+        return os.path.samefile(path_a, path_b)
+    except OSError:
+        return False
+
+
 def rename_all_files_on_change(one_book, new_path, old_path, all_new_name, gdrive=False):
     for file_format in one_book.data:
+        if gdrive and file_format.name == all_new_name:
+            continue
         if not gdrive:
             if not os.path.exists(new_path):
                 os.makedirs(new_path)
@@ -476,6 +581,20 @@ def rename_all_files_on_change(one_book, new_path, old_path, all_new_name, gdriv
                     log.error("Neither old nor new file exists - cannot rename %s to %s", old_file, new_file)
                     continue
             
+            # A case-only rename on a case-insensitive share: both names are the same
+            # file, so removing the "destination" would delete the book (#1694).
+            # Rename through a temporary name instead.
+            if _same_file(old_file, new_file):
+                try:
+                    tmp_file = new_file + ".cwa-rename"
+                    os.rename(old_file, tmp_file)
+                    os.rename(tmp_file, new_file)
+                except OSError as ex:
+                    log.error("Failed to rename file from %s to %s: %s", old_file, new_file, ex)
+                    continue
+                file_format.name = all_new_name
+                continue
+
             # Check if destination already exists
             if os.path.exists(new_file) and old_file != new_file:
                 log.warning("Destination file already exists, will overwrite: %s", new_file)
@@ -507,42 +626,59 @@ def rename_all_files_on_change(one_book, new_path, old_path, all_new_name, gdriv
                 gd.moveGdriveFileRemote(g_file, all_new_name + '.' + file_format.format.lower())
                 gd.updateDatabaseOnEdit(g_file['id'], all_new_name + '.' + file_format.format.lower())
             else:
-                log.error("File {} not found on gdrive"
-                          .format(old_path, file_format.name + '.' + file_format.format.lower()))
+                log.error("File %s/%s.%s not found on Google Drive", old_path, file_format.name,
+                          file_format.format.lower())
+                continue
 
         # change name in Database
         file_format.name = all_new_name
 
 
-def rename_author_path(first_author, old_author_dir, renamed_author, calibre_path="", gdrive=False):
-    # Create new_author_dir from parameter or from database
-    # Create new title_dir from database and add id
-    new_authordir = get_valid_filename(first_author, chars=96)
-    new_author_rename_dir = get_valid_filename(renamed_author, chars=96)
+def rename_author_dir_case(calibre_path, old_author_dir, new_author_dir):
+    """On a share that ignores case, "jane austen" and "Jane Austen" are one folder: give it
+    the new spelling. Elsewhere they are two, and move_book_to_author moves the books."""
+    old_path, new_path = os.path.join(calibre_path, old_author_dir), os.path.join(calibre_path, new_author_dir)
+    if old_author_dir != new_author_dir and _same_file(old_path, new_path):
+        try:
+            os.rename(old_path, new_path)
+        except OSError as ex:
+            log.warning("Could not rename author folder %s to %s: %s", old_path, new_path, ex)
+
+
+def move_book_to_author(book, author, calibre_path, gdrive=False):
+    """Move one book's folder to its first author's new folder and rename its files. Only this
+    book moves: others in the old folder may not follow the author. On failure the book keeps
+    its place."""
+    title_dir = book.path.split('/')[1]
+    author_dir = get_valid_filename(author, chars=96)
+    file_name = get_valid_filename(book.title, chars=42) + ' - ' + get_valid_filename(author, chars=42)
     if gdrive:
-        g_file = gd.getFileFromEbooksFolder(None, old_author_dir)
-        if g_file:
-            gd.moveGdriveFolderRemote(g_file, new_author_rename_dir)
-    else:
-        if os.path.isdir(os.path.join(calibre_path, old_author_dir)):
-            old_author_path = os.path.join(calibre_path, old_author_dir)
-            new_author_path = os.path.join(calibre_path, new_author_rename_dir)
-            try:
-                os.rename(old_author_path, new_author_path)
-            except OSError:
-                try:
-                    shutil.move(old_author_path, new_author_path)
-                except OSError as ex:
-                    log.error("Rename author from: %s to %s: %s", old_author_path, new_author_path, ex)
-                    log.error_or_exception(ex)
-                    raise Exception(_("Rename author from: '%(src)s' to '%(dest)s' failed with error: %(error)s",
-                             src=old_author_path, dest=new_author_path, error=str(ex)))
-    return new_authordir
+        new_path = author_dir + '/' + title_dir
+        if book.path != new_path:
+            folder = gd.getFileFromEbooksFolder(book.path.split('/')[0], title_dir)
+            if not folder:
+                log.error("Book %s: %s not found on Google Drive", book.id, book.path)
+                return
+            gd.moveGdriveFolderRemote(folder, author_dir)
+            book.path = new_path
+            gd.updateDatabaseOnEdit(folder['id'], new_path)
+        rename_all_files_on_change(book, new_path, new_path, file_name, gdrive=True)
+        return
+    path, new_path = os.path.join(calibre_path, book.path), os.path.join(calibre_path, author_dir, title_dir)
+    if path != new_path:
+        error = move_files_on_change(calibre_path, author_dir, title_dir, book, None, None, path)
+        if error:
+            log.error("Book %s stays in %s: %s", book.id, path, error)
+            return
+    rename_all_files_on_change(book, new_path, new_path, file_name)
+
 
 # Moves files in file storage during author/title rename, or from temp dir to file storage
 def update_dir_structure_file(book_id, calibre_path, original_filepath, new_author, db_filename):
     # get book database entry from id, if original path overwrite source with original_filepath
     local_book = calibre_db.get_book(book_id)
+    _reload_location(local_book)
+    old_place = _files_of(local_book, calibre_path)
     if original_filepath:
         path = original_filepath
     else:
@@ -569,12 +705,53 @@ def update_dir_structure_file(book_id, calibre_path, original_filepath, new_auth
         new_path = os.path.join(calibre_path, new_author_dir, new_title_dir).replace('\\', '/')
         all_new_name = get_valid_filename(local_book.title, chars=42) + ' - ' \
                        + get_valid_filename(new_author, chars=42)
-        # Book folder already moved, only files need to be renamed
-        rename_all_files_on_change(local_book, new_path, new_path, all_new_name)
-
         if error:
             return error
+        # Book folder already moved, only files need to be renamed
+        rename_all_files_on_change(local_book, new_path, new_path, all_new_name)
+        if not original_filepath:
+            new_place = _files_of(local_book, calibre_path)
+            db.undo_on_rollback(object_session(local_book), lambda: _move_back(new_place, old_place))
     return False
+
+
+def _reload_location(book):
+    """Read the book's folder and file names again before moving them: another edit may have
+    moved them since this request loaded the book. The flush takes SQLite's write lock, so no
+    other edit can commit a move between here and this request's commit."""
+    session = object_session(book)
+    book.last_modified = datetime.now(timezone.utc)
+    session.flush()
+    session.refresh(book, ["path", "title"])
+    for data in book.data:
+        session.refresh(data, ["name"])
+
+
+def _files_of(book, calibre_path):
+    """(folder, its files' names in the order of book.data)"""
+    return (os.path.join(calibre_path, book.path),
+            [data.name + "." + data.format.lower() for data in book.data])
+
+
+def _move_back(new_place, old_place):
+    """The edit that moved a book was not saved, so the library still has the old folder and
+    names: put the files back there, or the book could not be opened any more."""
+    new_path, new_names = new_place
+    old_path, old_names = old_place
+    try:
+        for new_name, old_name in zip(new_names, old_names):
+            new_file, old_file = os.path.join(new_path, new_name), os.path.join(new_path, old_name)
+            if new_file != old_file and os.path.exists(new_file):
+                os.rename(new_file, old_file)
+        if new_path != old_path and not os.path.exists(old_path):
+            os.makedirs(os.path.dirname(old_path), exist_ok=True)
+            shutil.move(new_path, old_path)
+            if not os.listdir(os.path.dirname(new_path)):
+                os.rmdir(os.path.dirname(new_path))
+        log.warning("The edit was not saved; moved the book's files back to %s", old_path)
+    except OSError as ex:
+        log.error("Could not move the files of an edit that was not saved back from %s to %s: %s",
+                  new_path, old_path, ex)
 
 
 def upload_new_file_gdrive(book_id, first_author, title, title_dir, original_filepath, filename_ext):
@@ -609,7 +786,7 @@ def update_dir_structure_gdrive(book_id, first_author):
     if authordir != new_authordir:
         g_file = gd.getFileFromEbooksFolder(authordir, new_titledir)
         if g_file:
-            gd.moveGdriveFolderRemote(g_file, new_authordir, single_book=True)
+            gd.moveGdriveFolderRemote(g_file, new_authordir)
             book.path = new_authordir + '/' + book.path.split('/')[1]
             gd.updateDatabaseOnEdit(g_file['id'], book.path)
         else:
@@ -640,8 +817,14 @@ def move_files_on_change(calibre_path, new_author_dir, new_titledir, localbook, 
                     raise
             log.debug("Moving title: %s to %s", original_filepath, new_path)
         else:
+            # Case-only title change on a case-insensitive share: same folder, so
+            # rename it through a temporary name instead of "merging" it (#1694).
+            if path != new_path and _same_file(path, new_path):
+                tmp_path = new_path.rstrip(os.sep) + ".cwa-rename"
+                os.rename(path, tmp_path)
+                os.rename(tmp_path, new_path)
             # Check new path is not valid path
-            if not os.path.exists(new_path):
+            elif not os.path.exists(new_path):
                 # move original path to new path
                 log.debug("Moving title: %s to %s", path, new_path)
                 try:
@@ -867,24 +1050,82 @@ def delete_book(book, calibrepath, book_format):
         return delete_book_file(book, calibrepath, book_format)
 
 
-def get_cover_on_failure():
-    try:
-        return send_from_directory(_STATIC_DIR, "generic_cover.svg")
-    except PermissionError:
-        log.error("No permission to access generic_cover.svg file.")
-        abort(403)
+def get_cover_on_failure(book=None, resolution=None):
+    """No cover to serve. The web app draws its own, so it gets a 404. E-readers (Kobo, OPDS)
+    get the same cover as a picture."""
+    path = request.path if has_request_context() else ""
+    if book and ('/kobo/' in path or '/opds/' in path):
+        height = 255 * (resolution or constants.COVER_THUMBNAIL_LARGE)
+        cover = drawn_cover.for_book(book, height * 2 // 3)
+        if cover:
+            return Response(cover, mimetype="image/jpeg", headers={"Cache-Control": "no-cache"})
+    return Response(status=404, headers={"Cache-Control": "no-cache"})
 
 
 def get_book_cover(book_id, resolution=None):
-    book = calibre_db.get_filtered_book(book_id, allow_show_archived=True)
+    book = calibre_db.get_filtered_book(book_id, allow_show_archived=True, load_relations=False)
     return get_book_cover_internal(book, resolution=resolution)
 
 
 def get_book_cover_with_uuid(book_uuid, resolution=None):
     book = calibre_db.get_book_by_uuid(book_uuid)
+    book = get_accessible_book(book.id) if book else None
     if not book:
         return  # allows kobo.HandleCoverImageRequest to proxy request
     return get_book_cover_internal(book, resolution=resolution)
+
+
+def _thumbnail_current(thumbnail, book):
+    """False when the book changed after the thumbnail was made (both stored as UTC)."""
+    generated = getattr(thumbnail, 'generated_at', None)
+    modified = getattr(book, 'last_modified', None)
+    if generated is None or modified is None:
+        return True
+    try:
+        return modified.replace(tzinfo=None) <= generated.replace(tzinfo=None)
+    except (AttributeError, TypeError):
+        return True
+
+
+def _claim_thumbnails(book_id):
+    """Mark the book's thumbnails as on their way. False when they already are."""
+    with _pending_thumbnail_lock:
+        if not _thumbnails_ended(_pending_thumbnail_books.get(book_id, _NOT_PENDING)):
+            return False
+        _pending_thumbnail_books[book_id] = None
+        return True
+
+
+_NOT_PENDING = object()
+
+
+def _thumbnails_ended(pending):
+    """Whether a mark says nothing any more. A task drops its own mark when it ends, but not
+    one cancelled before it started, nor one that ran in the job worker's process."""
+    if pending is _NOT_PENDING:
+        return True
+    if pending is None:
+        return False
+    if isinstance(pending, int):
+        from .services import task_jobs
+        return task_jobs.ended(pending)
+    return pending.done_event.is_set()
+
+
+def _queue_thumbnails(user, book_id, task_class, /, *args, **kwargs):
+    """Queue the task of a claimed book. The claim comes first: the task drops it when it
+    ends, which can be before WorkerThread.add returns."""
+    try:
+        task = task_class(*args, **kwargs)
+        WorkerThread.add(user, task, hidden=True)
+        with _pending_thumbnail_lock:
+            if book_id in _pending_thumbnail_books:     # gone when the task has ended already
+                job_id = getattr(task, "job_id", None)
+                _pending_thumbnail_books[book_id] = task if job_id is None else job_id
+        log.debug(f'Queued thumbnail generation for book {book_id}')
+    except Exception as ex:
+        _pending_thumbnail_books.pop(book_id, None)
+        log.error(f'Failed to queue thumbnail generation for book {book_id}: {ex}')
 
 
 def get_book_cover_internal(book, resolution=None):
@@ -902,55 +1143,42 @@ def get_book_cover_internal(book, resolution=None):
             webp_thumb = get_book_cover_thumbnail_by_format(book, resolution, 'webp')
             jpg_thumb = get_book_cover_thumbnail_by_format(book, resolution, 'jpg')
 
-            # Check if files actually exist on disk
-            webp_exists = webp_thumb and cache.get_cache_file_exists(webp_thumb.filename, CACHE_TYPE_THUMBNAILS)
-            jpg_exists = jpg_thumb and cache.get_cache_file_exists(jpg_thumb.filename, CACHE_TYPE_THUMBNAILS)
+            # Check if files actually exist on disk and are newer than the book. A
+            # thumbnail older than the book belongs to an earlier cover, or to an
+            # earlier book with the same id after a fresh library (#1339).
+            webp_exists = (webp_thumb and _thumbnail_current(webp_thumb, book)
+                           and cache.get_cache_file_exists(webp_thumb.filename, CACHE_TYPE_THUMBNAILS))
+            jpg_exists = (jpg_thumb and _thumbnail_current(jpg_thumb, book)
+                          and cache.get_cache_file_exists(jpg_thumb.filename, CACHE_TYPE_THUMBNAILS))
 
             # Generate missing thumbnails on-demand (skip for Kobo requests to avoid delays)
             if not webp_exists or not jpg_exists:
                 try:
-                    from flask import has_request_context, request
                     is_kobo_request = (has_request_context() and
                                      request.path and
                                      '/kobo/' in request.path)
 
-                    if not is_kobo_request and use_IM:
+                    # No cover file, no thumbnail: queueing would only fail, on every request
+                    has_file = (config.config_use_google_drive or
+                                os.path.isfile(os.path.join(config.get_book_path(), book.path, "cover.jpg")))
+                    if not is_kobo_request and use_IM and has_file:
                         from .tasks.thumbnail import TaskGenerateCoverThumbnails
-                        from .services.worker import WorkerThread
-                        
+
                         # Queue thumbnail generation task if not already pending (prevents duplicate tasks)
-                        if book.id not in _pending_thumbnail_books:
-                            thumbnail_task = TaskGenerateCoverThumbnails(book_id=book.id)
-                            try:
-                                WorkerThread.add(None, thumbnail_task, hidden=True)
-                                # CRITICAL: Only add to pending set AFTER successful queue
-                                _pending_thumbnail_books.add(book.id)
-                                log.debug(f'Queued background thumbnail generation for book {book.id}')
-                            except Exception as queue_ex:
-                                # If queueing fails, don't add to pending set
-                                log.error(f'Failed to queue thumbnail task for book {book.id}: {queue_ex}')
+                        if _claim_thumbnails(book.id):
+                            _queue_thumbnails(None, book.id, TaskGenerateCoverThumbnails, book_id=book.id)
                         
                         # Note: Thumbnails will be generated in background
                         # Current request will fall back to serving original cover.jpg
                 except Exception as ex:
                     log.debug(f'Failed to prepare thumbnail generation for book {book.id}: {ex}')
 
-            # Determine which thumbnail format to serve based on request context
-            try:
-                from flask import has_request_context, request
-                # Kobo devices and OPDS clients (feed.xml advertises covers
-                # as image/jpeg, and many e-ink readers can't decode WebP)
-                # get jpg; web requests get webp
-                prefer_jpg = (has_request_context() and
-                              request.path and
-                              ('/kobo/' in request.path or '/opds/' in request.path))
-
-                if prefer_jpg:
-                    thumbnail_to_serve = jpg_thumb if jpg_exists else (webp_thumb if webp_exists else None)
-                else:
-                    thumbnail_to_serve = webp_thumb if webp_exists else (jpg_thumb if jpg_exists else None)
-            except:
-                # Fallback if we can't determine request context
+            # E-readers (Kobo, OPDS: feed.xml says image/jpeg) often can't decode WebP, and a Kobo
+            # keeps what it got. Until the jpg is made they get cover.jpg itself.
+            path = request.path if has_request_context() else ""
+            if '/kobo/' in path or '/opds/' in path:
+                thumbnail_to_serve = jpg_thumb if jpg_exists else None
+            else:
                 thumbnail_to_serve = webp_thumb if webp_exists else (jpg_thumb if jpg_exists else None)
             if thumbnail_to_serve:
                 return send_from_directory(cache.get_cache_file_dir(thumbnail_to_serve.filename, CACHE_TYPE_THUMBNAILS),
@@ -960,16 +1188,16 @@ def get_book_cover_internal(book, resolution=None):
         if config.config_use_google_drive:
             try:
                 if not gd.is_gdrive_ready():
-                    return get_cover_on_failure()
+                    return get_cover_on_failure(book, resolution)
                 cover_file = gd.get_cover_via_gdrive(book.path)
                 if cover_file:
                     return Response(cover_file, mimetype='image/jpeg')
                 else:
                     log.error('{}/cover.jpg not found on Google Drive'.format(book.path))
-                    return get_cover_on_failure()
+                    return get_cover_on_failure(book, resolution)
             except Exception as ex:
                 log.error_or_exception(ex)
-                return get_cover_on_failure()
+                return get_cover_on_failure(book, resolution)
 
         # Send the book cover from the Calibre directory
         else:
@@ -977,9 +1205,9 @@ def get_book_cover_internal(book, resolution=None):
             if os.path.isfile(os.path.join(cover_file_path, "cover.jpg")):
                 return send_from_directory(cover_file_path, "cover.jpg")
             else:
-                return get_cover_on_failure()
+                return get_cover_on_failure(book, resolution)
     else:
-        return get_cover_on_failure()
+        return get_cover_on_failure(book, resolution)
 
 
 def get_book_cover_thumbnail(book, resolution):
@@ -1013,6 +1241,7 @@ def get_series_thumbnail_on_failure(series_id, resolution):
         .join(db.Series)
         .filter(db.Series.id == series_id)
         .filter(db.Books.has_cover == 1)
+        .filter(calibre_db.not_held())
         .first())
     return get_book_cover_internal(book, resolution=resolution)
 
@@ -1063,6 +1292,10 @@ def _get_cover_download_limit():
     return max_mb * 1024 * 1024, max_mb
 
 
+class NoCover(str):
+    """The message for a cover address that answers with a stand-in picture: asking again won't help."""
+
+
 def save_cover_from_url(url, book_path):
     max_cover_bytes, max_cover_mb = _get_cover_download_limit()
     img = None
@@ -1071,17 +1304,34 @@ def save_cover_from_url(url, book_path):
         # Douban's image CDN (doubanio.com) enforces hotlink protection and answers
         # with HTTP 418 unless a douban Referer is sent, which makes cover downloads
         # from the Douban metadata provider fail. Send the Referer for those hosts.
-        req_headers = None
-        if (urlparse(url).hostname or "").endswith("doubanio.com"):
-            req_headers = {"Referer": "https://book.douban.com/"}
-        if cli_param.allow_localhost:
-            img = requests.get(url, timeout=(10, 30), allow_redirects=False, stream=True, headers=req_headers)  # ToDo: Error Handling
-        elif use_advocate:
-            img = cw_advocate.get(url, timeout=(10, 30), allow_redirects=False, stream=True, headers=req_headers)      # ToDo: Error Handling
-        else:
+        if not cli_param.allow_localhost and not use_advocate:
             log.error("python module advocate is not installed but is needed")
             return False, _("Python module 'advocate' is not installed but is needed for cover uploads")
+        # Redirects are followed one hop at a time so advocate checks every address (a
+        # redirect could otherwise point at an internal host). Many cover URLs redirect:
+        # LitRes www -> cdn, Open Library 302s (#1699).
+        for _hop in range(6):
+            req_headers = None
+            if (urlparse(url).hostname or "").endswith("doubanio.com"):
+                req_headers = {"Referer": "https://book.douban.com/"}
+            if cli_param.allow_localhost:
+                img = requests.get(url, timeout=(10, 30), allow_redirects=False, stream=True, headers=req_headers)
+            else:
+                img = cw_advocate.get(url, timeout=(10, 30), allow_redirects=False, stream=True, headers=req_headers)
+            location = img.headers.get("location") if img.is_redirect else None
+            if not location:
+                break
+            img.close()
+            url = urljoin(url, location)
+        else:
+            log.error("Cover Download Error: too many redirects")
+            return False, _("Error Downloading Cover")
         img.raise_for_status()
+        # images.isbndb.com, where IBDb's covers are, sends a "Book cover not available" picture
+        # with this header. Its size and bytes vary.
+        if str(img.headers.get("x-image-not-found", "")).lower() == "true":
+            log.info("No cover at %s, only a placeholder", url)
+            return False, NoCover(_("Invalid cover file content"))
 
         content_length = img.headers.get("content-length")
         if content_length and content_length.isdigit() and int(content_length) > max_cover_bytes:
@@ -1098,16 +1348,16 @@ def save_cover_from_url(url, book_path):
         log.debug("Cover download ok: %s bytes in %.3fs", len(img._content), time.monotonic() - download_start)
         return save_cover(img, book_path)
     except (socket.gaierror,
-            requests.exceptions.HTTPError,
-            requests.exceptions.InvalidURL,
-            requests.exceptions.ConnectionError,
-            requests.exceptions.Timeout) as ex:
-        # "Invalid host" can be the result of a redirect response
+            requests.exceptions.RequestException) as ex:
+        # "Invalid host" can be the result of a redirect response, and a server can hang up halfway
         log.error(u'Cover Download Error %s', ex)
         return False, _("Error Downloading Cover")
     except MissingDelegateError as ex:
         log.info(u'File Format Error %s', ex)
         return False, _("Cover Format Error")
+    except ProxyDisabledException:
+        log.error("Covers can't be downloaded through a proxy (HTTP_PROXY / HTTPS_PROXY is set)")
+        return False, _("Error Downloading Cover")
     except UnacceptableAddressException as e:
         log.error("Localhost or local network was accessed for cover upload")
         return False, _("You are not allowed to access localhost or the local network for cover uploads")
@@ -1128,56 +1378,88 @@ def save_cover_from_filestorage(filepath, saved_filename, img):
             log.error("Failed to create path for cover")
             return False, _("Failed to create path for cover")
     try:
-        # upload of jpg file without wand
-        if isinstance(img, requests.Response):
-            with open(os.path.join(filepath, saved_filename), 'wb') as f:
-                f.write(img.content)
-        else:
-            if hasattr(img, "metadata"):
+        with fs.write_then_replace(os.path.join(filepath, saved_filename)) as tmp:
+            # upload of jpg file without wand
+            if isinstance(img, requests.Response):
+                with open(tmp, 'wb') as f:
+                    f.write(img.content)
+            elif hasattr(img, "metadata"):
                 # upload of jpg/png... via url
-                img.save(filename=os.path.join(filepath, saved_filename))
+                img.save(filename=tmp)
                 img.close()
             else:
                 # upload of jpg/png... from hdd
-                img.save(os.path.join(filepath, saved_filename))
+                img.save(tmp)
     except (IOError, OSError):
         log.error("Cover-file is not a valid image file, or could not be stored")
         return False, _("Cover-file is not a valid image file, or could not be stored")
     return True, None
 
 
+COVER_MIN_SIDE = 16     # px; shops answer with a 1x1 image when they have no cover
+
+
+def _cover_kind(data):
+    """The image format by its first bytes: servers often name the wrong type, or none."""
+    if data.startswith(b"\xff\xd8"):
+        return "jpeg"
+    if data.startswith(b"\x89PNG\r\n\x1a\n"):
+        return "png"
+    if data.startswith(b"RIFF") and data[8:12] == b"WEBP":
+        return "webp"
+    if data.startswith((b"GIF87a", b"GIF89a")):
+        return "gif"
+    if data.startswith(b"BM"):
+        return "bmp"
+    return None
+
+
+def _is_turned(img):
+    try:
+        return img.getexif().get(ExifTags.Base.Orientation, 1) != 1
+    except Exception:  # noqa: BLE001 - broken EXIF data says nothing about the picture
+        return False
+
+
+def _cover_as_jpeg(data):
+    """(JPEG bytes, None), or (None, error message). calibre only knows JPEG covers."""
+    kind = _cover_kind(data)
+    if kind is None:
+        log.error("Only jpg/jpeg/png/webp/bmp files are supported as coverfile")
+        return None, _("Only jpg/jpeg/png/webp/bmp files are supported as coverfile")
+    try:
+        with PILImage.open(io.BytesIO(data), formats=[kind.upper()]) as img:
+            if min(img.size) < COVER_MIN_SIDE:
+                log.error("Cover is only %sx%s pixels, a placeholder", *img.size)
+                return None, NoCover(_("Invalid cover file content"))
+            turned = _is_turned(img)
+            if kind == "jpeg" and not turned:
+                return data, None       # kept byte for byte
+            # A photo from a phone lies on its side and says so in its EXIF data, which
+            # e-readers ignore and other formats lose on the way to JPEG
+            if turned:
+                img = ImageOps.exif_transpose(img)
+            if img.mode.startswith("I"):    # 16 bits of grey: convert() makes nearly all of it white
+                img = img.convert("I").point(lambda value: value * (1 / 257)).convert("L")
+            # JPEG has no transparency: without a background it turns black
+            layer = img.convert("RGBA")
+            page = PILImage.new("RGB", layer.size, "white")
+            page.paste(layer, mask=layer.getchannel("A"))
+            out = io.BytesIO()
+            profile = img.info.get("icc_profile") if img.mode in ("RGB", "RGBA") else None
+            page.save(out, "JPEG", quality=92, icc_profile=profile)
+            return out.getvalue(), None
+    except (OSError, ValueError, SyntaxError, PILImage.DecompressionBombError) as ex:
+        log.error("Invalid cover file content: %s", ex)
+        return None, _("Invalid cover file content")
+
+
 # saves book cover to gdrive or locally
 def save_cover(img, book_path):
-    content_type = img.headers.get('content-type')
-
-    # Clean content-type by removing charset and other parameters
-    if content_type:
-        separator = ';' if ';' in content_type else ',' if ',' in content_type else None
-        if separator:
-            content_type = content_type.split(separator)[0].strip()
-
-    if use_IM:
-        if content_type not in ('image/jpeg', 'image/jpg', 'image/png', 'image/webp', 'image/bmp'):
-            log.error("Only jpg/jpeg/png/webp/bmp files are supported as coverfile")
-            return False, _("Only jpg/jpeg/png/webp/bmp files are supported as coverfile")
-        # Skip conversion for JPEG to avoid unnecessary ImageMagick work
-        if content_type not in ('image/jpeg', 'image/jpg'):
-            # convert to jpg because calibre only supports jpg
-            try:
-                if hasattr(img, 'stream'):
-                    imgc = Image(blob=img.stream)
-                else:
-                    imgc = Image(blob=io.BytesIO(img.content))
-                imgc.format = 'jpeg'
-                imgc.transform_colorspace("srgb")
-                img = imgc
-            except (BlobError, MissingDelegateError):
-                log.error("Invalid cover file content")
-                return False, _("Invalid cover file content")
-    else:
-        if content_type not in ['image/jpeg', 'image/jpg']:
-            log.error("Only jpg/jpeg files are supported as coverfile")
-            return False, _("Only jpg/jpeg files are supported as coverfile")
+    data, message = _cover_as_jpeg(img.content if isinstance(img, requests.Response) else img.read())
+    if data is None:
+        return False, message
+    img = FileStorage(io.BytesIO(data), filename="cover.jpg", content_type="image/jpeg")
 
     if config.config_use_google_drive:
         tmp_dir = get_temp_dir()
@@ -1200,18 +1482,9 @@ def trigger_thumbnail_generation_for_book(book_id):
 
         if use_IM:
             # Skip if already pending (prevents duplicate tasks)
-            if book_id not in _pending_thumbnail_books:
-                # Queue thumbnail generation task
-                thumbnail_task = TaskGenerateCoverThumbnails(book_id=book_id, task_message="Generating thumbnails after cover update")
-                try:
-                    WorkerThread.add(current_user.name, thumbnail_task, hidden=True)
-                    # CRITICAL: Only add to pending set AFTER successful queue
-                    # Task's finally block will discard when complete
-                    _pending_thumbnail_books.add(book_id)
-                    log.debug(f'Queued thumbnail generation for book {book_id}')
-                except Exception as queue_ex:
-                    log.error(f'Failed to queue thumbnail task for book {book_id}: {queue_ex}')
-                    # If queueing fails, don't add to pending set
+            if _claim_thumbnails(book_id):
+                _queue_thumbnails(current_user.name, book_id, TaskGenerateCoverThumbnails, book_id=book_id,
+                                  task_message="Generating thumbnails after cover update")
     except Exception as ex:
         log.error(f'Failed to prepare thumbnail generation for book {book_id}: {ex}')
 
@@ -1228,6 +1501,16 @@ def save_cover_with_thumbnail_update(img, book_path, book_id=None):
     return result, message
 
 
+# Formats sent byte for byte even with "Embed metadata" on: calibre rewrites the whole
+# PDF to change its metadata, which grew files 1.5 to 2.6 times (#1705) and ran on every
+# download, timing out 200 MB books behind proxies (#1162).
+NO_EMBED_FORMATS = frozenset({"pdf"})
+
+
+def _embed_on_download(book_format):
+    return bool(config.config_embed_metadata) and str(book_format).lower() not in NO_EMBED_FORMATS
+
+
 def do_download_file(book, book_format, client, data, headers):
     book_name = data.name
     download_name = filename = None
@@ -1238,7 +1521,7 @@ def do_download_file(book, book_format, client, data, headers):
         df = gd.getFileFromEbooksFolder(book.path, data.name + "." + book_format)
         # log.debug('%s', time.time() - startTime)
         if df:
-            if config.config_embed_metadata and (
+            if _embed_on_download(book_format) and (
                  (book_format == "kepub" and config.config_kepubifypath) or
                  (book_format != "kepub" and config.config_binariesdir)):
                 output_path = os.path.join(config.config_calibre_dir, book.path)
@@ -1256,7 +1539,10 @@ def do_download_file(book, book_format, client, data, headers):
                         download_name = os.path.splitext(os.path.basename(output))[0]
                 elif book_format != "kepub" and config.config_binariesdir:
                     filename, download_name = do_calibre_export(book.id, book_format)
-                    metadata_was_embedded = True
+                    metadata_was_embedded = bool(filename and download_name)
+                    if not metadata_was_embedded:
+                        log.warning("Could not embed metadata in book %s; sending the file as stored", book.id)
+                        filename, download_name = os.path.dirname(output), book_name
             else:
                 return gd.do_gdrive_download(df, headers)
         else:
@@ -1267,7 +1553,8 @@ def do_download_file(book, book_format, client, data, headers):
             # ToDo: improve error handling
             log.error('File not found: %s', os.path.join(filename, book_name + "." + book_format))
 
-        if client == "kobo" and book_format == "kepub":
+        # A bare .kepub file is useless anywhere, so name it .kepub.epub for every client (#914).
+        if book_format == "kepub":
             headers["Content-Disposition"] = headers["Content-Disposition"].replace(".kepub", ".kepub.epub")
 
         if book_format == "kepub" and config.config_kepubifypath and config.config_embed_metadata:
@@ -1279,9 +1566,13 @@ def do_download_file(book, book_format, client, data, headers):
                 log.error_or_exception(f"Failed to kepubify metadata for book {book.id}: {e}")
                 filename = os.path.join(config.get_book_path(), book.path)
                 download_name = book_name
-        elif book_format != "kepub" and config.config_binariesdir and config.config_embed_metadata:
+        elif book_format != "kepub" and config.config_binariesdir and _embed_on_download(book_format):
             filename, download_name = do_calibre_export(book.id, book_format)
-            metadata_was_embedded = True
+            metadata_was_embedded = bool(filename and download_name)
+            if not metadata_was_embedded:
+                # calibredb missing or failing: the stored file is still a valid download
+                log.warning("Could not embed metadata in book %s; sending the file as stored", book.id)
+                filename, download_name = os.path.join(config.get_book_path(), book.path), book_name
 
             # Rename the exported file to match the expected download name (from Content-Disposition)
             # This ensures KOReader calculates the checksum on the same file we calculated it on
@@ -1323,6 +1614,14 @@ def do_download_file(book, book_format, client, data, headers):
             # Don't fail the download if checksum calculation fails
 
     response = make_response(send_from_directory(filename, download_name + "." + book_format))
+    if metadata_was_embedded:
+        # The response has the copy open and is its only reader.
+        try:
+            os.remove(os.path.join(filename, download_name + "." + book_format))
+            if filename != get_temp_dir():
+                os.rmdir(filename)
+        except OSError as e:
+            log.debug("Could not remove the exported copy of book %s: %s", book.id, e)
     # ToDo Check headers parameter
     for element in headers:
         response.headers[element[0]] = element[1]
@@ -1342,13 +1641,32 @@ def do_kepubify_metadata_replace(book, file_path):
     temp_file_name = str(uuid4())
     # open zipfile and replace metadata block in content.opf
     updateEpub(file_path, os.path.join(tmp_dir, temp_file_name + ".kepub"), cf_name, content)
+    # The new metadata block replaces the old one; keep the fixed-layout entries (#1537)
+    restore_layout_metas(os.path.join(tmp_dir, temp_file_name + ".kepub"), read_layout_metas(file_path))
     return tmp_dir, temp_file_name
 
 
 ##################################
 
 
+def is_unar(rar_location):
+    """True when the configured RAR tool is unar (The Unarchiver), False for unrar."""
+    return os.path.basename(rar_location or "").lower().startswith("unar")
+
+
+def set_rarfile_tool(rarfile_module, rar_location):
+    """Point rarfile at the configured tool. It accepts unar or unrar, which take
+    different arguments, so the path goes into the matching rarfile setting."""
+    if not rar_location:
+        return
+    if is_unar(rar_location):
+        rarfile_module.UNAR_TOOL = rar_location
+    else:
+        rarfile_module.UNRAR_TOOL = rar_location
+
+
 def check_unar(unar_location):
+    """Check the configured RAR tool (unar or unrar). Returns an error message or None."""
     if not unar_location:
         return
 
@@ -1356,22 +1674,15 @@ def check_unar(unar_location):
         return _('Unar binary file not found')
 
     try:
-        unar_location = [unar_location]
-        value = process_wait(unar_location, pattern=r'unar v(\S+)')
+        pattern = r'unar v(\S+)' if is_unar(unar_location) else r'UNRAR (\S+)'
+        value = process_wait([unar_location], pattern=pattern)
         if value:
             version = value.group(1)
-            log.debug("Unar version %s", version)
+            log.debug("RAR tool version %s", version)
 
     except (OSError, UnicodeDecodeError) as err:
         log.error_or_exception(err)
         return _('Error executing Unar')
-
-
-def check_architecture():
-    arch = platform.machine()
-    if arch not in ['x86_64', 'aarch64']:
-        return _("Unsupported architecture detected: %(arch)s. CWA is optimized for x86_64 and aarch64.", arch=arch)
-    return None
 
 
 def check_calibre(calibre_location):
@@ -1443,34 +1754,211 @@ def tags_filters():
 # from https://code.luasoftware.com/tutorials/flask/execute-raw-sql-in-flask-sqlalchemy/
 # in all calls the email address is checked for validity
 def check_valid_domain(domain_text):
-    sql = "SELECT * FROM registration WHERE (:domain LIKE domain and allow = 1);"
+    sql = r"SELECT * FROM registration WHERE (:domain LIKE domain ESCAPE '\' and allow = 1);"
     if not len(ub.session.query(ub.Registration).from_statement(text(sql)).params(domain=domain_text).all()):
         return False
-    sql = "SELECT * FROM registration WHERE (:domain LIKE domain and allow = 0);"
+    sql = r"SELECT * FROM registration WHERE (:domain LIKE domain ESCAPE '\' and allow = 0);"
     return not len(ub.session.query(ub.Registration).from_statement(text(sql)).params(domain=domain_text).all())
+
+
+def _made_by_kepubify(kepub_path):
+    """True when the KEPUB carries kepubify's style block, i.e. it was converted
+    here rather than bought or hand-made."""
+    try:
+        with zipfile.ZipFile(kepub_path) as zf:
+            for name in zf.namelist():
+                if name.lower().endswith((".html", ".xhtml", ".htm")):
+                    return b'kobostylehacks' in zf.read(name)
+    except (OSError, zipfile.BadZipFile, KeyError):
+        pass
+    return False
+
+
+def _kepub_is_stale(book, kepub_data):
+    """A stored KEPUB converted from the book's EPUB that is older than the EPUB,
+    the cover or the book's last metadata change (#1452), or that has chapters without Kobo spans."""
+    epub_data = calibre_db.get_book_format(book.id, "EPUB")
+    if not epub_data:
+        return None
+    base = os.path.join(config.get_book_path(), book.path)
+    kepub_path = os.path.join(base, kepub_data.name + ".kepub")
+    epub_path = os.path.join(base, epub_data.name + ".epub")
+    if not (os.path.isfile(kepub_path) and os.path.isfile(epub_path)):
+        return None
+    try:
+        origin = (CWA_DB().format_origins_for_books([book.id]).get(book.id, {}) or {}).get("KEPUB")
+    except Exception:
+        origin = None
+    if origin and origin.upper() != "EPUB":
+        return None  # converted from something else; leave it
+    if not origin and not _made_by_kepubify(kepub_path):
+        return None  # not ours: a bought or hand-made KEPUB is never replaced
+    changed = [os.path.getmtime(epub_path)]
+    cover_path = os.path.join(base, "cover.jpg")
+    if os.path.isfile(cover_path):
+        changed.append(os.path.getmtime(cover_path))
+    if book.last_modified:
+        modified = book.last_modified
+        if modified.tzinfo is None:
+            modified = modified.replace(tzinfo=timezone.utc)
+        changed.append(modified.timestamp())
+    # A couple of seconds of slack: the conversion itself bumps last_modified
+    if os.path.getmtime(kepub_path) + 2 < max(changed):
+        return epub_path, kepub_path
+    if left_out(kepub_path, epub_path):
+        return epub_path, kepub_path
+    return None
+
+
+def _run_kepubify(epub_path, folder):
+    """The KEPUB made in the folder. Raises OSError or SubprocessError."""
+    subprocess.run([config.config_kepubifypath, plain_names(epub_path, folder), "-o", folder, "-i"],
+                   check=True, capture_output=True, timeout=300)
+    produced = glob.glob(os.path.join(glob.escape(folder), "*.kepub.epub"))
+    if len(produced) != 1:
+        raise OSError("kepubify produced {} files".format(len(produced)))
+    encoded_names(produced[0], epub_path)
+    epub_xml.tidy(produced[0])
+    return produced[0]
+
+
+@contextmanager
+def passing_kepub(epub_path):
+    """Path of a KEPUB that is gone afterwards, or None when kepubify can't make one. Its chapters
+    are those of the KEPUB a device gets later: only the book's details can differ."""
+    if not config.config_kepubifypath:
+        yield None
+        return
+    folder = tempfile.mkdtemp(prefix="kepub_place_", dir=get_temp_dir())
+    try:
+        try:
+            made = _run_kepubify(epub_path, folder)
+        except (OSError, subprocess.SubprocessError) as ex:
+            log.debug("No KEPUB from %s: %s", epub_path, ex)
+            made = None
+        yield made
+    finally:
+        shutil.rmtree(folder, ignore_errors=True)
+
+
+def refresh_stale_kepub(book, kepub_data):
+    """Rebuild a stale stored KEPUB from the EPUB before it is sent (#1452). On any
+    failure the old KEPUB is kept and sent."""
+    try:
+        stale = _kepub_is_stale(book, kepub_data)
+    except Exception as ex:
+        log.debug("KEPUB staleness check failed for book %s: %s", book.id, ex)
+        return False
+    if not stale:
+        return False
+    epub_path, kepub_path = stale
+    tmp_dir = tempfile.mkdtemp(prefix="kepub_refresh_", dir=get_temp_dir())
+    try:
+        produced = _run_kepubify(epub_path, tmp_dir)
+        # Copy next to the old file, then swap, so a reader never sees half a file
+        shutil.copyfile(produced, kepub_path + ".tmp")
+        os.replace(kepub_path + ".tmp", kepub_path)
+        kepub_data.uncompressed_size = os.path.getsize(kepub_path)
+        calibre_db.session.commit()
+        log.info("Rebuilt stale KEPUB for book %s from its EPUB", book.id)
+        return True
+    except (OSError, subprocess.SubprocessError) as ex:
+        log.warning("KEPUB refresh for book %s failed, sending the old one: %s", book.id, ex)
+        try:
+            calibre_db.session.rollback()
+        except Exception:
+            pass
+        return False
+    finally:
+        shutil.rmtree(tmp_dir, ignore_errors=True)
+
+
+_calibre_major_cache = {}
+
+
+def _calibre_major(converter):
+    """calibre's major version from ebook-convert --version, cached per binary (path, mtime)."""
+    try:
+        key = (converter, os.path.getmtime(converter))
+    except OSError:
+        return 0
+    if key not in _calibre_major_cache:
+        major = 0
+        try:
+            match = process_wait([converter, "--version"], pattern=r'\(calibre (\d+)')
+            if match:
+                major = int(match.group(1))
+        except Exception as ex:
+            log.debug("Could not read the calibre version of %s: %s", converter, ex)
+        _calibre_major_cache[key] = major
+    return _calibre_major_cache[key]
+
+
+def kepub_available():
+    """True when a KEPUB can be made from an EPUB: kepubify, or calibre 8 and later
+    (older calibre, say a distro package on a pip install, cannot write KEPUB)."""
+    if config.config_kepubifypath:
+        return True
+    converter = config.config_converterpath
+    return bool(converter) and _calibre_major(converter) >= 8
+
+
+def _keep_last_modified(book_id, value):
+    """Put back a book's last_modified after an on-demand KEPUB conversion.
+
+    Adding a format marks the book changed (#323). For a KEPUB made from the
+    book's own EPUB nothing a device sees has changed, but a Kobo that just
+    downloaded the book would be sent it again as changed on its next sync, and
+    the Kobo then drops the copy it just downloaded, and the place in it.
+    """
+    if value is None:
+        return
+    try:
+        calibre_db.session.query(db.Books).filter(db.Books.id == book_id).update(
+            {db.Books.last_modified: value}, synchronize_session=False)
+        calibre_db.session.commit()
+    except Exception as ex:
+        calibre_db.session.rollback()
+        log.warning("Could not keep last_modified of book %s after the KEPUB conversion: %s", book_id, ex)
+
+
+def get_accessible_book(book_id):
+    """The book if the current user may open it, else None.
+
+    Use this, not calibre_db.get_book, in any route that hands out a book's content: it
+    applies the user's tag, column and language restrictions. Admins can open every book.
+    """
+    book = calibre_db.get_filtered_book(book_id, allow_show_archived=True)
+    if not book and getattr(current_user, 'role_admin', lambda: False)():
+        log.debug("Admin fallback: unfiltered lookup of book id=%s", book_id)
+        book = calibre_db.get_book(book_id)
+    return book
 
 
 def get_download_link(book_id, book_format, client):
     book_format = book_format.split(".")[0]
-    # Try filtered view first to respect user restrictions
-    book = calibre_db.get_filtered_book(book_id, allow_show_archived=True)
-
-    # If not found but user is admin, fall back to unfiltered direct lookup
-    if not book and getattr(current_user, 'role_admin', lambda: False)():
-        log.debug(f"Admin fallback: get_book used for download of id={book_id}")
-        book = calibre_db.get_book(book_id)
+    book = get_accessible_book(book_id)
 
     if not book:
         log.error("Book id {} not found for downloading".format(book_id))
         abort(404)
 
     data1 = calibre_db.get_book_format(book.id, book_format.upper())
-    if not data1 and book_format == "kepub" and config.config_kepubifypath:
+    if data1 and book_format == "kepub" and config.config_kepubifypath and not config.config_use_google_drive:
+        refresh_stale_kepub(book, data1)
+        # One made by an older version can hold a second XML declaration, and a Kobo won't open it.
+        kepub_path = os.path.join(config.get_book_path(), book.path, data1.name + ".kepub")
+        if epub_xml.tidy(kepub_path):
+            log.info("Repaired the KEPUB of book %d", book.id)
+    # calibre writes KEPUB too, so a pip install without kepubify still gets one
+    if not data1 and book_format == "kepub" and kepub_available():
         data1 = calibre_db.get_book_format(book.id, "EPUB")
         if data1:
             log.info("KEPUB not found for book %d; converting on demand", book.id)
+            kept = book.last_modified
             err = convert_book_format(book.id, config.get_book_path(), 'EPUB', 'KEPUB', None, blocking=True)
             if not err:
+                _keep_last_modified(book.id, kept)
                 data1 = calibre_db.get_book_format(book.id, "KEPUB")
             else:
                 log.error("On-demand KEPUB conversion failed for book %d: %s", book.id, err)
@@ -1518,7 +2006,7 @@ def get_download_link(book_id, book_format, client):
 
     file_name = book.title
     if len(book.authors) > 0:
-        file_name = file_name + ' - ' + book.authors[0].name
+        file_name = file_name + ' - ' + db._ordered_authors(book)[0].name
     file_name = get_valid_filename(file_name, replace_whitespace=False)
     headers = Headers()
     headers["Content-Type"] = mimetypes.types_map.get('.' + book_format, "application/octet-stream")
@@ -1530,33 +2018,22 @@ def get_download_link(book_id, book_format, client):
 def clear_cover_thumbnail_cache(book_id):
     # Always allow clearing thumbnail cache
     # Remove from pending set when clearing cache (e.g., during book deletion)
-    _pending_thumbnail_books.discard(book_id)
+    _pending_thumbnail_books.pop(book_id, None)
     WorkerThread.add(None, TaskClearCoverThumbnailCache(book_id), hidden=True)
 
 
 def replace_cover_thumbnail_cache(book_id, book_path=None, last_modified=None):
     # Always allow replacing thumbnail cache
     # Remove from pending set to allow regeneration
-    _pending_thumbnail_books.discard(book_id)
+    _pending_thumbnail_books.pop(book_id, None)
     # Try to queue clear task (not critical if it fails)
     try:
         WorkerThread.add(None, TaskClearCoverThumbnailCache(book_id), hidden=True)
     except Exception as e:
         log.error(f'Failed to queue thumbnail clear for book {book_id}: {e}')
-    # Queue generation task and add to pending set only if successful
-    try:
-        WorkerThread.add(
-            None,
-            TaskGenerateCoverThumbnails(
-                book_id,
-                book_path=book_path,
-                last_modified=last_modified,
-            ),
-            hidden=True,
-        )
-        _pending_thumbnail_books.add(book_id)
-    except Exception as e:
-        log.error(f'Failed to queue thumbnail generation for book {book_id}: {e}')
+    _claim_thumbnails(book_id)
+    _queue_thumbnails(None, book_id, TaskGenerateCoverThumbnails, book_id, book_path=book_path,
+                      last_modified=last_modified)
 
 
 def delete_thumbnail_cache():
@@ -1566,13 +2043,9 @@ def delete_thumbnail_cache():
 def add_book_to_thumbnail_cache(book_id):
     # Always generate thumbnails for new books
     # Ensure not in pending set (shouldn't be for new books, but defensive)
-    _pending_thumbnail_books.discard(book_id)
-    # Queue generation task and add to pending set only if successful
-    try:
-        WorkerThread.add(None, TaskGenerateCoverThumbnails(book_id), hidden=True)
-        _pending_thumbnail_books.add(book_id)
-    except Exception as e:
-        log.error(f'Failed to queue thumbnail generation for book {book_id}: {e}')
+    _pending_thumbnail_books.pop(book_id, None)
+    _claim_thumbnails(book_id)
+    _queue_thumbnails(None, book_id, TaskGenerateCoverThumbnails, book_id)
 
 
 def update_thumbnail_cache():

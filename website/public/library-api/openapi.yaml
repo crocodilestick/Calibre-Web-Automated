@@ -1,0 +1,244 @@
+openapi: 3.1.0
+info:
+  title: CWA Library API
+  version: "1"
+  summary: The HTTP contract an app implements to become a download source in Calibre-Web Automated.
+  description: |
+    An admin adds the app in CWA under Settings > Integrations > Add Library API app, with the app's
+    base address (for example http://my-app:5000/api/library/v1) and an API key. CWA calls the paths
+    below on that address. The app never calls CWA: it saves finished books into CWA's ingest folder,
+    and CWA polls each request until it is delivered.
+
+    Version 1 is stable. Changes only add optional fields; CWA ignores fields it doesn't know.
+    Full guide: https://calibre-web-automated.org/docs/contribute/library-api/
+  license:
+    name: GPL-3.0-or-later
+    url: https://www.gnu.org/licenses/gpl-3.0.html
+servers:
+  - url: http://my-app:5000/api/library/v1
+    description: Example base address, as an admin pastes it into CWA
+security:
+  - apiKey: []
+paths:
+  /info:
+    get:
+      operationId: getInfo
+      summary: Describe the app. Called by Test connection and when the source is saved.
+      responses:
+        "200":
+          description: App description
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Info" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Unauthorized" }
+  /search:
+    post:
+      operationId: search
+      summary: Search the app.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/SearchRequest" }
+      responses:
+        "200":
+          description: One page of results
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/SearchResult" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        default: { $ref: "#/components/responses/Error" }
+  /requests:
+    post:
+      operationId: createRequest
+      summary: Fetch a search result. Sent when someone requests it in CWA.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/NewRequest" }
+      responses:
+        "200": { $ref: "#/components/responses/Accepted" }
+        "201": { $ref: "#/components/responses/Accepted" }
+        "202": { $ref: "#/components/responses/Accepted" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        default: { $ref: "#/components/responses/Error" }
+  /requests/{client_ref}:
+    get:
+      operationId: getRequest
+      summary: Report how a request is going. CWA polls every open request every few seconds.
+      parameters:
+        - name: client_ref
+          in: path
+          required: true
+          description: The client_ref CWA sent with POST /requests (URL-encoded; it contains a colon).
+          schema: { type: string, maxLength: 128 }
+      responses:
+        "200":
+          description: Current state
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/RequestStatus" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "404":
+          description: The app no longer knows this request. Before delivery CWA marks it failed.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Error" }
+components:
+  securitySchemes:
+    apiKey:
+      type: apiKey
+      in: header
+      name: X-API-Key
+  responses:
+    Unauthorized:
+      description: Missing or wrong X-API-Key
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/Error" }
+    Error:
+      description: Any non-2xx answer. CWA shows `error` to the person.
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/Error" }
+    Accepted:
+      description: Request accepted
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/RequestAccepted" }
+  schemas:
+    Error:
+      type: object
+      properties:
+        error: { type: string, description: Message shown in CWA }
+        code: { type: string, description: Short machine-readable code }
+    Kind:
+      type: string
+      enum: [ebooks, audiobooks]
+    Scope:
+      type: string
+      enum: [both, title, author]
+      description: Search title and author together, or one of them.
+    Option:
+      type: object
+      required: [key, label, type]
+      properties:
+        key: { type: string, maxLength: 40 }
+        label: { type: string, maxLength: 80 }
+        type: { type: string, const: bool }
+        default: { type: boolean }
+        help: { type: string, maxLength: 200 }
+    Info:
+      type: object
+      properties:
+        name: { type: string, maxLength: 80, description: Shown as the source's name in CWA }
+        version: { type: string, maxLength: 40 }
+        protocol: { type: integer, const: 1, description: Leave out or send 1 }
+        kinds:
+          type: array
+          items: { $ref: "#/components/schemas/Kind" }
+          default: [ebooks]
+        scopes:
+          type: array
+          items: { $ref: "#/components/schemas/Scope" }
+          default: [both]
+        options:
+          type: array
+          maxItems: 12
+          items: { $ref: "#/components/schemas/Option" }
+          description: Become switches in CWA's settings for this source; their values come with every search and request.
+        notice: { type: string, maxLength: 300, description: Shown to the admin beside the source }
+        ready: { type: boolean, default: true, description: false shows the source as not ready }
+        detail: { type: string, maxLength: 200, description: Why the app isn't ready }
+    SearchRequest:
+      type: object
+      required: [query, kind, page, scope]
+      properties:
+        query: { type: string }
+        kind: { $ref: "#/components/schemas/Kind" }
+        page: { type: integer, minimum: 1 }
+        scope: { $ref: "#/components/schemas/Scope" }
+        options:
+          type: object
+          additionalProperties: { type: boolean }
+    Badge:
+      type: object
+      required: [label]
+      properties:
+        label: { type: string }
+        tone: { type: string, enum: [accent, muted, warning] }
+    Stat:
+      type: object
+      required: [label, value]
+      properties:
+        label: { type: string }
+        value: { type: [string, number] }
+    Item:
+      type: object
+      required: [id]
+      properties:
+        id:
+          type: string
+          pattern: "^[A-Za-z0-9._:-]{1,128}$"
+          description: Results without a valid id are dropped.
+        title: { type: string }
+        authors: { type: array, items: { type: string } }
+        series:
+          type: object
+          properties:
+            name: { type: string }
+            index: { type: [string, number] }
+        formats: { type: array, items: { type: string }, examples: [[epub, pdf]] }
+        size: { type: string, description: Human-readable, e.g. "1.2 MB" }
+        size_bytes: { type: integer }
+        language: { type: string, description: ISO 639 code }
+        isbn: { type: string }
+        description: { type: string, description: Plain text }
+        badges: { type: array, maxItems: 6, items: { $ref: "#/components/schemas/Badge" } }
+        stats: { type: array, maxItems: 4, items: { $ref: "#/components/schemas/Stat" } }
+        requestable: { type: boolean, default: true, description: false disables the request button }
+        note: { type: string, description: Shown under the result; say why it isn't requestable }
+    SearchResult:
+      type: object
+      required: [items]
+      properties:
+        items: { type: array, items: { $ref: "#/components/schemas/Item" } }
+        found: { type: integer, description: Total matches, if known }
+        has_more: { type: boolean }
+    NewRequest:
+      type: object
+      required: [id, kind, client_ref]
+      properties:
+        id: { type: string, description: The search result's id }
+        kind: { $ref: "#/components/schemas/Kind" }
+        client_ref: { type: string, description: CWA's id for this request. Keep it; CWA polls by it. }
+        requested_by: { type: string }
+        title: { type: string }
+        authors: { type: array, items: { type: string } }
+        isbn: { type: [string, "null"] }
+        options:
+          type: object
+          additionalProperties: { type: boolean }
+    RequestAccepted:
+      type: object
+      properties:
+        remote_id: { type: string, description: The app's own id, optional }
+        duplicate: { type: boolean, description: The app already had this request }
+        message: { type: string, maxLength: 200, description: Shown to the person }
+    RequestStatus:
+      type: object
+      required: [state]
+      properties:
+        state:
+          type: string
+          enum: [queued, downloading, paused, transferring, delivered, done, failed]
+          description: Report delivered (or done) once the files are in CWA's ingest folder.
+        progress: { type: number, minimum: 0, maximum: 1 }
+        eta_seconds: { type: [integer, "null"] }
+        error: { type: [string, "null"], description: Reason when failed; a warning otherwise }
+        files:
+          type: array
+          items: { type: string }
+          description: Base names of the delivered files. CWA matches the imported book by them, else by title and author.

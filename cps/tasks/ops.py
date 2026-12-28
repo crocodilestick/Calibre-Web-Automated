@@ -5,6 +5,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # See CONTRIBUTORS for full list of authors.
 
+from .. import paths as cwa_paths
 import os
 import time
 import re
@@ -26,7 +27,7 @@ class TaskConvertLibraryRun(CalibreTask):
 
     def __init__(self):
         super(TaskConvertLibraryRun, self).__init__(N_(u"Convert Library – full run"))
-        self.log_path = "/config/convert-library.log"
+        self.log_path = cwa_paths.config_path("convert-library.log")
         self._finished_marker = "CWA Convert Library Service - Run Ended: "
 
     def run(self, worker_thread):
@@ -90,7 +91,7 @@ class TaskEpubFixerRun(CalibreTask):
 
     def __init__(self):
         super(TaskEpubFixerRun, self).__init__(N_(u"EPUB Fixer – full run"))
-        self.log_path = "/config/epub-fixer.log"
+        self.log_path = cwa_paths.config_path("epub-fixer.log")
         self._finished_marker = "CWA Kindle EPUB Fixer Service - Run Ended: "
 
     def run(self, worker_thread):

@@ -29,15 +29,15 @@ class TestDockerContainerStartup:
     
     def test_web_interface_accessible(self, cwa_api_client):
         """Verify the web interface is accessible."""
-        response = cwa_api_client["session"].get(cwa_api_client["base_url"])
+        response = cwa_api_client.get("/")
         assert response.status_code == 200
         assert "Calibre-Web" in response.text
     
     def test_authenticated_access(self, cwa_api_client):
         """Verify authentication works with default credentials."""
         # The fixture handles login, so if we got here, auth worked
-        response = cwa_api_client["session"].get(f"{cwa_api_client['base_url']}/admin/admin")
-        assert response.status_code in (200, 302)  # Either shows admin page or redirects
+        response = cwa_api_client.get("/api/v1/admin/users")
+        assert response.status_code == 200
     
     def test_volume_mounts_exist(self, test_volumes):
         """Verify all required volume mount points exist."""
@@ -98,7 +98,7 @@ class TestDockerHealthChecks:
         # Try to access the web interface - if container crashed, this will fail
         # The cwa_api_client fixture ensures the container is ready before this test runs
         try:
-            response = cwa_api_client["session"].get(cwa_api_client["base_url"], timeout=5)
+            response = cwa_api_client.get("/", timeout=5)
             assert response.status_code == 200
         except requests.exceptions.ConnectionError:
             pytest.fail("Container crashed after initial startup")

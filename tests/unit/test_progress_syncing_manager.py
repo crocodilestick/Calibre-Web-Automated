@@ -53,6 +53,18 @@ class TestStoreChecksum:
             result = store_checksum(1, 'EPUB', 'abc123', db_connection=test_db)
             assert result is True
 
+        @pytest.mark.parametrize("sqlalchemy", (False, True))
+        def test_makes_a_missing_table(self, tmp_path, sqlalchemy):
+            path = str(tmp_path / "metadata.db")
+            if sqlalchemy:
+                from sqlalchemy import create_engine
+                conn = create_engine("sqlite:///" + path).connect()
+            else:
+                conn = sqlite3.connect(path)
+            assert store_checksum(1, 'EPUB', 'abc123', db_connection=conn) is True
+            conn.close()
+            assert sqlite3.connect(path).execute("SELECT checksum FROM book_format_checksums").fetchall() == [("abc123",)]
+
         def test_stores_book_id(self, test_db):
             store_checksum(1, 'EPUB', 'abc123', db_connection=test_db)
             cursor = test_db.execute("SELECT book FROM book_format_checksums WHERE book = 1")

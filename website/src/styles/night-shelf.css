@@ -1,0 +1,100 @@
+/*
+ * Night Shelf for the docs: the web app's palette and type (frontend/src/app.css).
+ * Dark is the default look; Starlight's light mode uses the app's daylight theme.
+ */
+@import '@fontsource/instrument-serif/400.css';
+@import '@fontsource/instrument-serif/400-italic.css';
+@import '@fontsource/space-grotesk/400.css';
+@import '@fontsource/space-grotesk/500.css';
+@import '@fontsource/space-grotesk/700.css';
+@import '@fontsource-variable/fraunces/full.css';
+@import '@fontsource-variable/fraunces/full-italic.css';
+
+:root {
+	--cwa-wood: #3a2a1c;
+	--cwa-wood-lip: #5a4129;
+	--sl-font: 'Space Grotesk', system-ui, sans-serif;
+	--sl-font-heading: 'Instrument Serif', Georgia, serif;
+
+	--sl-color-accent-low: #2a2614;
+	--sl-color-accent: #e0b04a;
+	--sl-color-accent-high: #f0c766;
+	--sl-color-white: #ede4cf;
+	--sl-color-gray-1: #e2d9c4;
+	--sl-color-gray-2: #c9c3b1;
+	--sl-color-gray-3: #9db2a8;
+	--sl-color-gray-4: #6f857b;
+	--sl-color-gray-5: #2b4239;
+	--sl-color-gray-6: #15241f;
+	--sl-color-black: #0e1a17;
+	--sl-color-bg-nav: #0b1513;
+	--sl-color-bg-sidebar: #0b1513;
+	--sl-color-bg-inline-code: #1b2d27;
+	--sl-color-text-accent: #f0c766;
+	--sl-color-text-invert: #1a140a;
+	--sl-color-hairline: #1b2d27;
+	--sl-color-hairline-light: #2b4239;
+}
+
+:root[data-theme='light'] {
+	--cwa-wood: #8a6440;
+	--cwa-wood-lip: #a87f57;
+	--sl-color-accent-low: #eadcb6;
+	--sl-color-accent: #8a5f12;
+	--sl-color-accent-high: #6f4c0e;
+	--sl-color-white: #13241f;
+	--sl-color-gray-1: #1f322b;
+	--sl-color-gray-2: #2e433b;
+	--sl-color-gray-3: #44574f;
+	--sl-color-gray-4: #5f7068;
+	--sl-color-gray-5: #cfc4ab;
+	--sl-color-gray-6: #e7dfcd;
+	--sl-color-gray-7: #f7f2e7;
+	--sl-color-black: #efe8da;
+	--sl-color-bg-nav: #e7dfcd;
+	--sl-color-bg-sidebar: #e7dfcd;
+	--sl-color-bg-inline-code: #e7dfcd;
+	--sl-color-text-accent: #6f4c0e;
+	--sl-color-text-invert: #fbf6ea;
+	--sl-color-hairline: #ddd3bd;
+	--sl-color-hairline-light: #cfc4ab;
+}
+
+/* Serif headings, as in the app's page titles. */
+.sl-markdown-content :is(h1, h2, h3),
+h1#_top {
+	font-family: var(--sl-font-heading);
+	font-weight: 400;
+	letter-spacing: 0;
+}
+h1#_top {
+	font-size: clamp(2.2rem, 4vw, 3rem);
+	line-height: 1.1;
+}
+.sl-markdown-content h2 {
+	font-size: 1.9rem;
+}
+.sl-markdown-content h3 {
+	font-size: 1.45rem;
+}
+
+/* The shelf plank under the header, the one spine-and-shelf touch on reading pages. */
+header.header {
+	border-bottom: 0;
+	box-shadow: inset 0 -5px 0 var(--cwa-wood), inset 0 -7px 0 var(--cwa-wood-lip);
+}
+
+.sl-markdown-content a:not(:where(.not-content *)) {
+	text-underline-offset: 0.2em;
+}
+
+.sl-markdown-content img {
+	border-radius: 0.6rem;
+	box-shadow: 0 1px 2px rgb(0 0 0 / 0.4), 0 12px 28px rgb(0 0 0 / 0.35);
+}
+
+/* Steps: brass numbers. */
+.sl-steps > li::before {
+	background-color: var(--sl-color-accent-low);
+	color: var(--sl-color-accent-high);
+}

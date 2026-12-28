@@ -1599,26 +1599,23 @@ msgid ""
 "Login failed: OAuth token validation error. This may be due to scope "
 "configuration mismatch. Please check your OAuth scopes configuration or "
 "contact your administrator."
-msgstr ""
+msgstr "Η σύνδεση απέτυχε: σφάλμα επικύρωσης του διακριτικού OAuth. Ίσως οφείλεται σε ασυμφωνία στη ρύθμιση των scopes. Έλεγξε τη ρύθμιση των OAuth scopes ή επικοινώνησε με τον διαχειριστή σου."
 
 #: cps/oauth_bb.py:259
 msgid "Login failed: OAuth token expired. Please try logging in again."
-msgstr ""
+msgstr "Η σύνδεση απέτυχε: το διακριτικό OAuth έληξε. Δοκίμασε να συνδεθείς ξανά."
 
 #: cps/oauth_bb.py:263
 msgid ""
 "Login failed: Could not connect to the OAuth provider's user info endpoint. "
 "Please try again or contact your administrator."
-msgstr ""
+msgstr "Η σύνδεση απέτυχε: δεν ήταν δυνατή η επικοινωνία με το endpoint στοιχείων χρήστη του παρόχου OAuth. Δοκίμασε ξανά ή επικοινώνησε με τον διαχειριστή σου."
 
 #: cps/oauth_bb.py:268
-#, fuzzy
 msgid ""
 "Login failed: The OAuth provider returned invalid user profile data. Please "
 "contact your administrator."
-msgstr ""
-"Ο διακομιστής E-Mail δεν έχει διαμορφωθεί, παρακαλούμε επικοινώνησε με το "
-"διαχειριστή σου!"
+msgstr "Η σύνδεση απέτυχε: ο πάροχος OAuth επέστρεψε μη έγκυρα δεδομένα προφίλ χρήστη. Επικοινώνησε με τον διαχειριστή σου."
 
 #: cps/oauth_bb.py:290
 #, python-format
@@ -1626,16 +1623,16 @@ msgid ""
 "Login failed: OAuth provider response is missing required fields: "
 "%(fields)s. Please check your OAuth configuration or contact your "
 "administrator."
-msgstr ""
+msgstr "Η σύνδεση απέτυχε: από την απόκριση του παρόχου OAuth λείπουν απαιτούμενα πεδία: %(fields)s. Έλεγξε τη ρύθμιση OAuth ή επικοινώνησε με τον διαχειριστή σου."
 
 #: cps/oauth_bb.py:316 cps/oauth_bb.py:560
 msgid "Failed to link OAuth account. Please try again."
-msgstr ""
+msgstr "Δεν ήταν δυνατή η σύνδεση του λογαριασμού OAuth. Δοκίμασε ξανά."
 
 #: cps/oauth_bb.py:531
 msgid ""
 "OAuth error: Provider returned invalid user information. Please try again."
-msgstr ""
+msgstr "Σφάλμα OAuth: ο πάροχος επέστρεψε μη έγκυρα στοιχεία χρήστη. Δοκίμασε ξανά."
 
 #: cps/oauth_bb.py:544 cps/remotelogin.py:149
 #, python-format
@@ -1653,18 +1650,15 @@ msgid ""
 "Login failed: No user account is linked to your %(provider)s account. Please "
 "contact your administrator to create an account or link your existing "
 "account."
-msgstr ""
+msgstr "Η σύνδεση απέτυχε: κανένας λογαριασμός χρήστη δεν είναι συνδεδεμένος με τον λογαριασμό σου %(provider)s. Επικοινώνησε με τον διαχειριστή σου για να δημιουργήσει λογαριασμό ή να συνδέσει τον υπάρχοντα."
 
 #: cps/oauth_bb.py:570
 msgid "OAuth authentication failed. Please try again or contact administrator."
-msgstr ""
+msgstr "Ο έλεγχος ταυτότητας OAuth απέτυχε. Δοκίμασε ξανά ή επικοινώνησε με τον διαχειριστή."
 
 #: cps/oauth_bb.py:574
-#, fuzzy
 msgid "OAuth system error. Please contact administrator."
-msgstr ""
-"Ο διακομιστής E-Mail δεν έχει διαμορφωθεί, παρακαλούμε επικοινώνησε με το "
-"διαχειριστή σου!"
+msgstr "Σφάλμα συστήματος OAuth. Επικοινώνησε με τον διαχειριστή."
 
 #: cps/oauth_bb.py:607
 #, python-format
@@ -1698,19 +1692,18 @@ msgid "Failed to fetch user info from Google."
 msgstr "Αποτυχία συγκέντρωσης πληροφοριών χρήστη από το Google."
 
 #: cps/oauth_bb.py:881
-#, fuzzy
 msgid "Failed to log in with Generic OAuth."
-msgstr "Αποτυχία σύνδεσης με GitHub."
+msgstr "Η σύνδεση με Generic OAuth απέτυχε."
 
 #: cps/oauth_bb.py:897
 msgid "OAuth authentication failed: Token validation error. Please try again."
-msgstr ""
+msgstr "Ο έλεγχος ταυτότητας OAuth απέτυχε: σφάλμα επικύρωσης διακριτικού. Δοκίμασε ξανά."
 
 #: cps/oauth_bb.py:901
 msgid ""
 "OAuth authentication failed due to an unexpected error. Please contact "
 "administrator."
-msgstr ""
+msgstr "Ο έλεγχος ταυτότητας OAuth απέτυχε λόγω μη αναμενόμενου σφάλματος. Επικοινώνησε με τον διαχειριστή."
 
 #: cps/oauth_bb.py:909 cps/oauth_bb.py:927 cps/oauth_bb.py:945
 msgid ""
@@ -1726,7 +1719,7 @@ msgstr "GitHub Oauth σφάλμα, παρακαλούμε δοκίμασε ξα�
 #: cps/oauth_bb.py:988
 #, python-brace-format
 msgid "GitHub Oauth error: {}"
-msgstr ""
+msgstr "Σφάλμα GitHub Oauth: {}"
 
 #: cps/oauth_bb.py:1038
 msgid "Google Oauth error, please retry later."
@@ -1735,12 +1728,12 @@ msgstr "Google Oauth σφάλμα, παρακαλούμε δοκίμασε ξα�
 #: cps/oauth_bb.py:1045
 #, python-brace-format
 msgid "Google Oauth error: {}"
-msgstr ""
+msgstr "Σφάλμα Google Oauth: {}"
 
 #: cps/oauth_bb.py:1081 cps/oauth_bb.py:1089
 #, python-brace-format
 msgid "OAuth error: {}"
-msgstr ""
+msgstr "Σφάλμα OAuth: {}"
 
 #: cps/opds.py:483
 #, python-brace-format
@@ -6023,13 +6016,10 @@ msgid "Failed to skip match"
 msgstr ""
 
 #: cps/templates/http_error.html:34
-#, fuzzy
 msgid ""
 "Calibre-Web Automated Instance is unconfigured, please contact your "
 "administrator"
-msgstr ""
-"Ο διακομιστής E-Mail δεν έχει διαμορφωθεί, παρακαλούμε επικοινώνησε με το "
-"διαχειριστή σου!"
+msgstr "Το Calibre-Web Automated δεν έχει διαμορφωθεί ακόμη, επικοινώνησε με τον διαχειριστή σου"
 
 #: cps/templates/http_error.html:44
 msgid "Create Issue"
@@ -6040,9 +6030,8 @@ msgid "Return to Home"
 msgstr "Επιστροφή στην Κεντρική"
 
 #: cps/templates/http_error.html:53
-#, fuzzy
 msgid "Logout User"
-msgstr "Αποσύνδεση"
+msgstr "Αποσύνδεση χρήστη"
 
 #: cps/templates/index.html:119
 msgid "Mobile Notice"
@@ -7320,7 +7309,283 @@ msgstr ""
 msgid "Show Read/Unread Section"
 msgstr "Προβολή επιλογών σειράς"
 
+#, python-format
+msgid "Signing in with %(provider)s is turned off on this server."
+msgstr "Η σύνδεση με %(provider)s είναι απενεργοποιημένη σε αυτόν τον διακομιστή."
+
+#, python-format
+msgid "%(provider)s refused the return address. Set the Redirect host under Settings > Sign-in, and register the same address with %(provider)s."
+msgstr "Το %(provider)s απέρριψε τη διεύθυνση επιστροφής. Όρισε τον Κεντρικό υπολογιστή ανακατεύθυνσης στις Ρυθμίσεις > Σύνδεση και καταχώρισε την ίδια διεύθυνση στο %(provider)s."
+
+#, python-format
+msgid "The %(provider)s sign-in didn't finish. Please try again."
+msgstr "Η σύνδεση με %(provider)s δεν ολοκληρώθηκε. Δοκίμασε ξανά."
+
+#, python-format
+msgid "The %(provider)s sign-in was cancelled or refused."
+msgstr "Η σύνδεση με %(provider)s ακυρώθηκε ή απορρίφθηκε."
+
+#, python-format
+msgid "%(provider)s reported a problem: %(reason)s"
+msgstr "Το %(provider)s ανέφερε ένα πρόβλημα: %(reason)s"
+
+#, python-format
+msgid "This %(provider)s account is already linked to another CWA account."
+msgstr "Αυτός ο λογαριασμός %(provider)s είναι ήδη συνδεδεμένος με άλλον λογαριασμό CWA."
+
+msgid "Another CWA account uses this login's email address, so it can't be linked here."
+msgstr "Ένας άλλος λογαριασμός CWA χρησιμοποιεί τη διεύθυνση email αυτής της σύνδεσης, οπότε δεν μπορεί να συνδεθεί εδώ."
+
+msgid "Something went wrong"
+msgstr "Κάτι πήγε στραβά"
+
+msgid "The server hit an error. Try again in a moment. The details are in the CWA log."
+msgstr "Παρουσιάστηκε σφάλμα στον διακομιστή. Δοκίμασε ξανά σε λίγο. Οι λεπτομέρειες βρίσκονται στο αρχείο καταγραφής του CWA."
+
+msgid "Back to the library"
+msgstr "Πίσω στη βιβλιοθήκη"
+
+msgid "Technical details (only administrators see this)"
+msgstr "Τεχνικές λεπτομέρειες (τις βλέπουν μόνο οι διαχειριστές)"
+
+msgid "Recently Added"
+msgstr "Προστέθηκαν πρόσφατα"
+
+msgid "Highly Rated"
+msgstr "Με υψηλή βαθμολογία"
+
+msgid "Currently Reading"
+msgstr "Διαβάζονται τώρα"
+
+msgid "Yet to Read"
+msgstr "Προς ανάγνωση"
+
+msgid "Recent Publications"
+msgstr "Πρόσφατες εκδόσεις"
+
+msgid "Skipped: the book isn't in this account's library"
+msgstr "Παραλείφθηκε: το βιβλίο δεν είναι στη βιβλιοθήκη αυτού του λογαριασμού"
+
+#, python-format
+msgid "“%(title)s” by %(author)s"
+msgstr "«%(title)s» από %(author)s"
+
+#, python-format
+msgid "“%(title)s”"
+msgstr "«%(title)s»"
+
+msgid "Request approved"
+msgstr "Το αίτημα εγκρίθηκε"
+
+#, python-format
+msgid "Your request for %(book)s was approved."
+msgstr "Το αίτημά σου για το βιβλίο %(book)s εγκρίθηκε."
+
+msgid "Your book is here"
+msgstr "Το βιβλίο σου έφτασε"
+
+#, python-format
+msgid "%(book)s is in the library."
+msgstr "Το βιβλίο %(book)s είναι στη βιβλιοθήκη."
+
+msgid "Request declined"
+msgstr "Το αίτημα απορρίφθηκε"
+
+msgid "Request failed"
+msgstr "Το αίτημα απέτυχε"
+
+#, python-format
+msgid "%(name)s asks for %(book)s."
+msgstr "Νέο αίτημα από %(name)s: %(book)s."
+
+msgid "New book request"
+msgstr "Νέο αίτημα βιβλίου"
+
+#, python-format
+msgid "%(book)s, requested by %(name)s."
+msgstr "%(book)s, με αίτημα από %(name)s."
+
+msgid "Requested book failed"
+msgstr "Ένα ζητηθέν βιβλίο απέτυχε"
+
+msgid "There is no backup left to restore"
+msgstr "Δεν απομένει αντίγραφο ασφαλείας για επαναφορά"
+
+msgid "The library is busy with an import. Try again in a moment"
+msgstr "Η βιβλιοθήκη είναι απασχολημένη με μια εισαγωγή. Δοκίμασε ξανά σε λίγο"
+
+msgid "Could not restore the book. Settings > Logs has the reason"
+msgstr "Δεν ήταν δυνατή η επαναφορά του βιβλίου. Η αιτία αναφέρεται στις Ρυθμίσεις > Αρχεία καταγραφής"
+
 #, fuzzy
+
+#: cps/admin.py:237
+msgid "Invalid Subtitle Column"
+msgstr "Μη έγκυρη στήλη υπότιτλου"
+
+#: cps/admin.py:848
+msgid "Cloudflare Access verification needs both a team domain and an AUD tag"
+msgstr "Η επαλήθευση μέσω Cloudflare Access χρειάζεται και τομέα ομάδας και ετικέτα AUD"
+
+#: cps/admin.py:855
+#, python-format
+msgid "Could not get signing keys from that Cloudflare Access team domain: %(error)s"
+msgstr "Δεν ήταν δυνατή η λήψη κλειδιών υπογραφής από αυτόν τον τομέα ομάδας του Cloudflare Access: %(error)s"
+
+#: cps/admin.py:878
+#, python-format
+msgid "This certificate and key can't be used: %(error)s"
+msgstr "Αυτό το πιστοποιητικό και το κλειδί δεν μπορούν να χρησιμοποιηθούν: %(error)s"
+
+#: cps/admin.py:1225
+#, python-format
+msgid "Restore stopped and nothing was changed. Books without a readable metadata.opf file would be lost: %(count)s. They are listed in %(dir)s/restore.log."
+msgstr "Η επαναφορά σταμάτησε και δεν άλλαξε τίποτα. Βιβλία χωρίς αναγνώσιμο αρχείο metadata.opf που θα χάνονταν: %(count)s. Η λίστα τους βρίσκεται στο %(dir)s/restore.log."
+
+#: cps/admin.py:1260
+#, python-format
+msgid "Books left out because they had no readable metadata.opf file: %(count)s. They are listed in the restore log."
+msgstr "Βιβλία που παραλείφθηκαν επειδή δεν είχαν αναγνώσιμο αρχείο metadata.opf: %(count)s. Η λίστα τους βρίσκεται στο αρχείο καταγραφής της επαναφοράς."
+
+#: cps/cwa_functions.py:1339
+msgid "⛔ The job worker is not running, so new books are not imported and edits are not written into book files. Check the CWA log."
+msgstr "⛔ Η υπηρεσία εργασιών δεν εκτελείται, οπότε τα νέα βιβλία δεν εισάγονται και οι αλλαγές δεν γράφονται στα αρχεία των βιβλίων. Δες το αρχείο καταγραφής του CWA."
+
+#: cps/helper.py:108
+#, python-format
+msgid "%(format)s is not a book format"
+msgstr "Το %(format)s δεν είναι μορφή βιβλίου"
+
+#: cps/helper.py:111
+#, python-format
+msgid "Book not found: %(book)s"
+msgstr "Το βιβλίο δεν βρέθηκε: %(book)s"
+
+#: cps/helper.py:1667
+msgid "Unar binary file not found"
+msgstr "Το εκτελέσιμο αρχείο του Unar δεν βρέθηκε"
+
+#: cps/helper.py:1678
+msgid "Error executing Unar"
+msgstr "Σφάλμα κατά την εκτέλεση του Unar"
+
+#: cps/oauth_bb.py:572
+msgid "This login matches an administrator account it isn't linked to. Sign in with your password, then link it under Profile, Linked accounts."
+msgstr "Αυτή η σύνδεση ταιριάζει με λογαριασμό διαχειριστή με τον οποίο δεν είναι συνδεδεμένη. Συνδέσου με τον κωδικό σου και μετά σύνδεσέ την από Προφίλ, Συνδεδεμένοι λογαριασμοί."
+
+#: cps/opds.py:251
+msgid "Your shelf"
+msgstr "Το ράφι σου"
+
+#: cps/progress_syncing/protocols/kosync.py:671
+msgid "Use Login, not Register. Your username and sync password are on the KOReader sync page in CWA."
+msgstr "Χρησιμοποίησε το Login, όχι το Register. Το όνομα χρήστη και ο κωδικός συγχρονισμού σου βρίσκονται στη σελίδα Συγχρονισμός KOReader του CWA."
+
+#: cps/services/gmail.py:80
+#, python-format
+msgid "Google reports: %(error)s"
+msgstr "Η Google αναφέρει: %(error)s"
+
+#: cps/services/gmail.py:82
+msgid "This address has no sign-in code. Copy the whole address, starting with http://localhost"
+msgstr "Αυτή η διεύθυνση δεν περιέχει κωδικό σύνδεσης. Αντίγραψε ολόκληρη τη διεύθυνση, ξεκινώντας από http://localhost"
+
+#: cps/services/gmail.py:84
+msgid "This address belongs to another sign-in. Start again"
+msgstr "Αυτή η διεύθυνση ανήκει σε άλλη σύνδεση. Ξεκίνα από την αρχή"
+
+#: cps/services/gmail.py:90
+msgid "Allow every permission Google lists, including sending email"
+msgstr "Δώσε όλες τις άδειες που αναφέρει η Google, μαζί και την αποστολή email"
+
+#: cps/services/notification_events.py:80
+#, python-format
+msgid "%(count)s new book"
+msgid_plural "%(count)s new books"
+msgstr[0] "%(count)s νέο βιβλίο"
+msgstr[1] "%(count)s νέα βιβλία"
+
+#: cps/services/notification_events.py:83
+msgid "News about your series"
+msgstr "Νέα για τις σειρές σου"
+
+#: cps/services/notification_events.py:85
+msgid "Import failed"
+msgstr "Η εισαγωγή απέτυχε"
+
+#: cps/services/notification_events.py:86
+#, python-format
+msgid "%(count)s file could not be imported or converted:"
+msgid_plural "%(count)s files could not be imported or converted:"
+msgstr[0] "%(count)s αρχείο δεν ήταν δυνατό να εισαχθεί ή να μετατραπεί:"
+msgstr[1] "%(count)s αρχεία δεν ήταν δυνατό να εισαχθούν ή να μετατραπούν:"
+
+#: cps/services/notification_events.py:88
+msgid "CWA keeps a copy in processed_books/failed."
+msgstr "Το CWA κρατά ένα αντίγραφο στο processed_books/failed."
+
+#: cps/services/notification_events.py:90
+msgid "Books to review"
+msgstr "Βιβλία για έλεγχο"
+
+#: cps/services/notification_events.py:90
+#, python-format
+msgid "%(count)s new book waits in Review."
+msgid_plural "%(count)s new books wait in Review."
+msgstr[0] "%(count)s νέο βιβλίο περιμένει στον Έλεγχο."
+msgstr[1] "%(count)s νέα βιβλία περιμένουν στον Έλεγχο."
+
+#: cps/services/notification_events.py:94
+#, python-format
+msgid "CWA %(version)s is out"
+msgstr "Κυκλοφόρησε το CWA %(version)s"
+
+#: cps/services/notification_events.py:95
+#, python-format
+msgid "This server runs %(installed)s."
+msgstr "Αυτός ο διακομιστής εκτελεί την έκδοση %(installed)s."
+
+#: cps/services/notification_events.py:103
+#, python-format
+msgid "%(book)s, no date yet"
+msgstr "%(book)s, χωρίς ημερομηνία ακόμη"
+
+#: cps/services/notification_events.py:106
+#, python-format
+msgid "%(book)s, out now"
+msgstr "%(book)s, κυκλοφορεί τώρα"
+
+#: cps/services/notification_events.py:107
+#, python-format
+msgid "%(book)s, out %(date)s"
+msgstr "%(book)s, κυκλοφορία: %(date)s"
+
+#: cps/services/notification_events.py:138
+#, python-format
+msgid "and %(count)s more"
+msgstr "και %(count)s ακόμη"
+
+#: cps/tasks/duplicate_scan.py:99
+msgid "Duplicate scan skipped: duplicate detection is off"
+msgstr "Η αναζήτηση διπλοτύπων παραλείφθηκε: ο εντοπισμός διπλοτύπων είναι ανενεργός"
+
+#: cps/tasks/mail.py:361
+msgid "sent with its original title: calibre's ebook-meta is missing or failed"
+msgstr "στάλθηκε με τον αρχικό του τίτλο: το ebook-meta του calibre λείπει ή απέτυχε"
+
+#: cps/tasks/move_in.py:20
+msgid "Moving in from another book server"
+msgstr "Μετακόμιση από άλλον διακομιστή βιβλίων"
+
+#: cps/tasks/move_in.py:63
+msgid "Move in"
+msgstr "Μετακόμιση"
+
+#: cps/templates/feed.xml:83
+#, python-format
+msgid "All books in %(series)s"
+msgstr "Όλα τα βιβλία στη σειρά %(series)s"
+
 #~ msgid "title"
 #~ msgstr "Τίτλος"
 
@@ -7499,3 +7764,35 @@ msgstr "Προβολή επιλογών σειράς"
 
 #~ msgid "Series Index"
 #~ msgstr "Ευρετήριο Σειρών"
+
+#, fuzzy
+msgid "Enable KOReader Sync"
+msgstr "Ενεργοποίηση συγχρονισμού Kobo"
+
+#, fuzzy
+msgid "Loading…"
+msgstr "Φόρτωση..."
+
+#, fuzzy
+msgid "Previous page"
+msgstr "Προηγούμενη Σελίδα"
+
+#, fuzzy
+msgid "Next page"
+msgstr "Επόμενη Σελίδα"
+
+#, fuzzy
+msgid "Contents"
+msgstr "Όνομα domain"
+
+#, fuzzy
+msgid "Reader Settings"
+msgstr "Ρυθμίσεις"
+
+#, fuzzy
+msgid "Serif"
+msgstr "Σειρές"
+
+#, fuzzy
+msgid "Page"
+msgstr "Επόμενη Σελίδα"

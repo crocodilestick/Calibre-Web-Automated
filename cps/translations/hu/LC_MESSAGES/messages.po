@@ -7174,6 +7174,281 @@ msgstr "Kiválasztott polcok szinkronizációja Kobo eszközzel"
 msgid "Show Read/Unread Section"
 msgstr "Olvasott/olvasatlan mutatása"
 
+#, python-format
+msgid "Signing in with %(provider)s is turned off on this server."
+msgstr "A(z) %(provider)s szolgáltatással való bejelentkezés ki van kapcsolva ezen a szerveren."
+
+#, python-format
+msgid "%(provider)s refused the return address. Set the Redirect host under Settings > Sign-in, and register the same address with %(provider)s."
+msgstr "A(z) %(provider)s elutasította a visszatérési címet. Adja meg az Átirányítási gazdagép értékét a Beállítások > Bejelentkezés alatt, és regisztrálja ugyanezt a címet a(z) %(provider)s szolgáltatásnál."
+
+#, python-format
+msgid "The %(provider)s sign-in didn't finish. Please try again."
+msgstr "A(z) %(provider)s bejelentkezés nem fejeződött be. Kérjük, próbálja újra."
+
+#, python-format
+msgid "The %(provider)s sign-in was cancelled or refused."
+msgstr "A(z) %(provider)s bejelentkezést megszakították vagy elutasították."
+
+#, python-format
+msgid "%(provider)s reported a problem: %(reason)s"
+msgstr "A(z) %(provider)s problémát jelzett: %(reason)s"
+
+#, python-format
+msgid "This %(provider)s account is already linked to another CWA account."
+msgstr "Ez a(z) %(provider)s-fiók már egy másik CWA-fiókhoz van kapcsolva."
+
+msgid "Another CWA account uses this login's email address, so it can't be linked here."
+msgstr "Egy másik CWA-fiók használja ennek a bejelentkezésnek az e-mail-címét, ezért itt nem kapcsolható össze."
+
+msgid "Something went wrong"
+msgstr "Valami hiba történt"
+
+msgid "The server hit an error. Try again in a moment. The details are in the CWA log."
+msgstr "A szerveren hiba történt. Próbálja újra egy pillanat múlva. A részletek a CWA naplójában találhatók."
+
+msgid "Back to the library"
+msgstr "Vissza a könyvtárhoz"
+
+msgid "Technical details (only administrators see this)"
+msgstr "Műszaki részletek (csak a rendszergazdák látják)"
+
+msgid "Recently Added"
+msgstr "Nemrég hozzáadott"
+
+msgid "Highly Rated"
+msgstr "Magasra értékelt"
+
+msgid "Currently Reading"
+msgstr "Éppen olvasott"
+
+msgid "Yet to Read"
+msgstr "Olvasásra vár"
+
+msgid "Recent Publications"
+msgstr "Friss megjelenések"
+
+msgid "Skipped: the book isn't in this account's library"
+msgstr "Kihagyva: a könyv nincs a fiók könyvtárában"
+
+#, python-format
+msgid "“%(title)s” by %(author)s"
+msgstr "%(author)s: „%(title)s”"
+
+#, python-format
+msgid "“%(title)s”"
+msgstr "„%(title)s”"
+
+msgid "Request approved"
+msgstr "Kérés jóváhagyva"
+
+#, python-format
+msgid "Your request for %(book)s was approved."
+msgstr "A könyvkérését jóváhagyták: %(book)s."
+
+msgid "Your book is here"
+msgstr "Megérkezett a könyve"
+
+#, python-format
+msgid "%(book)s is in the library."
+msgstr "Már a könyvtárban van: %(book)s."
+
+msgid "Request declined"
+msgstr "Kérés elutasítva"
+
+msgid "Request failed"
+msgstr "A kérés nem sikerült"
+
+#, python-format
+msgid "%(name)s asks for %(book)s."
+msgstr "%(name)s ezt a könyvet kéri: %(book)s."
+
+msgid "New book request"
+msgstr "Új könyvkérés"
+
+#, python-format
+msgid "%(book)s, requested by %(name)s."
+msgstr "%(book)s, kérte: %(name)s."
+
+msgid "Requested book failed"
+msgstr "Egy kért könyv nem sikerült"
+
+msgid "There is no backup left to restore"
+msgstr "Nem maradt visszaállítható biztonsági mentés"
+
+msgid "The library is busy with an import. Try again in a moment"
+msgstr "A könyvtár éppen importálással foglalt. Próbálja újra egy kis idő múlva"
+
+msgid "Could not restore the book. Settings > Logs has the reason"
+msgstr "A könyvet nem sikerült visszaállítani. Az ok a Beállítások > Naplók alatt olvasható"
+
+#: cps/admin.py:237
+msgid "Invalid Subtitle Column"
+msgstr "Érvénytelen alcímoszlop"
+
+#: cps/admin.py:848
+msgid "Cloudflare Access verification needs both a team domain and an AUD tag"
+msgstr "A Cloudflare Access ellenőrzéséhez csapatdomain és AUD-címke is kell"
+
+#: cps/admin.py:855
+#, python-format
+msgid "Could not get signing keys from that Cloudflare Access team domain: %(error)s"
+msgstr "Nem sikerült lekérni az aláírókulcsokat erről a Cloudflare Access csapatdomainről: %(error)s"
+
+#: cps/admin.py:878
+#, python-format
+msgid "This certificate and key can't be used: %(error)s"
+msgstr "Ez a tanúsítvány és kulcs nem használható: %(error)s"
+
+#: cps/admin.py:1225
+#, python-format
+msgid "Restore stopped and nothing was changed. Books without a readable metadata.opf file would be lost: %(count)s. They are listed in %(dir)s/restore.log."
+msgstr "A visszaállítás leállt, semmi sem változott. Olvasható metadata.opf fájl nélküli könyvek, amelyek elvesznének: %(count)s. A listájuk itt van: %(dir)s/restore.log."
+
+#: cps/admin.py:1260
+#, python-format
+msgid "Books left out because they had no readable metadata.opf file: %(count)s. They are listed in the restore log."
+msgstr "Olvasható metadata.opf fájl hiányában kihagyott könyvek: %(count)s. A listájuk a visszaállítási naplóban van."
+
+#: cps/cwa_functions.py:1339
+msgid "⛔ The job worker is not running, so new books are not imported and edits are not written into book files. Check the CWA log."
+msgstr "⛔ A feladatkezelő szolgáltatás nem fut, ezért az új könyvek nem kerülnek be, a módosítások pedig nem íródnak be a könyvfájlokba. Nézze meg a CWA naplóját."
+
+#: cps/helper.py:108
+#, python-format
+msgid "%(format)s is not a book format"
+msgstr "A(z) %(format)s nem könyvformátum"
+
+#: cps/helper.py:111
+#, python-format
+msgid "Book not found: %(book)s"
+msgstr "A könyv nem található: %(book)s"
+
+#: cps/helper.py:1667
+msgid "Unar binary file not found"
+msgstr "Az Unar programfájlja nem található"
+
+#: cps/helper.py:1678
+msgid "Error executing Unar"
+msgstr "Hiba az Unar futtatásakor"
+
+#: cps/oauth_bb.py:572
+msgid "This login matches an administrator account it isn't linked to. Sign in with your password, then link it under Profile, Linked accounts."
+msgstr "Ez a bejelentkezés egy olyan rendszergazdai fiókhoz illik, amellyel nincs összekapcsolva. Jelentkezzen be a jelszavával, majd kapcsolja össze itt: Profil, Összekapcsolt fiókok."
+
+#: cps/opds.py:251
+msgid "Your shelf"
+msgstr "Az Ön polca"
+
+#: cps/progress_syncing/protocols/kosync.py:671
+msgid "Use Login, not Register. Your username and sync password are on the KOReader sync page in CWA."
+msgstr "A Login gombot használja, ne a Register gombot. A felhasználóneve és a szinkronizálási jelszava a CWA KOReader szinkronizáció oldalán található."
+
+#: cps/services/gmail.py:80
+#, python-format
+msgid "Google reports: %(error)s"
+msgstr "A Google jelzése: %(error)s"
+
+#: cps/services/gmail.py:82
+msgid "This address has no sign-in code. Copy the whole address, starting with http://localhost"
+msgstr "Ez a cím nem tartalmaz bejelentkezési kódot. Másolja ki a teljes címet, a http://localhost résztől kezdve"
+
+#: cps/services/gmail.py:84
+msgid "This address belongs to another sign-in. Start again"
+msgstr "Ez a cím egy másik bejelentkezéshez tartozik. Kezdje újra"
+
+#: cps/services/gmail.py:90
+msgid "Allow every permission Google lists, including sending email"
+msgstr "Engedélyezzen minden jogosultságot, amelyet a Google felsorol, az e-mail-küldést is"
+
+#: cps/services/notification_events.py:80
+#, python-format
+msgid "%(count)s new book"
+msgid_plural "%(count)s new books"
+msgstr[0] "%(count)s új könyv"
+msgstr[1] "%(count)s új könyv"
+
+#: cps/services/notification_events.py:83
+msgid "News about your series"
+msgstr "Hírek a sorozatairól"
+
+#: cps/services/notification_events.py:85
+msgid "Import failed"
+msgstr "Az importálás nem sikerült"
+
+#: cps/services/notification_events.py:86
+#, python-format
+msgid "%(count)s file could not be imported or converted:"
+msgid_plural "%(count)s files could not be imported or converted:"
+msgstr[0] "%(count)s fájlt nem sikerült importálni vagy konvertálni:"
+msgstr[1] "%(count)s fájlt nem sikerült importálni vagy konvertálni:"
+
+#: cps/services/notification_events.py:88
+msgid "CWA keeps a copy in processed_books/failed."
+msgstr "A CWA megőriz egy másolatot itt: processed_books/failed."
+
+#: cps/services/notification_events.py:90
+msgid "Books to review"
+msgstr "Ellenőrzésre váró könyvek"
+
+#: cps/services/notification_events.py:90
+#, python-format
+msgid "%(count)s new book waits in Review."
+msgid_plural "%(count)s new books wait in Review."
+msgstr[0] "%(count)s új könyv vár az Ellenőrzés oldalon."
+msgstr[1] "%(count)s új könyv vár az Ellenőrzés oldalon."
+
+#: cps/services/notification_events.py:94
+#, python-format
+msgid "CWA %(version)s is out"
+msgstr "Megjelent a CWA %(version)s"
+
+#: cps/services/notification_events.py:95
+#, python-format
+msgid "This server runs %(installed)s."
+msgstr "Ezen a kiszolgálón a(z) %(installed)s fut."
+
+#: cps/services/notification_events.py:103
+#, python-format
+msgid "%(book)s, no date yet"
+msgstr "%(book)s, még nincs dátum"
+
+#: cps/services/notification_events.py:106
+#, python-format
+msgid "%(book)s, out now"
+msgstr "%(book)s, már megjelent"
+
+#: cps/services/notification_events.py:107
+#, python-format
+msgid "%(book)s, out %(date)s"
+msgstr "%(book)s, megjelenés: %(date)s"
+
+#: cps/services/notification_events.py:138
+#, python-format
+msgid "and %(count)s more"
+msgstr "és még %(count)s"
+
+#: cps/tasks/duplicate_scan.py:99
+msgid "Duplicate scan skipped: duplicate detection is off"
+msgstr "Az ismétlődések keresése kimaradt: az ismétlődések észlelése ki van kapcsolva"
+
+#: cps/tasks/mail.py:361
+msgid "sent with its original title: calibre's ebook-meta is missing or failed"
+msgstr "az eredeti címével elküldve: a calibre ebook-meta programja hiányzik vagy hibázott"
+
+#: cps/tasks/move_in.py:20
+msgid "Moving in from another book server"
+msgstr "Költözés egy másik könyvkiszolgálóról"
+
+#: cps/tasks/move_in.py:63
+msgid "Move in"
+msgstr "Költözés"
+
+#: cps/templates/feed.xml:83
+#, python-format
+msgid "All books in %(series)s"
+msgstr "Minden könyv ebben: %(series)s"
+
 #~ msgid "title"
 #~ msgstr "cím"
 
@@ -7325,3 +7600,43 @@ msgstr "Olvasott/olvasatlan mutatása"
 #, fuzzy
 #~ msgid "Repeat for confirmation"
 #~ msgstr "Funkciók beállítása"
+
+#, fuzzy
+msgid "Enable KOReader Sync"
+msgstr "Hardcover szinkronizáció engedélyezése"
+
+#, fuzzy
+msgid "Loading…"
+msgstr "Betöltés..."
+
+#, fuzzy
+msgid "Previous page"
+msgstr "Előző oldal"
+
+#, fuzzy
+msgid "Next page"
+msgstr "Következő oldal"
+
+#, fuzzy
+msgid "Contents"
+msgstr "Leírás"
+
+#, fuzzy
+msgid "Reader Settings"
+msgstr "Felhasználó beállítások"
+
+#, fuzzy
+msgid "Serif"
+msgstr "Sorozatok"
+
+#, fuzzy
+msgid "Font size"
+msgstr "Betűméret"
+
+#, fuzzy
+msgid "Scroll"
+msgstr "Görgetősáv"
+
+#, fuzzy
+msgid "Page"
+msgstr "Következő oldal"

@@ -3,11 +3,11 @@
 
 translation:
   - changed-files:
-      - any-glob-to-any-file: ['cps/translations/**', 'messages.pot']
+      - any-glob-to-any-file: ['cps/translations/**', 'website/i18n/*.po', 'website/i18n/*.pot', '*.pot']
 
 docs:
   - changed-files:
-      - any-glob-to-any-file: ['**/*.md', 'wiki_images/**', 'README_images/**']
+      - any-glob-to-any-file: ['**/*.md', '**/*.mdx', 'website/**', 'wiki_images/**', 'README_images/**']
 
 chore:
   - changed-files:
@@ -15,11 +15,11 @@ chore:
 
 "area: ingest":
   - changed-files:
-      - any-glob-to-any-file: ['scripts/ingest_processor.py', 'scripts/watch_fallback.py', 'scripts/auto_zip.py', 'scripts/auto_library.py', 'cps/tasks/upload.py', 'cps/uploader.py']
+      - any-glob-to-any-file: ['scripts/ingest_*.py', 'scripts/cwa_ingest*.py', 'scripts/kept_originals.py', 'scripts/watch_fallback.py', 'scripts/auto_zip.py', 'scripts/auto_library.py', 'cps/tasks/upload.py', 'cps/uploader.py']
 
 "area: metadata":
   - changed-files:
-      - any-glob-to-any-file: ['cps/metadata_provider/**', 'cps/search_metadata.py', 'cps/auto_metadata.py', 'cps/metadata_helper.py', 'cps/services/hardcover.py', 'cps/services/Metadata.py', 'cps/tasks/auto_hardcover_id.py']
+      - any-glob-to-any-file: ['cps/metadata_provider/**', 'cps/search_metadata.py', 'cps/metadata_helper.py', 'cps/services/hardcover.py', 'cps/services/Metadata.py', 'cps/api/metadata*.py', 'scripts/cwa_metadata_jobs.py', 'scripts/metadata_fetch_runner.py', 'cps/tasks/auto_hardcover_id.py']
 
 "area: kobo":
   - changed-files:
@@ -31,11 +31,11 @@ chore:
 
 "area: reader":
   - changed-files:
-      - any-glob-to-any-file: ['cps/templates/read*.html', 'cps/static/js/reading/**']
+      - any-glob-to-any-file: ['frontend/src/lib/reader/**', 'frontend/src/routes/read/**', 'cps/api/reader*.py', 'cps/templates/read*.html', 'cps/static/js/**']
 
 "area: auth":
   - changed-files:
-      - any-glob-to-any-file: ['cps/oauth*.py', 'cps/reverseproxy.py', 'cps/remotelogin.py', 'cps/cw_login/**', 'cps/MyLoginManager.py', 'cps/services/simpleldap.py', 'cps/usermanagement.py']
+      - any-glob-to-any-file: ['cps/oauth*.py', 'cps/reverseproxy.py', 'cps/cw_login/**', 'cps/MyLoginManager.py', 'cps/services/simpleldap.py', 'cps/usermanagement.py', 'cps/api/auth.py']
 
 "area: conversion":
   - changed-files:
@@ -51,8 +51,8 @@ chore:
 
 "area: docker":
   - changed-files:
-      - any-glob-to-any-file: ['Dockerfile', 'docker-compose*', 'root/**', 'build.sh', 'kubernetes/**', 'scripts/setup-cwa.sh', 'scripts/check-cwa-services.sh']
+      - any-glob-to-any-file: ['Dockerfile', 'docker-compose*', 'root/**', 'build.sh', 'kubernetes/**', 'scripts/setup-cwa.sh', 'scripts/cwa_supervisor.py', 'scripts/cwa_init.py', 'scripts/check-cwa-services.sh']
 
 "area: ui":
   - changed-files:
-      - any-glob-to-any-file: ['cps/templates/**', 'cps/static/css/**']
+      - any-glob-to-any-file: ['frontend/**']

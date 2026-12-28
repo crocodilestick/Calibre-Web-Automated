@@ -1,206 +1,91 @@
-# CWA Testing Quick Start Guide
+# Tests
 
-## Installation & Setup
+| Folder | What it tests | Needs |
+| --- | --- | --- |
+| `unit/` | Single functions and scripts | Python |
+| `api/` | The real Flask app on a small seeded library: `/api/v1`, OPDS, Kobo and KOReader sync | Python |
+| `smoke/` | That the main parts import and start | Python |
+| `webapp/` | The built web app in a browser, served by the real Flask app | Python, `frontend/build`, Playwright |
+| `docker/`, `integration/` | A running CWA container, with real imports and conversions | Docker and an image |
+| `calibre/` | Scripts that try Calibre's commands after its files were slimmed down | The image |
+| `soak/` | CWA under load for a long time ([README](soak/README.md)) | Python |
 
-### 1. Install test dependencies:
+The web app's own unit tests are next to its code, in `frontend/src/**/*.test.ts`.
 
-```bash
-pip install -r requirements-dev.txt
+## Set up
+
+Python 3.13. On Debian or Ubuntu, `python-ldap` needs headers to build:
+
+```sh
+sudo apt install python3-venv build-essential libldap2-dev libsasl2-dev libssl-dev
+python3.13 -m venv .venv && . .venv/bin/activate
+pip install -r requirements.txt -r requirements-dev.txt
 ```
 
-### 2. Generate test fixtures (first time only):
+## Run
 
-```bash
-cd tests/fixtures
-python download_gutenberg.py    # Download public domain ebooks (~5MB)
-python generate_synthetic.py    # Create synthetic test files
-cd ../..
+```sh
+pytest tests/api/test_api_shelves.py            # one file
+pytest tests/api -k "magic and shelf"           # by name
+pytest -m "smoke or unit" -n auto               # unit, api and smoke, about 4 minutes
+scripts/ci-local.sh                             # everything a pull request is checked with
 ```
 
-## Running Tests
+`scripts/ci-local.sh` takes `fast`, `frontend` or `webapp` to run one part. It makes its own environment in `.venv-ci`
+and creates `/config` and `/books` with `sudo`, as the checks on GitHub do.
 
-### Quick Feedback Loop (< 2 minutes) 
-```bash
-# Smoke + Unit tests only (no Docker)
-pytest -m "smoke or unit" -n auto -v
+### Browser tests
+
+```sh
+pip install playwright && python -m playwright install --with-deps chromium
+(cd frontend && npm ci && npm run build)        # again after every change to frontend/
+pytest tests/webapp -m webapp -n 2
 ```
 
-### Run All Smoke Tests (Fastest - ~30 seconds)
-```bash
-pytest tests/smoke/ -v
+Without a build or Playwright they are skipped. Run them apart from `tests/api`: both start the app, and it can only
+be started once per process.
+
+### Container tests
+
+They start one container on port 8085, so never use `-n` with them. The checks on a pull request leave them out; run
+them yourself when you change import, conversion or sync. They take about 10 minutes.
+
+```sh
+docker build -t cwa:dev .
+CWA_TEST_IMAGE=cwa:dev pytest tests/docker tests/integration
 ```
 
-### Run All Unit Tests (No Docker, can parallelize)
-```bash
-pytest tests/unit/ -n auto -v
+| Variable | Default | What it does |
+| --- | --- | --- |
+| `CWA_TEST_IMAGE` | `crocodilestick/calibre-web-automated:dev` | The image to test. Set it, or you test somebody else's build |
+| `CWA_TEST_PORT` | `8085` | The port on your machine |
+| `USE_DOCKER_VOLUMES` | `false` | `true` when you run the tests inside a container ([details](DOCKER_VOLUMES.md)) |
+
+`./run_tests.sh` offers the same tests in a menu.
+
+## Write a test
+
+- Put it in `tests/api/` when it goes through a route, else in `tests/unit/`. Both are marked `unit` by themselves, so the checks run them.
+- `tests/api/conftest.py` starts the app with five books and the users `admin`, `reader` and `german`. The books and what each user may see are at the top of the file.
+- A bug fix needs a test that fails without the fix.
+- Test what a person or device gets back, not how the code does it.
+- Use temporary folders (`tmp_path`). A test may not touch the network, `/config` or a real library.
+
+```python
+from conftest import login
+
+
+def test_a_reader_sees_no_private_books(client):
+    login(client, "reader")
+    titles = [book["title"] for book in client.get("/api/v1/books").get_json()["items"]]
+    assert "Dune" in titles and "Secret Diary" not in titles
 ```
 
-### Run Docker Integration Tests (Requires Docker, ~15-20 min)
-```bash
-# These spin up actual CWA container - must run sequentially
-pytest tests/integration/ -v
-pytest tests/docker/ -v
+Some existing tests cover every route or page at once, and fail when a new one is forgotten:
 
-# IMPORTANT: Do NOT use -n flag with Docker tests!
-```
-
-### Skip Docker Tests
-```bash
-pytest -m "not docker_integration" -n auto -v
-```
-
-### Run Specific Test Category
-```bash
-pytest -m smoke -v              # Smoke tests only
-pytest -m unit -n auto -v       # Unit tests (parallel)
-pytest -m docker_integration -v # Docker integration tests
-pytest -m "slow" -v             # Only slow tests
-pytest -m "not slow" -v         # Skip slow tests
-```
-
-### Run Specific Test File
-```bash
-pytest tests/unit/test_cwa_db.py -v
-```
-
-### Hardcover Auto-Fetch Statistics
-
-The persistence tests use temporary SQLite databases and do not need a Hardcover API key.
-They check committed counters and confidence averages, missing-table initialization, and failed writes.
-
-```bash
-pytest tests/unit/test_auto_hardcover_stats.py -v
-```
-
-### Run Specific Test Function
-```bash
-pytest tests/unit/test_cwa_db.py::TestCWADBInitialization::test_database_creates_successfully -v
-```
-
-### Run Tests Matching Pattern
-```bash
-pytest -k "test_database" -v
-```
-
-### Run Tests with Coverage Report
-```bash
-pytest tests/unit/ --cov=scripts --cov=cps --cov-report=html
-# Open htmlcov/index.html in browser to see coverage
-```
-
-### Run Tests in Parallel (Faster)
-```bash
-pytest tests/unit/ -n auto
-```
-
-### Run with More Verbose Output
-```bash
-pytest tests/smoke/ -vv --tb=long
-```
-
-## Continuous Integration
-
-Tests are automatically run on:
-- Every pull request
-- Every push to main/develop branches
-- Nightly for comprehensive E2E tests
-
-See `.github/workflows/tests.yml` for CI configuration.
-
-## Writing New Tests
-
-1. Create test file in appropriate directory:
-   - `tests/smoke/` - Fast verification tests
-   - `tests/unit/` - Isolated component tests
-   - `tests/integration/` - Multi-component tests
-   - `tests/e2e/` - Full workflow tests
-
-2. Use fixtures from `conftest.py`:
-   ```python
-   def test_something(temp_cwa_db, sample_book_data):
-       # temp_cwa_db and sample_book_data are automatically available
-       pass
-   ```
-
-3. Mark tests appropriately:
-   ```python
-   @pytest.mark.smoke     # Fast smoke test
-   @pytest.mark.unit      # Unit test
-   @pytest.mark.slow      # Takes >5 seconds
-   @pytest.mark.requires_docker   # Needs Docker
-   @pytest.mark.requires_calibre  # Needs Calibre CLI
-   ```
-
-4. Run your new tests:
-   ```bash
-   pytest path/to/your/test.py -v
-   ```
-
-## Troubleshooting
-
-### Tests fail with "module not found"
-```bash
-# Make sure you're in the project root
-cd /app/calibre-web-automated
-
-# Install dependencies
-pip install -r requirements.txt
-pip install -r requirements-dev.txt
-```
-
-### Tests timeout
-```bash
-# Increase timeout
-pytest --timeout=60 tests/
-```
-
-### Tests fail in Docker but pass locally
-```bash
-# Run tests inside Docker container
-docker exec -it calibre-web-automated pytest tests/smoke/ -v
-```
-
-### Database locked errors
-```bash
-# Clear any lock files
-rm /tmp/*.lock
-
-# Or use fresh test database (automatic with fixtures)
-pytest tests/unit/test_cwa_db.py -v
-```
-
-## Test Coverage Goals
-
-Current coverage status:
-```bash
-pytest --cov=cps --cov=scripts --cov-report=term
-```
-
-Target coverage:
-- **Critical modules** (ingest, db, helpers): 80%+
-- **Core application**: 70%+
-- **Overall project**: 50%+
-
-## Pre-Commit Checklist
-
-Before committing code:
-1. ✅ Run smoke tests: `pytest tests/smoke/ -v`
-2. ✅ Run relevant unit tests: `pytest tests/unit/ -v`
-3. ✅ Check code coverage: `pytest --cov=. --cov-report=term`
-4. ✅ Fix any failing tests
-5. ✅ Add tests for new functionality
-
-## Getting Help
-
-- Review `TESTING_STRATEGY.md` for comprehensive documentation
-- Check existing tests for examples
-- Ask in Discord: https://discord.gg/EjgSeek94R
-- Open an issue on GitHub
-
-## Next Steps
-
-See `TESTING_STRATEGY.md` for:
-- Integration test implementation
-- Docker E2E test setup
-- CI/CD configuration
-- Advanced testing patterns
+| Test | Asks |
+| --- | --- |
+| `api/test_permissions.py` | Does every route refuse people without the right account? |
+| `api/test_library_leaks.py`, `api/hold_sweep.py` | Does any route show a hidden book? |
+| `api/test_spa.py` | Does every page of the web app open by its address? |
+| `frontend/src/lib/wiki/wiki.test.ts` | Is every setting explained in the docs? |

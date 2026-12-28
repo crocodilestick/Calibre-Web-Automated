@@ -7,19 +7,40 @@
 
 from . import logger
 from .constants import CACHE_DIR, CONFIG_DIR, CACHE_TYPE_THUMBNAILS
-from os import makedirs, remove
-from os.path import isdir, isfile, join
-from shutil import rmtree
+from contextlib import contextmanager
+from os import makedirs, remove, replace
+from os.path import basename, dirname, isdir, isfile, join
+from shutil import copymode, rmtree
+from uuid import uuid4
+
+
+@contextmanager
+def write_then_replace(path):
+    """Yields a temporary path to write to, then moves it over path in one step.
+
+    Covers are served while other threads write them: saved in place, a request in that
+    moment gets half an image. The temporary name keeps the extension, which Wand reads
+    the format from. If the write fails, path keeps what it had.
+    """
+    tmp = join(dirname(path), f".{uuid4().hex}-{basename(path)}")
+    try:
+        yield tmp
+        if isfile(path):
+            copymode(path, tmp)
+        replace(tmp, path)
+    finally:
+        if isfile(tmp):
+            remove(tmp)
 
 
 class FileSystem:
     _instance = None
+    log = logger.create()
     _cache_dir = CACHE_DIR
 
     def __new__(cls):
         if cls._instance is None:
             cls._instance = super(FileSystem, cls).__new__(cls)
-            cls.log = logger.create()
         return cls._instance
 
     def get_cache_dir(self, cache_type=None):
@@ -31,7 +52,7 @@ class FileSystem:
             
         if not isdir(cache_dir):
             try:
-                makedirs(cache_dir)
+                makedirs(cache_dir, exist_ok=True)
             except OSError:
                 self.log.info(f'Failed to create path {cache_dir} (Permission denied).')
                 raise
@@ -39,7 +60,7 @@ class FileSystem:
         path = join(cache_dir, cache_type) if cache_type and cache_type != CACHE_TYPE_THUMBNAILS else cache_dir
         if cache_type and cache_type != CACHE_TYPE_THUMBNAILS and not isdir(path):
             try:
-                makedirs(path)
+                makedirs(path, exist_ok=True)
             except OSError:
                 self.log.info(f'Failed to create path {path} (Permission denied).')
                 raise
@@ -56,7 +77,7 @@ class FileSystem:
         path = join(self.get_cache_dir(cache_type), filename[:2])
         if not isdir(path):
             try:
-                makedirs(path)
+                makedirs(path, exist_ok=True)
             except OSError:
                 self.log.info(f'Failed to create path {path} (Permission denied).')
                 raise
@@ -99,6 +120,8 @@ class FileSystem:
         if isfile(path):
             try:
                 remove(path)
+            except FileNotFoundError:
+                pass  # another web worker was quicker
             except OSError:
                 self.log.info(f'Failed to delete path {path} (Permission denied).')
                 raise

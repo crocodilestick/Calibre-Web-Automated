@@ -6,35 +6,17 @@
 
 from markupsafe import escape
 
-from flask import Blueprint, jsonify
 from .cw_login import current_user
 from flask_babel import gettext as _
 from flask_babel import format_datetime
 from babel.units import format_unit
 
 from . import logger
-from .render_template import render_title_template
-from .services.worker import WorkerThread, STAT_WAITING, STAT_FAIL, STAT_STARTED, STAT_FINISH_SUCCESS, STAT_ENDED, \
+from .ereader_emails import bare_address
+from .services.worker import STAT_WAITING, STAT_FAIL, STAT_STARTED, STAT_FINISH_SUCCESS, STAT_ENDED, \
     STAT_CANCELLED
-from .usermanagement import user_login_required
-
-tasks = Blueprint('tasks', __name__)
 
 log = logger.create()
-
-
-@tasks.route("/ajax/emailstat")
-@user_login_required
-def get_email_status_json():
-    tasks = WorkerThread.get_instance().tasks
-    return jsonify(render_task_status(tasks))
-
-
-@tasks.route("/tasks")
-@user_login_required
-def get_tasks_status():
-    # if current user admin, show all email, otherwise only own emails
-    return render_title_template('tasks.html', title=_("Tasks"), page="tasks")
 
 
 # helper function to apply localize status information in tasklist entries
@@ -68,6 +50,10 @@ def render_task_status(tasklist):
             ret['taskMessage'] = "{}: {}".format(task.name, task.message) if task.message else task.name
             ret['progress'] = "{} %".format(int(task.progress * 100))
             ret['user'] = escape(user)  # prevent xss
+            # eReader emails: the address this one goes to (a send to three addresses is three tasks)
+            recipient = getattr(task, 'recipient', None)
+            if isinstance(recipient, str) and recipient:
+                ret['recipient'] = bare_address(recipient) or recipient
 
             # Hidden fields
             ret['task_id'] = task.id

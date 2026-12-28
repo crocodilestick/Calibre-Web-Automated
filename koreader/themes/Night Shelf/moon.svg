@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- bookshelf:overhang=0 -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 50 106" width="50" height="106">
+  <g transform="translate(0 6)">
+  <path d="M30 48 A19.2 19.2 0 1 0 40 79.2 A16 16 0 1 1 30 48 Z" fill="#e0b04a"/>
+  <path d="M18.4 86.4 H26.4 V95 H18.4 Z" fill="#a87c46"/>
+  <rect x="10.4" y="94.8" width="24" height="5.2" rx="1.6" fill="#e0b04a"/>
+  </g>
+</svg>

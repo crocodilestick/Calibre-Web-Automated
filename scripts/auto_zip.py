@@ -7,15 +7,20 @@
 import os
 import sys
 from os.path import isfile, join
+import time
 from datetime import datetime
 import pathlib
 from zipfile import ZipFile 
 
 from cwa_db import CWA_DB
+from cwa_paths import paths
+
+# How far back a run looks, so files that arrived after yesterday's run or while CWA was off are zipped too.
+LOOK_BACK_SECONDS = 2 * 86400
 
 class AutoZipper:
     def __init__(self):
-        self.archive_dirs_stem = "/config/processed_books/"
+        self.archive_dirs_stem = paths.processed_books_dir() + os.sep
         self.converted_dir = self.archive_dirs_stem + "converted/"
         self.failed_dir = self.archive_dirs_stem + "failed/"
         self.imported_dir = self.archive_dirs_stem + "imported/"
@@ -35,11 +40,19 @@ class AutoZipper:
             sys.exit(0)
 
 
-    def last_mod_date(self, path_to_file) -> str:
-        """ Returns the date a given file was last modified as a string """
-        
+    def is_recent(self, path_to_file) -> bool:
+        """ True if the file came here since the last run. A copy can carry the date of the original file; ctime is when it was made. """
+
         stat = os.stat(path_to_file)
-        return datetime.fromtimestamp(stat.st_mtime).strftime('%Y-%m-%d') #%H:%M:%S
+        return max(stat.st_mtime, stat.st_ctime) >= time.time() - LOOK_BACK_SECONDS
+
+    def new_zip_path(self, dir_name) -> str:
+        """ A zip name that isn't taken: a second run on the same day must not overwrite the first one's zip, whose files are gone """
+        stem = f'{self.archive_dirs_stem}{dir_name}/{self.current_date}-{dir_name}'
+        path, number = f'{stem}.zip', 2
+        while os.path.exists(path):
+            path, number = f'{stem}-{number}.zip', number + 1
+        return path
 
     def get_books_to_zip(self) -> dict[str,list[str]]:
         """ Returns a dictionary with the books that are to be zipped together in each dir """
@@ -49,7 +62,7 @@ class AutoZipper:
             books = [f for f in os.listdir(dir) if isfile(join(dir, f)) and pathlib.Path(f).suffix != ".zip"]
             to_zip_in_dir = []
             for book in books:
-                if self.last_mod_date(dir + book) == self.current_date:
+                if self.is_recent(dir + book):
                     to_zip_in_dir.append(dir + book)
             to_zip |= {dir_name:to_zip_in_dir}
 
@@ -62,7 +75,7 @@ class AutoZipper:
             dir_name = dir.split('/')[-2]
             if len(self.to_zip[dir_name]) > 0:
                 zip_indicator = True
-                with ZipFile(f'{self.archive_dirs_stem}{dir_name}/{self.current_date}-{dir_name}.zip', 'w') as zip:
+                with ZipFile(self.new_zip_path(dir_name), 'w', strict_timestamps=False) as zip:  # a file dated before 1980 must not stop the rest
                     for file in self.to_zip[dir_name]:
                         zip.write(file)
 

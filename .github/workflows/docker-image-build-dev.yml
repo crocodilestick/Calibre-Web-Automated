@@ -6,8 +6,6 @@ on:
     branches-ignore:
       - 'main'
       # Scratch branches: dev tags are named after the branch, so never publish these
-      - 'claude/**'
-      # Maintenance branches (CI config, translation batches) never need a dev image
       - 'ci/**'
       - 'i18n/**'
     paths:

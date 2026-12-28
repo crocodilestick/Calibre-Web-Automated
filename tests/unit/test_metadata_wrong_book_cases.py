@@ -16,9 +16,14 @@ from types import SimpleNamespace as NS
 
 import pytest
 
-import cps.metadata_helper as m
+from cps import metadata_match as mm
 
 pytestmark = pytest.mark.unit
+
+
+def _select(results, isbn, book_title, book_authors):
+    match = mm.best_match(results, mm.Book(title=book_title, authors=book_authors, isbn=isbn))
+    return match and match[1]
 
 
 def _cand(title, authors=None, identifiers=None):
@@ -56,7 +61,7 @@ class TestWrongBookRecordsAreRejected:
     @pytest.mark.parametrize("book_title,book_authors,cand_title,cand_authors", WRONG_BOOK_CASES)
     def test_record_for_a_different_book_is_not_applied(
             self, book_title, book_authors, cand_title, cand_authors):
-        assert m._select_metadata_result(
+        assert _select(
             [_cand(cand_title, cand_authors)], None,
             book_title=book_title, book_authors=book_authors,
         ) is None
@@ -64,7 +69,7 @@ class TestWrongBookRecordsAreRejected:
     def test_real_book_wins_over_a_summary_ranked_first(self):
         summary = _cand("Summary of Richard Dawkins's Flights of Fancy", ["Irb Media"])
         real = _cand("Flights of Fancy", ["Richard Dawkins"])
-        assert m._select_metadata_result(
+        assert _select(
             [summary, real], None,
             book_title="Flights of Fancy", book_authors=["Richard Dawkins"],
         ) is real

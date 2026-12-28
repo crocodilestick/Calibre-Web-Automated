@@ -114,7 +114,18 @@ class HardcoverClient:
 
         query = ""
         variables = {}
-        if "hardcover-edition" in ids:
+        if "hardcover-edition" in ids and "hardcover-id" in ids:
+            # A user has a book once, in the edition they picked, which may not be ours.
+            query = """
+                query ($edition: Int, $query: Int) {
+                    me {
+                        user_books(where: {_or: [{edition_id: {_eq: $edition}}, {book: {id: {_eq: $query}}}]}) {
+                            ...userBookFragment
+                        }
+                    }
+                }"""
+            variables = {"edition": ids["hardcover-edition"], "query": ids["hardcover-id"]}
+        elif "hardcover-edition" in ids:
             query = """
                 query ($query: Int) {
                     me {
@@ -156,19 +167,26 @@ class HardcoverClient:
             # Book doesn't exist, add it in Reading status
             if not book:
                 book = self.add_book(ids, status=STATUS_READING)
+                if not book:
+                    return
             # Book is either WTR or Read, and we aren't finished reading
             if book.get("status_id") != STATUS_READING and progress_percent != MAX_PROGRESS_PERCENTAGE:
                 book = self.change_book_status(book, STATUS_READING)
             # Book is already marked as read, and we are also done
             if book.get("status_id") == STATUS_READ and progress_percent == MAX_PROGRESS_PERCENTAGE:
                 return
-            pages = book.get("edition", {}).get("pages", 0)
+            # "edition" can be present but null (#1718).
+            edition = book.get("edition") or {}
+            pages = edition.get("pages") or 0
             if pages:
                 pages_read = round(pages * (progress_percent / 100))
-                read = next(iter(book.get("user_book_reads")), None)
+                read = next(iter(book.get("user_book_reads") or []), None)
                 if not read:
-                    # read = self.add_read(book, pages_read)
-                    # No read exists for some reason, return since we can't update anything.
+                    # A book just added, or moved from Want to Read, has no read yet:
+                    # start one, or its first (maybe only) progress update is lost (#1718).
+                    read = self.add_read(book, pages_read)
+                if not read:
+                    log.info("Hardcover: no read for user book %s, progress not synced", book.get("id"))
                     return
                 else:
                     mutation = """
@@ -185,7 +203,7 @@ class HardcoverClient:
                     variables = {
                         "readId": int(read.get("id")),
                         "pages": pages_read,
-                        "editionId": int(book.get("edition").get("id")),
+                        "editionId": int(edition["id"]) if edition.get("id") else None,
                         "startedAt": read.get(
                             "started_at", datetime.now().strftime("%Y-%m-%d")
                         ),
@@ -198,6 +216,9 @@ class HardcoverClient:
                     if progress_percent == MAX_PROGRESS_PERCENTAGE:
                         self.change_book_status(book, STATUS_READ)
                     self.execute(query=mutation, variables=variables)
+            elif progress_percent == MAX_PROGRESS_PERCENTAGE:
+                # Progress is sent in pages, so this edition can't have any. Finished still counts.
+                self.change_book_status(book, STATUS_READ)
             return
         else:
             return
@@ -268,7 +289,7 @@ class HardcoverClient:
         # Calculate page number and prepare metadata if progress is provided
         metadata = {}
         if progress_percent is not None or progress_page is not None:
-            pages = book.get("edition", {}).get("pages", 0)
+            pages = (book.get("edition") or {}).get("pages") or 0
 
             # Calculate actual page number from percentage or use provided page
             page_number = progress_page if progress_page else round(pages * (progress_percent / 100))
@@ -279,14 +300,16 @@ class HardcoverClient:
             # Use provided percentage or calculated percentage
             percent = round(progress_percent, DECIMAL_PLACES) if progress_percent is not None else page_percent
 
-            # Match Hardcover's web UI metadata structure for progress tracking
-            metadata["position"] = {
-                "type": "pages",           # Progress type (pages vs. percentage)
-                "value": page_number,      # Current page number
-                "percent": percent,        # Overall progress percentage
-                "possible": pages          # Total pages in book
-            }
-            log.info(f"Calculated page {page_number} from {progress_percent:.1f}% of {pages} pages")
+            # Match Hardcover's web UI metadata structure for progress tracking.
+            # Without a page count there is no position to give; the highlight still goes.
+            if pages:
+                metadata["position"] = {
+                    "type": "pages",           # Progress type (pages vs. percentage)
+                    "value": page_number,      # Current page number
+                    "percent": percent,        # Overall progress percentage
+                    "possible": pages          # Total pages in book
+                }
+                log.info(f"Highlight at page {page_number} of {pages} ({percent}%)")
 
         mutation = """
             mutation ($bookId: Int!, $entry: String!, $event: String!, $privacySettingId: Int!, $editionId: Int, $actionAt: date, $tags: [BasicTag]!, $metadata: jsonb) {
@@ -413,12 +436,13 @@ class HardcoverClient:
                 log.error(f"Hardcover journal entry errors: {errors}")
                 return None
 
-            journal_entry = response.get("update_reading_journal", {}).get("reading_journal")
-            if not journal_entry:
+            # The answer has the entry's id, not the entry itself.
+            updated_id = response.get("update_reading_journal", {}).get("id")
+            if not updated_id:
                 log.error("No journal entry returned in response")
                 return None
 
-            return journal_entry
+            return {"id": updated_id}
         except requests.exceptions.Timeout as e:
             log.error(f"Timeout syncing to Hardcover: {e}")
             return None
@@ -506,18 +530,15 @@ class HardcoverClient:
                     }
                 }
             }"""
+        edition = book.get("edition") or {}
         variables = {
             "id": int(book.get("id")),
-            "editionId": (
-                int(book.get("edition").get("id"))
-                if book.get("edition").get("id")
-                else None
-            ),
+            "editionId": int(edition["id"]) if edition.get("id") else None,
             "pages": pages,
             "startedAt": datetime.now().strftime("%Y-%m-%d"),
         }
-        response = self.execute(query=mutation, variables=variables)
-        return response.get("insert_user_book_read").get("user_book_read")
+        response = self.execute(query=mutation, variables=variables) or {}
+        return (response.get("insert_user_book_read") or {}).get("user_book_read")
 
     def parse_identifiers(self, identifiers):
         if type(identifiers) != dict:
@@ -526,7 +547,7 @@ class HardcoverClient:
 
     def execute(self, query, variables=None):
         payload = {"query": query, "variables": variables or {}}
-        response = requests.post(self.endpoint, json=payload, headers=self.headers)
+        response = requests.post(self.endpoint, json=payload, headers=self.headers, timeout=REQUEST_TIMEOUT)
         try:
             response.raise_for_status()
         except requests.exceptions.HTTPError as e:

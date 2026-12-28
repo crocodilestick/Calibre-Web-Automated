@@ -59,6 +59,12 @@ def test_every_healthcheck_curl_is_time_bounded():
     assert command.count("--max-time") == calls
 
 
+def test_healthcheck_probes_the_database_free_liveness_route():
+    # "/" runs calibre_db.ensure_session(); idle servers read metadata.db every probe (#1192)
+    command = _healthcheck_command()
+    assert command.count("}/health/live") == 2
+
+
 def test_healthcheck_passes_on_a_login_redirect_to_an_unreachable_host():
     with _web_server(302, location="//127.0.0.1:1/login?next=%2F") as port:
         assert _run_healthcheck(port) == 0

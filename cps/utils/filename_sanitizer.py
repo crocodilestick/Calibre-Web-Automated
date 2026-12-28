@@ -10,6 +10,7 @@
 
 import os
 import re
+import unicodedata
 from typing import Optional
 
 try:
@@ -42,6 +43,10 @@ def get_valid_filename_shared(value: str,
         value = value[:-1] + '_'
 
     value = value.replace("/", "_").replace(":", "_").strip('\0')
+    # One normal form on disk: "é" as one code point. macOS and some SMB shares
+    # otherwise store a decomposed form that no longer matches the path in
+    # metadata.db (#1479).
+    value = unicodedata.normalize("NFC", value)
 
     if unicode_filename and unidecode is not None:
         value = unidecode.unidecode(value)
@@ -75,6 +80,8 @@ def get_ingest_filename(filename: str) -> str:
     detect the format.
     """
     name = (filename or "").replace("\\", "/").rsplit("/", 1)[-1]
+    if name.lower().endswith(".fb2.zip"):  # a zipped FB2: calibre reads it as .fbz (#59)
+        name = name[:-len(".fb2.zip")] + ".fbz"
     stem, ext = os.path.splitext(name)
     stem = _CONTROL_CHARS_RE.sub("", stem).strip().strip(".")
     ext = _CONTROL_CHARS_RE.sub("", ext).strip()

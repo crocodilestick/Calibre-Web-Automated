@@ -5,6 +5,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # See CONTRIBUTORS for full list of authors.
 
+import re
 import zipfile
 from lxml import etree
 
@@ -42,17 +43,26 @@ def updateEpub(src, dest, filename, data, ):
         zf.writestr(filename, data)
 
 
+_EXTRA_XML_DECL = re.compile(rb"(?<=\?>)\s*<\?xml[^>]*\?>")
+
+
 def _strip_xml_leading_noise(data):
     if isinstance(data, bytes):
         data = data.lstrip(b"\xef\xbb\xbf\r\n\t ")
         xml_index = data.find(b"<?xml")
         if xml_index > 0:
             data = data[xml_index:]
+        # Files from older CWA versions can carry a second declaration right after the
+        # first (#994); lxml refuses those, so keep only the first.
+        if data.startswith(b"<?xml"):
+            data = _EXTRA_XML_DECL.sub(b"", data, count=1)
     else:
         data = data.lstrip("\ufeff\r\n\t ")
         xml_index = data.find("<?xml")
         if xml_index > 0:
             data = data[xml_index:]
+        if data.startswith("<?xml"):
+            data = _EXTRA_XML_DECL.sub(b"", data.encode("utf-8"), count=1).decode("utf-8")
     return data
 
 
@@ -159,7 +169,8 @@ def create_new_metadata_backup(book,  custom_columns, export_language, translate
     # generate guide element and all sub elements of it
     # Title is translated from default export language
     guide = etree.SubElement(package, "guide")
-    etree.SubElement(guide, "reference", type="cover", title=translated_cover_name, href="cover.jpg")
+    if getattr(book, "has_cover", True):    # a removed cover.jpg stays on disk, and a restore took it back
+        etree.SubElement(guide, "reference", type="cover", title=translated_cover_name, href="cover.jpg")
 
     return package
 

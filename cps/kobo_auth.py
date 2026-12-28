@@ -47,77 +47,19 @@ be sent back for the duration of the session to authorize subsequent API calls (
 particular calls to non-Kobo specific endpoints such as the CalibreWeb book download).
 """
 
-from binascii import hexlify
-from datetime import datetime
+import base64
 from os import urandom
 from functools import wraps
 
-from flask import g, Blueprint, abort, request
-from .cw_login import login_user, current_user
-from flask_babel import gettext as _
-from flask_limiter import RateLimitExceeded
+from flask import g, abort, request, current_app
+from itsdangerous import BadData, URLSafeTimedSerializer
+from .cw_login import login_user
 
-from . import logger, config, calibre_db, db, helper, ub, lm, limiter
-from .render_template import render_title_template
-from .usermanagement import user_login_required
+from . import logger, ub, lm
+from .services import device_sign_in
 
 
 log = logger.create()
-
-kobo_auth = Blueprint("kobo_auth", __name__, url_prefix="/kobo_auth")
-
-
-def _require_self_or_admin(user_id):
-    # Kobo tokens log a device in as their owner, so only the owner or an admin may manage one.
-    if current_user.id != user_id and not current_user.role_admin():
-        abort(403)
-
-
-@kobo_auth.route("/generate_auth_token/<int:user_id>")
-@user_login_required
-def generate_auth_token(user_id):
-    _require_self_or_admin(user_id)
-    warning = False
-    host_list = request.host.rsplit(':')
-    if len(host_list) == 1:
-        host = ':'.join(host_list)
-    else:
-        host = ':'.join(host_list[0:-1])
-    if host.startswith('127.') or host.lower() == 'localhost' or host.startswith('[::ffff:7f') or host == "[::1]":
-        warning = _('Please access Calibre-Web Automated from non localhost to get valid api_endpoint for kobo device')
-
-    # Generate auth token if none is existing for this user
-    auth_token = ub.session.query(ub.RemoteAuthToken).filter(
-        ub.RemoteAuthToken.user_id == user_id
-    ).filter(ub.RemoteAuthToken.token_type==1).first()
-
-    if not auth_token:
-        auth_token = ub.RemoteAuthToken()
-        auth_token.user_id = user_id
-        auth_token.expiration = datetime.max
-        auth_token.auth_token = (hexlify(urandom(16))).decode("utf-8")
-        auth_token.token_type = 1
-
-        ub.session.add(auth_token)
-        ub.session_commit()
-
-    return render_title_template(
-        "generate_kobo_auth_url.html",
-        title=_("Kobo Setup"),
-        auth_token=auth_token.auth_token,
-        warning=warning
-    )
-
-
-@kobo_auth.route("/deleteauthtoken/<int:user_id>", methods=["POST"])
-@user_login_required
-def delete_auth_token(user_id):
-    _require_self_or_admin(user_id)
-    # Invalidate any previously generated Kobo Auth token for this user
-    ub.session.query(ub.RemoteAuthToken).filter(ub.RemoteAuthToken.user_id == user_id)\
-        .filter(ub.RemoteAuthToken.token_type==1).delete()
-
-    return ub.session_commit()
 
 
 def disable_failed_auth_redirect_for_blueprint(bp):
@@ -138,28 +80,64 @@ def register_url_value_preprocessor(kobo):
         g.auth_token = values.pop("auth_token")
 
 
+# Without a Kobo account CWA answers the device's auth calls itself. The access token it
+# hands out is the device's sync token, signed, so the reading-services calls that carry
+# only that Bearer token (annotations) can be tied to the user. Regenerating the sync
+# token in CWA cuts these off too, because the user is looked up by it.
+_DEVICE_BEARER_SALT = "kobo-device-bearer"
+_DEVICE_BEARER_MAX_AGE = 90 * 24 * 3600
+
+
+def _bearer_serializer():
+    return URLSafeTimedSerializer(current_app.secret_key, salt=_DEVICE_BEARER_SALT)
+
+
+def device_bearer_token():
+    """The access token for CWA's own Kobo auth responses."""
+    auth_token = get_auth_token()
+    if not auth_token:
+        return base64.b64encode(urandom(24)).decode("utf-8")
+    return _bearer_serializer().dumps(auth_token)
+
+
+def _user_for_auth_token(auth_token):
+    return (
+        ub.session.query(ub.User)
+        .join(ub.RemoteAuthToken)
+        .filter(ub.RemoteAuthToken.auth_token == auth_token).filter(ub.RemoteAuthToken.token_type == 1)
+        .first()
+    )
+
+
+def login_from_device_bearer():
+    """Log in the user whose device sent a token from device_bearer_token(); None if not one."""
+    header = request.headers.get("Authorization", "")
+    if not header[:7].lower() == "bearer ":
+        return None
+    try:
+        auth_token = _bearer_serializer().loads(header[7:].strip(), max_age=_DEVICE_BEARER_MAX_AGE)
+    except BadData:
+        return None
+    user = _user_for_auth_token(auth_token) if isinstance(auth_token, str) else None
+    if user is not None:
+        g.cwa_token_login = True  # no user_session row per device request (#1602)
+        login_user(user)
+    return user
+
+
 def requires_kobo_auth(f):
     @wraps(f)
     def inner(*args, **kwargs):
         auth_token = get_auth_token()
         if auth_token is not None:
-            try:
-                limiter.check()
-            except RateLimitExceeded:
-                return abort(429)
-            except (ConnectionError, Exception) as e:
-                log.error("Connection error to limiter backend: %s", e)
-                return abort(429)
-            user = (
-                ub.session.query(ub.User)
-                .join(ub.RemoteAuthToken)
-                .filter(ub.RemoteAuthToken.auth_token == auth_token).filter(ub.RemoteAuthToken.token_type==1)
-                .first()
-            )
+            user = _user_for_auth_token(auth_token)
             if user is not None:
+                g.cwa_token_login = True  # no user_session row per token request (#1602)
                 login_user(user)
-                [limiter.limiter.storage.clear(k.key) for k in limiter.current_limits]
                 return f(*args, **kwargs)
+            address = request.remote_addr or ""
+            device_sign_in.stop_guessing("kobo", address)
+            device_sign_in.failed("kobo", address)
         log.debug("Received Kobo request without a recognizable auth token.")
         return abort(401)
     return inner

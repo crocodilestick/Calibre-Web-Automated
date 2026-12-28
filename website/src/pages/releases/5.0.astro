@@ -1,0 +1,873 @@
+---
+// Release notes for 5.0. Unlisted on purpose: Ko-fi supporters get the link before the public
+// release, so nothing links here, robots are told not to index it, and astro.config.mjs keeps it
+// out of the sitemap. The changelog text lives in src/releases/5.0.md.
+import { Image } from 'astro:assets';
+import Table from '../../components/ReleaseTable.astro';
+import '../../styles/night-shelf.css';
+import { PRERELEASE } from '../../prerelease.mjs';
+import { Content, getHeadings } from '../../releases/5.0.md';
+import mark from '../../assets/mark.svg';
+import library from '../../assets/screens/library.webp';
+import shelfFilm from '../../assets/screens/off-the-shelf.webp';
+import shelfStill from '../../assets/screens/off-the-shelf-still.webp';
+import confirmFilm from '../../assets/screens/metadata-confirm.webp';
+import confirmStill from '../../assets/screens/metadata-confirm-still.webp';
+import uploadFilm from '../../assets/screens/upload-cart.webp';
+import uploadStill from '../../assets/screens/upload-cart-still.webp';
+import shelfmark from '../../assets/screens/shelfmark.webp';
+import switcher from '../../assets/screens/library-switcher.webp';
+import inbox from '../../assets/screens/inbox.webp';
+import kids from '../../assets/screens/kids-review.webp';
+import reader from '../../assets/screens/reader.webp';
+import highlights from '../../assets/screens/koreader-highlights.webp';
+import search from '../../assets/screens/search.webp';
+import review from '../../assets/screens/review.webp';
+import upcoming from '../../assets/screens/upcoming.webp';
+import upcomingFind from '../../assets/screens/upcoming-find.webp';
+import upcomingSeries from '../../assets/screens/upcoming-series.webp';
+import recap from '../../assets/screens/recap.webp';
+import stats from '../../assets/screens/stats.webp';
+import pdf from '../../assets/screens/pdf-highlight.webp';
+import wiki from '../../assets/screens/wiki-panel.webp';
+import stories from '../../assets/screens/web-stories.webp';
+import lookalikes from '../../assets/screens/metadata-lookalikes.webp';
+import merge from '../../assets/screens/metadata-merge.webp';
+import changes from '../../assets/screens/metadata-changes.webp';
+import duplicates from '../../assets/screens/duplicates.webp';
+import night from '../../assets/screens/theme-night.webp';
+import ink from '../../assets/screens/theme-ink.webp';
+import amethyst from '../../assets/screens/theme-amethyst.webp';
+import ember from '../../assets/screens/theme-ember.webp';
+import garnet from '../../assets/screens/theme-garnet.webp';
+import oxblood from '../../assets/screens/theme-oxblood.webp';
+import walnut from '../../assets/screens/theme-walnut.webp';
+import ebony from '../../assets/screens/theme-ebony.webp';
+import originals from '../../assets/screens/originals-folder.webp';
+import koreader from '../../assets/screens/koreader-setup.webp';
+import lookShelf from '../../assets/screens/koreader-look-shelf.webp';
+import lookPage from '../../assets/screens/koreader-look-page.webp';
+import plugins from '../../assets/screens/plugins.webp';
+import phone from '../../assets/screens/phone-app.webp';
+import cloth1 from '../../assets/screens/cloth-1.webp';
+import cloth2 from '../../assets/screens/cloth-2.webp';
+import cloth3 from '../../assets/screens/cloth-3.webp';
+import cloth4 from '../../assets/screens/cloth-4.webp';
+import cloth5 from '../../assets/screens/cloth-5.webp';
+
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const docs = (p: string) => `${base}/docs/${p}/`;
+const sections = getHeadings().filter((h) => h.depth === 2);
+
+const groups = [
+	{
+		name: 'Never miss another release',
+		id: 'upcoming',
+		stories: [
+			{
+				title: 'Add books that aren’t even out yet',
+				body: 'There’s a book you can’t wait for? Put it on your Upcoming list now, months early if you like. On release day CWA starts searching your download sources, and it keeps going until the book is in your library.',
+				more: 'You don’t have to remember the date, and you don’t have to check again. If the publisher moves it, CWA moves with it. In our test on a real release day, the book was in the library within a minute, and nobody touched a thing.',
+				wide: true,
+				img: upcoming,
+				alt: 'The Upcoming page: the next books in your series, and your own list with release dates and the day of the first search',
+				link: docs('use/upcoming'),
+			},
+			{
+				title: 'CWA knows what comes next in your series',
+				body: 'Once a week it looks up which books are announced for the series you own. The next one stands at the end of the row as a dashed spine, with its date as soon as there is one. Press Add and CWA waits for it.',
+				more: 'Follow every series, only the ones you’ve read from, or the few you pick. If you linked Telegram or ntfy, the news comes to your phone, at most once a week.',
+				wide: true,
+				shots: [
+					{ img: upcomingSeries, alt: 'A series with four books and a dashed spine for the next one, out 9 February' },
+					{ img: upcomingFind, alt: 'Finding a book that isn’t out yet, with its release date' },
+				],
+				link: docs('use/upcoming'),
+			},
+			{
+				title: 'It would rather ask than guess',
+				body: 'CWA only downloads a book by itself when the title, author, language and volume all fit. If it isn’t sure, an admin gets one question: “Is this it?”',
+				more: 'Everyone at home can have a list. You need a download source for the searching, and a free Hardcover token for the series news.',
+				figure: 'waiting',
+				link: docs('use/upcoming'),
+			},
+		],
+	},
+	{
+		name: 'A library that stays tidy',
+		stories: [
+			{
+				title: 'The metadata manager',
+				body: 'Rename, merge, split or delete tags, series, publishers and languages across every book, from one page. CWA finds the look-alikes for you, so “Sci-Fi”, “SciFi” and “sci fi” become one tag in a click.',
+				more: 'Before you say yes, it shows you how many books change and what goes away. Make it a rule, and new books arrive with the right tag from then on.',
+				wide: true,
+				img: lookalikes,
+				alt: 'The metadata manager grouping look-alike tags, each with a button to merge them',
+				shots: [{ img: merge, alt: 'Merging three spellings of Sci-Fi: 5 books change' }],
+				link: docs('use/metadata'),
+			},
+			{
+				title: 'Automatic metadata you can trust',
+				body: 'CWA asks one source after another until nothing is missing. A match needs the same title and author, or the same ISBN, so a book doesn’t end up with somebody else’s details. You choose which fields it may touch.',
+				more: 'Every change shows where it came from, with Undo beside it. If 4.x put the wrong details on some books, Repair lists them and can put the right ones back.',
+				img: changes,
+				alt: 'Fetched metadata for Emma, with the source of each field and an Undo button',
+				link: docs('settings/metadata'),
+			},
+			{
+				title: 'Fresh details for many books',
+				body: 'Pick a few books or a few hundred and fetch their metadata again in one go. It runs in the background, behind new imports, and shows you what changed on each book.',
+				more: 'Where no match was sure, you see the closest one and decide. Don’t like the result? Undo one book, or all of them.',
+				figure: 'refetch',
+				link: docs('use/metadata'),
+			},
+			{
+				title: 'Metadata sources from the community',
+				body: 'Install extra sources for your country or language from Settings, no restart needed. They live in their own open repository, so anyone can add one, and a fix reaches you without waiting for a CWA release.',
+				figure: 'providers',
+				link: docs('contribute/providers'),
+			},
+			{
+				title: 'Duplicates, done properly',
+				body: 'Volumes of a series, audiobooks and ebooks, and different editions are no longer taken for copies. If CWA isn’t sure, it leaves the books for you to decide.',
+				more: 'Your place, shelves and highlights move to the copy that stays, and removed copies can be restored.',
+				img: duplicates,
+				alt: 'Two copies of Emma side by side, with a choice of which to keep',
+				link: docs('use/duplicates'),
+			},
+		],
+	},
+	{
+		name: 'Getting books in',
+		stories: [
+			{
+				title: 'CWA never touches your originals',
+				body: 'Drop books into the new originals folder, or point CWA at a folder you already have. It imports a copy and leaves your files alone: nothing is moved, renamed, edited or deleted, and you can mount the folder read-only.',
+				more: 'It remembers what it has seen, so a book you delete from the library doesn’t come back, and a file you move isn’t imported twice. On Btrfs, XFS and ZFS the library’s copy can share its space with the original. On other disks, a switch does the same for PDFs, comics and audiobooks.',
+				img: originals,
+				alt: 'The originals folder in Settings, watching for new books',
+				link: docs('use/adding-books'),
+			},
+			{
+				title: 'A folder for every library',
+				body: 'Each person and each shared library gets a folder inside the ingest folder. Drop a book in and it lands in that library. The same folder names work in your originals folder.',
+				figure: 'folders',
+				link: docs('use/adding-books'),
+			},
+			{
+				title: 'Bring in a second Calibre library',
+				body: 'Keep two libraries side by side? Point CWA at the other one and look inside before anything is copied: how many books there are, how many you have already, and whether they fit on the disk. Then it copies them over while you carry on.',
+				more: 'The other library is only read. You can stop halfway and start again later without getting a book twice.',
+				figure: 'merge',
+				link: docs('use/adding-books'),
+			},			{
+				title: 'Move in from Grimmory or BookOrbit',
+				body: 'Give CWA a copy of the old server’s database and show it where the books are. Your books, people and reading history move over, and everyone signs in with the password they already have.',
+				more: 'The old server isn’t touched, and before anything moves you see what stays behind and why. Coming from Calibre-Web or Calibre-Web NextGen? Change the image and CWA takes over your data.',
+				figure: 'moving',
+				link: docs('start/switching'),
+			},
+
+			{
+				title: 'Search Shelfmark without leaving CWA',
+				body: 'Connect the Shelfmark you run in Settings, then type /get in the search bar. CWA picks the file that matches the title and author, or lets you choose one yourself. You watch the progress, and the book lands in your library.',
+				more: 'You decide who may ask for books and whether you approve each one first. A request can go straight on to the e-reader when it arrives.',
+				wide: true,
+				img: shelfmark,
+				alt: 'Shelfmark results inside CWA, with one book downloading, one importing and one already in the library',
+				link: docs('settings/integrations'),
+			},
+			{
+				title: 'Plug in your own app with the Library API',
+				body: 'Shelfmark isn’t the only one that fits. The new Library API is small and open: any app that answers these four calls becomes a source in CWA, with the same search, requests, approvals and progress.',
+				figure: 'api',
+				link: docs('contribute/library-api'),
+			},
+			{
+				title: 'Follow a web story',
+				body: 'Paste a link from Archive of Our Own, or one of more than 100 other sites, and the story becomes a book in your library. CWA checks for new chapters every day and adds them to that same book, so your place, cover and shelves stay put.',
+				more: 'It runs on the FanFicFare plugin, which you install from Settings. Some sites turn programs away.',
+				img: stories,
+				alt: 'Three web stories being followed, with their chapters and when each was last checked',
+				link: docs('use/web-stories'),
+			},
+			{
+				title: 'Calibre plugins that work',
+				body: 'Browse Calibre’s own plugin list from Settings and install with a click. Plugins now run on every import and every conversion. KFX Input opens Amazon’s KFX files, Pop-up Footnotes prepares notes for your e-reader, and FanFicFare powers web stories.',
+				more: 'Most plugins only add buttons to Calibre’s desktop window, so CWA shows you which ones do something here.',
+				img: plugins,
+				alt: 'The plugin browser, sorted by which Calibre plugins work in CWA',
+				link: docs('settings/integrations'),
+			},
+			{
+				title: 'Check new books, before they go in',
+				body: 'Uploads from the kids, requests from the family, and books CWA isn’t sure about, all wait on one Review page. For new books, you see what was in the file beside what was fetched, field by field, and pick a side.',
+				img: review,
+				alt: 'The Review page comparing a book’s own metadata with what was fetched',
+				link: docs('use/adding-books'),
+			},
+		],
+	},
+	{
+		name: 'Reading and syncing',
+		stories: [
+			{
+				title: 'A new reader, with highlights',
+				body: 'Read EPUB, MOBI, AZW3, FB2 and CBZ in the browser, with page colours, typefaces and search inside the book. Select words to highlight them in five colours and add a note.',
+				img: reader,
+				alt: 'The web reader showing a two-page spread',
+				link: docs('devices/choose'),
+			},
+			{
+				title: 'PDFs get the same treatment',
+				body: 'Search, contents, page thumbnails, night colours, one page or two, and highlights with notes, right on the page.',
+				img: pdf,
+				alt: 'Highlighting a line in a PDF, with five colours, Note and Copy',
+			},
+			{
+				title: 'Kobo sync that works',
+				body: 'Books, shelves, your place and your highlights sync over Wi-Fi. Stop on your Kobo and carry on in the browser at the same sentence, and back again. Your shelves show up as collections, and each page of a sync on a 13,000-book library takes 0.3 seconds, down from 1.8.',
+				figure: 'sync',
+				link: docs('devices/kobo'),
+			},
+			{
+				title: 'KOReader, no plugin needed',
+				body: 'Make a sync password, put it in KOReader’s own Progress sync, and your place follows you. Add the book catalog and you can download your library from there too. Settings walks you through it step by step.',
+				more: 'Want highlights both ways? The optional CWA plugin pairs by QR code and keeps your changes until Wi-Fi is back.',
+				img: koreader,
+				alt: 'Setting up a sync password for a device in Settings',
+				link: docs('devices/koreader'),
+			},			{
+				title: 'Your whole library on KOReader',
+				body: 'With our plugin, every book shows on the device with its cover and takes up almost no space. Open one and it downloads, at the place you last read to.',
+				more: 'Your shelves become collections, and what you finish is marked as read on both sides. It works on Kobo and Kindle, for EPUB, KEPUB, PDF and CBZ.',
+				figure: 'device',
+				link: docs('devices/koreader'),
+			},			{
+				title: 'KOReader can look like CWA',
+				body: 'Your books as coloured spines on your e-reader, and a calm page to read on, by day and by night. Tick what you want in Settings, copy one download onto the device, and KOReader sets itself up after asking you.',
+				more: 'It uses Bookshelf, Bookends and ZenOS, free plugins made by other people. CWA adds its own theme and puts your library on the shelves. Tested on a Kobo and a jailbroken Kindle.',
+				wide: true,
+				shots: [
+					{ img: lookShelf, alt: 'KOReader’s start screen in the CWA look, half by day and half by night: the book you’re reading above two rows of coloured spines' },
+					{ img: lookPage, alt: 'A page in KOReader, half by day and half by night, with the time left in the chapter at the bottom' },
+				],
+				link: docs('devices/koreader'),
+			},
+
+
+			{
+				title: 'All your highlights together',
+				body: 'Highlights from your Kobo, KOReader, Readest and the browser all end up in CWA, on the words you marked. Read and edit them there, or export the lot as Markdown or CSV.',
+				more: 'Highlights made in the browser, in Readest, or in KOReader with the plugin also show up in your Kobo’s own reader, on the same words and with their notes.',
+				img: highlights,
+				alt: 'A KOReader highlight and its note shown in the web reader',
+				link: docs('use/highlights'),
+			},
+			{
+				title: 'Send to Kindle, fixed',
+				body: 'Somebody in the community emailed test books to a real Kindle to find out what Amazon really rejects. We rebuilt the EPUB fixer around those results. It only touches books that need it, and the old aggressive mode, which could damage books, is gone.',
+				figure: 'kindle',
+				link: docs('devices/send-to-ereader'),
+			},
+			{
+				title: 'An app on your phone',
+				body: 'Add CWA to your home screen and it opens like an app, full screen, with its own icon. Every page works on a phone, the reader too. On Android and desktop your server needs HTTPS for it.',
+				img: phone,
+				alt: 'CWA on a phone: the library, a book’s page and the reader',
+				link: docs('start/install-app'),
+			},
+		],
+	},
+	{
+		name: 'Sharing it at home',
+		stories: [
+			{
+				title: 'A library for everyone in the house',
+				body: 'Every adult gets a library of their own, built from the one Calibre library you already have. Share the ones you want, like Kids or Comics, and hand each other books through an inbox. A book in five libraries is still one file on disk.',
+				more: 'Kids get real accounts. They see their own books and the shared libraries you tick, on the web, their Kobo and KOReader. When they upload or ask for a book, a grown-up you name says yes or no.',
+				wide: true,
+				img: switcher,
+				alt: 'Switching between your own library, shared libraries and other people’s',
+				shots: [
+					{ img: inbox, alt: 'The inbox: books someone added for you, and books the kids uploaded' },
+					{ img: kids, alt: 'Books a child uploaded, waiting for a grown-up' },
+				],
+				link: docs('security/libraries'),
+			},
+			{
+				title: 'Anyone can ask for a book',
+				body: 'No download source connected? The request goes to you by title and author, and closes itself when the book arrives. With one connected, people find the book themselves, and you decide whether you want to approve it first.',
+				figure: 'ask',
+				link: docs('settings/integrations'),
+			},
+			{
+				title: 'Notifications your way',
+				body: 'Everyone picks what CWA tells them about, through Telegram or ntfy. New books come as one list, daily or weekly, with only the books that person may see.',
+				more: 'Admins can write their own words for every message, and send alerts to Discord and many other services.',
+				figure: 'notify',
+				link: docs('settings/integrations'),
+			},
+			{
+				title: 'Your year in books',
+				body: 'Everything you finished this year, lined up as spines, with your streaks, your top authors and a picture to share. It’s made in your browser; nothing is uploaded.',
+				img: recap,
+				alt: 'The recap page: a year of finished books as spines, month by month',
+			},
+		],
+	},
+	{
+		name: 'Finding your way around',
+		stories: [
+			{
+				title: 'Press / to find anything',
+				body: 'Books, authors, series, shelves, tags and every setting, as you type. Pick a setting and the page opens on it.',
+				img: search,
+				alt: 'Live search results with books, a series and settings',
+				link: docs('use/search'),
+			},
+			{
+				title: 'Help beside every setting',
+				body: 'Click the ? next to a setting and its explanation opens beside it. The whole wiki is built in: it works offline, matches your version and speaks nine languages. Type /wiki in search to look something up.',
+				img: wiki,
+				alt: 'The wiki page for conversion, open beside the conversion settings',
+			},
+			{
+				title: 'Stats worth reading',
+				body: 'Headlines worked out from your own data, reading activity day by day, and what CWA converted, fixed and fetched for you.',
+				img: stats,
+				alt: 'The stats page with activity charts',
+			},
+		],
+	},
+];
+
+const themes = [
+	['Night Shelf', night],
+	['Ink', ink],
+	['Amethyst', amethyst],
+	['Ember', ember],
+	['Garnet', garnet],
+	['Oxblood', oxblood],
+	['Walnut', walnut],
+	['Ebony', ebony],
+] as const;
+
+// Small tables that stand in for a screenshot: header row, then the rows.
+// Each group's title, then [title, text] per card. No dates.
+const next: [string, [string, string][]][] = [
+	['Being built', [
+		['More Calibre plugins', 'Getting more of the plugins that need Calibre’s own window to work on a server too.'],
+	]],
+	['Ideas', [
+		['Update from inside CWA', 'A button on the Updates page that makes a backup and then updates CWA for you.'],
+		['Kobo covers without the gaps', 'Covers fitted to the shape of the Kobo’s screen, so they fill it.'],
+		['Authors in the metadata manager', 'Merge and rename authors the way you can with tags and series.'],
+	]],
+];
+
+const figures: Record<string, string[][]> = {
+	speed: [
+		['In our tests', '4.x', '5.0'],
+		['Open a book, busy server, 20,000 books', '2.5 seconds', '0.15 seconds'],
+		['Import 10,000 plain EPUBs', '7 to 8 hours', 'About 70 seconds'],
+		['One page of a Kobo sync, 13,000 books', '1.8 seconds', '0.3 seconds'],
+	],
+	moving: [
+		['In the old app', 'In CWA'],
+		['Books, details and covers', 'Come along, the files unchanged'],
+		['Accounts and passwords', 'Come along, passwords keep working'],
+		['Shelves, places and reading time', 'Come along'],
+		['Highlights in EPUBs, ratings, reviews', 'Come along, reviews stay private'],
+		['Highlights in PDFs', 'Stay behind'],
+	],
+	merge: [
+		['In the other library', 'In CWA'],
+		['Metadata, covers and custom columns', 'Copied along'],
+		['Tags and the date added', 'Copied along'],
+		['A book you have already', 'Gets the formats it lacks, or both stay'],
+		['Reading progress, shelves and accounts', 'Not copied'],
+	],
+	refetch: [
+		['You choose', 'What happens'],
+		['Fill gaps', 'Only what’s missing is added'],
+		['Replace what’s there', 'New details take the place of the old'],
+		['The details you tick', 'Everything else stays as it is'],
+	],
+	device: [
+		['In CWA', 'On your e-reader'],
+		['A new book', 'Its cover appears at the next sync'],
+		['A book on “Send to device”', 'Downloads by itself'],
+		['A book you edited', 'Update it when you like, your highlights stay'],
+		['A book you removed', 'Goes too, unless it has highlights CWA doesn’t have yet'],
+	],
+	waiting: [
+		['Release date', 'CWA searches'],
+		['Known', 'Every day from release day for two weeks, then weekly'],
+		['Only the year', 'Weekly, from January of that year'],
+		['Unknown', 'Weekly, and it keeps checking for a date'],
+	],
+	ask: [
+		['Who asks', 'What happens'],
+		['Someone who may download', 'The download starts straight away'],
+		['Someone who needs an OK', 'You approve or decline, with a reason'],
+		['A child', 'The grown-up you named decides'],
+	],
+	notify: [
+		['Who', 'Can hear about'],
+		['Everyone', 'Their requests, new books, the next book in a series'],
+		['Admins', 'Failed imports, books waiting in Review, new CWA versions'],
+	],
+	folders: [
+		['You drop', 'It goes to'],
+		['Kids/book.epub', 'The Kids library'],
+		['alice/book.epub', 'Alice’s library'],
+		['Kids/Some download/book.epub', 'The Kids library'],
+		['book.epub', 'Every adult’s library'],
+	],
+	api: [
+		['Call', 'What the app answers'],
+		['GET /info', 'What it can search, and its own options'],
+		['POST /search', 'The books it found'],
+		['POST /requests', 'Got it, I’ll fetch that one'],
+		['GET /requests/{ref}', 'How far along the book is'],
+	],
+	providers: [
+		['Source', 'For'],
+		['Deutsche Nationalbibliothek', 'German books'],
+		['BnF', 'French books'],
+		['Bokkilden', 'Norwegian books'],
+		['Databáze knih', 'Czech books'],
+		['豆瓣 (Douban)', 'Chinese books'],
+	],
+	kindle: [
+		['In the EPUB', 'Before', 'Now'],
+		['A chapter file is missing', 'Rejected with E999', 'Repaired and sent'],
+		['Accents in the wrong encoding', 'Question marks in the text', 'Readable'],
+		['An empty language tag', 'Fixed layout, no font sizes', 'A normal book'],
+	],
+	sync: [
+		['Read on', 'Books', 'Your place', 'Highlights'],
+		['Kobo', 'Synced, shelves too', 'Both ways', 'Both ways'],
+		['KOReader', 'From the catalog', 'Both ways', 'To CWA, as text'],
+		['KOReader with the plugin', 'Your whole library, as covers', 'Both ways', 'Both ways'],
+		['Readest', 'From the catalog', 'Both ways', 'Both ways'],
+		['Web reader', 'Your whole library', 'Both ways', 'Both ways'],
+	],
+};
+
+const facts = [
+	['6 hours', 'at double load without a freeze. The old server locked up within 2 minutes.'],
+	['About 70 seconds', 'to import 10,000 plain EPUBs in our tests. It took 4.0 most of a night.'],
+	['A third smaller', 'to download and store, and it runs without Docker too.'],
+	[
+		'28 languages',
+		PRERELEASE
+			? 'and help beside every setting. With the public release, translating moves to Weblate: fix a line in your browser, no files or pull requests.'
+			: 'and help beside every setting. Translating happens on Weblate now: fix a line in your browser, no files or pull requests.',
+	],
+];
+
+const title = 'Calibre-Web Automated 5.0: what’s new';
+---
+
+<!doctype html>
+<html lang="en" data-theme="dark">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<title>{title}</title>
+		<meta name="robots" content="noindex, nofollow, noarchive" />
+		<meta name="description" content="Everything new in CWA 5.0, and how to install it." />
+		<meta property="og:type" content="article" />
+		<meta property="og:title" content={title} />
+		<meta property="og:description" content="Everything new in CWA 5.0, and how to install it." />
+		<meta property="og:site_name" content="Calibre-Web Automated" />
+		<meta property="og:image" content={new URL(`${base}/og.jpg`, Astro.site)} />
+		<meta property="og:image:width" content="1200" />
+		<meta property="og:image:height" content="630" />
+		<meta name="twitter:card" content="summary_large_image" />
+		<meta name="theme-color" content="#0e1a17" />
+		<link rel="icon" href={`${base}/favicon.svg`} type="image/svg+xml" />
+	</head>
+	<body>
+		<header class="top wrap">
+			<a class="brand" href={`${base}/`}>
+				<img src={mark.src} alt="" width="36" height="36" />
+				<span translate="no">Calibre&#8209;Web <em>Automated</em></span>
+			</a>
+			<nav aria-label="On this page">
+				{PRERELEASE && <a href="#install">Install</a>}
+				<a href="#new">New</a>
+				<a href="#upcoming">Upcoming</a>
+				<a href="#next">Next</a>
+				<a href="#changelog">Changelog</a>
+			</nav>
+		</header>
+
+		<main>
+			<section class="hero wrap">
+				{PRERELEASE && <p class="kicker">Early access for supporters</p>}
+				<h1>CWA <em>5.0</em></h1>
+				<p class="lede">
+					A completely new web app. CWA can leave your original files alone, Kobo and KOReader sync work properly, and
+					everyone at home gets their own library. Waiting for a book? <a href="#upcoming">Add it before it’s out</a>, and CWA
+					goes looking on release day.
+				</p>
+				{
+					PRERELEASE && (
+						<p class="thanks">
+							You kept CWA going, so you get it before anyone else. Thank you so much :)
+							<br />
+							<span>xoxo, CrocodileStick</span>
+						</p>
+					)
+				}
+				<div class="actions">
+					{PRERELEASE && <a class="btn primary" href="#install">Install it</a>}
+					<a class="btn" href="#new">See what’s new</a>
+				</div>
+				<Image src={library} alt="The CWA 5.0 library: books as spines on wooden shelves" widths={[800, 1600]} sizes="(min-width: 1200px) 1100px, 100vw" loading="eager" />
+			</section>
+
+			{
+				PRERELEASE && (
+					<section class="install wrap" id="install">
+						<h2>Install it early</h2>
+						<p>
+							The password is in the Ko-fi post that brought you here. Please keep it to yourself :) These steps are for
+							Docker Compose.
+						</p>
+						<ol>
+							<li>
+								<b>Log in while CWA is still running,</b> then enter the password.
+								<pre><code>docker login registry.calibre-web-automated.org -u supporter</code></pre>
+							</li>
+							<li>
+								<b>Stop CWA.</b>
+								<pre><code>docker compose down</code></pre>
+							</li>
+							<li>
+								<b>Make a copy</b> of your <code>/config</code> folder and of <code>metadata.db</code> in your library. That’s
+								your way back.
+							</li>
+							<li>
+								<b>Change the image line</b> in your compose file.
+								<pre><code>image: registry.calibre-web-automated.org/cwa:5.0.0</code></pre>
+							</li>
+							<li>
+								<b>Start it again.</b>
+								<pre><code>docker compose up -d</code></pre>
+							</li>
+						</ol>
+						<div class="notes">
+							<div>
+								<h3>Before you upgrade</h3>
+								<p>
+									Docker mods, <code>/custom-cont-init.d</code> scripts and cron jobs inside the container no longer work,
+									and scripts that call the old web addresses need changing. <a href="#upgrading-from-4x">Read the upgrade notes</a>.
+								</p>
+							</div>
+							<div>
+								<h3>Using Portainer?</h3>
+								<p>
+									Log in on the server as in step 1, then also run{' '}
+									<code>docker pull registry.calibre-web-automated.org/cwa:5.0.0</code> there, because Portainer doesn’t use
+									that login. Stop the stack, make your copies, change the image line in the stack’s editor and press{' '}
+									<b>Update the stack</b>, with <b>Re-pull image</b> off.
+								</p>
+							</div>
+							<div>
+								<h3>New, if you want it: the originals folder</h3>
+								<p>
+									Your compose file works as it is. To let CWA import copies from a folder it never changes, add{' '}
+									<code>/path/to/your/books:/cwa-originals:ro</code> under <code>volumes</code>.{' '}
+									<a href={docs('use/adding-books') + '#keep-the-original-file-where-it-is'}>Read how it works</a>.
+								</p>
+							</div>
+							<div>
+								<h3>Going back to 4.0.8</h3>
+								<p>
+									Stop CWA, put both copies back in place of the new ones, set the image to{' '}
+									<code>crocodilestick/calibre-web-automated:v4.0.8</code> and start it. Books you added on 5.0 have to be
+									added again.
+								</p>
+							</div>
+							<div>
+								<h3>When 5.0 is out for everyone</h3>
+								<p>
+									Change the image line back to <code>crocodilestick/calibre-web-automated:latest</code>. Your library and
+									settings stay as they are.
+								</p>
+							</div>
+							<div>
+								<h3>Found a bug?</h3>
+								<p>
+									Tell me in the comments of the Ko-fi post. The source code is in the image:{' '}
+									<code>docker cp calibre-web-automated:/cwa-source.tar.gz .</code>
+								</p>
+							</div>
+						</div>
+					</section>
+				)
+			}
+
+			<section class="facts wrap" aria-label="In numbers">
+				{facts.map(([n, t]) => (<p><b>{n}</b> {t}</p>))}
+			</section>
+
+			<section class="wrap features" id="new">
+				<h2 class="group">A new look</h2>
+				<article class="wide">
+					<div class="copy">
+						<h3>A library that looks like one</h3>
+						<p>
+							Every book has a spine now, and the longer the book, the thicker the spine. Prefer covers? That’s one click.
+							Open a book and it lifts out, turns to face you and settles on its page.
+						</p>
+					</div>
+					<picture>
+						<source srcset={shelfStill.src} media="(prefers-reduced-motion: reduce)" />
+						<img src={shelfFilm.src} width={shelfFilm.width} height={shelfFilm.height} alt="A book lifting out from between its neighbours, turning to show its cover and landing on its page" loading="lazy" decoding="async" />
+					</picture>
+				</article>
+				<article class="wide">
+					<div class="copy">
+						<h3>New details hover until you say yes</h3>
+						<p>
+							Fetch metadata for a book and nothing is saved yet. The new cover floats over the page in a drifting light,
+							and a spark runs round every field that would change, with the old value and Undo below it. Press Save and
+							it all drops into place.
+						</p>
+						<p>The cover has other moods too: mist, a slow fade or an echo. Or switch the effects off.</p>
+					</div>
+					<picture>
+						<source srcset={confirmStill.src} media="(prefers-reduced-motion: reduce)" />
+						<img src={confirmFilm.src} width={confirmFilm.width} height={confirmFilm.height} alt="Fetched metadata applied to a book: the new cover floats, changed fields glow, and saving drops them into place" loading="lazy" decoding="async" />
+					</picture>
+				</article>
+				<article class="feature">
+					<div class="copy">
+						<h3>Uploads that sway while they wait</h3>
+						<p>
+							Drop in a stack of files and each one becomes a spine on the cart. They rock gently while CWA imports them,
+							then stand still when they’re in your library.
+						</p>
+					</div>
+					<picture>
+						<source srcset={uploadStill.src} media="(prefers-reduced-motion: reduce)" />
+						<img src={uploadFilm.src} width={uploadFilm.width} height={uploadFilm.height} alt="Eight uploaded books rocking on a cart while they import" loading="lazy" decoding="async" />
+					</picture>
+				</article>
+				<article class="wide">
+					<div class="copy">
+						<h3>Eight themes, by night and by day</h3>
+						<p>Everyone picks their own from the palette button in the top bar, and CWA remembers it.</p>
+					</div>
+					<ul class="themes">
+						{themes.map(([name, img]) => (
+							<li>
+								<Image src={img} alt={`The library in ${name}, half by night and half by day`} widths={[432, 864]} sizes="(min-width: 820px) 280px, 50vw" />
+								{name}
+							</li>
+						))}
+					</ul>
+				</article>
+				<article class="feature">
+					<div class="copy">
+						<h3>Faster, and it does far more</h3>
+						<p>
+							The old interface is gone, and every page of it was rebuilt. Edit books right in the table, change a hundred at
+							once, reorder the sidebar, and choose which page CWA opens on. It all works on your phone too.
+						</p>
+						<p>You’ll feel it most on a big library.</p>
+					</div>
+					<Table rows={figures.speed} />
+				</article>
+			</section>
+
+			{
+				groups.map((g) => (
+					<section class="features wrap" id={g.id}>
+						<h2 class="group">{g.name}</h2>
+						{g.stories.map((s, i) => (
+							<article class:list={[s.wide ? 'wide' : 'feature', { flip: i % 2 === 1 }]}>
+								<div class="copy">
+									<h3>{s.title}</h3>
+									<p>{s.body}</p>
+									{s.more && <p>{s.more}</p>}
+									{s.link && <a href={s.link}>Read how it works →</a>}
+								</div>
+								{s.img && <Image src={s.img} alt={s.alt} widths={[600, 1200, 1600]} sizes={s.wide ? '(min-width: 1200px) 1100px, 100vw' : '(min-width: 900px) 620px, 100vw'} />}
+								{s.shots && (
+									<div class:list={['shots', { one: s.shots.length === 1 }]}>
+										{s.shots.map((x) => <Image src={x.img} alt={x.alt} widths={[600, 1100]} sizes="(min-width: 820px) 560px, 100vw" />)}
+									</div>
+								)}
+								{s.figure && <Table rows={figures[s.figure]} code={s.figure === 'folders' || s.figure === 'api'} />}
+							</article>
+						))}
+					</section>
+				))
+			}
+
+			<section class="cloth wrap">
+				<div class="copy">
+					<h2>No cover? It gets one</h2>
+					<p>Books without a cover are bound in cloth with their title and author, in any script, on your Kobo and in emailed books too.</p>
+				</div>
+				<div class="row">
+					{[cloth1, cloth2, cloth3, cloth4, cloth5].map((c) => (<Image src={c} alt="" />))}
+				</div>
+			</section>
+
+			<section class="wrap" id="next">
+				<h2 class="group">What’s next</h2>
+				<p class="lead">
+					Work on the next versions has started. No dates here, and plans can change. Ideas aren’t promises yet.{' '}
+					{PRERELEASE
+						? 'Tell me in the comments of the Ko-fi post which one you want most :)'
+						: <>Want one of these sooner, or something else? Say so in <a href="https://github.com/crocodilestick/Calibre-Web-Automated/discussions/categories/ideas">Ideas on GitHub</a>.</>}
+				</p>
+				{next.map(([group, cards]) => (
+					<div class="next">
+						<h3>{group}</h3>
+						<ul>
+							{cards.map(([title, text]) => (<li><h4>{title}</h4><p>{text}</p></li>))}
+						</ul>
+					</div>
+				))}
+			</section>
+
+			<section class="log wrap" id="changelog">
+				<div class="loghead">
+					<h2>The full changelog</h2>
+					<p>Everything since 4.0.8. Numbers like #1016 are issues and pull requests on GitHub.</p>
+				</div>
+				<nav class="toc" aria-label="Changelog sections">
+					{sections.map((h) => (<a href={`#${h.slug}`}>{h.text}</a>))}
+				</nav>
+				<div class="prose"><Content /></div>
+			</section>
+		</main>
+
+		<footer class="wrap">
+			<span>Calibre-Web Automated · GPLv3</span>
+			<a href={docs('start/what-is-cwa')}>Docs</a>
+			<a href="https://discord.gg/EjgSeek94R">Discord</a>
+			<a href="https://ko-fi.com/crocodilestick">Ko-fi</a>
+		</footer>
+	</body>
+</html>
+
+<style is:global>
+	html { background: #0e1a17; color: #ede4cf; font-family: 'Space Grotesk', system-ui, sans-serif; -webkit-text-size-adjust: 100%; scroll-behavior: smooth; }
+	@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+	body { margin: 0; line-height: 1.55; }
+	a { color: #f0c766; }
+	h1, h2, h3 { font-weight: 400; line-height: 1.08; margin: 0; scroll-margin-top: 1.5rem; }
+	h1, h2 { font-family: 'Instrument Serif', Georgia, serif; }
+	h1 em, h2 em { color: #e0b04a; }
+	code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 0.9em; background: #1b2d27; padding: 0.1em 0.35em; border-radius: 0.3em; overflow-wrap: anywhere; }
+	pre { background: #0b1513; border: 1px solid #2b4239; border-radius: 0.6rem; padding: 0.8rem 1rem; margin: 0.5rem 0 0; overflow-x: auto; }
+	pre code { background: none; padding: 0; overflow-wrap: normal; }
+	.prose h2 { font-size: 1.9rem; margin: 3rem 0 1rem; padding-bottom: 0.6rem; border-bottom: 1px solid #2b4239; }
+	.prose > h2:first-child { margin-top: 0; }
+	.prose ul { margin: 0; padding-left: 1.1rem; }
+	.prose li { margin: 0.7rem 0; color: #c9c3b1; }
+	.prose li::marker { color: #e0b04a; }
+	.prose strong { color: #ede4cf; font-weight: 700; }
+	.prose p { color: #c9c3b1; }
+</style>
+
+<style>
+	.wrap { max-width: 1200px; margin-inline: auto; padding-inline: clamp(1rem, 4vw, 3rem); box-sizing: border-box; }
+	.top { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding-block: 1rem; }
+	.brand { display: flex; align-items: center; gap: 0.6rem; color: #ede4cf; text-decoration: none; font-family: 'Fraunces Variable', Georgia, serif; font-variation-settings: 'SOFT' 100, 'WONK' 0; font-weight: 420; font-size: 1.35rem; white-space: nowrap; }
+	.brand img { border-radius: 0.5rem; box-shadow: 0 0 0 1px #2b4239; }
+	.brand em { color: #e0b04a; }
+	.top nav { display: flex; gap: clamp(0.8rem, 2vw, 1.6rem); }
+	.top nav a { color: #c9c3b1; text-decoration: none; font-weight: 500; }
+	.top nav a:hover { color: #f0c766; }
+
+	main > section + section { margin-top: clamp(4rem, 9vw, 7rem); }
+	section :global(img) { width: 100%; height: auto; display: block; border-radius: 0.8rem; box-shadow: 0 1px 2px rgb(0 0 0 / 0.4), 0 18px 40px rgb(0 0 0 / 0.45); }
+	.hero { padding-top: clamp(2rem, 6vw, 5rem); }
+	.hero :global(img) { margin-top: clamp(2.5rem, 5vw, 4rem); }
+	.kicker { color: #e0b04a; font-weight: 500; margin: 0 0 0.6rem; }
+	h1 { font-size: clamp(4.5rem, 14vw, 9rem); line-height: 0.95; }
+	.lede { font-size: clamp(1.1rem, 1.8vw, 1.35rem); color: #ede4cf; max-width: 38rem; margin: 1.2rem 0; }
+	.thanks { color: #c9c3b1; margin: 0 0 1.8rem; }
+	.thanks span { font-family: 'Instrument Serif', Georgia, serif; font-style: italic; font-size: 1.35rem; color: #e0b04a; }
+	.actions { display: flex; gap: 0.8rem; flex-wrap: wrap; }
+	.btn { padding: 0.75rem 1.2rem; border-radius: 0.6rem; border: 1px solid #2b4239; color: #ede4cf; text-decoration: none; font-weight: 500; }
+	.btn:hover { border-color: #e0b04a; }
+	.btn.primary { background: #e0b04a; border-color: #e0b04a; color: #1a140a; }
+	.btn.primary:hover { background: #f0c766; }
+
+	h2 { font-size: clamp(2rem, 3.6vw, 2.8rem); }
+	.install > p, .copy p, .loghead p { color: #c9c3b1; font-size: 1.08rem; max-width: 42rem; }
+	.install ol { padding-left: 1.4rem; max-width: 46rem; }
+	.install li { margin: 1.1rem 0; }
+	.install li::marker { color: #e0b04a; font-weight: 700; }
+	.notes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.6rem 3rem; margin-top: 2.5rem; padding-top: 2rem; border-top: 1px solid #2b4239; }
+	.notes h3 { font-size: 1.1rem; font-weight: 700; }
+	.notes p { color: #c9c3b1; margin: 0.4rem 0 0; }
+
+	.lead { color: #c9c3b1; max-width: 42rem; margin: 1.4rem 0 0; }
+	.next { margin-top: 2.5rem; }
+	.next > h3 { color: #e0b04a; font-size: 1.1rem; }
+	.next ul { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.2rem; list-style: none; margin: 1rem 0 0; padding: 0; }
+	.next li { background: #16241f; border: 1px solid #2b4239; border-radius: 0.8rem; padding: 1.3rem 1.5rem; }
+	.next h4 { font-family: 'Instrument Serif', Georgia, serif; font-weight: 400; font-size: 1.6rem; line-height: 1.1; margin: 0; }
+	.next p { color: #c9c3b1; margin: 0.6rem 0 0; }
+
+	.facts { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1.5rem 2rem; }
+	.facts p { margin: 0; color: #c9c3b1; border-top: 2px solid #e0b04a; padding-top: 0.8rem; }
+	.facts b { display: block; font-family: 'Instrument Serif', Georgia, serif; font-weight: 400; font-size: 1.8rem; line-height: 1.15; color: #ede4cf; margin-bottom: 0.3rem; }
+
+	.row { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: clamp(0.5rem, 1.5vw, 1.2rem); margin-top: 1.8rem; }
+	.row :global(img) { border-radius: 0.3rem; }
+	.features { display: grid; gap: clamp(3rem, 7vw, 6rem); }
+	.feature { display: grid; grid-template-columns: 1fr 1.25fr; gap: clamp(1.5rem, 4vw, 4rem); align-items: center; }
+	.feature > :global(*) { min-width: 0; }
+	.feature.flip { grid-template-columns: 1.25fr 1fr; }
+	.feature.flip .copy { order: 2; }
+	.group { font-style: italic; color: #e0b04a; padding-bottom: 0.8rem; border-bottom: 1px solid #2b4239; }
+	.feature h3, .wide h3 { font-family: 'Instrument Serif', Georgia, serif; font-size: clamp(1.9rem, 3.2vw, 2.5rem); }
+	.wide { display: grid; gap: clamp(0.8rem, 2vw, 1.5rem); }
+	.wide > :global(*) { min-width: 0; }
+	.wide .copy { margin-bottom: 0.6rem; }
+	.shots { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(0.8rem, 2vw, 1.5rem); align-items: center; }
+	.shots.one { grid-template-columns: minmax(0, 36rem); justify-content: center; }
+	.themes { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1.2rem clamp(0.6rem, 1.5vw, 1.2rem); color: #c9c3b1; }
+	.themes :global(img) { margin-bottom: 0.5rem; border-radius: 0.6rem; box-shadow: 0 0 0 1px #2b4239; }
+	.copy a { font-weight: 500; text-decoration: none; }
+
+	.log { display: grid; grid-template-columns: 15rem minmax(0, 1fr); gap: 2rem 4rem; align-items: start; }
+	.log > * { min-width: 0; overflow-wrap: anywhere; }
+	.loghead { grid-column: 1 / -1; }
+	.toc { position: sticky; top: 1.5rem; display: grid; gap: 0.1rem; }
+	.toc a { color: #9db2a8; text-decoration: none; padding: 0.3rem 0; }
+	.toc a:hover { color: #f0c766; }
+	.prose { max-width: 46rem; }
+
+	footer { margin-top: clamp(4rem, 9vw, 7rem); padding-block: 2rem 3rem; border-top: 1px solid #1b2d27; display: flex; flex-wrap: wrap; gap: 0.6rem 1.6rem; color: #9db2a8; }
+	footer a { color: #c9c3b1; text-decoration: none; }
+
+	@media (max-width: 820px) {
+		.feature, .feature.flip, .notes, .next ul, .log { grid-template-columns: minmax(0, 1fr); }
+		.shots, .shots.one { grid-template-columns: minmax(0, 1fr); }
+		.themes { grid-template-columns: 1fr 1fr; }
+		.facts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+		.feature.flip .copy { order: 0; }
+		.top .brand span { display: none; }
+		.toc { position: static; display: flex; flex-wrap: wrap; gap: 0.5rem; }
+		.toc a { border: 1px solid #2b4239; border-radius: 0.5rem; padding: 0.4rem 0.7rem; }
+	}
+	@media (max-width: 480px) {
+		/* The button below the title leads there too. */
+		.top nav a[href='#new'] { display: none; }
+		.top nav { gap: 0.7rem; font-size: 0.93rem; }
+	}
+</style>

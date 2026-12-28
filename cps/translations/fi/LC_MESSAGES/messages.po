@@ -1550,24 +1550,23 @@ msgid ""
 "Login failed: OAuth token validation error. This may be due to scope "
 "configuration mismatch. Please check your OAuth scopes configuration or "
 "contact your administrator."
-msgstr ""
+msgstr "Kirjautuminen epäonnistui: OAuth-tunnisteen tarkistusvirhe. Syynä voi olla ristiriita scope-asetuksissa. Tarkista OAuth-scope-asetukset tai ota yhteys ylläpitäjään."
 
 #: cps/oauth_bb.py:259
 msgid "Login failed: OAuth token expired. Please try logging in again."
-msgstr ""
+msgstr "Kirjautuminen epäonnistui: OAuth-tunniste on vanhentunut. Yritä kirjautua uudelleen."
 
 #: cps/oauth_bb.py:263
 msgid ""
 "Login failed: Could not connect to the OAuth provider's user info endpoint. "
 "Please try again or contact your administrator."
-msgstr ""
+msgstr "Kirjautuminen epäonnistui: OAuth-palveluntarjoajan käyttäjätietorajapintaan ei saatu yhteyttä. Yritä uudelleen tai ota yhteys ylläpitäjään."
 
 #: cps/oauth_bb.py:268
-#, fuzzy
 msgid ""
 "Login failed: The OAuth provider returned invalid user profile data. Please "
 "contact your administrator."
-msgstr "Calibre-Web asetukset päivitetty"
+msgstr "Kirjautuminen epäonnistui: OAuth-palveluntarjoaja palautti virheelliset profiilitiedot. Ota yhteys ylläpitäjään."
 
 #: cps/oauth_bb.py:290
 #, python-format
@@ -1575,16 +1574,16 @@ msgid ""
 "Login failed: OAuth provider response is missing required fields: "
 "%(fields)s. Please check your OAuth configuration or contact your "
 "administrator."
-msgstr ""
+msgstr "Kirjautuminen epäonnistui: OAuth-palveluntarjoajan vastauksesta puuttuu pakollisia kenttiä: %(fields)s. Tarkista OAuth-asetukset tai ota yhteys ylläpitäjään."
 
 #: cps/oauth_bb.py:316 cps/oauth_bb.py:560
 msgid "Failed to link OAuth account. Please try again."
-msgstr ""
+msgstr "OAuth-tilin linkittäminen epäonnistui. Yritä uudelleen."
 
 #: cps/oauth_bb.py:531
 msgid ""
 "OAuth error: Provider returned invalid user information. Please try again."
-msgstr ""
+msgstr "OAuth-virhe: palveluntarjoaja palautti virheelliset käyttäjätiedot. Yritä uudelleen."
 
 #: cps/oauth_bb.py:544 cps/remotelogin.py:149
 #, python-format
@@ -1594,7 +1593,7 @@ msgstr "olet nyt kirjautunut tunnuksella: \"%(nickname)s\""
 #: cps/oauth_bb.py:554
 #, python-format
 msgid "Link to %(oauth)s Succeeded"
-msgstr ""
+msgstr "Linkitys palveluun %(oauth)s onnistui"
 
 #: cps/oauth_bb.py:562
 #, python-format
@@ -1602,30 +1601,30 @@ msgid ""
 "Login failed: No user account is linked to your %(provider)s account. Please "
 "contact your administrator to create an account or link your existing "
 "account."
-msgstr ""
+msgstr "Kirjautuminen epäonnistui: %(provider)s-tiliisi ei ole linkitetty käyttäjätiliä. Pyydä ylläpitäjää luomaan tili tai linkittämään nykyinen tilisi."
 
 #: cps/oauth_bb.py:570
 msgid "OAuth authentication failed. Please try again or contact administrator."
-msgstr ""
+msgstr "OAuth-todennus epäonnistui. Yritä uudelleen tai ota yhteys ylläpitäjään."
 
 #: cps/oauth_bb.py:574
 msgid "OAuth system error. Please contact administrator."
-msgstr ""
+msgstr "OAuth-järjestelmävirhe. Ota yhteys ylläpitäjään."
 
 #: cps/oauth_bb.py:607
 #, python-format
 msgid "Unlink to %(oauth)s Succeeded"
-msgstr ""
+msgstr "Linkitys palveluun %(oauth)s poistettiin"
 
 #: cps/oauth_bb.py:612
 #, python-format
 msgid "Unlink to %(oauth)s Failed"
-msgstr ""
+msgstr "Linkityksen poistaminen palveluun %(oauth)s epäonnistui"
 
 #: cps/oauth_bb.py:615
 #, python-format
 msgid "Not Linked to %(oauth)s"
-msgstr ""
+msgstr "Ei linkitetty palveluun %(oauth)s"
 
 #: cps/oauth_bb.py:820
 msgid "Failed to log in with GitHub."
@@ -1644,19 +1643,18 @@ msgid "Failed to fetch user info from Google."
 msgstr "Käyttäjätietojen haku Googlesta epäonnistui."
 
 #: cps/oauth_bb.py:881
-#, fuzzy
 msgid "Failed to log in with Generic OAuth."
-msgstr "GitHubiin kirjautuminen epäonnistui."
+msgstr "Generic OAuth -kirjautuminen epäonnistui."
 
 #: cps/oauth_bb.py:897
 msgid "OAuth authentication failed: Token validation error. Please try again."
-msgstr ""
+msgstr "OAuth-todennus epäonnistui: tunnisteen tarkistusvirhe. Yritä uudelleen."
 
 #: cps/oauth_bb.py:901
 msgid ""
 "OAuth authentication failed due to an unexpected error. Please contact "
 "administrator."
-msgstr ""
+msgstr "OAuth-todennus epäonnistui odottamattoman virheen vuoksi. Ota yhteys ylläpitäjään."
 
 #: cps/oauth_bb.py:909 cps/oauth_bb.py:927 cps/oauth_bb.py:945
 msgid ""
@@ -1672,7 +1670,7 @@ msgstr "GitHub Oauth virhe, yritä myöhemmin uudelleen."
 #: cps/oauth_bb.py:988
 #, python-brace-format
 msgid "GitHub Oauth error: {}"
-msgstr ""
+msgstr "GitHub Oauth -virhe: {}"
 
 #: cps/oauth_bb.py:1038
 msgid "Google Oauth error, please retry later."
@@ -1681,12 +1679,12 @@ msgstr "Google Oauth virhe, yritä myöhemmin uudelleen."
 #: cps/oauth_bb.py:1045
 #, python-brace-format
 msgid "Google Oauth error: {}"
-msgstr ""
+msgstr "Google Oauth -virhe: {}"
 
 #: cps/oauth_bb.py:1081 cps/oauth_bb.py:1089
 #, python-brace-format
 msgid "OAuth error: {}"
-msgstr ""
+msgstr "OAuth-virhe: {}"
 
 #: cps/opds.py:483
 #, python-brace-format
@@ -5941,11 +5939,10 @@ msgid "Failed to skip match"
 msgstr ""
 
 #: cps/templates/http_error.html:34
-#, fuzzy
 msgid ""
 "Calibre-Web Automated Instance is unconfigured, please contact your "
 "administrator"
-msgstr "Calibre-Web asetukset päivitetty"
+msgstr "Calibre-Web Automated -asennusta ei ole määritetty, ota yhteys ylläpitäjään"
 
 #: cps/templates/http_error.html:44
 msgid "Create Issue"
@@ -5956,9 +5953,8 @@ msgid "Return to Home"
 msgstr "Palaa kotiin"
 
 #: cps/templates/http_error.html:53
-#, fuzzy
 msgid "Logout User"
-msgstr "Kirjaudu ulos"
+msgstr "Kirjaa käyttäjä ulos"
 
 #: cps/templates/index.html:119
 msgid "Mobile Notice"
@@ -7235,7 +7231,283 @@ msgstr ""
 msgid "Show Read/Unread Section"
 msgstr "Näytä sarjavalinta"
 
+#, python-format
+msgid "Signing in with %(provider)s is turned off on this server."
+msgstr "Kirjautuminen palvelulla %(provider)s on kytketty pois tällä palvelimella."
+
+#, python-format
+msgid "%(provider)s refused the return address. Set the Redirect host under Settings > Sign-in, and register the same address with %(provider)s."
+msgstr "%(provider)s hylkäsi paluuosoitteen. Aseta Uudelleenohjauksen isäntä kohdassa Asetukset > Kirjautuminen ja rekisteröi sama osoite palveluun %(provider)s."
+
+#, python-format
+msgid "The %(provider)s sign-in didn't finish. Please try again."
+msgstr "Kirjautuminen palvelulla %(provider)s jäi kesken. Yritä uudelleen."
+
+#, python-format
+msgid "The %(provider)s sign-in was cancelled or refused."
+msgstr "Kirjautuminen palvelulla %(provider)s peruutettiin tai hylättiin."
+
+#, python-format
+msgid "%(provider)s reported a problem: %(reason)s"
+msgstr "%(provider)s ilmoitti ongelmasta: %(reason)s"
+
+#, python-format
+msgid "This %(provider)s account is already linked to another CWA account."
+msgstr "Tämä %(provider)s-tili on jo linkitetty toiseen CWA-tiliin."
+
+msgid "Another CWA account uses this login's email address, so it can't be linked here."
+msgstr "Toinen CWA-tili käyttää tämän kirjautumisen sähköpostiosoitetta, joten sitä ei voi linkittää tässä."
+
+msgid "Something went wrong"
+msgstr "Jokin meni vikaan"
+
+msgid "The server hit an error. Try again in a moment. The details are in the CWA log."
+msgstr "Palvelimella tapahtui virhe. Yritä hetken kuluttua uudelleen. Tiedot löytyvät CWA:n lokista."
+
+msgid "Back to the library"
+msgstr "Takaisin kirjastoon"
+
+msgid "Technical details (only administrators see this)"
+msgstr "Tekniset tiedot (näkyvät vain ylläpitäjille)"
+
+msgid "Recently Added"
+msgstr "Äskettäin lisätyt"
+
+msgid "Highly Rated"
+msgstr "Korkealle arvioidut"
+
+msgid "Currently Reading"
+msgstr "Luettavana nyt"
+
+msgid "Yet to Read"
+msgstr "Lukematta"
+
+msgid "Recent Publications"
+msgstr "Uudet julkaisut"
+
+msgid "Skipped: the book isn't in this account's library"
+msgstr "Ohitettu: kirja ei ole tämän tilin kirjastossa"
+
+#, python-format
+msgid "“%(title)s” by %(author)s"
+msgstr "”%(title)s”, tekijä %(author)s"
+
+#, python-format
+msgid "“%(title)s”"
+msgstr "”%(title)s”"
+
+msgid "Request approved"
+msgstr "Pyyntö hyväksytty"
+
+#, python-format
+msgid "Your request for %(book)s was approved."
+msgstr "Kirjapyyntösi hyväksyttiin: %(book)s."
+
+msgid "Your book is here"
+msgstr "Kirjasi on saapunut"
+
+#, python-format
+msgid "%(book)s is in the library."
+msgstr "Nyt kirjastossa: %(book)s."
+
+msgid "Request declined"
+msgstr "Pyyntö hylätty"
+
+msgid "Request failed"
+msgstr "Pyyntö epäonnistui"
+
+#, python-format
+msgid "%(name)s asks for %(book)s."
+msgstr "%(name)s pyytää kirjaa: %(book)s."
+
+msgid "New book request"
+msgstr "Uusi kirjapyyntö"
+
+#, python-format
+msgid "%(book)s, requested by %(name)s."
+msgstr "%(book)s, pyytäjä: %(name)s."
+
+msgid "Requested book failed"
+msgstr "Pyydetty kirja epäonnistui"
+
+msgid "There is no backup left to restore"
+msgstr "Palautettavaa varmuuskopiota ei ole jäljellä"
+
+msgid "The library is busy with an import. Try again in a moment"
+msgstr "Kirjastoon tuodaan parhaillaan kirjoja. Yritä hetken kuluttua uudelleen"
+
+msgid "Could not restore the book. Settings > Logs has the reason"
+msgstr "Kirjan palauttaminen ei onnistunut. Syy näkyy kohdassa Asetukset > Lokit"
+
 #, fuzzy
+
+#: cps/admin.py:237
+msgid "Invalid Subtitle Column"
+msgstr "Virheellinen alaotsikkosarake"
+
+#: cps/admin.py:848
+msgid "Cloudflare Access verification needs both a team domain and an AUD tag"
+msgstr "Cloudflare Access -tarkistus tarvitsee sekä tiimin verkkotunnuksen että AUD-tunnisteen"
+
+#: cps/admin.py:855
+#, python-format
+msgid "Could not get signing keys from that Cloudflare Access team domain: %(error)s"
+msgstr "Allekirjoitusavaimia ei saatu tästä Cloudflare Access -tiimin verkkotunnuksesta: %(error)s"
+
+#: cps/admin.py:878
+#, python-format
+msgid "This certificate and key can't be used: %(error)s"
+msgstr "Tätä varmennetta ja avainta ei voi käyttää: %(error)s"
+
+#: cps/admin.py:1225
+#, python-format
+msgid "Restore stopped and nothing was changed. Books without a readable metadata.opf file would be lost: %(count)s. They are listed in %(dir)s/restore.log."
+msgstr "Palautus pysäytettiin, eikä mitään muutettu. Kirjat, joilla ei ole luettavaa metadata.opf-tiedostoa ja jotka katoaisivat: %(count)s. Ne on lueteltu tiedostossa %(dir)s/restore.log."
+
+#: cps/admin.py:1260
+#, python-format
+msgid "Books left out because they had no readable metadata.opf file: %(count)s. They are listed in the restore log."
+msgstr "Pois jätetyt kirjat, joilla ei ollut luettavaa metadata.opf-tiedostoa: %(count)s. Ne on lueteltu palautuslokissa."
+
+#: cps/cwa_functions.py:1339
+msgid "⛔ The job worker is not running, so new books are not imported and edits are not written into book files. Check the CWA log."
+msgstr "⛔ Tehtäväpalvelu ei ole käynnissä, joten uusia kirjoja ei tuoda eikä muutoksia kirjoiteta kirjatiedostoihin. Katso CWA:n lokia."
+
+#: cps/helper.py:108
+#, python-format
+msgid "%(format)s is not a book format"
+msgstr "%(format)s ei ole kirjamuoto"
+
+#: cps/helper.py:111
+#, python-format
+msgid "Book not found: %(book)s"
+msgstr "Kirjaa ei löytynyt: %(book)s"
+
+#: cps/helper.py:1667
+msgid "Unar binary file not found"
+msgstr "Unar-ohjelmatiedostoa ei löytynyt"
+
+#: cps/helper.py:1678
+msgid "Error executing Unar"
+msgstr "Virhe suoritettaessa Unar-ohjelmaa"
+
+#: cps/oauth_bb.py:572
+msgid "This login matches an administrator account it isn't linked to. Sign in with your password, then link it under Profile, Linked accounts."
+msgstr "Tämä kirjautuminen vastaa ylläpitäjän tiliä, johon sitä ei ole linkitetty. Kirjaudu sisään salasanallasi ja linkitä se sitten kohdassa Profiili, Linkitetyt tilit."
+
+#: cps/opds.py:251
+msgid "Your shelf"
+msgstr "Hyllysi"
+
+#: cps/progress_syncing/protocols/kosync.py:671
+msgid "Use Login, not Register. Your username and sync password are on the KOReader sync page in CWA."
+msgstr "Valitse Login, älä Register. Käyttäjänimesi ja synkronointisalasanasi ovat CWA:n sivulla KOReader-synkronointi."
+
+#: cps/services/gmail.py:80
+#, python-format
+msgid "Google reports: %(error)s"
+msgstr "Google ilmoittaa: %(error)s"
+
+#: cps/services/gmail.py:82
+msgid "This address has no sign-in code. Copy the whole address, starting with http://localhost"
+msgstr "Tässä osoitteessa ei ole kirjautumiskoodia. Kopioi koko osoite alkaen kohdasta http://localhost"
+
+#: cps/services/gmail.py:84
+msgid "This address belongs to another sign-in. Start again"
+msgstr "Tämä osoite kuuluu toiseen kirjautumiseen. Aloita alusta"
+
+#: cps/services/gmail.py:90
+msgid "Allow every permission Google lists, including sending email"
+msgstr "Salli kaikki Googlen luettelemat oikeudet, myös sähköpostin lähettäminen"
+
+#: cps/services/notification_events.py:80
+#, python-format
+msgid "%(count)s new book"
+msgid_plural "%(count)s new books"
+msgstr[0] "%(count)s uusi kirja"
+msgstr[1] "%(count)s uutta kirjaa"
+
+#: cps/services/notification_events.py:83
+msgid "News about your series"
+msgstr "Uutisia sarjoistasi"
+
+#: cps/services/notification_events.py:85
+msgid "Import failed"
+msgstr "Tuonti epäonnistui"
+
+#: cps/services/notification_events.py:86
+#, python-format
+msgid "%(count)s file could not be imported or converted:"
+msgid_plural "%(count)s files could not be imported or converted:"
+msgstr[0] "%(count)s tiedostoa ei voitu tuoda tai muuntaa:"
+msgstr[1] "%(count)s tiedostoa ei voitu tuoda tai muuntaa:"
+
+#: cps/services/notification_events.py:88
+msgid "CWA keeps a copy in processed_books/failed."
+msgstr "CWA säilyttää kopion kansiossa processed_books/failed."
+
+#: cps/services/notification_events.py:90
+msgid "Books to review"
+msgstr "Tarkistettavat kirjat"
+
+#: cps/services/notification_events.py:90
+#, python-format
+msgid "%(count)s new book waits in Review."
+msgid_plural "%(count)s new books wait in Review."
+msgstr[0] "%(count)s uusi kirja odottaa kohdassa Tarkistus."
+msgstr[1] "%(count)s uutta kirjaa odottaa kohdassa Tarkistus."
+
+#: cps/services/notification_events.py:94
+#, python-format
+msgid "CWA %(version)s is out"
+msgstr "CWA %(version)s on julkaistu"
+
+#: cps/services/notification_events.py:95
+#, python-format
+msgid "This server runs %(installed)s."
+msgstr "Tällä palvelimella on käytössä %(installed)s."
+
+#: cps/services/notification_events.py:103
+#, python-format
+msgid "%(book)s, no date yet"
+msgstr "%(book)s, ei vielä päivämäärää"
+
+#: cps/services/notification_events.py:106
+#, python-format
+msgid "%(book)s, out now"
+msgstr "%(book)s, nyt ilmestynyt"
+
+#: cps/services/notification_events.py:107
+#, python-format
+msgid "%(book)s, out %(date)s"
+msgstr "%(book)s, ilmestyy: %(date)s"
+
+#: cps/services/notification_events.py:138
+#, python-format
+msgid "and %(count)s more"
+msgstr "ja %(count)s muuta"
+
+#: cps/tasks/duplicate_scan.py:99
+msgid "Duplicate scan skipped: duplicate detection is off"
+msgstr "Kaksoiskappaleiden haku ohitettiin: kaksoiskappaleiden tunnistus on pois päältä"
+
+#: cps/tasks/mail.py:361
+msgid "sent with its original title: calibre's ebook-meta is missing or failed"
+msgstr "lähetetty alkuperäisellä nimellään: calibren ebook-meta puuttuu tai epäonnistui"
+
+#: cps/tasks/move_in.py:20
+msgid "Moving in from another book server"
+msgstr "Muutto toiselta kirjapalvelimelta"
+
+#: cps/tasks/move_in.py:63
+msgid "Move in"
+msgstr "Muutto"
+
+#: cps/templates/feed.xml:83
+#, python-format
+msgid "All books in %(series)s"
+msgstr "Kaikki kirjat sarjassa %(series)s"
+
 #~ msgid "title"
 #~ msgstr "Otsikko"
 
@@ -7365,3 +7637,35 @@ msgstr "Näytä sarjavalinta"
 
 #~ msgid "Click the cover to load metadata to the form"
 #~ msgstr "Klikkaa kantta ladataksesi metadata lomakkeelle"
+
+#, fuzzy
+msgid "Enable KOReader Sync"
+msgstr "PDF lukija"
+
+#, fuzzy
+msgid "Loading…"
+msgstr "Ladataan..."
+
+#, fuzzy
+msgid "Previous page"
+msgstr "Edellinen sivu"
+
+#, fuzzy
+msgid "Next page"
+msgstr "Seuraava sivu"
+
+#, fuzzy
+msgid "Contents"
+msgstr "Syötä domainnimi"
+
+#, fuzzy
+msgid "Reader Settings"
+msgstr "Asetukset"
+
+#, fuzzy
+msgid "Serif"
+msgstr "Sarjat"
+
+#, fuzzy
+msgid "Page"
+msgstr "Seuraava sivu"

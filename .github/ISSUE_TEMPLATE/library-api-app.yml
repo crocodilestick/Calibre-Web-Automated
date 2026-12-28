@@ -1,0 +1,43 @@
+name: Library API app
+description: Your app supports CWA's Library API, or you have a question about the contract.
+title: "[Library API] "
+labels: ["status: needs-triage"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        The contract: https://calibre-web-automated.org/docs/contribute/library-api/
+        Before listing an app, please run `check.py` from https://calibre-web-automated.org/library-api/ against it.
+  - type: dropdown
+    id: kind
+    attributes:
+      label: What is this about?
+      options:
+        - My app supports the Library API, please list it
+        - A question or problem with the contract
+    validations:
+      required: true
+  - type: input
+    id: app
+    attributes:
+      label: App name and project link
+      placeholder: My App, https://github.com/me/my-app
+  - type: input
+    id: address
+    attributes:
+      label: Address format admins paste into CWA
+      placeholder: http://my-app:5000/api/library/v1
+  - type: checkboxes
+    id: offers
+    attributes:
+      label: What it offers
+      options:
+        - label: Ebooks
+        - label: Audiobooks
+  - type: textarea
+    id: check
+    attributes:
+      label: check.py output, or your question
+      render: text
+    validations:
+      required: true

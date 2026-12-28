@@ -1,0 +1,32 @@
+# Calibre-Web Automated without Docker (community supported; Docker is the supported install).
+# See packaging/README.md. Install: copy to /etc/systemd/system/, then
+#   systemctl daemon-reload && systemctl enable --now cwa
+[Unit]
+Description=Calibre-Web Automated
+Documentation=https://github.com/crocodilestick/Calibre-Web-Automated
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=cwa
+Group=cwa
+EnvironmentFile=/etc/cwa/cwa.env
+# the venv made in packaging/README.md, step 2
+ExecStart=/opt/cwa/venv/bin/cwa run
+# cwa run stops the worker, then the web app, within CWA_STOP_TIMEOUT (8 s) each
+TimeoutStopSec=30
+KillMode=mixed
+Restart=on-failure
+RestartSec=5
+UMask=0002
+
+# hardening; ReadWritePaths must cover every folder in cwa.env
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectSystem=strict
+ProtectHome=read-only
+ReadWritePaths=/var/lib/cwa
+
+[Install]
+WantedBy=multi-user.target

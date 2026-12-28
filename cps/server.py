@@ -298,6 +298,18 @@ class WebServer(object):
         if scheduler:
             scheduler.scheduler.shutdown()
 
+    @staticmethod
+    def _stop_managed(restart):
+        """Under gunicorn (cps/serve.py). Restart: the arbiter reads its settings again and replaces
+        every worker. Shutdown: it stops everything."""
+        import signal
+        import threading
+
+        def later():
+            os.kill(os.getppid(), signal.SIGHUP if restart else signal.SIGTERM)
+        # Let the current request send its answer first.
+        threading.Timer(1.0, later).start()
+
     def _killServer(self, __, ___):
         self.stop()
 
@@ -308,6 +320,9 @@ class WebServer(object):
         log.info("webserver stop (restart=%s)", restart)
         self.shutdown_scheduler()
         self.restart = restart
+        if os.environ.get("CWA_SERVER_MANAGED") == "gunicorn":
+            self._stop_managed(restart)
+            return
         if self.wsgiserver:
             if _GEVENT:
                 self.wsgiserver.close()

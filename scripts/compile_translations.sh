@@ -11,7 +11,7 @@ if [ ! -d "$TRANSLATIONS_DIR" ]; then
   exit 1
 fi
 
-find "$TRANSLATIONS_DIR" -type f -name "messages.po" | while read -r po_file; do
+find "$TRANSLATIONS_DIR" -type f \( -name "messages.po" -o -name "webapp.po" \) | while read -r po_file; do
     mo_file="${po_file%.po}.mo"
     echo "Compiling $po_file -> $mo_file"
     if ! msgfmt "$po_file" -o "$mo_file"; then

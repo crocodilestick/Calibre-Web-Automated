@@ -21,11 +21,16 @@ class ComicVine(Metadata):
     __id__ = "comicvine"
     DESCRIPTION = "ComicVine Books"
     META_URL = "https://comicvine.gamespot.com/"
-    API_KEY = "57558043c53943d5d1e96a9ad425b0eb85532ee6"
-    BASE_URL = (
-        f"https://comicvine.gamespot.com/api/search?api_key={API_KEY}"
-        f"&resources=issue&query="
-    )
+    API_KEY = "57558043c53943d5d1e96a9ad425b0eb85532ee6"  # shared by every install
+    BASE_URL = "https://comicvine.gamespot.com/api/search?api_key={key}&resources=issue&query="
+    settings_help = ("Works without a key, using one shared by every CWA install. "
+                     "Your own free key avoids its rate limit.")
+    settings_link = "https://comicvine.gamespot.com/api/"
+    settings_fields = [
+        {"key": "api_key", "label": "API key", "type": "password",
+         "help": "Leave empty to use the shared key.", "env": "COMICVINE_API_KEY",
+         "recommended": True},
+    ]
     QUERY_PARAMS = "&sort=name:desc&format=json"
     HEADERS = {"User-Agent": "Not Evil Browser"}
 
@@ -40,7 +45,7 @@ class ComicVine(Metadata):
                 query = "%20".join(tokens)
             try:
                 result = requests.get(
-                    f"{ComicVine.BASE_URL}{query}{ComicVine.QUERY_PARAMS}",
+                    ComicVine.BASE_URL.format(key=self.setting("api_key") or ComicVine.API_KEY) + query + ComicVine.QUERY_PARAMS,
                     headers=ComicVine.HEADERS,
                     timeout=15,
                 )
@@ -63,7 +68,7 @@ class ComicVine(Metadata):
         issue_name = result.get("name", "")
         match = MetaRecord(
             id=result["id"],
-            title=f"{series}#{series_index} - {issue_name}",
+            title=f"{series}#{series_index}" + (f" - {issue_name}" if issue_name else ""),
             authors=result.get("authors", []),
             url=result.get("site_detail_url", ""),
             source=MetaSourceInfo(
@@ -73,9 +78,9 @@ class ComicVine(Metadata):
             ),
             series=series,
         )
-        match.cover = result["image"].get("original_url", generic_cover)
+        match.cover = (result.get("image") or {}).get("original_url") or generic_cover
         match.description = result.get("description", "")
-        match.publishedDate = result.get("store_date", result.get("date_added"))
+        match.publishedDate = result.get("store_date") or result.get("cover_date")
         match.series_index = series_index
         match.tags = ["Comics", series]
         match.identifiers = {"comicvine": match.id}

@@ -101,6 +101,13 @@ def main(argv: Optional[Iterable[str]] = None) -> int:
 
     args = p.parse_args(list(argv) if argv is not None else None)
 
+    if args.interval <= 0:
+        sys.stderr.write(f"[watch-fallback] --interval must be > 0, got: {args.interval}\n")
+        return 2
+    if args.stabilize < 0:
+        sys.stderr.write(f"[watch-fallback] --stabilize must be >= 0, got: {args.stabilize}\n")
+        return 2
+
     root = os.path.abspath(args.path)
     if not os.path.isdir(root):
         sys.stderr.write(f"[watch-fallback] Path is not a directory or does not exist: {root}\n")

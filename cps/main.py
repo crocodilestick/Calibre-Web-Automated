@@ -7,13 +7,8 @@
 
 import sys
 
-from . import create_app, limiter
+from . import create_app
 from .jinjia import jinjia
-from flask import request, g
-
-
-def request_username():
-    return request.authorization.username
 
 
 def _register_stack_dump_signal():
@@ -34,33 +29,61 @@ def _register_stack_dump_signal():
 
 
 def main():
+    """Run the web app. CWA_SERVER=gevent keeps the old single-thread server; the default
+    is gunicorn supervising a uvicorn worker (see cps/serve.py)."""
+    import os
+    if _one_shot_command(sys.argv[1:]):
+        # One-shot commands (-d: cwa-init creates app.db with it on first boot; -s: set a
+        # password) run in this process and exit from create_app(). Under gunicorn the
+        # worker's sys.exit(0) only made the arbiter start another worker, forever.
+        build_app()
+        sys.exit(0)
+    if os.environ.get("CWA_SERVER", "gunicorn").lower() != "gevent":
+        from .serve import run
+        sys.exit(run())
     _register_stack_dump_signal()
+    build_app()
+    from . import web_server
+    success = web_server.start()
+    sys.exit(0 if success else 1)
+
+
+def _one_shot_command(argv):
+    """-d (updater dry run) or -s user:pass: commands that do their job and exit."""
+    for arg in argv:
+        if arg == "--":
+            break
+        if arg.startswith("-") and not arg.startswith("--") and ("d" in arg[1:] or arg.startswith("-s")):
+            # short flags may be combined (-ld); -s takes its value next
+            if arg.startswith("-s") or set(arg[1:]) <= set("dlmr"):
+                return True
+    return False
+
+
+def build_app():
+    """Create the Flask app with every blueprint registered (no server started)."""
     app = create_app()
 
-    from .cwa_functions import switch_theme, library_refresh, convert_library, epub_fixer, cwa_stats, cwa_check_status, cwa_settings, cwa_logs, profile_pictures, cwa_internal
+    from .cwa_functions import cwa_internal
     from .web import web
     from .opds import opds
     from .admin import admi
     from .gdrive import gdrive
-    from .editbooks import editbook
-    from .about import about
-    from .search import search
-    from .search_metadata import meta
-    from .shelf import shelf
-    from .tasks_status import tasks
     from .error_handler import init_errorhandler
-    from .remotelogin import remotelogin
     from .progress_syncing.protocols.kosync import kosync
-    from .duplicates import duplicates
+    from .progress_syncing.protocols.reader_sync import reader_sync
+    from .progress_syncing.protocols.grimmory_bridge import grimmory_bridge
+    from .progress_syncing.protocols.pairing import sync_pairing
+    from .api import api_v1
+    from .old_links import old_links
+    from .spa import spa
     try:
         from .kobo import kobo, get_kobo_activated
-        from .kobo_auth import kobo_auth
         from .readingservices import readingservices_api_v3, readingservices_userstorage
-        from flask_limiter.util import get_remote_address
         kobo_available = get_kobo_activated()
     except (ImportError, AttributeError):  # Catch also error for not installed flask-WTF (missing csrf decorator)
         kobo_available = False
-        kobo = kobo_auth = get_remote_address = None
+        kobo = None
 
     try:
         from .oauth_bb import oauth
@@ -69,45 +92,26 @@ def main():
         oauth_available = False
         oauth = None
 
-    from . import web_server
     init_errorhandler()
 
 
-    # CWA Blueprints
-    app.register_blueprint(switch_theme)
-    app.register_blueprint(library_refresh)
-    app.register_blueprint(convert_library)
-    app.register_blueprint(epub_fixer)
-    app.register_blueprint(cwa_stats)
-    app.register_blueprint(cwa_check_status)
-    app.register_blueprint(cwa_settings)
-    app.register_blueprint(cwa_logs)
-    app.register_blueprint(profile_pictures)
     app.register_blueprint(cwa_internal)
-
-    # Stock CW
-    app.register_blueprint(search)
-    app.register_blueprint(tasks)
     app.register_blueprint(web)
     app.register_blueprint(opds)
-    limiter.limit("3/minute", key_func=request_username)(opds)
     app.register_blueprint(jinjia)
-    app.register_blueprint(about)
-    app.register_blueprint(shelf)
     app.register_blueprint(admi)
-    app.register_blueprint(remotelogin)
-    app.register_blueprint(meta)
     app.register_blueprint(gdrive)
-    app.register_blueprint(editbook)
     app.register_blueprint(kosync)
-    app.register_blueprint(duplicates)
+    app.register_blueprint(reader_sync)
+    app.register_blueprint(grimmory_bridge)
+    app.register_blueprint(sync_pairing)
+    app.register_blueprint(api_v1)
+    app.register_blueprint(spa)
+    app.register_blueprint(old_links)
     if kobo_available:
         app.register_blueprint(kobo)
-        app.register_blueprint(kobo_auth)
-        limiter.limit("3/minute", key_func=get_remote_address)(kobo)
         app.register_blueprint(readingservices_api_v3)
         app.register_blueprint(readingservices_userstorage)
     if oauth_available:
         app.register_blueprint(oauth)
-    success = web_server.start()
-    sys.exit(0 if success else 1)
+    return app

@@ -1,10 +1,18 @@
 name: Test Suite
 
 on:
+  # Branch pushes are covered by the pull_request run (every branch gets a PR
+  # into main), so push only fires on main/dev. This stops each push to a PR
+  # branch from running the whole suite twice.
+  #
+  # Docs-only changes (project log, READMEs) skip the suite: they can't break
+  # tests and were taking runner slots from code PRs.
   push:
-    branches: ['**']  # Run Job 1 on all branches
+    branches: [main, dev]
+    paths-ignore: ['docs/**', '**/*.md', 'website/**']
   pull_request:
-    branches: [main, dev]  # Run Job 1 on PRs to main/dev
+    branches: [main, dev]
+    paths-ignore: ['docs/**', '**/*.md', 'website/**']
   workflow_dispatch:  # Manual trigger button in Actions tab
     inputs:
       run_integration:
@@ -17,6 +25,11 @@ on:
         required: false
         type: boolean
         default: false
+      runner:
+        description: 'Runner label for this run only (e.g. cwa-arm). Empty = repo variable CI_RUNNER'
+        required: false
+        type: string
+        default: ''
 
 # Cancel in-progress runs when new commit pushed
 concurrency:
@@ -32,7 +45,7 @@ jobs:
   # ============================================================================
   fast-tests:
     name: Fast Tests (Smoke + Unit)
-    runs-on: ubuntu-latest
+    runs-on: ${{ inputs.runner || vars.CI_RUNNER || 'ubuntu-latest' }}
     env:
       PYTHONDONTWRITEBYTECODE: '1'
     
@@ -63,6 +76,12 @@ jobs:
           pip install -r requirements.txt
           pip install -r requirements-dev.txt
       
+      # A cancelled job never gets to remove its test library, and on a self-hosted
+      # runner /tmp outlives the job. Runners on one machine can share /tmp, so only
+      # take folders no running job can still be using.
+      - name: Remove test libraries left by cancelled jobs
+        run: find /tmp -maxdepth 1 -name 'cwa-api-test-*' -user "$(id -un)" -mmin +120 -exec rm -rf {} +
+
       - name: Create test environment structure
         run: |
           sudo mkdir -p /config /books/import /books/ingest /config/processed_books
@@ -74,9 +93,13 @@ jobs:
       - name: Run smoke and unit tests
         env:
           PYTHONPATH: ${{ github.workspace }}:${{ github.workspace }}/scripts
+          # Same line coverage as the default tracer, about 10% less time on 3.13.
+          COVERAGE_CORE: sysmon
+        # 3 workers on a 2-CPU runner: many tests wait on timers or child
+        # processes, so 2 workers left about a quarter of the CPU idle.
         run: |
           pytest -m "smoke or unit" \
-            -n auto \
+            -n 3 \
             --maxfail=3 \
             -v \
             --tb=short \
@@ -108,6 +131,109 @@ jobs:
             })
 
   # ============================================================================
+  # JOB: Frontend (SvelteKit SPA in frontend/)
+  # Runs on: Every push, every PR. Independent of the Python jobs.
+  # ============================================================================
+  frontend:
+    name: Frontend (check + unit + build)
+    runs-on: ${{ inputs.runner || vars.CI_RUNNER || 'ubuntu-latest' }}
+    defaults:
+      run:
+        working-directory: frontend
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Set up Node 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Type check
+        run: npm run check
+
+      - name: Unit tests
+        run: npx vitest run
+
+      - name: Build
+        run: npm run build
+
+  # ============================================================================
+  # JOB: Web app browser tests (built SPA + real Flask app, driven by Playwright)
+  # Runs on: Every push, every PR.
+  # ============================================================================
+  webapp-tests:
+    name: Web app (browser)
+    runs-on: ${{ inputs.runner || vars.CI_RUNNER || 'ubuntu-latest' }}
+    env:
+      PYTHONDONTWRITEBYTECODE: '1'
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.13
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+          cache: 'pip'
+
+      - name: Set up Node 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Install system dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libldap2-dev libsasl2-dev libssl-dev
+
+      - name: Install Python dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+          pip install -r requirements-dev.txt
+          pip install playwright
+
+      - name: Install Chromium for Playwright
+        run: python -m playwright install --with-deps chromium
+
+      - name: Build the frontend
+        working-directory: frontend
+        run: |
+          npm ci
+          npm run build
+
+      # A cancelled job never gets to remove its test library, and on a self-hosted
+      # runner /tmp outlives the job. Runners on one machine can share /tmp, so only
+      # take folders no running job can still be using.
+      - name: Remove test libraries left by cancelled jobs
+        run: find /tmp -maxdepth 1 -name 'cwa-api-test-*' -user "$(id -un)" -mmin +120 -exec rm -rf {} +
+
+      - name: Create test environment structure
+        run: |
+          sudo mkdir -p /config /books/import /books/ingest /config/processed_books
+          sudo chmod -R 777 /config /books
+          touch /config/epub-fixer.log
+          touch /config/converter.log
+          touch /config/cwa.db
+
+      - name: Run browser tests
+        env:
+          PYTHONPATH: ${{ github.workspace }}:${{ github.workspace }}/scripts
+        # Each worker has its own app, library and browser.
+        run: pytest tests/webapp -m webapp -n 2
+        timeout-minutes: 15
+
+  # ============================================================================
   # JOB 2: Integration Tests (Docker)
   # Runs on: Merge to main/dev, manual trigger
   # Duration: ~15-20 minutes
@@ -115,12 +241,14 @@ jobs:
   # ============================================================================
   integration-tests:
     name: Integration Tests (Docker)
-    runs-on: ubuntu-latest
-    # Only run on merge to main/dev OR manual dispatch with flag
+    runs-on: ${{ inputs.runner || vars.CI_RUNNER || 'ubuntu-latest' }}
+    # Only run on merge to main/dev OR manual dispatch with flag.
+    # Skipped while CI_RUNNER points at the self-hosted runner: it has no Docker.
     if: |
-      github.ref == 'refs/heads/main' || 
+      vars.CI_RUNNER != 'self-hosted' && (
+      github.ref == 'refs/heads/main' ||
       github.ref == 'refs/heads/dev' ||
-      (github.event_name == 'workflow_dispatch' && inputs.run_integration)
+      (github.event_name == 'workflow_dispatch' && inputs.run_integration))
     
     steps:
       - name: Checkout code
@@ -212,11 +340,12 @@ jobs:
   # ============================================================================
   e2e-tests:
     name: E2E Tests (Full Stack)
-    runs-on: ubuntu-latest
+    runs-on: ${{ inputs.runner || vars.CI_RUNNER || 'ubuntu-latest' }}
     # Run on any version tag OR manual dispatch
     if: |
+      vars.CI_RUNNER != 'self-hosted' && (
       startsWith(github.ref, 'refs/tags/v') ||
-      (github.event_name == 'workflow_dispatch' && inputs.run_e2e)
+      (github.event_name == 'workflow_dispatch' && inputs.run_e2e))
     
     steps:
       - name: Checkout code
@@ -318,37 +447,3 @@ jobs:
         run: |
           docker compose down -v
           docker system prune -f
-
-  # ============================================================================
-  # Summary Job (Optional)
-  # Shows overall status in GitHub UI
-  # ============================================================================
-  test-summary:
-    name: Test Suite Summary
-    runs-on: ubuntu-latest
-    needs: [fast-tests, integration-tests, e2e-tests]
-    if: always()
-    
-    steps:
-      - name: Check test results
-        run: |
-          echo "Fast Tests: ${{ needs.fast-tests.result }}"
-          echo "Integration Tests: ${{ needs.integration-tests.result }}"
-          echo "E2E Tests: ${{ needs.e2e-tests.result }}"
-          
-          if [[ "${{ needs.fast-tests.result }}" == "failure" ]]; then
-            echo "❌ Fast tests failed"
-            exit 1
-          fi
-          
-          if [[ "${{ needs.integration-tests.result }}" == "failure" ]]; then
-            echo "⚠️ Integration tests failed"
-            # Don't fail the summary, just warn
-          fi
-          
-          if [[ "${{ needs.e2e-tests.result }}" == "failure" ]]; then
-            echo "⛔ E2E tests failed - do not release!"
-            # Don't fail the summary, just warn
-          fi
-          
-          echo "✅ Test suite completed"

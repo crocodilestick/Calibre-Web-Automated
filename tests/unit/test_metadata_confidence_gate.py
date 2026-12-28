@@ -19,7 +19,7 @@ the log then read::
 the UI or the log flagged the substitution. The book's correct title, author
 and description were silently overwritten.
 
-Root cause: ``_select_metadata_result`` gates only on ISBN (NextGen #402). A freshly
+Root cause: the selector gated only on ISBN (NextGen #402). A freshly
 ingested EPUB normally has no ISBN, so the ISBN branch is skipped entirely and
 the function falls through to ``results[0]`` (whatever the provider happened to
 rank first) with no check that the candidate is even the same book.
@@ -42,9 +42,15 @@ from types import SimpleNamespace as NS
 
 import pytest
 
-import cps.metadata_helper as m
+from cps import metadata_match as mm
 
 pytestmark = pytest.mark.unit
+
+
+def _select(results, isbn, book_title="", book_authors=()):
+    """The result used without a second opinion, or None."""
+    match = mm.best_match(results, mm.Book(title=book_title, authors=list(book_authors), isbn=isbn))
+    return match[1] if match and match[0] == mm.SURE else None
 
 
 def _cand(title, authors=None, identifiers=None):
@@ -58,7 +64,7 @@ class TestReporterCase:
     def test_the_heretics_is_not_applied_over_the_devils(self):
         """@auspex's trace: first result is a different book by the same author."""
         heretics = _cand("The Heretics", ["Joe Abercrombie"])
-        assert m._select_metadata_result(
+        assert _select(
             [heretics], None,
             book_title="The Devils", book_authors=["Joe Abercrombie"],
         ) is None
@@ -68,14 +74,14 @@ class TestReporterCase:
         heretics = _cand("The Heretics", ["Joe Abercrombie"])
         little_hatred = _cand("A Little Hatred", ["Joe Abercrombie"])
         devils = _cand("The Devils", ["Joe Abercrombie"])
-        assert m._select_metadata_result(
+        assert _select(
             [heretics, little_hatred, devils], None,
             book_title="The Devils", book_authors=["Joe Abercrombie"],
         ) is devils
 
     def test_same_author_does_not_rescue_an_unrelated_title(self):
         """Author agreement lowers the title bar; it must never remove it."""
-        assert m._select_metadata_result(
+        assert _select(
             [_cand("The Blade Itself", ["Joe Abercrombie"])], None,
             book_title="The Devils", book_authors=["Joe Abercrombie"],
         ) is None
@@ -93,22 +99,20 @@ class TestLegitimateMatchesStillApply:
     ])
     def test_ordinary_title_variance_matches(self, candidate_title):
         cand = _cand(candidate_title, ["Joe Abercrombie"])
-        assert m._select_metadata_result(
+        assert _select(
             [cand], None,
             book_title="The Devils", book_authors=["Joe Abercrombie"],
         ) is cand
 
-    def test_exact_title_matches_without_author_information(self):
-        """A book ingested with no author still auto-fetches on an exact title."""
-        cand = _cand("The Devils", [])
-        assert m._select_metadata_result(
-            [cand], None, book_title="The Devils", book_authors=[],
-        ) is cand
+    def test_exact_title_without_author_information_is_only_possible(self):
+        """Titles collide, so without an author a second provider has to agree."""
+        cand = _cand("The Devils", ["Joe Abercrombie"])
+        assert mm.best_match([cand], mm.Book(title="The Devils")) == (mm.POSSIBLE, cand)
 
     def test_author_initials_still_agree_on_surname(self):
         """Providers routinely differ on how they credit a given name."""
         cand = _cand("The Devils", ["J. Abercrombie"])
-        assert m._select_metadata_result(
+        assert _select(
             [cand], None,
             book_title="The Devils", book_authors=["Joe Abercrombie"],
         ) is cand
@@ -120,7 +124,7 @@ class TestLegitimateMatchesStillApply:
     ])
     def test_punctuation_and_diacritic_variance_matches(self, book_title, candidate_title):
         cand = _cand(candidate_title, ["Author Name"])
-        assert m._select_metadata_result(
+        assert _select(
             [cand], None, book_title=book_title, book_authors=["Author Name"],
         ) is cand
 
@@ -143,7 +147,7 @@ class TestSeriesSiblingsAreRejected:
         ("Blood and Iron", "Iron and Blood"),
     ])
     def test_sibling_titles_are_not_applied(self, book_title, candidate_title):
-        assert m._select_metadata_result(
+        assert _select(
             [_cand(candidate_title, ["Same Author"])], None,
             book_title=book_title, book_authors=["Same Author"],
         ) is None
@@ -154,7 +158,7 @@ class TestSeriesSiblingsAreRejected:
 class TestAuthorDisagreementRejects:
     def test_identical_title_by_a_different_author_is_rejected(self):
         """Titles collide across unrelated books; the author breaks the tie."""
-        assert m._select_metadata_result(
+        assert _select(
             [_cand("The Devils", ["Someone Else"])], None,
             book_title="The Devils", book_authors=["Joe Abercrombie"],
         ) is None
@@ -171,20 +175,24 @@ class TestAuthorDisagreementRejects:
     def test_author_name_order_does_not_reject_a_correct_match(
             self, book_author, candidate_author):
         cand = _cand("The Stand", [candidate_author])
-        assert m._select_metadata_result(
+        assert _select(
             [cand], None, book_title="The Stand", book_authors=[book_author],
         ) is cand
 
-    def test_missing_author_information_does_not_reject(self):
+    def test_a_shared_first_name_is_not_agreement(self):
+        assert _select([_cand("The Firm", ["John Smith"])], None,
+                       book_title="The Firm", book_authors=["John Grisham"]) is None
+
+    def test_missing_author_information_needs_a_second_provider(self):
         cand = _cand("The Stand", [])
-        assert m._select_metadata_result(
-            [cand], None, book_title="The Stand", book_authors=["Stephen King"],
-        ) is cand
+        book = mm.Book(title="The Stand", authors=["Stephen King"])
+        assert mm.best_match([cand], book) == (mm.POSSIBLE, cand)
 
     def test_authors_given_as_a_bare_string_are_not_walked_per_character(self):
         """A str is iterable; iterating it would yield single letters, silently
         emptying the author signal instead of comparing names."""
-        assert m._author_name_tokens("Stephen King") == {"stephen", "king"}
+        assert mm.authors_agree("Stephen King", ["King, Stephen"])
+        assert not mm.authors_agree("Stephen King", ["Sven Kang"])
 
 
 # --- degenerate input must not crash or collide ------------------------------
@@ -198,19 +206,19 @@ class TestDegenerateInput:
     def test_titles_with_no_identifying_words_never_match(self, book_title, candidate_title):
         """Both sides reduce to an empty word tuple; equality on empties would
         make every such pair a perfect match."""
-        assert m._select_metadata_result(
+        assert _select(
             [_cand(candidate_title, ["Same Author"])], None,
             book_title=book_title, book_authors=["Same Author"],
         ) is None
 
     @pytest.mark.parametrize("left,right", [(None, "X"), ("X", None), (123, "X")])
     def test_non_string_titles_do_not_raise(self, left, right):
-        assert m._title_similarity(left, right) == 0.0
+        assert mm.title_similarity(left, right) == 0.0
 
     def test_result_without_a_title_attribute_is_not_applied(self):
         class Bare:
             pass
-        assert m._select_metadata_result(
+        assert _select(
             [Bare()], None, book_title="The Devils", book_authors=["Joe Abercrombie"],
         ) is None
 
@@ -221,58 +229,35 @@ class TestISBNPriorityUnchanged:
     def test_isbn_match_still_wins_over_title_score(self):
         right = _cand("The Devils", ["Joe Abercrombie"], {"isbn": "978-0-316-05543-7"})
         wrong = _cand("The Devils", ["Joe Abercrombie"], {"isbn": "111"})
-        assert m._select_metadata_result(
+        assert _select(
             [wrong, right], "9780316055437",
             book_title="The Devils", book_authors=["Joe Abercrombie"],
         ) is right
 
-    def test_legacy_two_argument_call_is_unchanged(self):
-        """Existing callers/tests that pass no title keep the old behaviour."""
-        first = _cand("Anything", [])
-        assert m._select_metadata_result([first, _cand("Other", [])], None) is first
 
+# --- an ISBN match still has to look like the book ---------------------------
 
-# --- the caller must actually use the gate -----------------------------------
+class TestIsbnMatchIsChecked:
+    ISBN = "9780441013593"
 
-class TestCallerWiresTheGate:
-    def test_fetch_passes_title_and_authors_to_the_selector(self):
-        """Source-pin: a future edit that drops the arguments silently disables
-        the gate (the parameters default to None for back-compat), so pin the
-        call site rather than trusting it."""
-        import inspect
-        src = inspect.getsource(m.fetch_and_apply_metadata)
-        assert "book_title=" in src and "book_authors=" in src, (
-            "fetch_and_apply_metadata must pass the book's title and authors to "
-            "_select_metadata_result or the #1164 confidence gate is inert"
-        )
+    def _pick(self, candidates, title="Dune", authors=("Frank Herbert",)):
+        return _select(candidates, self.ISBN, book_title=title, book_authors=list(authors))
 
-    def test_rejected_candidate_is_not_applied(self, monkeypatch):
-        """End of the path: gate rejects -> nothing is written to the book."""
-        applied = []
-        monkeypatch.setattr(
-            m, "_apply_metadata_to_book",
-            lambda *a, **k: applied.append(a) or True,
-        )
-        assert m._select_metadata_result(
-            [_cand("The Heretics", ["Joe Abercrombie"])], None,
-            book_title="The Devils", book_authors=["Joe Abercrombie"],
-        ) is None
-        assert applied == []
+    def test_a_different_book_with_the_same_isbn_is_refused(self):
+        assert self._pick([_cand("Cooking for Dogs", ["Someone Else"], {"isbn": self.ISBN})]) is None
 
+    def test_the_right_book_further_down_still_wins(self):
+        dune = _cand("Dune", ["Frank Herbert"])
+        assert self._pick([_cand("Cooking for Dogs", ["Someone Else"], {"isbn": self.ISBN}), dune]) is dune
 
-# --- the log must not report the overwritten title ---------------------------
+    def test_a_translated_title_by_the_same_author_is_accepted(self):
+        c = _cand("Der Wüstenplanet", ["Frank Herbert"], {"isbn": self.ISBN})
+        assert self._pick([c]) is c
 
-class TestLogReportsTheBookItSearchedFor:
-    def test_success_log_uses_the_pre_apply_title(self):
-        """The reporter's log said 'for book: The Heretics' because it read
-        book.title *after* the overwrite, hiding which book was affected."""
-        import inspect
-        src = inspect.getsource(m.fetch_and_apply_metadata)
-        apply_at = src.index("_apply_metadata_to_book(book")
-        log_at = src.index("Successfully applied metadata from")
-        snippet = src[apply_at:log_at]
-        assert "book.title" not in src[log_at:log_at + 200], (
-            "the success log must report the title captured before "
-            "_apply_metadata_to_book mutated it"
-        )
-        assert snippet is not None
+    def test_a_messy_file_title_sharing_a_word_is_accepted(self):
+        c = _cand("Dune", ["Frank Herbert"], {"isbn": self.ISBN})
+        assert self._pick([c], title="dune_retail_v2", authors=()) is c
+
+    def test_a_book_without_a_title_trusts_the_isbn(self):
+        c = _cand("Dune", ["Frank Herbert"], {"isbn": self.ISBN})
+        assert self._pick([c], title="Unknown", authors=("Unknown",)) is c

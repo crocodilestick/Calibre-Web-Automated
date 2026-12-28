@@ -329,6 +329,7 @@ class GenericOAuthAttempt(Base):
     expires = Column(Integer, nullable=False, index=True)
     frontend_next = Column(String)
     linking_user_id = Column(Integer)
+    issuer = Column(String)
 
 
 class OAuthProvider(Base):

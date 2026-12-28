@@ -88,6 +88,6 @@ def test_github_and_google_answer_at_once(signed_in, monkeypatch, number):
 
 def test_a_generic_provider_answers_at_once(signed_in, monkeypatch):
     answer = redirect("/")
-    monkeypatch.setattr(oauth_bb, "register_user_from_generic_oauth", lambda token: answer)
+    monkeypatch.setattr(oauth_bb, "register_user_from_generic_oauth", lambda token, userinfo, *, linking: answer)
     # Flask-Dance sends a returned response instead of its own redirect
     assert [result for __, result in signed_in(2)] == [answer]

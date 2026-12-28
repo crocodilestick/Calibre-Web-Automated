@@ -7,6 +7,7 @@
 """OAuth sign-in from the 5.0 web app: the login page's provider list, the queued
 error messages, and the flow coming back to the app instead of the classic pages."""
 
+import base64
 import json
 
 import pytest
@@ -161,7 +162,7 @@ PEOPLE = {
 @pytest.fixture(params=["google", "github", "generic"])
 def provider(request, api_app, oauth_on, monkeypatch):
     """Each provider with its answers faked; its login "p-1" is linked to reader."""
-    from cps import ub
+    from cps import constants, ub
     from flask_dance.consumer.requests import OAuth2Session
 
     name = request.param
@@ -170,14 +171,19 @@ def provider(request, api_app, oauth_on, monkeypatch):
         monkeypatch.setattr(api_app, "_got_first_request", False)
         api_app.register_blueprint(oauth_bb.oauth)
     blueprint = element["blueprint"]
-    monkeypatch.setattr(blueprint, "client_id", "test-client")
+    # Flask-Dance rebuilds its OAuth session after each request from the configured ID.
+    monkeypatch.setattr(blueprint, "_client_id", "reader:+%" if name == "generic" else "test-client")
     if name == "generic":
-        monkeypatch.setitem(element, "oauth_client_id", "test-client")
+        monkeypatch.setattr(blueprint, "client_secret", "fixture:+%")
+        monkeypatch.setitem(element, "oauth_client_id", "reader:+%")
         monkeypatch.setitem(element, "oauth_userinfo_url", "https://idp.example/userinfo")
         monkeypatch.setattr(blueprint, "authorization_url", "https://idp.example/auth")
         monkeypatch.setattr(blueprint, "token_url", "https://idp.example/token")
         def token(adapter, prepared, **kwargs):
             assert prepared.url == "https://idp.example/token"
+            assert prepared.headers["User-Agent"] == constants.USER_AGENT
+            auth = prepared.headers["Authorization"].removeprefix("Basic ")
+            assert base64.b64decode(auth) == b"reader%3A%2B%25:fixture%3A%2B%25"
             reply = requests.Response()
             reply.status_code = 200
             reply._content = json.dumps({"access_token": "t", "token_type": "Bearer"}).encode()
@@ -291,6 +297,60 @@ class TestWholeFlow:
         assert resp.location == "/settings?tab=me&link_error=cancelled"
 
 
+@pytest.mark.parametrize("provider", ["generic"], indirect=True)
+def test_generic_provider_failure_is_not_cancellation(api_app, provider):
+    client = api_app.test_client()
+    response = _sign_in(client, provider, "/", "error=temporarily_unavailable&error_description=untrusted")
+    assert response.location == "/login"
+    assert _errors(client) == ["OpenID Connect reported a problem: temporarily_unavailable"]
+    assert _me(client) is None
+
+
+@pytest.mark.parametrize("provider", ["generic"], indirect=True)
+def test_generic_callback_preserves_another_providers_destination(api_app, provider, monkeypatch):
+    from urllib.parse import parse_qs, urlsplit
+
+    google = next(e for e in oauth_bb.oauthblueprints if e["provider_name"] == "google")["blueprint"]
+    monkeypatch.setattr(google, "_client_id", "fixture-client")
+    provider("p-1")
+    client = api_app.test_client()
+    generic_start = client.get("/login/generic?next=/book/3", base_url=SITE)
+    google_start = client.get("/login/google?next=/settings", base_url=SITE)
+    generic_state = parse_qs(urlsplit(generic_start.location).query)["state"][0]
+    google_state = parse_qs(urlsplit(google_start.location).query)["state"][0]
+    assert client.get("/login/generic/authorized", base_url=SITE,
+                      query_string={"code": "g", "state": generic_state}).location == "/book/3"
+    assert client.get("/login/google/authorized", base_url=SITE,
+                      query_string={"error": "access_denied", "state": google_state}).location == "/settings?link_error=cancelled"
+
+
+@pytest.mark.parametrize("provider", ["generic"], indirect=True)
+@pytest.mark.parametrize("destinations", [(None, "/book/3"), ("/book/3", None), ("/book/3", "/book/7")])
+@pytest.mark.parametrize("disabled", [False, True])
+def test_generic_mixed_returns_use_only_their_own_attempt(api_app, provider, monkeypatch, destinations, disabled):
+    from urllib.parse import parse_qs, urlsplit
+
+    client = api_app.test_client()
+    base = _sign_in_to_link(client, provider, "german")
+    states = []
+    for destination in destinations:
+        start = client.get("/login/generic", base_url=base,
+                           query_string={"next": destination} if destination else None)
+        states.append(parse_qs(urlsplit(start.location).query)["state"][0])
+    if disabled:
+        monkeypatch.setattr(oauth_bb, "oauth_check", {})
+    reason = "failed" if disabled else "cancelled"
+    result = {"code": "fixture"} if disabled else {"error": "access_denied"}
+    for state, destination in zip(states, destinations):
+        returned = client.get("/login/generic/authorized", base_url=base,
+                              query_string={"state": state, **result})
+        assert returned.location == (f"{destination}?link_error={reason}" if destination else "/login")
+    if not disabled:
+        duplicate = client.get("/login/generic/authorized", base_url=base,
+                               query_string={"state": states[0], "error": "access_denied"})
+        assert duplicate.location == "/login?sign_in=unfinished"
+
+
 class TestReturnOpenedTwice:
     """A phone can open the provider's return link in the browser and in the installed app."""
 
@@ -316,14 +376,16 @@ class TestReturnOpenedTwice:
         client, _, first, second = self._both(api_app, provider, monkeypatch)
         assert first.location == "/book/3"
         # The login page sends people on when they are signed in by now.
-        assert second.location == "/login?sign_in=unfinished&next=%2Fbook%2F3"
+        expected = "/login?sign_in=unfinished"
+        assert second.location == (expected if provider.provider == "generic" else expected + "&next=%2Fbook%2F3")
         assert not second.headers.getlist("Set-Cookie")  # it must not replace the new session
         assert _me(client) == "reader"
 
     def test_afterwards(self, api_app, provider, monkeypatch):
         provider("p-1")
         client, url, _, _ = self._both(api_app, provider, monkeypatch)
-        assert client.get(url, base_url=SITE).location == "/"
+        expected = "/login?sign_in=unfinished" if provider.provider == "generic" else "/"
+        assert client.get(url, base_url=SITE).location == expected
         assert _me(client) == "reader"
 
     def test_while_linking(self, api_app, provider, monkeypatch):
@@ -331,7 +393,9 @@ class TestReturnOpenedTwice:
         provider("p-new")
         _, _, first, second = self._both(api_app, provider, monkeypatch, "/settings", "german")
         assert first.location == "/settings" and _owner("p-new") == user_id(ub, "german")
-        assert second.location == "/settings?link_error=unfinished&link_provider=" + provider.provider
+        expected = ("/login?sign_in=unfinished" if provider.provider == "generic"
+                    else "/settings?link_error=unfinished&link_provider=" + provider.provider)
+        assert second.location == expected
 
     def test_provider_out_of_reach(self, api_app, provider, monkeypatch):
         def down(self, *a, **k):
@@ -361,12 +425,8 @@ class TestReturnOpenedTwice:
             raise InvalidGrantError("Bad Request")
         _token_failure(monkeypatch, provider, refused)
         client = api_app.test_client()
-        response = _sign_in(client, provider, "")
-        if provider.provider == "generic":
-            assert response.status_code == 400
-        else:
-            assert response.location == "/login"
-            assert "didn't finish" in _errors(client)[0]
+        assert _sign_in(client, provider, "").location == "/login"
+        assert "didn't finish" in _errors(client)[0]
 
 
 class TestEverythingElse:
@@ -460,6 +520,18 @@ class TestAddresses:
         monkeypatch.setattr(config, "config_oauth_redirect_host", SITE)
         after = self._config(api_app, "http://localhost")
         assert after["https_only"] is True and after["https_url"] == SITE
+
+    def test_generic_discovery_error_explains_how_to_recover(self, api_app, oauth_on, monkeypatch):
+        from cps import constants
+
+        def offline(*args, **kwargs):
+            raise requests.ConnectionError("offline fixture")
+
+        monkeypatch.setattr(constants, "OIDC_ISSUER", "https://idp.example")
+        monkeypatch.setattr(requests.adapters.HTTPAdapter, "send", offline)
+        client = api_app.test_client()
+        assert client.get("/login/generic", base_url=SITE).location == "/login"
+        assert _errors(client) == ["OpenID Connect sign-in is unavailable. Check the provider configuration."]
 
 
 @pytest.mark.parametrize("provider", ["generic"], indirect=True)

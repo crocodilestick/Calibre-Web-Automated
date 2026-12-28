@@ -38,10 +38,11 @@ import json
 import re
 import secrets
 import time
+import jwt
 import requests
 import os
 from functools import wraps
-from urllib.parse import urlencode, urlsplit
+from urllib.parse import quote_plus, urlencode, urlsplit
 
 # Relax OAuthlib scope validation to prevent errors when providers return different scopes
 # This fixes Issue #715 where missing 'groups' scope causes 500 Internal Server Error
@@ -54,13 +55,14 @@ from flask_dance.consumer import oauth_authorized, oauth_error, OAuth2ConsumerBl
 from flask_dance.contrib.github import make_github_blueprint, github
 from flask_dance.contrib.google import make_google_blueprint, google
 from oauthlib.oauth2 import OAuth2Error, TokenExpiredError, InvalidGrantError, WebApplicationClient
+from oauthlib.uri_validate import is_uri_reference
 from sqlalchemy import exc
 from .cw_login import login_user, current_user
 from sqlalchemy.orm.exc import NoResultFound
 from werkzeug.exceptions import BadRequest, HTTPException
 from .usermanagement import user_login_required
 
-from . import constants, logger, config, app, spa, ub
+from . import constants, logger, config, app, oidc, spa, ub
 
 try:
     from .oauth import OAuthBackend, backend_resultcode
@@ -126,18 +128,22 @@ class GenericOIDCSession(BaseOAuth2Session):
         # if it's coming from Flask-Dance's init.
         pass
     
-    def exchange_code(self, code, verifier):
+    def exchange_code(self, code, verifier, token_url):
         # requests-oauthlib logs the complete POST body at DEBUG and follows
         # redirects. Use oauthlib for the protocol and keep the POST local.
-        endpoint = urlsplit(self.blueprint.token_url)
-        if endpoint.scheme != "https" or not endpoint.hostname or not self.verify:
+        endpoint = urlsplit(token_url)
+        if endpoint.scheme != "https" or not endpoint.hostname or not self.verify or not self.client_id:
             abort(400)
         client = WebApplicationClient(self.client_id)
         body = client.prepare_request_body(code=code, redirect_uri=self.redirect_uri,
                                            code_verifier=verifier, include_client_id=False)
-        response = requests.post(self.blueprint.token_url, data=body, auth=(self.client_id, self.blueprint.client_secret),
-                                 headers={"Content-Type": "application/x-www-form-urlencoded"},
+        # OAuth's client_secret_basic encodes each credential before HTTP Basic encoding.
+        auth = (quote_plus(self.client_id), quote_plus(self.blueprint.client_secret or ""))
+        response = requests.post(token_url, data=body, auth=auth,
+                                 headers={"Content-Type": "application/x-www-form-urlencoded",
+                                          "User-Agent": self.headers["User-Agent"]},
                                  allow_redirects=False, verify=True, timeout=15)
+        response.raise_for_status()
         if response.status_code != 200:
             abort(400)
         self._normalize_token_scope(response)
@@ -195,108 +201,171 @@ class GenericOIDCBlueprint(OAuth2ConsumerBlueprint):
     # Flask-Dance 7.1 stores one verifier per provider in the browser session
     # and writes it to shared token_url_params. Keep each exchange independent.
     lifetime = 600
-    browser_cookie = "__Host-generic_oidc"
+    attempt_cookie_prefix = "__Host-generic_oidc_"
+    pending_limit = 8
+    attempt_id = re.compile(r"[A-Za-z0-9_-]{43}")
+    error_text = re.compile(r"[\x20-\x21\x23-\x5b\x5d-\x7e]+")
 
     def _client(self, redirect_uri, state):
         return self.session_class(client_id=self.client_id, scope=self.scope,
                                   redirect_uri=redirect_uri, state=state, blueprint=self)
 
     @staticmethod
-    def _verifier(state):
+    def _derive_attempt_value(purpose, state):
         # Derive a separate verifier for each random state. Neither the
         # browser nor SQL parameter and result logging sees the verifier.
         key = app.secret_key
         if isinstance(key, str):
             key = key.encode()
-        return hmac.new(key, b"generic-oidc-pkce:" + state.encode("ascii"), hashlib.sha256).hexdigest()
+        return hmac.new(key, purpose + b":" + state.encode("ascii"), hashlib.sha256).hexdigest()
 
     def login(self):
+        frontend_next = g.get('generic_frontend_next')
+        linking = current_user.is_authenticated and (frontend_next or request.args.get("link") == "1")
         state = secrets.token_urlsafe(32)
-        verifier = self._verifier(state)
+        verifier = self._derive_attempt_value(b"generic-oidc-pkce", state)
         redirect_uri = self.redirect_url or url_for(".authorized", _external=True)
         callback = urlsplit(redirect_uri)
         if self.redirect_url and request.script_root and callback.path == "/login/generic/authorized":
             redirect_uri = callback._replace(path=request.script_root + callback.path).geturl()
         if callback.scheme != "https" or not callback.hostname:
             abort(400)
-        browser = request.cookies.get(self.browser_cookie, "")
-        if not re.fullmatch(r"[A-Za-z0-9_-]{43}", browser):
-            browser = secrets.token_urlsafe(32)
+        issuer = constants.OIDC_ISSUER
+        authorization_url = self.authorization_url
+        authorization_params = {}
+        if issuer:
+            try:
+                if "openid" not in self.scope.split():
+                    raise ValueError("OIDC requires the openid scope")
+                authorization_url = oidc.discover(issuer)["authorization_endpoint"]
+            except (ValueError, requests.RequestException):
+                flash(_("OpenID Connect sign-in is unavailable. Check the provider configuration."), category="error")
+                return _login_redirect()
+            authorization_params["nonce"] = self._derive_attempt_value(b"generic-oidc-nonce", state)
+        browser = secrets.token_urlsafe(32)
         digest = hashlib.sha256(verifier.encode("ascii")).digest()
         challenge = base64.urlsafe_b64encode(digest).rstrip(b"=").decode("ascii")
         with self._client(redirect_uri, state) as client:
-            url, _ = client.authorization_url(self.authorization_url, state=state,
-                                              code_challenge=challenge, code_challenge_method="S256")
+            url, _returned_state = client.authorization_url(authorization_url, state=state, code_challenge=challenge,
+                                                            code_challenge_method="S256", **authorization_params)
         table = ub.GenericOAuthAttempt.__table__
         now = int(time.time())
-        linking = session.pop('oauth_linking_provider', None) == str(oauthblueprints[2]['id'])
         try:
             with ub.session.get_bind().begin() as connection:
                 connection.execute(table.delete().where(table.c.expires <= now))
                 connection.execute(table.insert().values(
                     state=state, browser=hashlib.sha256(browser.encode()).hexdigest(),
                     redirect_uri=redirect_uri, expires=now + self.lifetime,
-                    frontend_next=session.get(FRONTEND_NEXT_KEY),
-                    linking_user_id=current_user.id if linking and current_user.is_authenticated else None))
+                    frontend_next=frontend_next, linking_user_id=current_user.id if linking else None,
+                    issuer=issuer or None))
         except exc.SQLAlchemyError:
             abort(503)
         response = redirect(url)
-        response.set_cookie(self.browser_cookie, browser, max_age=self.lifetime,
+        # Two tabs can start before either response sets a cookie. Use distinct names,
+        # and prune the oldest same-path cookies the browser sent when nearing the limit.
+        existing = [name for name in request.cookies if name.startswith(self.attempt_cookie_prefix)
+                    and self.attempt_id.fullmatch(name.removeprefix(self.attempt_cookie_prefix))]
+        for name in existing[:max(0, len(existing) - self.pending_limit + 1)]:
+            response.delete_cookie(name, secure=True)
+        response.set_cookie(self.attempt_cookie_prefix + state, browser, max_age=self.lifetime,
                             secure=True, httponly=True, samesite="Lax")
         return response
 
     def authorized(self):
         args = request.args
         state = args.get("state", "")
-        if not re.fullmatch(r"[A-Za-z0-9_-]{43}", state) or any(
-                len(args.getlist(key)) != 1 for key in args):
+        active = _provider_active()
+        # RFC 6749 Appendix A uses VSCHAR for codes and NQSCHAR for errors.
+        has_code = "code" in args
+        response_value = args.get("code" if has_code else "error", "")
+        valid_response = (re.fullmatch(r"[\x20-\x7e]+", response_value) if has_code
+                          else self.error_text.fullmatch(response_value) and self._valid_error_details(args))
+        if (not self.attempt_id.fullmatch(state) or has_code == ("error" in args)
+                or not valid_response
+                or any(len(args.getlist(key)) != 1 for key in args)):
+            if not active:
+                return _disabled_provider_redirect()
             abort(400)
-        if ("code" in args) == ("error" in args) or not (args.get("code") or args.get("error")):
-            abort(400)
-        browser = request.cookies.get(self.browser_cookie)
-        if not browser:
-            abort(400)
-        table = ub.GenericOAuthAttempt.__table__
-        match = (table.c.state == state) & (table.c.browser == hashlib.sha256(browser.encode()).hexdigest())
-        with ub.session.get_bind().begin() as connection:
-            attempt = connection.execute(table.select().where(match)).first()
-            # Only the request that deletes the row can exchange the code.
-            if not attempt or connection.execute(table.delete().where(match)).rowcount != 1:
-                attempt = None
+        cookie_name = self.attempt_cookie_prefix + state
+        browser = request.cookies.get(cookie_name, "")
+        attempt = None
+        if self.attempt_id.fullmatch(browser):
+            table = ub.GenericOAuthAttempt.__table__
+            match = (table.c.state == state) & (table.c.browser == hashlib.sha256(browser.encode()).hexdigest())
+            with ub.session.get_bind().begin() as connection:
+                attempt = connection.execute(table.select().where(match)).first()
+                if attempt:
+                    expected = urlsplit(attempt.redirect_uri)
+                    actual = urlsplit(request.base_url)
+                    # Allow equivalent HTTPS authorities while keeping the exact URI for the exchange.
+                    if (expected._replace(netloc=expected.netloc.lower().removesuffix(":443"))
+                            != actual._replace(netloc=actual.netloc.lower().removesuffix(":443"))):
+                        abort(400)
+                    # Only the request that deletes the row can exchange the code.
+                    if connection.execute(table.delete().where(match)).rowcount != 1:
+                        attempt = None
         if attempt is None:
-            if _from_frontend():
-                return handle_failed_return(BadRequest())
-            if session.get(FRONTEND_FLOW_KEY):
-                return handle_repeated_return()
+            if not active:
+                return _disabled_provider_redirect()
+            return redirect(request.script_root + '/login?sign_in=unfinished')
+        g.generic_frontend_next = attempt.frontend_next
+        if not active:
+            result = _disabled_provider_redirect()
+        elif attempt.issuer != (constants.OIDC_ISSUER or None):
             abort(400)
-        if attempt.expires <= time.time() or attempt.redirect_uri != request.base_url:
-            abort(400)
-
-        # Another tab may have started a sign-in or a link since this attempt began.
-        # Restore the target and link intent that belong to this state.
-        session.pop(FRONTEND_NEXT_KEY, None)
-        session.pop(FRONTEND_FLOW_KEY, None)
-        session.pop('oauth_linking_provider', None)
-        if attempt.frontend_next:
-            session[FRONTEND_NEXT_KEY] = attempt.frontend_next
-            session[FRONTEND_FLOW_KEY] = True
-        if attempt.linking_user_id is not None:
-            if not current_user.is_authenticated or current_user.id != attempt.linking_user_id:
+        elif attempt.expires <= time.time():
+            if not attempt.frontend_next:
                 abort(400)
-            session['oauth_linking_provider'] = str(oauthblueprints[2]['id'])
+            result = handle_failed_return(BadRequest())
+        else:
+            result = self._finish_attempt(attempt, args)
+        response = make_response(result)
+        response.delete_cookie(cookie_name, secure=True)
+        return response
+
+    def _valid_error_details(self, args):
+        description = args.get("error_description")
+        if description is not None and not self.error_text.fullmatch(description):
+            return False
+        uri = args.get("error_uri")
+        if uri is None:
+            return True
+        match = is_uri_reference(uri)
+        return match is not None and match.end() == len(uri)
+
+    def _finish_attempt(self, attempt, args):
+        if attempt.linking_user_id is not None and (
+                not current_user.is_authenticated or current_user.id != attempt.linking_user_id):
+            abort(400)
 
         if "error" in args:
-            results = oauth_error.send(self, error="access_denied")
-            session.pop('oauth_linking_provider', None)
+            error = args["error"]
+            if not re.fullmatch(r"[a-z][a-z0-9_]{0,47}", error):
+                error = "provider_error"
+            results = oauth_error.send(self, error=error)
         else:
+            userinfo = None
             try:
-                with self._client(attempt.redirect_uri, state) as client:
-                    token = client.exchange_code(args["code"], self._verifier(state))
-            except (BadRequest, OAuth2Error, requests.RequestException, ValueError):
+                metadata = oidc.discover(attempt.issuer) if attempt.issuer else None
+                token_url = metadata["token_endpoint"] if metadata else self.token_url
+                verifier = self._derive_attempt_value(b"generic-oidc-pkce", attempt.state)
+                with self._client(attempt.redirect_uri, attempt.state) as client:
+                    token = client.exchange_code(args["code"], verifier, token_url)
+                if metadata:
+                    nonce = self._derive_attempt_value(b"generic-oidc-nonce", attempt.state)
+                    userinfo = oidc.verified_userinfo(metadata, token, self.client_id, nonce)
+                    token.pop("id_token", None)
+            except (OAuth2Error, requests.RequestException):
+                return handle_failed_return(BadRequest())
+            except (BadRequest, ValueError, jwt.PyJWTError):
                 if _from_frontend():
                     return handle_failed_return(BadRequest())
+                if attempt.issuer:
+                    abort(400, description=_("OpenID Connect sign-in could not be verified. "
+                                             "Start a new sign-in or contact the server administrator."))
                 abort(400)
-            results = oauth_authorized.send(self, token=token)
+            results = oauth_authorized.send(self, token=token, userinfo=userinfo,
+                                            linking=attempt.linking_user_id is not None)
         return next((result for _, result in results if result), None) or _login_redirect()
 
 
@@ -316,6 +385,12 @@ FRONTEND_FLOW_KEY = 'cwa_oauth_from_app'
 _FRONTEND_NEXT = re.compile(r'/[^\\\s]*')
 
 
+def _frontend_target(*, consume=False):
+    if request.blueprint == 'generic' or request.endpoint == 'oauth.generic_login':
+        return g.pop('generic_frontend_next', None) if consume else g.get('generic_frontend_next')
+    return session.pop(FRONTEND_NEXT_KEY, None) if consume else session.get(FRONTEND_NEXT_KEY)
+
+
 def safe_frontend_next(value):
     """value if it is a path inside the web app, else None (no open redirects)."""
     if not isinstance(value, str) or '//' in value or not _FRONTEND_NEXT.fullmatch(value):
@@ -330,22 +405,31 @@ def remember_frontend_next():
     if not request.endpoint or not request.endpoint.endswith('.login'):
         return
     target = safe_frontend_next(request.args.get('next'))
+    if request.blueprint == 'generic':
+        g.generic_frontend_next = target
+        return
     if target:
         session[FRONTEND_NEXT_KEY] = target
         session[FRONTEND_FLOW_KEY] = True
-        if request.blueprint == 'generic' and current_user and current_user.is_authenticated:
-            # What /link/generic sets: a logged-in user links instead of logging in.
-            session['oauth_linking_provider'] = str(oauthblueprints[2]['id'])
     else:
         session.pop(FRONTEND_NEXT_KEY, None)
         session.pop(FRONTEND_FLOW_KEY, None)
 
 
+def _provider_active():
+    return config.config_login_type == constants.LOGIN_OAUTH and request.blueprint in oauth_check.values()
+
+
 def require_active_provider():
     """before_request of each provider blueprint: the routes exist even when OAuth or this
     provider is turned off, and an account linked earlier must not get in through them."""
-    if config.config_login_type == constants.LOGIN_OAUTH and request.blueprint in oauth_check.values():
+    # Generic callbacks resolve their attempt before reporting a disabled provider.
+    if request.endpoint == 'generic.authorized' or _provider_active():
         return None
+    return _disabled_provider_redirect()
+
+
+def _disabled_provider_redirect():
     flash(_("Signing in with %(provider)s is turned off on this server.",
             provider=_provider_label(request.blueprint)), category="error")
     return _login_redirect()
@@ -362,6 +446,10 @@ def handle_repeated_return():
         return None
     if request.blueprint + '_oauth_state' in session:
         return None
+    return _repeated_return()
+
+
+def _repeated_return():
     from_app = session.get(FRONTEND_FLOW_KEY)
     if current_user and current_user.is_authenticated:
         return redirect(spa.address())
@@ -384,7 +472,7 @@ def handle_failed_return(error):
     else:
         log.error("%s sign-in failed", request.blueprint, exc_info=error)
         ub.session.rollback()  # a failed write would otherwise break the next request
-    target = session.get(FRONTEND_NEXT_KEY)
+    target = _frontend_target()
     if not target:
         flash(_("The %(provider)s sign-in didn't finish. Please try again.",
                 provider=_provider_label(request.blueprint)), category="error")
@@ -400,12 +488,12 @@ def handle_failed_return(error):
 
 
 def _from_frontend():
-    return bool(session.get(FRONTEND_NEXT_KEY))
+    return bool(_frontend_target())
 
 
 def _done_redirect(page):
     """Where a finished flow goes: the page it started on, else `page`."""
-    target = session.pop(FRONTEND_NEXT_KEY, None)
+    target = _frontend_target(consume=True)
     if target:
         # The app shows no flashed success messages; drop them so classic pages don't later.
         session.pop('_flashes', None)
@@ -424,7 +512,7 @@ def _login_redirect():
     visit: signed-in sessions are saved again with each answer, so a request that overlaps
     the one reading the message restores it.
     """
-    target = session.pop(FRONTEND_NEXT_KEY, None)
+    target = _frontend_target(consume=True)
     if target:
         if not (current_user and current_user.is_authenticated) or _is_sign_in_page(target):
             target = '/login'
@@ -547,24 +635,22 @@ def fetch_metadata_from_url(metadata_url):
         return None
 
 
-def register_user_from_generic_oauth(token=None):
+def register_user_from_generic_oauth(token=None, userinfo=None, *, linking=False):
     generic = oauthblueprints[2]
     blueprint = generic['blueprint']
 
     try:
-        if token:
-            # Use the provided token directly to avoid race conditions with DB storage
-            # This ensures we use the fresh token even if it hasn't been committed to DB yet
-            client_id = generic['oauth_client_id']
-            # Use GenericOIDCSession to maintain SSL/Scope handling logic
-            oauth_session = GenericOIDCSession(client_id=client_id, token=token)
-        else:
-            # Fallback to blueprint session (loads from DB)
-            oauth_session = blueprint.session
-
-        resp = oauth_session.get(generic['oauth_userinfo_url'], verify=constants.OAUTH_SSL_STRICT)
-        resp.raise_for_status()
-        userinfo = resp.json()
+        if userinfo is None:
+            if constants.OIDC_ISSUER:
+                return None
+            if token:
+                # Use the fresh token before it has been committed to the database.
+                oauth_session = GenericOIDCSession(client_id=generic['oauth_client_id'], token=token)
+            else:
+                oauth_session = blueprint.session
+            resp = oauth_session.get(generic['oauth_userinfo_url'], verify=constants.OAUTH_SSL_STRICT)
+            resp.raise_for_status()
+            userinfo = resp.json()
     except InvalidGrantError as e:
         # Scope mismatch or token validation error (Issue #715)
         log.error("OAuth token validation failed (scope mismatch?): %s", e)
@@ -615,10 +701,7 @@ def register_user_from_generic_oauth(token=None):
     if provider_email is not None:
         provider_email = str(provider_email)
 
-    is_linking = (
-        current_user and current_user.is_authenticated and
-        session.get('oauth_linking_provider') == str(generic['id'])
-    )
+    is_linking = linking and current_user.is_authenticated
 
     user = None
     if is_linking:
@@ -630,8 +713,6 @@ def register_user_from_generic_oauth(token=None):
             log.warning("OAuth link refused: this generic login already belongs to user '%s'", taken.user.name)
             flash(_("This %(provider)s account is already linked to another CWA account.",
                     provider=_provider_label('generic')), category="error")
-            session.pop('oauth_linking_provider', None)
-            session.modified = True
             return _link_refused()
         if provider_email:
             existing_email_user = (
@@ -644,8 +725,6 @@ def register_user_from_generic_oauth(token=None):
                             provider_email, existing_email_user.name)
                 flash(_("Another CWA account uses this login's email address, so it can't be linked here."),
                       category="error")
-                session.pop('oauth_linking_provider', None)
-                session.modified = True
                 return _link_refused()
         user = current_user
     else:
@@ -824,8 +903,6 @@ def register_user_from_generic_oauth(token=None):
 
     # DIRECT LOGIN: Return the response from binding/login (redirect)
     # This aligns with the "Atomic" strategy to prevent loops
-    session.pop('oauth_linking_provider', None)
-    session.modified = True
     return bind_oauth_or_register(str(generic['id']), provider_user_id, 'generic.login', 'generic')
 
 
@@ -1026,7 +1103,7 @@ def generate_oauth_blueprints():
         ub.session_commit()
     
     # Update endpoints from metadata URL if available
-    if generic.metadata_url:
+    if generic.metadata_url and not constants.OIDC_ISSUER:
         metadata = fetch_metadata_from_url(generic.metadata_url)
         if metadata:
             # Update from metadata (takes precedence over manual settings)
@@ -1252,7 +1329,7 @@ def init_oauth_blueprints():
 
 
     @oauth_authorized.connect_via(oauthblueprints[2]['blueprint'])
-    def generic_logged_in(blueprint, token):
+    def generic_logged_in(blueprint, token, userinfo=None, linking=False):
         if not token:
             flash(_("Failed to log in with Generic OAuth."), category="error")
             log.error("Failed to log in with Generic OAuth - no token received")
@@ -1261,7 +1338,7 @@ def init_oauth_blueprints():
         try:
             # Pass token explicitly to avoid DB race condition
             # FUNCTION NOW RETURNS A RESPONSE OBJECT (Redirect)
-            response = register_user_from_generic_oauth(token)
+            response = register_user_from_generic_oauth(token, userinfo, linking=linking)
             if response:
                 return response
             
@@ -1400,16 +1477,14 @@ def generic_login():
     log.warning("Fallback OAuth route '/link/generic' accessed - direct login may have failed")
     # This route is now only a fallback if the direct login hijack fails
     # or if the user navigates here manually.
-    if current_user and current_user.is_authenticated:
-        session['oauth_linking_provider'] = str(oauthblueprints[2]['id'])
-        session.modified = True
-    if not oauthblueprints[2]['blueprint'].session.authorized:
-        return redirect(url_for("generic.login"))
+    linking = current_user.is_authenticated
+    if constants.OIDC_ISSUER or not oauthblueprints[2]['blueprint'].session.authorized:
+        return redirect(url_for("generic.login", link="1" if linking else None))
     try:
         # Here we rely on the stored token since we don't have it in args
         # If the previous step (generic_logged_in) succeeded, the token is in DB
         # This function now returns a Response object (redirect)
-        return register_user_from_generic_oauth()
+        return register_user_from_generic_oauth(linking=linking)
     except (TokenExpiredError) as e:
         try:
             del oauthblueprints[2]['blueprint'].token
@@ -1417,7 +1492,7 @@ def generic_login():
             pass
         flash(_("OAuth error: {}").format(e), category="error")
         log.error(e)
-        return redirect(url_for("generic.login"))
+        return redirect(url_for("generic.login", link="1" if linking else None))
     except (InvalidGrantError) as e:
         try:
             del oauthblueprints[2]['blueprint'].token
@@ -1425,7 +1500,7 @@ def generic_login():
             pass
         flash(_("OAuth error: {}").format(e), category="error")
         log.error(e)
-        return redirect(url_for("generic.login"))
+        return redirect(url_for("generic.login", link="1" if linking else None))
     return redirect(spa.address('login'))
 
 

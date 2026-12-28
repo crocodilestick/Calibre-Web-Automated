@@ -840,7 +840,6 @@ def get_database_stats():
 @opds.route("/opds/cover_240_240/<book_id>")
 @opds.route("/opds/cover_90_90/<book_id>")
 @opds.route("/opds/cover/<book_id>")
-@requires_basic_auth_if_no_ano
 def feed_get_cover(book_id):
     # feed.xml / json.txt link every book's cover AND thumbnail rel to this one
     # route, and it's used for every book in every catalog page (i.e. mostly

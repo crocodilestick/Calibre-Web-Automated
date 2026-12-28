@@ -15,9 +15,10 @@ Tests cover the OPDS cover-image route contract:
   skips the thumbnail cache/on-demand generation and every OPDS cover
   request falls back to reading the raw cover.jpg from disk every time.
 
-Note: calls feed_get_cover.__wrapped__ directly to bypass the
-@requires_basic_auth_if_no_ano decorator, which needs a live Flask request
-context. This is a unit test of the routing contract, not an auth test.
+- feed_get_cover() does not require HTTP Basic Auth so OPDS reader apps that
+  omit the Authorization header on cover image fetches can still display covers
+  (visibility/private-library filtering is still enforced inside
+  get_book_cover() via calibre_db.get_filtered_book()).
 """
 
 from types import SimpleNamespace
@@ -30,7 +31,7 @@ from cps.opds import feed_get_cover
 
 
 class TestFeedGetCover:
-    """Test that OPDS cover requests use a cacheable resolution"""
+    """Test that OPDS cover requests use a cacheable resolution and allow unauthenticated fetches"""
 
     @patch('cps.opds.get_book_cover')
     def test_requests_medium_resolution(self, mock_get_book_cover):
@@ -40,7 +41,7 @@ class TestFeedGetCover:
         uncached original file."""
         mock_get_book_cover.return_value = "sentinel-response"
 
-        result = feed_get_cover.__wrapped__("42")
+        result = feed_get_cover("42")
 
         mock_get_book_cover.assert_called_once_with("42", constants.COVER_THUMBNAIL_MEDIUM)
         assert result == "sentinel-response"
@@ -52,11 +53,17 @@ class TestFeedGetCover:
         get_book_cover_internal()'s `if resolution:` check. Whatever
         resolution feed_get_cover passes must stay nonzero, or OPDS covers
         silently go back to being served uncached on every request."""
-        feed_get_cover.__wrapped__("1")
+        feed_get_cover("1")
 
         called_resolution = mock_get_book_cover.call_args.args[1]
         assert called_resolution, "resolution passed to get_book_cover must be truthy"
         assert called_resolution != constants.COVER_THUMBNAIL_ORIGINAL
+
+    def test_does_not_require_basic_auth(self):
+        """Regression guard: feed_get_cover must not be wrapped with
+        @requires_basic_auth_if_no_ano so OPDS clients that omit Basic Auth on
+        cover image requests do not receive HTTP 401."""
+        assert not hasattr(feed_get_cover, "__wrapped__")
 
 
 class TestOpdsCoverFormat:

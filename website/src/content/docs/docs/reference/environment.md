@@ -34,6 +34,7 @@ Most settings live in the web app. These are set in the `environment:` section o
 | `CWA_KEPUBIFY_PATH` | | Path to the kepubify binary, if not on the `PATH`. |
 | `CWA_UNRAR_PATH` | | Path to unar or unrar, for CBR comics. |
 | `CWA_CALIBRE_PLUGIN_UPLOAD` | `true` | `false` turns off adding [Calibre plugins](/docs/settings/integrations/#calibre-plugins) from Settings, both downloads and files. Plugins copied into the config folder still work. |
+| `CWA_INGEST_REJECT_DRM` | `false` | `true` keeps an EPUB out of the library when it is still DRM-protected after the [Calibre plugins](/docs/settings/integrations/#calibre-plugins) ran, and puts it in `processed_books/failed`. Otherwise it is imported, with a warning in the log. |
 | `CWA_STORY_CHECK_HOURS` | `24` | How often followed [web stories](/docs/use/web-stories/) are checked for new chapters. |
 | `DISABLE_LIBRARY_AUTOMOUNT` | `false` | `true` skips finding or creating the library at startup. |
 | `CALIBRE_RECONNECT` | | Any value turns on the address `/reconnect`, which reopens `metadata.db` for scripts that change the library. It asks for no sign-in, so don't expose it to the internet. |

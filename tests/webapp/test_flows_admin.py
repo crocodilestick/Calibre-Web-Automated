@@ -49,6 +49,32 @@ def test_bulk_edit_users_grants_role(page, live_server):
     assert not page.problems.errors, page.problems.errors
 
 
+@pytest.mark.parametrize("width", [390, 768, 1024, 1280, 1920])
+def test_bulk_edit_panel_does_not_cover_the_users(browser, admin_state, live_server, width):
+    """The panel is as tall as its fields, so the list of users starts below it."""
+    ctx = browser.new_context(viewport={"width": width, "height": 900}, storage_state=admin_state)
+    ctx.set_default_timeout(10000)
+    page = ctx.new_page()
+    try:
+        page.goto(live_server + "/admin/users")
+        page.locator("input[aria-label='Select reader']:visible").check()
+        page.get_by_role("button", name="Edit selected").click()
+        panel = page.get_by_role("region", name="Edit selected users")
+        panel.wait_for()
+        box = panel.bounding_box()
+        bottom = box["y"] + box["height"]
+        apply = panel.get_by_role("button", name=re.compile(r"^Apply")).bounding_box()
+        users = page.locator("table:visible, ul:visible:has(input[aria-label='Select reader'])").first.bounding_box()
+        assert apply["y"] + apply["height"] <= bottom, "the fields run out of the panel"
+        assert users["y"] >= bottom, "the panel covers the users"
+        assert panel.evaluate("el => el.scrollWidth <= el.clientWidth"), "the fields are wider than the panel"
+        cut = panel.locator("label > span").evaluate_all(
+            "els => els.filter(e => e.scrollWidth > e.clientWidth).map(e => e.textContent)")
+        assert not cut, "labels are cut off"
+    finally:
+        ctx.close()
+
+
 def test_users_table_sorts_by_name(page, live_server):
     page.goto(live_server + "/admin/users?sort=name&order=desc")
     page.wait_for_load_state("networkidle")

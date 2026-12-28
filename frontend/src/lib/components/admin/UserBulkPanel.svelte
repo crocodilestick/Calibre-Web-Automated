@@ -81,7 +81,7 @@
 
 {#snippet tri(label: string, value: Tri, set: (v: Tri) => void)}
 	<label class="flex items-center justify-between gap-3 py-1 text-sm">
-		<span class="min-w-0 truncate">{label}<WikiHelp {label} /></span>
+		<span class="min-w-0">{label}<WikiHelp {label} /></span>
 		<select class="input w-28 shrink-0 py-1 text-xs" value={value} onchange={(e) => set(e.currentTarget.value as Tri)}>
 			<option value="">Unchanged</option>
 			<option value="on">On</option>
@@ -90,7 +90,7 @@
 	</label>
 {/snippet}
 
-<section class="plank rounded-card border border-line bg-surface-2 p-4" aria-label="Edit selected users">
+<section class="rounded-card border border-line bg-surface-2 p-4" aria-label="Edit selected users">
 	<header class="mb-3 flex flex-wrap items-baseline gap-2">
 		<h3 class="font-serif text-xl">Edit {selected.length} selected</h3>
 		<span class="text-xs text-subtle">Only fields you set are changed. All selected users change, or none do.</span>
@@ -99,7 +99,7 @@
 	{#if task.error}<Notice kind="error">{task.error}</Notice>{/if}
 	{#if task.done}<Notice kind="success">{task.done}</Notice>{/if}
 
-	<div class="grid grid-cols-1 gap-6 md:grid-cols-3">
+	<div class="grid grid-cols-[repeat(auto-fit,minmax(min(16rem,100%),1fr))] gap-6">
 		<div>
 			<p class="eyebrow mb-1">Roles</p>
 			{#each options.roles as role (role)}

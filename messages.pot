@@ -10,7 +10,7 @@ msgstr ""
 "Project-Id-Version: Calibre-Web Automated v4.0.8\n"
 "Report-Msgid-Bugs-To: https://github.com/crocodilestick/Calibre-Web-"
 "Automated\n"
-"POT-Creation-Date: 2026-12-26 22:13+0000\n"
+"POT-Creation-Date: 2026-12-28 13:47+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -196,43 +196,43 @@ msgstr ""
 msgid "Password length has to be between 1 and 40"
 msgstr ""
 
-#: cps/admin.py:1089
+#: cps/admin.py:1092
 #, python-format
 msgid "User '%(nick)s' deleted"
 msgstr ""
 
-#: cps/admin.py:1092
+#: cps/admin.py:1095
 msgid "Can't delete Guest User"
 msgstr ""
 
-#: cps/admin.py:1095
+#: cps/admin.py:1098
 msgid "No admin user remaining, can't delete user"
 msgstr ""
 
-#: cps/admin.py:1128
+#: cps/admin.py:1131
 msgid "Restore already in progress."
 msgstr ""
 
-#: cps/admin.py:1131
+#: cps/admin.py:1134
 msgid "Restore failed: Calibre library path is not configured."
 msgstr ""
 
-#: cps/admin.py:1135
+#: cps/admin.py:1138
 #, python-format
 msgid "Restore failed: metadata.db not found at %(path)s"
 msgstr ""
 
-#: cps/admin.py:1139
+#: cps/admin.py:1142
 #, python-format
 msgid "Restore failed: app.db not found at %(path)s"
 msgstr ""
 
-#: cps/admin.py:1218 cps/admin.py:1265
+#: cps/admin.py:1221 cps/admin.py:1268
 #, python-format
 msgid "Restore failed: %(err)s"
 msgstr ""
 
-#: cps/admin.py:1225
+#: cps/admin.py:1228
 #, python-format
 msgid ""
 "Restore stopped and nothing was changed. Books without a readable "
@@ -240,18 +240,18 @@ msgid ""
 "%(dir)s/restore.log."
 msgstr ""
 
-#: cps/admin.py:1247
+#: cps/admin.py:1250
 msgid "Restore completed but app.db cleanup failed. See logs for details."
 msgstr ""
 
-#: cps/admin.py:1258
+#: cps/admin.py:1261
 #, python-format
 msgid ""
 "Restore complete. Backups and restore log saved to %(dir)s. All book-"
 "linked data was reset."
 msgstr ""
 
-#: cps/admin.py:1260
+#: cps/admin.py:1263
 #, python-format
 msgid ""
 "Books left out because they had no readable metadata.opf file: %(count)s."
@@ -378,33 +378,33 @@ msgstr ""
 msgid "Invalid cron expression for duplicate scans. Changes were not saved."
 msgstr ""
 
-#: cps/cwa_functions.py:1056 cps/cwa_functions.py:1085
+#: cps/cwa_functions.py:1067 cps/cwa_functions.py:1096
 msgid "Unknown User"
 msgstr ""
 
-#: cps/cwa_functions.py:1335
+#: cps/cwa_functions.py:1346
 msgid "✅ All Monitoring Services are running as intended! 👍"
 msgstr ""
 
-#: cps/cwa_functions.py:1336
+#: cps/cwa_functions.py:1347
 msgid "🔴 The Ingest Service is running but the Metadata Change Detector is not"
 msgstr ""
 
-#: cps/cwa_functions.py:1337
+#: cps/cwa_functions.py:1348
 msgid "🔴 The Metadata Change Detector is running but the Ingest Service is not"
 msgstr ""
 
-#: cps/cwa_functions.py:1338
+#: cps/cwa_functions.py:1349
 msgid "⛔ Neither the Ingest Service or the Metadata Change Detector are running"
 msgstr ""
 
-#: cps/cwa_functions.py:1339
+#: cps/cwa_functions.py:1350
 msgid ""
 "⛔ The job worker is not running, so new books are not imported and edits "
 "are not written into book files. Check the CWA log."
 msgstr ""
 
-#: cps/cwa_functions.py:1341
+#: cps/cwa_functions.py:1352
 msgid "An Error has occurred"
 msgstr ""
 
@@ -432,34 +432,34 @@ msgstr ""
 msgid "Duplicate scan completed (fallback)"
 msgstr ""
 
-#: cps/editbooks.py:110
+#: cps/editbooks.py:107
 msgid "File type isn't allowed to be uploaded to this server"
 msgstr ""
 
-#: cps/editbooks.py:118
+#: cps/editbooks.py:115
 #, python-format
 msgid "File extension '%(ext)s' is not allowed to be uploaded to this server"
 msgstr ""
 
-#: cps/editbooks.py:120
+#: cps/editbooks.py:117
 msgid "File to be uploaded must have an extension"
 msgstr ""
 
-#: cps/editbooks.py:138
+#: cps/editbooks.py:135
 msgid "Upload done, processing, please wait..."
 msgstr ""
 
-#: cps/editbooks.py:442 cps/editbooks.py:879 cps/updater.py:619
+#: cps/editbooks.py:439 cps/editbooks.py:877 cps/updater.py:619
 #: cps/uploader.py:97 cps/uploader.py:106
 msgid "Unknown"
 msgstr ""
 
-#: cps/editbooks.py:670
+#: cps/editbooks.py:668
 #, python-format
 msgid "Seriesindex: %(seriesindex)s is not a valid number, skipping"
 msgstr ""
 
-#: cps/editbooks.py:712
+#: cps/editbooks.py:710
 #, python-format
 msgid "'%(langname)s' is not a valid language"
 msgstr ""
@@ -559,137 +559,137 @@ msgstr ""
 msgid "The requested file could not be read. Maybe wrong permissions?"
 msgstr ""
 
-#: cps/helper.py:442
+#: cps/helper.py:439
 #, python-brace-format
 msgid "Read status could not set: {}"
 msgstr ""
 
-#: cps/helper.py:525
+#: cps/helper.py:522
 #, python-format
 msgid "Deleting bookfolder for book %(id)s failed, path has subfolders: %(path)s"
 msgstr ""
 
-#: cps/helper.py:537
+#: cps/helper.py:534
 #, python-format
 msgid "Deleting book %(id)s failed: %(message)s"
 msgstr ""
 
-#: cps/helper.py:548
+#: cps/helper.py:545
 #, python-format
 msgid ""
 "Deleting book %(id)s from database only, book path in database not valid:"
 " %(path)s"
 msgstr ""
 
-#: cps/helper.py:787 cps/helper.py:796
+#: cps/helper.py:784 cps/helper.py:793
 #, python-format
 msgid "File %(file)s not found on Google Drive"
 msgstr ""
 
-#: cps/helper.py:880
+#: cps/helper.py:877
 #, python-format
 msgid "Rename title from: '%(src)s' to '%(dest)s' failed with error: %(error)s"
 msgstr ""
 
-#: cps/helper.py:919
+#: cps/helper.py:916
 #, python-format
 msgid "Book path %(path)s not found on Google Drive"
 msgstr ""
 
-#: cps/helper.py:981
+#: cps/helper.py:978
 msgid "Found an existing account for this Email address"
 msgstr ""
 
-#: cps/helper.py:989
+#: cps/helper.py:986
 msgid "This username is already taken"
 msgstr ""
 
-#: cps/helper.py:1005
+#: cps/helper.py:1002
 msgid "Invalid Email address format"
 msgstr ""
 
-#: cps/helper.py:1026
+#: cps/helper.py:1023
 msgid "Password doesn't comply with password validation rules"
 msgstr ""
 
-#: cps/helper.py:1308
+#: cps/helper.py:1309
 msgid "Python module 'advocate' is not installed but is needed for cover uploads"
 msgstr ""
 
-#: cps/helper.py:1327 cps/helper.py:1348 cps/helper.py:1354
+#: cps/helper.py:1328 cps/helper.py:1354 cps/helper.py:1360
 msgid "Error Downloading Cover"
 msgstr ""
 
-#: cps/helper.py:1332 cps/helper.py:1340
+#: cps/helper.py:1334 cps/helper.py:1434 cps/helper.py:1454
+msgid "Invalid cover file content"
+msgstr ""
+
+#: cps/helper.py:1338 cps/helper.py:1346
 #, python-format
 msgid "Cover image exceeds maximum size of %(size)s MB"
 msgstr ""
 
-#: cps/helper.py:1351
+#: cps/helper.py:1357
 msgid "Cover Format Error"
 msgstr ""
 
-#: cps/helper.py:1357
+#: cps/helper.py:1363
 msgid ""
 "You are not allowed to access localhost or the local network for cover "
 "uploads"
 msgstr ""
 
-#: cps/helper.py:1373
+#: cps/helper.py:1379
 msgid "Failed to create path for cover"
 msgstr ""
 
-#: cps/helper.py:1389
+#: cps/helper.py:1395
 msgid "Cover-file is not a valid image file, or could not be stored"
 msgstr ""
 
-#: cps/helper.py:1423
+#: cps/helper.py:1429
 msgid "Only jpg/jpeg/png/webp/bmp files are supported as coverfile"
 msgstr ""
 
-#: cps/helper.py:1428 cps/helper.py:1448
-msgid "Invalid cover file content"
-msgstr ""
-
-#: cps/helper.py:1632 cps/helper.py:2055
+#: cps/helper.py:1638 cps/helper.py:2061
 msgid "Cover"
 msgstr ""
 
-#: cps/helper.py:1668
+#: cps/helper.py:1674
 msgid "Unar binary file not found"
 msgstr ""
 
-#: cps/helper.py:1679
+#: cps/helper.py:1685
 msgid "Error executing Unar"
 msgstr ""
 
-#: cps/helper.py:1687
+#: cps/helper.py:1693
 msgid "Could not find the specified directory"
 msgstr ""
 
-#: cps/helper.py:1690
+#: cps/helper.py:1696
 msgid "Please specify a directory, not a file"
 msgstr ""
 
-#: cps/helper.py:1704
+#: cps/helper.py:1710
 msgid "Calibre binaries not viable"
 msgstr ""
 
-#: cps/helper.py:1713
+#: cps/helper.py:1719
 #, python-format
 msgid "Missing calibre binaries: %(missing)s"
 msgstr ""
 
-#: cps/helper.py:1715
+#: cps/helper.py:1721
 #, python-format
 msgid "Missing executable permissions: %(missing)s"
 msgstr ""
 
-#: cps/helper.py:1720
+#: cps/helper.py:1726
 msgid "Error executing Calibre"
 msgstr ""
 
-#: cps/helper.py:2057
+#: cps/helper.py:2063
 msgid "Queue all books for metadata backup"
 msgstr ""
 
@@ -1023,7 +1023,7 @@ msgstr ""
 msgid "Import is in progress. Execute duplicate resolution after ingest finishes."
 msgstr ""
 
-#: cps/progress_syncing/protocols/kosync.py:671
+#: cps/progress_syncing/protocols/kosync.py:669
 msgid ""
 "Use Login, not Register. Your username and sync password are on the "
 "KOReader sync page in CWA."

@@ -222,6 +222,9 @@ dialog.ns {
 	overflow: hidden;
 	text-overflow: ellipsis;
 }
+.ns-spine-text.is-upright {
+	transform: none;
+}
 .ns-spine-band {
 	width: 70%;
 	height: 2px;

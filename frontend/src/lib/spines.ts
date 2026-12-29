@@ -91,3 +91,15 @@ export function surname(authors: string[]): string {
 	const first = authors[0] ?? '';
 	return first.trim().split(/\s+/).pop() ?? '';
 }
+
+/**
+ * Scripts whose characters stand upright in CSS `writing-mode: vertical-rl`
+ * (`text-orientation: mixed`: Han, Hiragana, Katakana, Hangul, Bopomofo).
+ * Adding `rotate-180` to such a spine turns every glyph upside down.
+ */
+const VERTICAL_SCRIPT = /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Hangul}\p{Script=Bopomofo}]/u;
+
+/** True when any spine label contains CJK characters and should read top-to-bottom without `rotate-180`. */
+export function isUprightSpine(...texts: (string | null | undefined)[]): boolean {
+	return texts.some((t) => !!t && VERTICAL_SCRIPT.test(t));
+}

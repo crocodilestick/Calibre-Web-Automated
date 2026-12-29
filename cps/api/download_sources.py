@@ -438,7 +438,8 @@ def _find_in_library(title, authors, isbn=None, restriction=None, after_id=None)
     for book in base.filter(func.lower(db.Books.title).like("%{}%".format(first_word))).limit(200):
         if _norm_title(book.title) != wanted:
             continue
-        if not wanted_authors or wanted_authors & _surnames([a.name for a in book.authors]):
+        if not wanted_authors or wanted_authors & _surnames(
+                [a.name.replace("|", ",") for a in book.authors]):  # calibre keeps a comma in a name as "|"
             return book.id
     return None
 

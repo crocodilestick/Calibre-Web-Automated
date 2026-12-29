@@ -638,6 +638,26 @@ class TestDeliveredWithoutManifest:
         row = d.get(rid)
         assert row["state"] == "in_library" and row["book_id"] == 1
 
+    def test_author_written_surname_first(self, admin_client, fake):
+        """Many files name their author "Herbert, Frank", which calibre stores as "Herbert| Frank"."""
+        import cwa_external_downloads as d
+        from cps import calibre_db, db
+        from cps.api import download_sources as api
+        rid = self._delivered(admin_client, fake, "Dune", ["Unknown name.epub"])
+        with d._connect() as con:   # the seeded Dune stands in for the import
+            con.execute("UPDATE cwa_external_downloads SET after_book_id = 0 WHERE id = ?", (rid,))
+        author = calibre_db.session.query(db.Books).filter(db.Books.id == 1).one().authors[0]
+        name = author.name
+        author.name = "Herbert| Frank"
+        calibre_db.session.commit()
+        try:
+            api.check_open_requests()
+        finally:
+            author.name = name
+            calibre_db.session.commit()
+        row = d.get(rid)
+        assert row["state"] == "in_library" and row["book_id"] == 1
+
 
 class TestPoller:
     def test_checks_open_requests_only_while_leading(self, api_app, fake, monkeypatch):

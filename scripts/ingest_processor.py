@@ -1046,8 +1046,8 @@ class NewBookProcessor:
             plugins = plugin_store.runs_on_import("epub")
         except (plugin_store.PluginError, OSError):
             plugins = False
-        why = ("no calibre plugin removed it. DeDRM needs this book's key (for an ACSM loan, a working "
-               "ACSM Input authorization)" if plugins else "no calibre plugin that runs on import is installed")
+        why = ("no calibre plugin removed it. A plugin may need this book's key (for an ACSM loan, a "
+               "working ACSM Input authorization)" if plugins else "no calibre plugin that runs on import is installed")
         if not plugin_store.reject_drm():
             print(f"[ingest-processor] WARN: {self.filename} is still DRM-protected ({scheme}): {why}. Importing "
                   "it anyway, though most readers can't open it. Set CWA_INGEST_REJECT_DRM=true to refuse such files.",

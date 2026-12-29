@@ -1034,6 +1034,30 @@ class NewBookProcessor:
         self.can_convert, self.input_format = self.can_convert_check()
         self.is_target_format = (self.input_format.lower() == str(self.target_format).lower())
 
+    def refuse_drm_locked(self) -> bool:
+        """Say so when the book is still DRM-protected after calibre's import plugins ran.
+        True when CWA_INGEST_REJECT_DRM keeps it out of the library."""
+        if not self.book_file.lower().endswith((".epub", ".kepub")):
+            return False
+        scheme = plugin_store.epub_drm_scheme(self.book_file)
+        if not scheme:
+            return False
+        try:
+            plugins = plugin_store.runs_on_import("epub")
+        except (plugin_store.PluginError, OSError):
+            plugins = False
+        why = ("no calibre plugin removed it. A plugin may need this book's key (for an ACSM loan, a "
+               "working ACSM Input authorization)" if plugins else "no calibre plugin that runs on import is installed")
+        if not plugin_store.reject_drm():
+            print(f"[ingest-processor] WARN: {self.filename} is still DRM-protected ({scheme}): {why}. Importing "
+                  "it anyway, though most readers can't open it. Set CWA_INGEST_REJECT_DRM=true to refuse such files.",
+                  flush=True)
+            return False
+        print(f"[ingest-processor] {self.filename} is still DRM-protected ({scheme}): {why}. CWA_INGEST_REJECT_DRM "
+              "is on, so it is not imported. A copy is in processed_books/failed.", flush=True)
+        self.backup(self.filepath, backup_type="failed")
+        return True
+
     # So often a file is tried when the system ends calibre each time.
     TRIES_WHEN_KILLED = 3
 
@@ -1604,7 +1628,9 @@ class NewBookProcessor:
         """True when the fixer is on and book_path is an EPUB. Files kept in their own format,
         such as PDFs on the "Never convert" list, get here too, and the fixer can't open them."""
         return (self.is_kindle_epub_fixer and self.target_format == "epub"
-                and Path(book_path).suffix.lower() in (".epub", ".kepub"))
+                and Path(book_path).suffix.lower() in (".epub", ".kepub")
+                # rewriting a still-encrypted book could stop a plugin unlocking it later
+                and not plugin_store.epub_drm_scheme(book_path))
 
 
     def run_kindle_epub_fixer(self, filepath:str, dest=None) -> None:
@@ -2214,7 +2240,9 @@ def _process(filepath: str, taken: list) -> int:
         nbp.use_book_name()
         nbp.run_import_plugins()
 
-        if nbp.is_target_format: # File can just be imported
+        if nbp.refuse_drm_locked():
+            pass  # kept out of the library, with a copy in processed_books/failed
+        elif nbp.is_target_format: # File can just be imported
             print(f"\n[ingest-processor]: No conversion needed for {nbp.filename}, importing now...", flush=True)
             nbp.add_book_to_library(nbp.book_file)
         elif nbp.is_supported_audiobook():

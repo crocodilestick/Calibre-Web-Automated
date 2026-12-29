@@ -71,6 +71,9 @@ class _StubProcessor:
     def run_import_plugins(self):
         pass
 
+    def refuse_drm_locked(self):
+        return False
+
     def needs_plugin(self):
         return False
 

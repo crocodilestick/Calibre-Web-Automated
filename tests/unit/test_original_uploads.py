@@ -173,6 +173,9 @@ class _StubProcessor:
     def run_import_plugins(self):
         pass
 
+    def refuse_drm_locked(self):
+        return False
+
     def add_book_to_library(self, path, *a, **k):
         self.imported.append(path)
 

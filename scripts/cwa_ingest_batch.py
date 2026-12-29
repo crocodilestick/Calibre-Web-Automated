@@ -247,6 +247,10 @@ def prepare(path: str, workdir: str, run_fixer: bool, made: Optional[str] = None
         if os.path.getsize(staged) == 0:
             return {"error": "file is empty", "per_file": True}
         source = import_path = made or staged
+        if plugin_store.epub_drm_scheme(source):
+            # The per-file path decides what happens to it (CWA_INGEST_REJECT_DRM),
+            # and the fixer must not rewrite a book that a plugin could still unlock.
+            return {"error": "still DRM-protected", "per_file": True}
         if run_fixer:
             fixed_dir = os.path.join(workdir, "fixed")
             os.makedirs(fixed_dir, exist_ok=True)

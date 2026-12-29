@@ -376,6 +376,66 @@ def test_a_failing_plugin_does_not_lose_the_book(store, processor, monkeypatch):
     assert processor.book_file == processor.filepath
 
 
+# ── books a plugin did not unlock ─────────────────────────────────────────
+ADEPT = ('<encryption xmlns="urn:oasis:names:tc:opendocument:xmlns:container" xmlns:enc="http://www.w3.org/2001/04/xmlenc#">'
+         '<enc:EncryptedData><enc:EncryptionMethod Algorithm="http://www.w3.org/2001/04/xmlenc#aes128-cbc"/>'
+         '<enc:CipherData><enc:CipherReference URI="c.html"/></enc:CipherData></enc:EncryptedData></encryption>')
+FONTS = ADEPT.replace("http://www.w3.org/2001/04/xmlenc#aes128-cbc", "http://www.idpf.org/2008/embedding")
+
+
+def locked(path, encryption=ADEPT, rights=True):
+    epub(path)
+    with zipfile.ZipFile(path, "a") as zf:
+        zf.writestr("META-INF/encryption.xml", encryption)
+        if rights:
+            zf.writestr("META-INF/rights.xml", "<adept:rights xmlns:adept=\"http://ns.adobe.com/adept\"/>")
+    return str(path)
+
+
+def test_which_epubs_are_still_locked(store, tmp_path):
+    assert store.epub_drm_scheme(locked(tmp_path / "adept.epub")) == "Adobe ADEPT"
+    assert store.epub_drm_scheme(locked(tmp_path / "other.epub", rights=False)) == "unknown"
+    assert store.epub_drm_scheme(locked(tmp_path / "fonts.epub", FONTS)) is None     # font obfuscation only
+    assert store.epub_drm_scheme(epub(tmp_path / "plain.epub")) is None
+    (tmp_path / "junk.epub").write_bytes(b"not a zip")
+    assert store.epub_drm_scheme(str(tmp_path / "junk.epub")) is None
+
+
+def test_a_batch_leaves_a_locked_book_to_the_per_file_path(store, scripts, tmp_path):
+    """There it is imported with a warning, or refused, and the fixer never rewrites it."""
+    import cwa_ingest_batch as ib
+    item = ib.prepare(locked(tmp_path / "a.epub"), str(tmp_path / "work"), True)
+    assert item == {"error": "still DRM-protected", "per_file": True}
+    assert "error" not in ib.prepare(epub(tmp_path / "b.epub"), str(tmp_path / "work2"), False)
+
+
+@pytest.fixture
+def locked_book(processor, tmp_path, monkeypatch):
+    processor.filepath = locked(tmp_path / "Locked.epub")
+    processor.filename = "Locked.epub"
+    processor.kept = []
+    monkeypatch.setattr(processor, "backup", lambda path, backup_type: processor.kept.append(backup_type))
+    return processor
+
+
+def test_a_locked_book_is_imported_with_a_warning(store, locked_book, monkeypatch, capsys):
+    monkeypatch.delenv("CWA_INGEST_REJECT_DRM", raising=False)
+    assert not locked_book.refuse_drm_locked()
+    out = capsys.readouterr().out
+    assert "still DRM-protected (Adobe ADEPT)" in out and "CWA_INGEST_REJECT_DRM" in out
+    assert locked_book.kept == []
+    locked_book.is_kindle_epub_fixer = True
+    assert not locked_book.wants_epub_fixer(locked_book.filepath)
+
+
+def test_a_locked_book_can_be_refused(store, locked_book, monkeypatch, capsys):
+    monkeypatch.setenv("CWA_INGEST_REJECT_DRM", "true")
+    assert locked_book.refuse_drm_locked()
+    assert "not imported" in capsys.readouterr().out and locked_book.kept == ["failed"]
+    locked_book.filepath = epub(locked_book.filepath + ".plain.epub")
+    assert not locked_book.refuse_drm_locked()
+
+
 def test_the_helper_does_not_shadow_a_plugins_own_modules(tmp_path):
     """calibre-debug -e puts cps/library first on sys.path. A plugin whose prefs.py does
     "from __init__ import PLUGIN_NAME" got cps/library/__init__.py and failed on every book."""

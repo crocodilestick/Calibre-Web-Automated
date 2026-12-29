@@ -24,6 +24,7 @@ import contextlib
 import fcntl
 import importlib.util
 import json
+import re
 import os
 import shutil
 import stat
@@ -480,3 +481,41 @@ def run_import(path: str, out: str) -> dict:
     if book.get("error"):
         raise PluginError("plugin_failed", book["error"], 500)
     return dict(book, output=reply["output"])
+
+
+# ── DRM ───────────────────────────────────────────────────────────────────
+# Encryption that does not stop a reader opening the book (font obfuscation).
+_HARMLESS_ALGORITHMS = ("http://www.idpf.org/2008/embedding", "http://ns.adobe.com/pdf/enc#RC")
+_MAX_MANIFEST_BYTES = 1024 * 1024
+
+
+def reject_drm() -> bool:
+    """Opt-in: keep EPUBs that are still DRM-protected out of the library."""
+    return os.environ.get("CWA_INGEST_REJECT_DRM", "").strip().lower() in ("1", "true", "yes", "on")
+
+
+def epub_drm_scheme(path: str) -> Optional[str]:
+    """Name the DRM on an EPUB, or None when it opens without a key. Only content encryption
+    counts: font obfuscation and a leftover rights.xml do not. Never raises: a file that
+    can't be read returns None, and calibre reports its own error."""
+    try:
+        with zipfile.ZipFile(path) as z:
+            names = set(z.namelist())
+            if "META-INF/encryption.xml" not in names:
+                return None
+            with z.open("META-INF/encryption.xml") as fh:
+                raw = fh.read(_MAX_MANIFEST_BYTES)
+    except Exception:  # not a zip, bad deflate stream, I/O error
+        return None
+    xml = raw.decode("utf-16" if raw.startswith((b"\xff\xfe", b"\xfe\xff")) else "utf-8", "replace")
+    xml = re.sub(r"<!--.*?-->", "", xml, flags=re.DOTALL)
+    algorithms = re.findall(r"""<(?:\w+:)?(?:EncryptionMethod|Encryption)\b[^>]*\bAlgorithm\s*=\s*["']([^"']+)""", xml)
+    if all(a.startswith(_HARMLESS_ALGORITHMS) for a in algorithms):
+        return None
+    if "META-INF/rights.xml" in names:
+        return "Adobe ADEPT"
+    if "META-INF/license.lcpl" in names:
+        return "Readium LCP"
+    if "META-INF/sinf.xml" in names:
+        return "Apple FairPlay"
+    return "unknown"

@@ -25,6 +25,13 @@ import shutil
 import sys
 import traceback
 
+# calibre-debug -e put this folder first on sys.path. Take it off before calibre loads any
+# plugin: a plugin that imports its own top-level modules would get ours instead. DeDRM's
+# prefs.py does "from __init__ import PLUGIN_NAME" and found cps/library/__init__.py, so it
+# failed on every encrypted EPUB.
+_HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path[:] = [p for p in sys.path if os.path.abspath(p or os.curdir) != _HERE]
+
 
 def _last_line(exc):
     text = "".join(traceback.format_exception_only(type(exc), exc)).strip()

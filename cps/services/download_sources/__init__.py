@@ -61,6 +61,11 @@ def valid_base_url(url):
             and not parts.query and not parts.fragment)
 
 
+# Podman's address for the machine it runs on (host.containers.internal, since 5.3). It is
+# link-local, but no metadata address, and a source on the same machine is reached through it.
+_PODMAN_HOST = ipaddress.ip_address("169.254.1.2")
+
+
 def _blocked_address(host):
     """True for link-local and cloud metadata addresses. Private LAN ranges stay allowed:
     download sources normally run on the same network as CWA."""
@@ -72,6 +77,8 @@ def _blocked_address(host):
         try:
             ip = ipaddress.ip_address(info[4][0])
         except ValueError:
+            continue
+        if ip == _PODMAN_HOST:
             continue
         if ip.is_link_local or ip.is_multicast or ip.is_unspecified:
             return True

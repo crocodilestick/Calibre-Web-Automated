@@ -95,9 +95,10 @@ RUN \
   /lsiopy/bin/pip install -U --no-cache-dir -r \
   /app/calibre-web-automated/requirements.txt -r /app/calibre-web-automated/optional-requirements.txt && \
   # STEP 3.2 - google-api-python-client ships discovery files for ~600 Google APIs (~100 MB).
-  # CWA only talks to Google Drive, so keep the Drive ones.
+  # Keep those CWA uses: Google Drive, and Gmail with the sign-in for it (cps/services/gmail.py).
   find /lsiopy/lib/python3.13/site-packages/googleapiclient/discovery_cache/documents \
-  -type f -name '*.json' ! -name 'drive.v*.json' -delete && \
+  -type f -name '*.json' ! -name 'drive.v*.json' \
+  ! -name 'gmail.v1.json' ! -name 'oauth2.v2.json' -delete && \
   SP=/lsiopy/lib/python3.13/site-packages && \
   # STEP 3.3 - pycountry's translated country/language names (~17 MB): CWA translates language
   # names itself (cps/iso_language_names.py), comicapi only uses the codes.

@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { untrack } from 'svelte';
+	import { MediaQuery } from 'svelte/reactivity';
 	import { afterNavigate } from '$app/navigation';
 	import { page } from '$app/state';
 	import Brand from '$lib/components/Brand.svelte';
@@ -32,8 +33,18 @@
 	});
 
 	let drawer = $state(false);
-	afterNavigate((nav) => {
+	let menu = $state<HTMLDialogElement>();
+	const desktop = new MediaQuery('(min-width: 64rem)');
+	function closeMenu() {
+		menu?.close();
 		drawer = false;
+	}
+	$effect(() => {
+		if (desktop.current) closeMenu();
+		else if (menu && !menu.open) menu.showModal();
+	});
+	afterNavigate((nav) => {
+		closeMenu();
 		if (nav.to && !page.error) rememberPlace(nav.to.url);
 		// A link to a setting (#find=Label) opened fresh, from history or another page;
 		// the search bar reveals the ones it opens itself.
@@ -53,18 +64,23 @@
 	</aside>
 
 	{#if drawer}
-		<div class="fixed inset-0 z-40 lg:hidden" role="dialog" aria-modal="true" aria-label="Menu">
-			<button class="absolute inset-0 bg-black/60" onclick={() => (drawer = false)} aria-label="Close menu"></button>
-			<aside class="thin-scroll absolute inset-y-0 left-0 w-72 max-w-[85vw] overflow-y-auto border-r border-line bg-sidebar shadow-card">
+		<!-- A click on the backdrop lands on the dialog itself. -->
+		<!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_noninteractive_element_interactions -->
+		<dialog bind:this={menu} aria-label="Menu"
+			oncancel={(e) => { e.preventDefault(); closeMenu(); }}
+			onclick={(e) => e.target === menu && closeMenu()}
+			class="fixed inset-y-0 left-0 m-0 h-dvh max-h-none w-72 max-w-[85vw] overflow-hidden border-r border-line bg-sidebar p-0 text-fg shadow-card backdrop:bg-black/60 lg:hidden">
+			<aside class="thin-scroll h-full overflow-y-auto">
 				<div class="flex items-start justify-between px-8 pt-6 pb-6">
 					<Brand />
-					<button class="btn-ghost -mr-4 px-2" onclick={() => (drawer = false)} aria-label="Close menu">
+					<!-- svelte-ignore a11y_autofocus -->
+					<button class="btn-ghost -mr-4 px-2" onclick={closeMenu} aria-label="Close menu" autofocus>
 						<Icon name="x" />
 					</button>
 				</div>
-				<Sidebar onnavigate={() => (drawer = false)} />
+				<Sidebar onnavigate={closeMenu} />
 			</aside>
-		</div>
+		</dialog>
 	{/if}
 
 	<div class="flex min-w-0 flex-1 flex-col">

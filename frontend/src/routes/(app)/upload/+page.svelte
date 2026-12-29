@@ -7,6 +7,7 @@
 	import LibraryPicker from '$lib/components/LibraryPicker.svelte';
 	import { session } from '$lib/state/session.svelte';
 	import { spineColor, spineHeight } from '$lib/night-shelf/spine';
+	import { isUprightSpine } from '$lib/spines';
 
 	// The formats the ingest service can import; the server has the final say.
 	const ACCEPT = [
@@ -296,7 +297,7 @@
 							title={item.size ? `${item.name} · ${size(item.size)}` : item.name}
 						>
 							<span class="ns-spine-band"></span>
-							<span class="ns-spine-text max-h-[8rem] !text-sm">{stem(item.name)}</span>
+							<span class="ns-spine-text max-h-[8rem] !text-sm" class:is-upright={isUprightSpine(stem(item.name))}>{stem(item.name)}</span>
 							<span class="text-[0.6rem] font-semibold tracking-wider uppercase opacity-80">{ext(item.name)}</span>
 						</div>
 					{/each}

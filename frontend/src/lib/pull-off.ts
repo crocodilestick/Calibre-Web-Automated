@@ -4,6 +4,7 @@
 // its spine and comes forward. Skipped (plain navigation) when the library's animation
 // toggle is off, which by default follows the system's reduced-motion setting.
 import { goto, preloadData } from '$app/navigation';
+import { isUprightSpine } from '$lib/spines';
 import { bookMotion } from '$lib/state/view.svelte';
 import { tick } from 'svelte';
 
@@ -74,6 +75,7 @@ export async function pullOff(spine: HTMLElement, book: PullOff) {
 	back.className = 'pull-off-face pull-off-back';
 	const spineFace = document.createElement('div');
 	spineFace.className = 'pull-off-face pull-off-spine';
+	if (isUprightSpine(book.title, book.author)) spineFace.classList.add('is-upright');
 	const t = document.createElement('span');
 	t.textContent = book.title;
 	const a = document.createElement('small');

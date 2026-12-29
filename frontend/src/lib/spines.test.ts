@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { PAGE_WIDTH_MAX, PAGE_WIDTH_MIN, SPINE_COLOR_NAMES, SPINE_PALETTE, colorIndexFor, colorsFor, spineFor, surname, widthFromPages } from './spines';
+import { PAGE_WIDTH_MAX, PAGE_WIDTH_MIN, SPINE_COLOR_NAMES, SPINE_PALETTE, colorIndexFor, colorsFor, isUprightSpine, spineFor, surname, widthFromPages } from './spines';
 
 describe('spines', () => {
 	it('names every colour and knows a book\'s own', () => {
@@ -61,5 +61,25 @@ describe('spines', () => {
 		expect(surname(['Ursula K. Le Guin', 'Other'])).toBe('Guin');
 		expect(surname(['  Plato  '])).toBe('Plato');
 		expect(surname(['   '])).toBe('');
+	});
+
+	it('marks spines with CJK scripts as upright and leaves other scripts rotated', () => {
+		expect(isUprightSpine('三体', '刘慈欣')).toBe(true);
+		expect(isUprightSpine('紅樓夢')).toBe(true);
+		expect(isUprightSpine('𠮷野家')).toBe(true);
+		expect(isUprightSpine('吾輩は猫である', '夏目漱石')).toBe(true);
+		expect(isUprightSpine('こころ')).toBe(true);
+		expect(isUprightSpine('ノルウェイの森')).toBe(true);
+		expect(isUprightSpine('채식주의자', '한강')).toBe(true);
+		expect(isUprightSpine('ㄅㄆㄇ')).toBe(true);
+		expect(isUprightSpine('深入理解 Linux 内核', 'Bovet')).toBe(true);
+		expect(isUprightSpine('The Three-Body Problem', '刘慈欣')).toBe(true);
+
+		expect(isUprightSpine('Dune', 'Herbert')).toBe(false);
+		expect(isUprightSpine("You Mean I'm Not Lazy, Stupid or Crazy?!", 'Kelly')).toBe(false);
+		expect(isUprightSpine('Les Misérables', 'Hugo')).toBe(false);
+		expect(isUprightSpine('Война и мир', 'Толстой')).toBe(false);
+		expect(isUprightSpine('1984', '')).toBe(false);
+		expect(isUprightSpine('', null, undefined)).toBe(false);
 	});
 });

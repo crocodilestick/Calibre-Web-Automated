@@ -3,6 +3,7 @@
 	import Icon from '$lib/components/Icon.svelte';
 	import type { PdfFit, PdfPage, PdfSettings } from '$lib/reader/pdf';
 	import { THEMES, type ReaderTheme } from '$lib/reader/settings';
+	import { isUprightSpine } from '$lib/spines';
 
 	interface Props {
 		settings: PdfSettings;
@@ -41,7 +42,7 @@
 					style="height:{HEIGHTS[i]};background:{c.bg};color:{c.fg};outline-color:var(--cwa-accent)"
 					onclick={() => set({ page: c.key })}
 				>
-					<span class="rotate-180 font-serif text-[1.05rem] [writing-mode:vertical-rl]">{c.label}</span>
+					<span class="font-serif text-[1.05rem] [writing-mode:vertical-rl]" class:rotate-180={!isUprightSpine(c.label)}>{c.label}</span>
 					{#if settings.page === c.key}<span class="absolute top-2 right-0 left-0 mx-auto h-1 w-7 rounded-full bg-accent" aria-hidden="true"></span>{/if}
 				</button>
 			{/each}

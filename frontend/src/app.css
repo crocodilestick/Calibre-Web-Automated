@@ -581,6 +581,10 @@
 	white-space: nowrap;
 	overflow: hidden;
 }
+.pull-off-spine.is-upright span,
+.pull-off-spine.is-upright small {
+	transform: none;
+}
 .pull-off-spine span {
 	font-family: var(--font-serif);
 	font-size: calc(var(--d) * 0.42);

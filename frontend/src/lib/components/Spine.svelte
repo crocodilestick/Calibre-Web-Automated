@@ -5,7 +5,7 @@
 	import { pullOff } from '$lib/pull-off';
 	import { spineArt, type SpineArt } from '$lib/spine-art';
 	import { spineStyle, spineWidth } from '$lib/state/view.svelte';
-	import { spineFor, surname } from '$lib/spines';
+	import { isUprightSpine, spineFor, surname } from '$lib/spines';
 	import { selection } from '$lib/state/selection.svelte';
 	import { session } from '$lib/state/session.svelte';
 	import ReadingStrip from './ReadingStrip.svelte';
@@ -39,6 +39,8 @@
 	);
 	const shaded = $derived(dim || (words.length > 0 && !lit));
 
+	const author = $derived(surname(book.authors));
+	const upright = $derived(isUprightSpine(book.title, author));
 	const look = $derived(spineFor(book.id, book.title, scale, spineWidth.pagesOf(book)));
 
 	// Artwork cut from the cover (trial styles), drawn once per cover, style and size.
@@ -71,7 +73,7 @@
 			href: `${base}/book/${book.id}`,
 			cover: book.cover_url ? book.cover_url.replace(/\/sm(?=\?|$)/, '/md') : null,
 			title: book.title,
-			author: surname(book.authors),
+			author,
 			bg,
 			fg,
 			band: fg
@@ -107,13 +109,17 @@
 >
 	<span class="h-0.5 w-[70%] bg-current opacity-50 {artStyle ? 'invisible' : ''}" aria-hidden="true"></span>
 	<span
-		class="max-h-[64%] overflow-hidden font-serif leading-none whitespace-nowrap [writing-mode:vertical-rl] rotate-180"
+		class="max-h-[64%] overflow-hidden font-serif leading-none whitespace-nowrap [writing-mode:vertical-rl]"
+		class:rotate-180={!upright}
 		style="font-size:{Math.round(16 * scale)}px"
 		aria-hidden="true"
 		>{#each titleParts as part, i (i)}{#if part.hit}<mark class="rounded-[2px] bg-accent text-accent-fg">{part.text}</mark>{:else}{part.text}{/if}{/each}</span
 	>
-	<span class="text-[0.55rem] tracking-[0.1em] uppercase opacity-75 [writing-mode:vertical-rl] rotate-180 whitespace-nowrap max-h-[26%] overflow-hidden" aria-hidden="true"
-		>{surname(book.authors)}</span
+	<span
+		class="max-h-[26%] overflow-hidden text-[0.55rem] tracking-[0.1em] whitespace-nowrap uppercase opacity-75 [writing-mode:vertical-rl]"
+		class:rotate-180={!upright}
+		aria-hidden="true"
+		>{author}</span
 	>
 	{#if book.read_status === 'finished'}
 		<span

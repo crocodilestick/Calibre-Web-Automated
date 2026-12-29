@@ -2,7 +2,7 @@
 	import { base } from '$app/paths';
 	import PageHeader from '$lib/components/PageHeader.svelte';
 	import Icon from '$lib/components/Icon.svelte';
-	import { colorsFor } from '$lib/spines';
+	import { colorsFor, isUprightSpine } from '$lib/spines';
 	import { askSearch } from '$lib/search/ask';
 	import { wikiView } from '$lib/state/wiki.svelte';
 	import { chapters } from '$lib/wiki/chapters';
@@ -71,7 +71,7 @@
 								<a href="{base}/wiki/{p.slug}" title={p.description || p.title} aria-label={p.title} style={look(p)}
 									class="volume flex flex-col items-center justify-between rounded-t-[3px] py-3 transition-transform duration-150 hover:-translate-y-2 focus-visible:-translate-y-2">
 									<span class="h-0.5 w-[70%] bg-current opacity-50" aria-hidden="true"></span>
-									<span class="rotate-180 font-serif text-[1.05rem] leading-none whitespace-nowrap [writing-mode:vertical-rl]" aria-hidden="true">{p.title}</span>
+									<span class="font-serif text-[1.05rem] leading-none whitespace-nowrap [writing-mode:vertical-rl]" class:rotate-180={!isUprightSpine(p.title)} aria-hidden="true">{p.title}</span>
 									<span class="h-0.5 w-[70%] bg-current opacity-50" aria-hidden="true"></span>
 								</a>
 							</li>

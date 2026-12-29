@@ -1659,6 +1659,51 @@ def _adopt_highlights(user_id, book):
         return False
 
 
+def _reading_services_user():
+    """Who a reading-services request is from. The device sends only the Bearer token from CWA's
+    own auth answer; a Kobo token login keeps no session, so the cookie alone never identifies it."""
+    if not config.config_kobo_sync:
+        return None
+    return current_user if current_user.is_authenticated else kobo_auth.login_from_device_bearer()
+
+
+def _highlights_for_kobo(user_id, book, entitlement_id):
+    from .progress_syncing import kobo_highlights
+    annotations = kobo_highlights.for_device(user_id, book.id) if book else []
+    given = {a["id"] for a in annotations}
+    return annotations + [a for a in kobo_highlights.unknown_for_device(user_id, entitlement_id)
+                          if a.get("id") not in given]
+
+
+def _changed_highlights(user_id, asked):
+    """The books whose highlights aren't the ones the Kobo has, by the ETags it sends. It fetches
+    these and replaces its own; one whose highlights can't be read now is left for next time."""
+    from .progress_syncing import kobo_highlights
+    known = {a["ContentId"]: a.get("etag") for a in asked if isinstance(a, dict)
+             and isinstance(a.get("ContentId"), str)} if isinstance(asked, list) else {}
+    if not known:
+        return []
+    nothing, changed = kobo_highlights.etag([]), []
+    with whole_library():  # the device still has a book that was hidden from the user since
+        calibre_db.ensure_session()
+        book_ids = dict(calibre_db.session.query(db.Books.uuid, db.Books.id)
+                        .filter(db.ids_in(db.Books.uuid, known)).all())
+        books, unknown = kobo_highlights.books_with_any(user_id)
+        for content_id, etag in known.items():
+            try:
+                current = nothing
+                if book_ids.get(content_id) in books or content_id in unknown:
+                    book = calibre_db.get_book_by_uuid(content_id)
+                    current = kobo_highlights.etag(_highlights_for_kobo(user_id, book, content_id))
+            except Exception as e:
+                ub.session.rollback()
+                log.error("Could not compare the Kobo highlights of %s: %s", content_id, e)
+                continue
+            if current != etag:
+                changed.append(content_id)
+    return changed
+
+
 @kobo.before_app_request
 def _kobo_reading_services_stub():
     # Kobo firmware treats reading_services_host as scheme+host only: it strips
@@ -1676,23 +1721,21 @@ def _kobo_reading_services_stub():
     if p.startswith(("/api/v3/", "/api/UserStorage/", "/api/internal/")):
         log.debug("Kobo reading services: %s %s", request.method, p)
     if p == "/api/v3/content/checkforchanges" and local:
-        return make_response(jsonify([]))
+        user = _reading_services_user()
+        # No book named leaves the device as it is, also when CWA can't tell whose it is.
+        return make_response(jsonify(_changed_highlights(user.id, request.get_json(silent=True)) if user else []))
     if p.startswith("/api/v3/content/") and p.endswith("/annotations") and local:
         entitlement_id = p[len("/api/v3/content/"):-len("/annotations")]
-        user = None
-        if config.config_kobo_sync:
-            # The device sends only the Bearer token from CWA's own auth answer; a Kobo
-            # token login keeps no session, so the cookie alone never identifies it.
-            user = current_user if current_user.is_authenticated else kobo_auth.login_from_device_bearer()
+        user = _reading_services_user()
         if not user:
             # Its token is from before an upgrade, another server or a changed secret key. An
             # empty list here made the Kobo delete all its highlights (checked on a Libra
             # Colour), and "saved" for a PATCH would lose the new ones: have it get a new token.
             log.warning("Kobo annotations: CWA can't identify the device, asking it to renew its token")
             return make_response(jsonify({"error": "Unauthorized"}), 401)
-        # The device asks after each PATCH and at every sync, and deletes the highlights that
-        # the answer leaves out. It takes an error for an empty list (checked on a Libra Colour),
-        # so it gets back what CWA keeps, also for a book that is hidden or not here at all.
+        # The device deletes the highlights that the answer leaves out, and takes an error or a
+        # 304 for an empty list (checked on a Libra Colour), so it gets back what CWA keeps, also
+        # for a book that is hidden or not here at all.
         from .progress_syncing import kobo_highlights
         with whole_library():
             book = calibre_db.get_book_by_uuid(entitlement_id)
@@ -1710,12 +1753,10 @@ def _kobo_reading_services_stub():
             if not saved:
                 return make_response(jsonify({"error": "Not saved"}), 503)
             return make_response(jsonify({"data": [], "totalResults": 0}))
-        annotations = kobo_highlights.for_device(user.id, book.id) if book else []
-        if not adopted:
-            given = {a["id"] for a in annotations}
-            annotations += [a for a in kobo_highlights.unknown_for_device(user.id, entitlement_id)
-                            if a.get("id") not in given]
-        return make_response(jsonify({"annotations": annotations, "nextPageOffsetToken": None}))
+        annotations = _highlights_for_kobo(user.id, book, entitlement_id)
+        response = make_response(jsonify({"annotations": annotations, "nextPageOffsetToken": None}))
+        response.headers["ETag"] = kobo_highlights.etag(annotations)
+        return response
     if p.startswith("/api/UserStorage/") and local:
         return make_response(jsonify({}))
     if p.startswith("/api/internal/notebooks"):

@@ -45,6 +45,7 @@ class VirtualKobo:
         self.collections = {}  # tag id -> [book uuids]
         self.states = {}       # uuid -> last ReadingState CWA sent
         self.metadata = {}     # uuid -> the BookMetadata the device shows
+        self.etags = {}        # uuid -> the ETag of the highlights the device has
 
     def url(self, path):
         return f"/kobo/{TOKEN}{path}"
@@ -143,11 +144,22 @@ class VirtualKobo:
             headers={"Authorization": f"Bearer {token}"})
 
     def annotations(self, book_id, token=None):
-        """What firmware asks after each PATCH and for every book at each sync."""
+        """What firmware asks for a book named by changed(), or whose ETag it doesn't have."""
         token = token or self.access_token()
         resp = self.client.application.test_client().get(
             f"/api/v3/content/{_uuid(book_id)}/annotations",
             headers={"Authorization": f"Bearer {token}"})
+        assert resp.status_code == 200, resp.get_data(as_text=True)
+        self.etags[_uuid(book_id)] = resp.headers["ETag"]
+        return resp.get_json()
+
+    def changed(self, token=None):
+        """checkforchanges, as firmware sends it when it opens or closes a book and at each sync:
+        the books it has an ETag for. It fetches the ones in the answer and leaves the others."""
+        resp = self.client.application.test_client().post(
+            "/api/v3/content/checkforchanges",
+            json=[{"ContentId": uuid, "etag": etag} for uuid, etag in self.etags.items()],
+            headers={"Authorization": f"Bearer {token or self.access_token()}"})
         assert resp.status_code == 200, resp.get_data(as_text=True)
         return resp.get_json()
 
@@ -537,6 +549,48 @@ def test_e5_the_kobo_gets_its_own_highlights_back(kobo, no_kobo_account, csrf_en
     assert device.annotate(1, deleted=["k1"]).status_code == 200
     assert [a["id"] for a in device.annotations(1)["annotations"]] == ["k2"]
     assert device.annotations(2)["annotations"] == []
+
+
+# Issue 1838, on a real Kobo: without an ETag it fetches every book's highlights whenever it
+# closes a book or syncs, and loses those it couldn't upload. With one it asks what changed.
+def test_e5_the_kobo_only_fetches_highlights_that_changed(kobo, no_kobo_account, csrf_enabled, monkeypatch):
+    from cps import ub
+    from cps.progress_syncing import kobo_highlights
+    device, _web, _shelf_id, _shelf_uuid = kobo
+    device.sync()
+    other = "00000000-0000-4000-8000-000000000000"
+    for book_id in (1, 2):
+        assert device.annotations(book_id)["annotations"] == []
+    device.etags[other] = device.etags[_uuid(1)]  # a book CWA doesn't have
+    assert device.changed() == []
+
+    assert device.annotate(1, [_kobo_highlight("k1", "The Mouse only growled in reply.")]).status_code == 200
+    assert device.changed() == [_uuid(1)]
+    device.annotations(1)
+    assert device.changed() == []
+
+    # Deleted here, also when it was the last one.
+    row = ub.session.query(kobo_highlights.ReaderAnnotation).filter_by(source_id="k1").one()
+    row.deleted = kobo_highlights._now()
+    ub.session.commit()
+    assert device.changed() == [_uuid(1)]
+    device.annotations(1)
+    assert device.changed() == []
+
+    reader = ub.session.query(ub.User.id).filter(ub.User.name == READER).scalar()
+    kobo_highlights.keep_unknown(reader, other, [_kobo_highlight("u1", "I had not!")], [])
+    assert device.annotate(2, [_kobo_highlight("k2", "Alice")]).status_code == 200
+    assert sorted(device.changed()) == sorted([_uuid(2), other])
+
+    # A book that can't be read now, or a device CWA can't tell, changes nothing on the Kobo.
+    assert device.changed(token="not-a-cwa-token") == []
+    with monkeypatch.context() as patch:
+        def away(*_args):
+            raise OSError("the network folder is away")
+        patch.setattr(kobo_highlights, "for_device", away)
+        assert device.changed() == [other]
+    kobo_highlights.keep_unknown(reader, other, [], ["u1"])
+    assert device.changed() == [_uuid(2)]
 
 
 # On a real Kobo any answer without the highlight deletes it, a 404 or 503 too.

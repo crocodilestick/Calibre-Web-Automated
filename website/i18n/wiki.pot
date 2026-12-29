@@ -9,7 +9,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Calibre-Web Automated wiki VERSION\n"
 "Report-Msgid-Bugs-To: https://github.com/crocodilestick/Calibre-Web-Automated\n"
-"POT-Creation-Date: 2026-12-28 15:45+0000\n"
+"POT-Creation-Date: 2026-12-29 18:16+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -2636,6 +2636,10 @@ msgstr ""
 
 #: website/src/content/docs/docs/reference/environment.md
 msgid "`false` turns off adding [Calibre plugins](/docs/settings/integrations/#calibre-plugins) from Settings, both downloads and files. Plugins copied into the config folder still work."
+msgstr ""
+
+#: website/src/content/docs/docs/reference/environment.md
+msgid "`true` keeps an EPUB out of the library when it is still DRM-protected after the [Calibre plugins](/docs/settings/integrations/#calibre-plugins) ran, and puts it in `processed_books/failed`. Otherwise it is imported, with a warning in the log."
 msgstr ""
 
 #: website/src/content/docs/docs/reference/environment.md

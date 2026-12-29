@@ -6,11 +6,14 @@
 # See CONTRIBUTORS for full list of authors.
 
 import datetime
+import hashlib
+import hmac
 import json
 import re
+from functools import wraps
 from urllib.parse import unquote_plus
 
-from flask import Blueprint, request, render_template, make_response, abort, Response, g, url_for
+from flask import Blueprint, request, render_template, make_response, abort, Response, current_app, g, url_for
 from flask_babel import get_locale
 from flask_babel import gettext as _
 
@@ -20,6 +23,7 @@ from sqlalchemy.exc import InvalidRequestError, OperationalError
 
 from . import logger, config, db, calibre_db, ub, isoLanguages, constants, magic_shelf
 from .book_filter import whole_library
+from .cw_login import current_user
 from .usermanagement import requires_basic_auth_if_no_ano, auth
 from .helper import get_download_link, get_book_cover
 from .pagination import Pagination
@@ -836,11 +840,55 @@ def get_database_stats():
     return Response(json.dumps(stat), mimetype="application/json")
 
 
+# Many reading apps sign in for the catalog and then ask for its pictures without the
+# password. So each cover link carries a key made for one person and one book: it opens that
+# cover, as long as the person may see the book, and nothing else. It stays the same, for apps
+# that keep pictures by address, until the person's password or the server's secret key changes.
+
+def _cover_key(user, book_id):
+    secret = current_app.secret_key
+    secret = secret if isinstance(secret, bytes) else str(secret).encode("utf-8")
+    message = json.dumps(["opds-cover", user.id, str(book_id), user.password or ""])
+    return "{}-{}".format(user.id, hmac.new(secret, message.encode("utf-8"), hashlib.sha256).hexdigest()[:32])
+
+
+def _cover_key_user(book_id):
+    """Who the key in this request was made for, or None when there is none that fits."""
+    key = request.args.get("key", "")
+    user_id = key.partition("-")[0]
+    if not re.fullmatch("[0-9]{1,18}", user_id):
+        return None
+    user = ub.session.query(ub.User).filter(ub.User.id == int(user_id)).first()
+    if user and hmac.compare_digest(_cover_key(user, book_id).encode("utf-8"), key.encode("utf-8")):
+        return user
+    return None
+
+
+@opds.app_template_global()
+def opds_cover_url(book_id):
+    # Guests need no key: their covers are open while browsing without an account is on.
+    key = None if current_user.is_anonymous else _cover_key(current_user, book_id)
+    return url_for("opds.feed_get_cover", book_id=book_id, key=key)
+
+
+def _cover_key_or_sign_in(f):
+    signed_in = requires_basic_auth_if_no_ano(f)
+
+    @wraps(f)
+    def decorated(book_id):
+        user = None if request.authorization else _cover_key_user(book_id)
+        if user is None:
+            return signed_in(book_id)
+        g.flask_httpauth_user = user
+        return f(book_id)
+    return decorated
+
+
 @opds.route("/opds/thumb_240_240/<book_id>")
 @opds.route("/opds/cover_240_240/<book_id>")
 @opds.route("/opds/cover_90_90/<book_id>")
 @opds.route("/opds/cover/<book_id>")
-@requires_basic_auth_if_no_ano
+@_cover_key_or_sign_in
 def feed_get_cover(book_id):
     # feed.xml / json.txt link every book's cover AND thumbnail rel to this one
     # route, and it's used for every book in every catalog page (i.e. mostly

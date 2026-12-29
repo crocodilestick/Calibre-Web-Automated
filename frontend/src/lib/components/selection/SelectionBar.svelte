@@ -9,6 +9,7 @@
 	import RefreshDialog from './RefreshDialog.svelte';
 	import RemoveDialog, { type RemovalKind } from '$lib/components/book/RemoveDialog.svelte';
 	import { removals } from '$lib/book/removal';
+	import { reloadList } from '$lib/last-place';
 	import { editQueue } from '$lib/state/edit-queue.svelte';
 	import { libraryLabel } from '$lib/state/library';
 	import { selection } from '$lib/state/selection.svelte';
@@ -80,7 +81,7 @@
 		if (bulkDone) report(`${plural(bulkDone.ok.length)} ${kind === 'delete' ? 'deleted' : 'hidden for you'}`, bulkDone.ok, bulkDone.failed);
 		else report(library?.kind === 'own' ? `${plural(selection.count)} removed from your library` : `${plural(selection.count)} removed from ${library?.name}`, [...selection.ids], []);
 		bulkDone = null;
-		await invalidateAll();
+		await reloadList();
 	}
 
 	async function inLibrary(call: (ids: number[]) => Promise<string>) {

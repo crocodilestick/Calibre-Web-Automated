@@ -376,7 +376,6 @@ def test_a_failing_plugin_does_not_lose_the_book(store, processor, monkeypatch):
     assert processor.book_file == processor.filepath
 
 
-
 # ── books a plugin did not unlock ─────────────────────────────────────────
 ADEPT = ('<encryption xmlns="urn:oasis:names:tc:opendocument:xmlns:container" xmlns:enc="http://www.w3.org/2001/04/xmlenc#">'
          '<enc:EncryptedData><enc:EncryptionMethod Algorithm="http://www.w3.org/2001/04/xmlenc#aes128-cbc"/>'
@@ -435,6 +434,21 @@ def test_a_locked_book_can_be_refused(store, locked_book, monkeypatch, capsys):
     assert "not imported" in capsys.readouterr().out and locked_book.kept == ["failed"]
     locked_book.filepath = epub(locked_book.filepath + ".plain.epub")
     assert not locked_book.refuse_drm_locked()
+
+
+def test_the_helper_does_not_shadow_a_plugins_own_modules(tmp_path):
+    """calibre-debug -e puts cps/library first on sys.path. A plugin whose prefs.py does
+    "from __init__ import PLUGIN_NAME" got cps/library/__init__.py and failed on every book."""
+    plugin = tmp_path / "SomePlugin"
+    plugin.mkdir()
+    (plugin / "__init__.py").write_text("PLUGIN_NAME = 'SomePlugin'\n")
+    (plugin / "prefs.py").write_text("from __init__ import PLUGIN_NAME\n")
+    library, helper = ROOT / "cps" / "library", ROOT / "cps" / "library" / "plugin_helper.py"
+    code = (f"import runpy, sys; sys.path[:0] = [{str(library)!r}]; sys.path.append({str(plugin)!r}); "
+            f"runpy.run_path({str(helper)!r}); import prefs; print(prefs.PLUGIN_NAME)")
+    out = subprocess.run([sys.executable, "-c", code], capture_output=True, text=True, cwd=tmp_path)
+    assert out.returncode == 0, out.stderr
+    assert out.stdout.strip() == "SomePlugin"
 
 
 # ── calibre's plugin list ─────────────────────────────────────────────────

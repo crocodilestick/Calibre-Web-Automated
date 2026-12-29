@@ -2,6 +2,7 @@
 	import { base } from '$app/paths';
 	import { goto, invalidate, invalidateAll } from '$app/navigation';
 	import { edit } from '$lib/api/edit';
+	import { leaveRemovedBook } from '$lib/last-place';
 	import { removals } from '$lib/book/removal';
 	import { actions, type BookDetail, type ReadStatus, type Shelf } from '$api';
 	import Icon from '$lib/components/Icon.svelte';
@@ -55,7 +56,7 @@
 		if (kind === 'hide') archived = true;
 		// Deleted, or a child took it out of the only library that showed it: this page is gone.
 		if (kind === 'delete' || (kind === 'library' && session.user?.is_child && book.in_libraries.length < 2))
-			return goto(`${base}/`, { replaceState: true, invalidateAll: true });
+			return leaveRemovedBook();
 		removeTask.done = message;
 		if (kind === 'library') await invalidateAll();
 	}

@@ -83,8 +83,8 @@
           title="{{_('All books in %(series)s', series=series.name)}}"/>
     {% endif %}
     {% if entry.Books.comments[0] %}<summary>{{entry.Books.comments[0].text|plaintext}}</summary>{% endif %}
-    <link type="image/jpeg" href="{{url_for('opds.feed_get_cover', book_id=entry.Books.id)}}" rel="http://opds-spec.org/image"/>
-    <link type="image/jpeg" href="{{url_for('opds.feed_get_cover', book_id=entry.Books.id)}}" rel="http://opds-spec.org/image/thumbnail"/>
+    <link type="image/jpeg" href="{{opds_cover_url(entry.Books.id)}}" rel="http://opds-spec.org/image"/>
+    <link type="image/jpeg" href="{{opds_cover_url(entry.Books.id)}}" rel="http://opds-spec.org/image/thumbnail"/>
     {% for format in entry.Books.data %}
     <link rel="http://opds-spec.org/acquisition" href="{{ url_for('opds.opds_download_link', book_id=entry.Books.id, book_format=format.format|lower)}}"
           length="{{format.uncompressed_size}}" mtime="{{entry.Books.atom_timestamp}}" type="{{format.format|lower|mimetype}}" title="{{format.format}}"/>

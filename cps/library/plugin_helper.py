@@ -25,6 +25,12 @@ import shutil
 import sys
 import traceback
 
+# calibre-debug -e put this folder first on sys.path. Take it off before calibre loads any
+# plugin: a plugin that imports its own top-level modules would get ours instead. One with
+# "from __init__ import PLUGIN_NAME" found cps/library/__init__.py and failed on every book.
+_HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path[:] = [p for p in sys.path if os.path.abspath(p or os.curdir) != _HERE]
+
 
 def _last_line(exc):
     text = "".join(traceback.format_exception_only(type(exc), exc)).strip()

@@ -2,9 +2,9 @@
 	// "Edit all at once": one set of changes applied to every selected book
 	// (POST /books/bulk/edit). Tags are added or removed per book, so each book keeps its
 	// other tags; every other field is left alone unless you choose Set or Clear.
-	import { invalidateAll } from '$app/navigation';
 	import { ApiError, bulk, type BulkEdit, type BulkFailure, type BulkSummary } from '$api';
 	import Icon from '$lib/components/Icon.svelte';
+	import { reloadList } from '$lib/last-place';
 	import ChipsInput from '$lib/night-shelf/ChipsInput.svelte';
 	import ValueSearch from '$lib/components/shelves/ValueSearch.svelte';
 
@@ -163,7 +163,7 @@
 			const result = await bulk.edit(ids, request.body);
 			open = false;
 			ondone?.(result.ok, result.failed);
-			await invalidateAll();
+			await reloadList();
 		} catch (e) {
 			error = message(e);
 		} finally {

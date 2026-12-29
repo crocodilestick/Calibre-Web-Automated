@@ -638,6 +638,26 @@ class TestDeliveredWithoutManifest:
         row = d.get(rid)
         assert row["state"] == "in_library" and row["book_id"] == 1
 
+    def test_author_written_surname_first(self, admin_client, fake):
+        """Many files name their author "Herbert, Frank", which calibre stores as "Herbert| Frank"."""
+        import cwa_external_downloads as d
+        from cps import calibre_db, db
+        from cps.api import download_sources as api
+        rid = self._delivered(admin_client, fake, "Dune", ["Unknown name.epub"])
+        with d._connect() as con:   # the seeded Dune stands in for the import
+            con.execute("UPDATE cwa_external_downloads SET after_book_id = 0 WHERE id = ?", (rid,))
+        author = calibre_db.session.query(db.Books).filter(db.Books.id == 1).one().authors[0]
+        name = author.name
+        author.name = "Herbert| Frank"
+        calibre_db.session.commit()
+        try:
+            api.check_open_requests()
+        finally:
+            author.name = name
+            calibre_db.session.commit()
+        row = d.get(rid)
+        assert row["state"] == "in_library" and row["book_id"] == 1
+
 
 class TestPoller:
     def test_checks_open_requests_only_while_leading(self, api_app, fake, monkeypatch):
@@ -673,6 +693,19 @@ class TestAddressChecks:
                             json.dumps([dict(SOURCE, url="http://169.254.169.254")]))
         resp = admin_client.post(f"/api/v1/download-sources/{SID}/search", json={"q": "x"})
         assert resp.status_code == 400 and resp.get_json()["error"]["code"] == "source_not_configured"
+
+    @pytest.mark.parametrize("addresses, blocked", [
+        (["169.254.1.2"], False),                      # Podman's host.containers.internal
+        (["169.254.169.254"], True),
+        (["169.254.1.3"], True),
+        (["169.254.1.2", "169.254.169.254"], True),    # one good address doesn't cover a bad one
+        (["192.168.1.20"], False),
+    ])
+    def test_only_podmans_host_is_let_through(self, monkeypatch, addresses, blocked):
+        from cps.services import download_sources
+        monkeypatch.setattr(download_sources.socket, "getaddrinfo",
+                            lambda host, port: [(2, 1, 6, "", (a, 0)) for a in addresses])
+        assert download_sources._blocked_address("shelfmark.example.com") is blocked
 
 
 class TestApproval:

@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { untrack } from 'svelte';
 	import { afterNavigate } from '$app/navigation';
+	import { page } from '$app/state';
 	import Brand from '$lib/components/Brand.svelte';
 	import Icon from '$lib/components/Icon.svelte';
 	import LibraryNote from '$lib/components/LibraryNote.svelte';
@@ -11,6 +12,7 @@
 	import WikiPanel from '$lib/components/wiki/WikiPanel.svelte';
 	import TopBar from '$lib/components/TopBar.svelte';
 	import { session } from '$lib/state/session.svelte';
+	import { rememberPlace } from '$lib/last-place';
 	import { theme } from '$lib/state/theme.svelte';
 	import { findTarget, reveal } from '$lib/search/reveal';
 
@@ -32,6 +34,7 @@
 	let drawer = $state(false);
 	afterNavigate((nav) => {
 		drawer = false;
+		if (nav.to && !page.error) rememberPlace(nav.to.url);
 		// A link to a setting (#find=Label) opened fresh, from history or another page;
 		// the search bar reveals the ones it opens itself.
 		if (nav.type === 'goto') return;

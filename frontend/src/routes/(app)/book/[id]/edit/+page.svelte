@@ -13,6 +13,7 @@
 	import MetadataFetch, { type MetadataPatch } from '$lib/components/book/MetadataFetch.svelte';
 	import EditQueueBar from '$lib/components/queue/EditQueueBar.svelte';
 	import { editQueue } from '$lib/state/edit-queue.svelte';
+	import { leaveRemovedBook, placeOrList } from '$lib/last-place';
 	import { saveStaged } from '$lib/book/staged-save';
 	import '$lib/book/cover-fx.css';
 	import { COVER_FX, coverFx, fxLayers, landingFrom, type CoverFx } from '$lib/book/cover-fx';
@@ -234,7 +235,7 @@
 	});
 
 	async function go(next: number | null) {
-		await goto(next === null ? editQueue.returnTo : `${base}/book/${next}/edit`);
+		await goto(next === null ? await placeOrList(editQueue.returnTo) : `${base}/book/${next}/edit`);
 	}
 
 	async function queueNext() {
@@ -477,13 +478,14 @@
 			return;
 		}
 		form = toForm(book); // nothing left to warn about
+		stagedCover = null;
 		if (queued) {
 			// Deleted books drop out of the queue tally; carry on with the next one.
 			const next = editQueue.advance('skipped');
-			await (next === null ? goto(editQueue.returnTo, { replaceState: true }) : goto(`${base}/book/${next}/edit`, { replaceState: true }));
+			await (next === null ? leaveRemovedBook(editQueue.returnTo) : goto(`${base}/book/${next}/edit`, { replaceState: true }));
 			return;
 		}
-		await goto(`${base}/`, { replaceState: true });
+		await leaveRemovedBook();
 	}
 
 	// Online metadata -------------------------------------------------------

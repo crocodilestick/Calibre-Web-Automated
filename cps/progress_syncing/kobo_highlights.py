@@ -13,9 +13,11 @@ source 'kobo' and the Kobo's own id, so the book page and the web reader show it
 to KOReader and Readest highlights. A Kobo location is a chapter file plus a fraction,
 not a CFI, so these rows stay out of the two-way sync APIs.
 
-The Kobo asks for a book's annotations after each PATCH and at every sync, and deletes
-any it uploaded that the answer leaves out. for_device() gives each one back as the Kobo
-sent it, so its highlights stay on it, and one deleted here leaves the Kobo too.
+The Kobo replaces a book's highlights with the answer when it asks for them. for_device()
+gives each one back as the Kobo sent it, so its highlights stay on it, and one deleted here
+leaves the Kobo too. With an ETag on that answer (etag()), the Kobo first asks which books
+changed and leaves the others alone. Without one it asks for every book each time it closes
+one or syncs, and highlights it couldn't upload yet are gone (issue 1838).
 
 It also gives the Kobo the highlights made in the web reader and in apps that sync them
 with their place (the KOReader plugin, Readest), put onto the same words of the KEPUB.
@@ -26,6 +28,7 @@ It asks the same for a book CWA doesn't have, and takes an error for an empty li
 highlights are kept too (keep_unknown) and handed back until the book is here.
 """
 
+import hashlib
 import json
 import os
 import uuid
@@ -136,6 +139,23 @@ def for_device(user_id: int, book_id: int) -> list:
     annotations = [a for a in (_json(r.device_data) for r in rows if r.source == KOBO_SOURCE) if a]
     return annotations + _from_elsewhere([r for r in rows if r.source not in READ_ONLY_SOURCES
                                           and r.kind == "highlight"], book_id)
+
+
+def etag(annotations: list) -> str:
+    """The mark of a book's highlights that the Kobo sends back when it asks what changed."""
+    kept = json.dumps(sorted(annotations, key=lambda a: str(a.get("id"))), sort_keys=True)
+    return f'W/"{hashlib.sha256(kept.encode()).hexdigest()[:32]}"'
+
+
+def books_with_any(user_id: int) -> tuple:
+    """Ids of the books with a highlight the Kobo might be given, and the content ids of books
+    CWA doesn't have that hold one."""
+    ensure_reader_annotation_table(ub.session.get_bind())
+    books = ub.session.query(ReaderAnnotation.book_id).filter(
+        ReaderAnnotation.user_id == user_id, ReaderAnnotation.deleted.is_(None)).distinct()
+    unknown = ub.session.query(KoboUnknownAnnotation.content_id).filter(
+        KoboUnknownAnnotation.user_id == user_id).distinct()
+    return {book_id for (book_id,) in books}, {content_id for (content_id,) in unknown}
 
 
 def _json(data: Optional[str]) -> dict:

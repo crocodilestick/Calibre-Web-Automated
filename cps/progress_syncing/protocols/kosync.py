@@ -801,9 +801,11 @@ def get_progress(document: str):
             "progress": progress_record.progress,
             "percentage": percentage_decimal,
             "device": progress_record.device,
-            "device_id": progress_record.device_id,
             "timestamp": int(_as_utc(progress_record.timestamp).timestamp())
         }
+        # An app that never sent a device_id gets no device_id key back, not null
+        if progress_record.device_id is not None:
+            response_updates["device_id"] = progress_record.device_id
 
         response_data = {**response_data, **response_updates}
 

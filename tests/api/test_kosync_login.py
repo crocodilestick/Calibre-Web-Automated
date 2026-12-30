@@ -233,9 +233,29 @@ def test_place_round_trip_with_the_builtin_sync(device, sync_password):
     got = device.get(f"/kosync/syncs/progress/{doc}", headers=stock(sync_password)).get_json()
     assert got["progress"] == body["progress"]
     assert got["percentage"] == 0.25
+    assert got["device_id"] == "abc"
     # A failed login is 401, which KOReader reports as such.
     assert device.get(f"/kosync/syncs/progress/{doc}").status_code == 401
     assert device.put("/kosync/syncs/progress", json=body, headers=stock("wrong")).status_code == 401
+
+
+def test_place_round_trip_without_a_device_id(device, sync_password):
+    """An app that sends no device_id gets no device_id key back, not null."""
+    from cps import ub
+    from cps.progress_syncing.models import KOSyncProgress
+    KOSyncProgress.__table__.create(bind=ub.session.get_bind(), checkfirst=True)
+    doc = "abcdef0123456789abcdef0123456789"
+    body = {"document": doc, "progress": "/body/DocFragment[1]/body/p[1]/text().0", "percentage": 0.5,
+            "device": "KOReader"}
+    put = device.put("/kosync/syncs/progress", json=body, headers=stock(sync_password))
+    assert put.status_code == 200, put.get_data(as_text=True)
+    got = device.get(f"/kosync/syncs/progress/{doc}", headers=stock(sync_password)).get_json()
+    assert "device_id" not in got
+    assert got["document"] == doc
+    assert got["progress"] == body["progress"]
+    assert got["percentage"] == 0.5
+    assert got["device"] == "KOReader"
+    assert isinstance(got["timestamp"], int)
 
 
 def test_deleting_the_user_deletes_it(api_app, device):

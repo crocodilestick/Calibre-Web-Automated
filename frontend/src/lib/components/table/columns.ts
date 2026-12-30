@@ -1,6 +1,7 @@
 // How each books-table column displays and edits (field names from cps/api/table.py).
 import type { TableColumn, TableRow, TableSort, TableValue } from '$api';
 import { htmlText } from '$lib/html-text';
+import { NUMERIC_COLUMNS } from '$lib/sorts';
 
 export type CellKind = 'text' | 'list' | 'number' | 'int' | 'date' | 'rating' | 'longtext' | 'bool' | 'enum';
 
@@ -64,6 +65,7 @@ export function specFor(c: TableColumn): ColumnSpec {
 		key: c.key,
 		label: c.label ?? c.key,
 		kind: customKind(c),
+		sort: NUMERIC_COLUMNS.has(c.datatype ?? '') ? (c.key as TableSort) : undefined,
 		width: 10,
 		enumValues: c.enum_values,
 		suggest: c.datatype === 'text' ? `cc_${c.id}` : undefined

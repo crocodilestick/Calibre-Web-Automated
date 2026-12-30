@@ -27,7 +27,7 @@ from . import api_v1, api_error, paging
 from .list_filter import is_filtered, list_filter
 from .serializers import cover_srcset, cover_url_for, serialize_pagination
 from .page_counts import serialize_rows_with_pages
-from .sorting import DEFAULT_SORT, SORT_ORDERS, sort_key
+from .sorting import DEFAULT_SORT, find_order, sort_key
 from .. import calibre_db, config, constants, db, isoLanguages, libraries, logger, series_covers, services
 from ..clean_html import clean_string
 from ..cw_login import current_user
@@ -312,7 +312,7 @@ def browse_books(kind, item_id):
     # Series default to series order.
     sort = sort_key(view_key, "seriesasc" if kind == "series" else DEFAULT_SORT)
     # Author orders go on to the series name, which only some of these queries join; those add it.
-    order = SORT_ORDERS[sort][:1] if sort.startswith("auth") else SORT_ORDERS[sort]
+    order = find_order(sort)[:1] if sort.startswith("auth") else find_order(sort)
     entries, pagination, name = books(item_id, page, per_page, order)
     result = serialize_pagination(pagination, serialize_rows_with_pages(entries))
     result.update({"id": item_id, "name": name, "sort": sort})

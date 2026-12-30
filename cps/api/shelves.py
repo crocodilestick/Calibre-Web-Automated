@@ -34,7 +34,7 @@ from sqlalchemy.orm.attributes import flag_modified
 from . import api_v1, api_error, paging
 from .serializers import serialize_pagination, serialize_shelf, site_path
 from .page_counts import serialize_rows_with_pages
-from .sorting import DEFAULT_SORT, SHELF_SORT_ORDERS, SORT_ORDERS, stored_sort, without_missing_pages
+from .sorting import DEFAULT_SORT, SHELF_SORT_ORDERS, SORT_ORDERS, find_order, stored_sort, without_missing_pages
 from .. import calibre_db, config, db, isoLanguages, kobo_sync_status, libraries, logger, magic_shelf, ub
 from ..cw_login import current_user
 from ..libraries import follows_library
@@ -95,7 +95,8 @@ def get_shelf(shelf_id):
     if not shelf or not check_shelf_view_permissions(shelf):
         return api_error("not_found", "Shelf does not exist or is not accessible", 404)
     sort = without_missing_pages(request.args.get("sort", "stored"), "stored")
-    if sort not in SHELF_SORT_ORDERS:
+    order = find_order(sort, SHELF_SORT_ORDERS)
+    if order is None:
         return api_error("invalid_sort", "Unknown sort: {}".format(sort), 400)
     page, per_page = paging()
     joins = []
@@ -105,7 +106,7 @@ def get_shelf(shelf_id):
     joins += [ub.BookShelf, ub.BookShelf.book_id == db.Books.id]
     entries, __, pagination = calibre_db.fill_indexpage(page, per_page, db.Books,
                                                         ub.BookShelf.shelf == shelf_id,
-                                                        SHELF_SORT_ORDERS[sort] + [ub.BookShelf.order.asc()],
+                                                        order + [ub.BookShelf.order.asc()],
                                                         True, config.config_read_column, *joins, random=False)
     data = serialize_shelf(shelf, pagination.total_count, shelf.user_id == current_user.id)
     data["sort"] = sort
@@ -166,13 +167,14 @@ def magic_shelf_books(shelf_id):
         return api_error("not_found", "Magic shelf does not exist or is not accessible", 404)
     sort = request.args.get("sort", "stored")
     resolved = without_missing_pages(stored_sort("magicshelf") if sort == "stored" else sort)
-    if sort != "stored" and sort not in SORT_ORDERS:
+    order = find_order(resolved)
+    if sort != "stored" and order is None:
         return api_error("invalid_sort", "Unknown sort: {}".format(sort), 400)
     page, per_page = paging()
     # `sort` is also the cache key, as in the classic view.
     books, total = magic_shelf.get_books_for_magic_shelf(
         shelf_id, page=page, page_size=per_page,
-        sort_order=SORT_ORDERS.get(resolved, SORT_ORDERS[DEFAULT_SORT]), sort_param=sort,
+        sort_order=order or SORT_ORDERS[DEFAULT_SORT], sort_param=sort,
         # Opening the shelf runs its rules, so an edited or just read book shows at once; the
         # stored result keeps the pages after the first in step with it.
         bypass_cache=page == 1 or request.args.get("refresh") == "1")

@@ -23,7 +23,7 @@ from .list_filter import list_filter
 from .serializers import serialize_book_detail, serialize_pagination
 from .page_counts import page_counts, serialize_rows_with_pages
 from .reading_progress import reading_progress
-from .sorting import SORT_ORDERS, sort_key
+from .sorting import find_order, sort_key
 from .. import calibre_db, config, db, isoLanguages, ub
 from ..cw_login import current_user
 from ..libraries import follows_library
@@ -64,7 +64,7 @@ def _page_count(book_id):
 def list_books():
     page, per_page = paging()
     sort = sort_key("newest")
-    entries, __, pagination = calibre_db.fill_indexpage(page, per_page, db.Books, list_filter(), SORT_ORDERS[sort],
+    entries, __, pagination = calibre_db.fill_indexpage(page, per_page, db.Books, list_filter(), find_order(sort),
                                                         True, config.config_read_column,
                                                         db.books_series_link,
                                                         db.Books.id == db.books_series_link.c.book,

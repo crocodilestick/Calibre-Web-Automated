@@ -299,6 +299,8 @@ export type BookSort =
 	| 'seriesdesc'
 	| 'ratingdesc'
 	| 'ratingasc'
+	| `cc${number}desc`
+	| `cc${number}asc`
 	| 'pagesasc'
 	| 'pagesdesc';
 

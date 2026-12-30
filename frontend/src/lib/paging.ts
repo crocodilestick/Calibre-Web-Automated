@@ -7,7 +7,10 @@ export function pageFrom(url: URL): number {
 /** ?sort= when it is one of `allowed`, else undefined so the server picks its default. */
 export function sortFrom<T extends string>(url: URL, allowed: readonly T[]): T | undefined {
 	const sort = url.searchParams.get('sort');
-	return sort && (allowed as readonly string[]).includes(sort) ? (sort as T) : undefined;
+	const known = allowed as readonly string[];
+	// Lists that sort by rating take the library's numeric custom columns too.
+	const column = known.includes('ratingdesc') && /^cc\d{1,9}(asc|desc)$/.test(sort ?? '');
+	return sort && (column || known.includes(sort)) ? (sort as T) : undefined;
 }
 
 /** The current URL with some query parameters replaced (null removes one). */

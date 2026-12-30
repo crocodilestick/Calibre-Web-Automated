@@ -39,6 +39,7 @@ from typing import Dict, List, Optional
 
 from cwa_plugin_store import plugin_store
 from cwa_paths import paths
+import hardcover_id_match
 import ingest_files
 import library_books
 import import_safety
@@ -117,6 +118,7 @@ def read_settings() -> dict:
         "backup_imports": bool(row.get("auto_backup_imports", 1)),
         "backup_conversions": bool(row.get("auto_backup_conversions", 1)),
         "prevent_exact_duplicates": original_uploads.enabled(row),
+        "skip_same_hardcover_id": bool(row.get("skip_same_hardcover_id", 0)),
         "split_library": shared_originals.books_dir() != paths.library_dir(),
     }
 
@@ -364,7 +366,7 @@ def run_plugins(paths_in: List[str], root: str) -> Dict[int, str]:
 def prepare_all(paths_in: List[str], root: str, run_fixer: bool) -> List[dict]:
     made = run_plugins(paths_in, root)
     jobs = [(p, os.path.join(root, str(i)), run_fixer, made.get(i)) for i, p in enumerate(paths_in)]
-    if not run_fixer:
+    if not run_fixer or not jobs:
         return _prepare_many(jobs)
     # The fixer runs in one short-lived child for the whole batch, never in the
     # worker itself: it loads its own modules and settings, and a crash in it must
@@ -424,6 +426,23 @@ def find_repeats(paths_in: List[str]) -> tuple:
         if known is not None:
             repeats[i] = known
     return repeats, hashes
+
+
+def find_same_hardcover_id(files: List[tuple]) -> tuple:
+    """For "Skip books with the same Hardcover ID", with (path, the uuid its book gets) of each file:
+    ({index: book_id} for files that a book in the library matches, the indexes of files that match
+    an earlier one of these)."""
+    books = [hardcover_id_match.read(path) for path, _uuid in files]
+    seen, later = {}, set()
+    for i, book in enumerate(books):
+        if book:
+            book["uuid"] = files[i][1]
+            earlier = seen.setdefault((book["id"], book["languages"]), [])
+            if not all(hardcover_id_match.other_volume(book, other) for other in earlier):
+                later.add(i)
+            earlier.append(book)
+    known = hardcover_id_match.known_books(books, "EPUB", metadata_db())
+    return {i: book_id for i, book_id in enumerate(known) if book_id is not None}, later
 
 
 def record_hashes(imported: List[tuple]) -> None:

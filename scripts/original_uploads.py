@@ -163,7 +163,10 @@ def quarantine(path: str) -> Optional[str]:
     try:
         dest = paths.processed_books_dir("duplicates", uuid.uuid4().hex)
         os.makedirs(dest, exist_ok=True)
-        return shutil.copy2(path, os.path.join(dest, os.path.basename(path)))
+        copy = shutil.copy2(path, os.path.join(dest, os.path.basename(path)))
+        with open(copy, "rb") as f:
+            os.fsync(f.fileno())    # soon the only one
+        return copy
     except OSError as e:
         print(f"[original-uploads] could not keep a copy of {path}: {e}", flush=True)
         return None

@@ -28,6 +28,7 @@ import ingest_files
 import import_safety
 import original_uploads
 import book_review
+import hardcover_id_match
 import page_covers
 import library_books
 import series_volumes
@@ -1360,6 +1361,8 @@ class NewBookProcessor:
                                                 self.library_dir, self.calibre_env)
                 result = AddResult(book_ids=[unfinished.book_id], output="")
             elif text:
+                if self._skip_same_hardcover_id(imported_format):
+                    return
                 result = writer.add_book(staged_path, automerge=series_volumes.automerge_for(
                     self.cwa_settings['auto_ingest_automerge'], self.metadata_db, staged_path, env=self.calibre_env))
             else:  # audiobook path
@@ -1526,6 +1529,17 @@ class NewBookProcessor:
             book_review.settle_import(self.metadata_db)
             if staged_path.exists():
                 os.remove(staged_path)
+
+    def _skip_same_hardcover_id(self, imported_format: str) -> bool:
+        """Set the file aside when the library has its Hardcover ID already. False when it has to be imported."""
+        if not hardcover_id_match.enabled(self.cwa_settings, self.cwa_settings['auto_ingest_automerge']):
+            return False
+        book = hardcover_id_match.read(self.book_file)
+        known, = hardcover_id_match.known_books([book], imported_format, self.metadata_db)
+        if not _set_aside_duplicate(self, known, "has the Hardcover ID of"):
+            return False
+        self.last_added_book_id = None  # another file than the book's, so it must never repair that one
+        return True
 
     def add_to_libraries(self, book_ids, existing: bool = False) -> None:
         """Put the book into the libraries its manifest or folder names, or where loose books go."""
@@ -2060,6 +2074,20 @@ def _outcome_of(nbp) -> dict:
     return {"book_id": nbp.last_added_book_id} if nbp.last_added_book_id is not None else {}
 
 
+def _set_aside_duplicate(nbp, known: int | None, why: str) -> bool:
+    """Skip a file that the library has as book ``known``. False when it has to be imported:
+    there is no such book, or no copy of the file could be kept."""
+    if known is None or not (nbp.kept_original or original_uploads.quarantine(nbp.filepath)):
+        return False
+    print(f"[ingest-processor] {nbp.filename} {why} book id {known}; "
+          f"{'the original stays where it is' if nbp.kept_original else 'kept in processed_books/duplicates'} "
+          "and it is not imported again", flush=True)
+    nbp.last_added_book_id = nbp.duplicate_of = known
+    nbp.last_import_was_duplicate = True
+    nbp.add_to_libraries([known], existing=True)
+    return True
+
+
 def process(filepath: str) -> int:
     """Import one file, or every file in a folder (inotify does not report the files
     inside a folder that was moved in). Returns the exit code main() would. Safe to
@@ -2225,13 +2253,7 @@ def _process(filepath: str, taken: list) -> int:
                 print(f"[ingest-processor] WARN: Could not hash {nbp.filename}: {e}", flush=True)
             if nbp.original_sha256:
                 known = original_uploads.known_book(nbp.original_sha256, nbp.metadata_db)
-                if known is not None and (nbp.kept_original or original_uploads.quarantine(filepath)):
-                    print(f"[ingest-processor] {nbp.filename} is an exact copy of a file already imported as book id {known}; "
-                          f"{'the original stays where it is' if nbp.kept_original else 'kept in processed_books/duplicates'} "
-                          "and it is not imported again", flush=True)
-                    nbp.last_added_book_id = nbp.duplicate_of = known
-                    nbp.last_import_was_duplicate = True
-                    nbp.add_to_libraries([known], existing=True)
+                if _set_aside_duplicate(nbp, known, "is an exact copy of a file already imported as"):
                     if import_ref:
                         finish_import_request(import_ref, manifest_path, known)
                         import_ref = None
@@ -2302,7 +2324,7 @@ def _process(filepath: str, taken: list) -> int:
             skip_delete = True
             return 2
         if import_ref:
-            finish_import_request(import_ref, manifest_path, nbp.last_added_book_id)
+            finish_import_request(import_ref, manifest_path, nbp.last_added_book_id or nbp.duplicate_of)
         elif nbp.last_added_book_id:
             notify_requests_waiting()
         return 0

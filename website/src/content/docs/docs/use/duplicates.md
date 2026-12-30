@@ -72,7 +72,7 @@ After an import, only groups with a book from that import are resolved. A full s
 
 ## Stopping duplicates at import
 
-**Settings → Import → New books** decides what happens when an imported book matches one already in the library: keep both copies, replace the library copy, or keep the library copy and discard the import. You can also skip exact repeat uploads, checked by file hash.
+**Settings → Import → New books** decides what happens when an imported book matches one already in the library: keep both copies, replace the library copy, or keep the library copy and discard the import. You can also skip exact repeat uploads, checked by file hash, and books with the same Hardcover ID under another title.
 
 ## Converted formats
 

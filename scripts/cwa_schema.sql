@@ -111,6 +111,7 @@ CREATE TABLE IF NOT EXISTS cwa_settings(
     duplicate_rank_converted_as_source SMALLINT DEFAULT 0 NOT NULL,  -- 1 = a format CWA converted ranks as the format it came from
     hold_new_books SMALLINT DEFAULT 0 NOT NULL,  -- 1 = books ingest adds stay hidden until approved on the Review page
     prevent_exact_duplicate_imports SMALLINT DEFAULT 0 NOT NULL,  -- 1 = skip an upload whose exact bytes (SHA-256) were imported before
+    skip_same_hardcover_id SMALLINT DEFAULT 0 NOT NULL,  -- 1 = with automerge 'ignore', skip an EPUB whose hardcover-id a book in the same language has
     -- Duplicate scanning performance settings
     duplicate_detection_use_sql SMALLINT DEFAULT 1 NOT NULL, -- Enable SQL prefilter for hybrid by default
     duplicate_scan_method TEXT DEFAULT 'hybrid' NOT NULL, -- Use hybrid prefilter by default

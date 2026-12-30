@@ -412,9 +412,9 @@ def place_requested(user, book, library_ids, is_new=True):
     wanted = [i for i in library_ids if i in known] if library_ids is not None else [mine.id] if mine else []
     added = ub.session.query(ub.BookAdded).filter(ub.BookAdded.book_id == book.id,
                                                   ub.BookAdded.book_uuid == book.uuid).first()
-    if added is not None and added.user_id is None:
+    if added is not None and added.user_id is None and is_new:
         added.user_id, added.via = user.id, WEB
-        if wanted and is_new:
+        if wanted:
             ub.session.query(ub.LibraryBook).filter(
                 ub.LibraryBook.book_id == book.id, ub.LibraryBook.via == library_books.LOOSE).delete()
     put(user, [book], wanted)

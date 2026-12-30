@@ -1032,6 +1032,7 @@ class TestLibraries:
         sam = ub.session.query(ub.User).filter_by(name="sam").one()
         libraries.place_requested(sam, book, None, is_new=False)
         assert self._holds(home["sam"], 2) and self._holds(home["admin"], 2)
+        assert libraries.added_by(2, book.uuid) is None
 
 
 class TestOddities:

@@ -28,6 +28,11 @@ describe('texts found in the source', () => {
 		expect(script("const url = '/api/v1/books'; fetch(url, { method: 'POST' });")).not.toContain('__t');
 	});
 
+	it('leaves the name of an HTTP header alone', () => {
+		// "Accept" is also a button, so it has translations; a browser refuses most of them as a header.
+		expect(script("xhr.setRequestHeader('Accept', 'application/json');")).not.toContain('__t');
+	});
+
 	it('tells texts from keys, classes and paths', () => {
 		expect(['Save changes', 'Loading…', 'No books here yet.'].every((s) => readsAsText(s))).toBe(true);
 		expect(['bg-surface text-sm', '/login', 'EPUB', 'cover_url', 'image/png'].some((s) => readsAsText(s))).toBe(false);

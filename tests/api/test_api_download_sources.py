@@ -659,6 +659,51 @@ class TestDeliveredWithoutManifest:
         assert row["state"] == "in_library" and row["book_id"] == 1
 
 
+class TestFindInLibrary:
+    @pytest.fixture
+    def library(self, api_app):
+        """Gives the seeded book 1 another title and author for the test."""
+        from cps import calibre_db, db
+        book = calibre_db.session.query(db.Books).filter(db.Books.id == 1).one()
+        author = book.authors[0]
+        before = book.title, author.name
+
+        def rename(title, name):
+            book.title, author.name = title, name
+            calibre_db.session.commit()
+
+        yield rename
+        rename(*before)
+
+    def _find(self, title, author):
+        from cps.api import download_sources as api
+        return api.find_in_library(title, [author], whole_library=True)
+
+    @pytest.mark.parametrize("stored, name, title, author", [
+        ("Мастер и Маргарита", "Михаил Булгаков", "Мастер и Маргарита", "Михаил Булгаков"),
+        ("Мастер и Маргарита", "Булгаков| Михаил", "МАСТЕР И МАРГАРИТА (сборник)", "Михаил Булгаков"),
+        ("Йод и ёлка", "Анна Чёрная", "Йод и елка: роман", "Анна Черная"),
+        ("Ёлка", "Анна Чёрная", "Ёлка", "Анна Чёрная"),
+        ("三体", "刘慈欣", "三体", "刘慈欣"),
+        ("Der Übergang", "Justin Cronin", "Der Ubergang", "Justin Cronin"),
+        ("Émile", "Jean-Jacques Rousseau", "Emile", "Jean-Jacques Rousseau"),
+        ("Ender's Game", "Orson Scott Card", "Ender’s Game", "Orson Scott Card"),
+    ])
+    def test_same_book_in_any_script(self, library, stored, name, title, author):
+        library(stored, name)
+        assert self._find(title, author) == 1
+
+    @pytest.mark.parametrize("title, author", [
+        ("Город 2033", "Иван Иванов"),          # only the number is the same
+        ("Город 2033", "Дмитрий Глуховский"),
+        ("Метро 2033", "Иван Иванов"),
+        ("2033", "Иван Иванов"),
+    ])
+    def test_another_book_in_any_script(self, library, title, author):
+        library("Метро 2033", "Дмитрий Глуховский")
+        assert self._find(title, author) is None
+
+
 class TestPoller:
     def test_checks_open_requests_only_while_leading(self, api_app, fake, monkeypatch):
         import threading

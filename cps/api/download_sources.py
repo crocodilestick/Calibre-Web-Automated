@@ -378,17 +378,23 @@ def download_sources_list():
 # Search
 # ---------------------------------------------------------------------------
 
+def _main_title(title):
+    """Without '(edition notes)' or ': subtitle'."""
+    text = unicodedata.normalize("NFKC", title or "")
+    return re.sub(r"\([^)]*\)|\[[^\]]*\]", " ", text).split(":")[0]
+
+
 def _norm_title(title):
-    """Lower case, no accents, without '(edition notes)' or ': subtitle'."""
-    text = unicodedata.normalize("NFKD", title or "").encode("ascii", "ignore").decode().lower()
-    text = re.sub(r"\([^)]*\)|\[[^\]]*\]", " ", text).split(":")[0]
-    return re.sub(r"[^a-z0-9]+", " ", text).strip()
+    """The main title in lower case, no accents, in any script."""
+    text = unicodedata.normalize("NFKD", _main_title(title))
+    text = "".join(c for c in text if not unicodedata.combining(c)).casefold()
+    return re.sub(r"[\W_]+", " ", text).strip()
 
 
 def _surnames(names):
     out = set()
     for name in names:
-        parts = re.sub(r"[^a-z ]+", " ", _norm_title(name.replace(",", " "))).split()
+        parts = re.sub(r"\d+", " ", _norm_title(name.replace(",", " "))).split()
         if parts:
             out.add(parts[-1])
             if "," in name:  # "Herbert, Frank"
@@ -433,7 +439,9 @@ def _find_in_library(title, authors, isbn=None, restriction=None, after_id=None)
     wanted = _norm_title(title)
     if len(wanted) < 2:
         return None
-    first_word = wanted.split()[0]
+    # As lower() writes it in calibre's database: in Latin letters. Not from ``wanted``, because
+    # without its accent a letter can be written differently ("ё" is "io", "е" is "e").
+    first_word = db.lcase(re.search(r"[^\W_]+", _main_title(title)).group()).strip()
     wanted_authors = _surnames(authors)
     for book in base.filter(func.lower(db.Books.title).like("%{}%".format(first_word))).limit(200):
         if _norm_title(book.title) != wanted:

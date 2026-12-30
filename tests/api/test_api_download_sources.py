@@ -1019,6 +1019,21 @@ class TestLibraries:
         assert self._holds(home["sam"], 2) and not self._holds(home["admin"], 2)
         assert libraries.added_by(2, book.uuid) == "sam"
 
+    def test_a_loose_book_already_here_stays_in_the_other_libraries(self, people, home):
+        from cps import calibre_db, libraries, ub
+        import library_books as lb
+        book = calibre_db.get_book(2)
+        for name in ("sam", "admin"):
+            ub.session.get(ub.Library, home[name]).starts_until = 1
+            ub.session.add(ub.LibraryBook(library_id=home[name], book_id=2, book_uuid=book.uuid, state="added",
+                                          via="loose", at=lb.now()))
+        ub.session.add(ub.BookAdded(book_id=2, book_uuid=book.uuid, via="loose", at=lb.now()))
+        ub.session.commit()
+        sam = ub.session.query(ub.User).filter_by(name="sam").one()
+        libraries.place_requested(sam, book, None, is_new=False)
+        assert self._holds(home["sam"], 2) and self._holds(home["admin"], 2)
+        assert libraries.added_by(2, book.uuid) is None
+
 
 class TestOddities:
     """What a source, or the person who runs it, can do to requests that are under way."""

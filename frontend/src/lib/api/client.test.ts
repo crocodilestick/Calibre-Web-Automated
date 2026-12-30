@@ -192,6 +192,19 @@ describe('request', () => {
 		expect(fetch).toHaveBeenCalledTimes(4);
 	});
 
+	it('retries a csrf_failed code even when the message does not say csrf', async () => {
+		let token = 0;
+		let writes = 0;
+		const fetch = mockFetch((url) => {
+			if (url.endsWith('/auth/csrf')) return json(200, { csrf_token: `t${++token}` });
+			return ++writes === 1
+				? json(400, { error: { code: 'csrf_failed', message: 'The token has expired.' } })
+				: json(200, { saved: true });
+		});
+		await expect(api.post('/a', {}, { fetch })).resolves.toEqual({ saved: true });
+		expect(fetch).toHaveBeenCalledTimes(4);
+	});
+
 	it('does not retry other 400s or safe methods', async () => {
 		const fetch = mockFetch((url) =>
 			url.endsWith('/auth/csrf')

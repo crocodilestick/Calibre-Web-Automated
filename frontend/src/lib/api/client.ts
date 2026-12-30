@@ -123,9 +123,9 @@ async function parseError(res: Response): Promise<ApiError> {
 	return new ApiError(res.status, code, translateServer(message));
 }
 
-/** Flask-WTF's CSRFError is a plain 400 whose message names the token. */
+/** A CSRF rejection is a 400. The API names it csrf_failed; older pages only say so in the text. */
 function isCsrfFailure(error: ApiError) {
-	return error.status === 400 && /csrf/i.test(error.message);
+	return error.status === 400 && (error.code === 'csrf_failed' || /csrf/i.test(error.message));
 }
 
 export async function request<T>(path: string, options: RequestOptions = {}, retried = false): Promise<T> {

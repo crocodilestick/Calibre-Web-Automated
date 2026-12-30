@@ -170,6 +170,10 @@ def _private_responses(response):
 
 @api_v1.errorhandler(HTTPException)
 def _handle_http_exception(exc):
+    from flask_wtf.csrf import CSRFError
+    # A missing token is still bad_request. An expired one is what a long-open tab sends.
+    if isinstance(exc, CSRFError) and "expired" in (exc.description or "").lower():
+        return api_error("csrf_failed", exc.description or exc.name, 400)
     return api_error(exc.name.lower().replace(" ", "_"), exc.description, exc.code)
 
 

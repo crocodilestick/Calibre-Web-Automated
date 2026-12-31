@@ -93,6 +93,18 @@ class TestFilenameMatching:
         assert saved.document == "1"
         got = client.get(f"{PROGRESS}/{document}", headers=headers).get_json()
         assert got["percentage"] == pytest.approx(0.42)
+        assert got["device_id"] == "k1"
+
+    def test_a_device_without_an_id_gets_none_back(self, client):
+        """KOReader's own server leaves the field out, and some apps refuse a null."""
+        _row, password = password_for()
+        headers = {"x-auth-user": "reader", "x-auth-key": md5(password),
+                   "accept": "application/vnd.koreader.v1+json"}
+        document = md5("a book that isn't here")
+        body = {"document": document, "progress": "x", "percentage": 0.42, "device": "Kobo"}
+        assert client.put(PROGRESS, json=body, headers=headers).status_code == 200
+        got = client.get(f"{PROGRESS}/{document}", headers=headers).get_json()
+        assert got["device"] == "Kobo" and "device_id" not in got
 
 
     def test_an_epub_save_gives_the_kobo_the_place(self, client, monkeypatch):

@@ -657,12 +657,17 @@ def _apply_metadata_to_book(book, metadata, calibre_db_instance, smart=None, set
         # value, so a correct ISBN is not clobbered by a foreign edition's (NextGen #403).
         if (cwa_settings.get('auto_metadata_update_identifiers', True) and
             hasattr(metadata, 'identifiers') and metadata.identifiers):
+            # Another writer can supply an ISBN while we download the cover.
+            state = inspect(book, raiseerr=False)
+            if state is not None and state.persistent and not state.attrs.identifiers.history.has_changes():
+                state.session.expire(book, ["identifiers"])
             for identifier_type, identifier_value in metadata.identifiers.items():
                 if identifier_type and identifier_value:
                     # Check if identifier already exists
                     existing = False
                     for identifier in book.identifiers:
-                        if identifier.type == identifier_type:
+                        # Calibre's unique (book, type) key uses NOCASE.
+                        if identifier.type.lower() == identifier_type.lower():
                             if not use_smart_application:
                                 identifier.val = identifier_value
                                 updated = True
@@ -699,9 +704,9 @@ def _apply_metadata_to_book(book, metadata, calibre_db_instance, smart=None, set
         return updated
         
     except Exception as e:
-        log.error(f"Error applying metadata to book {getattr(book, 'id', 'unknown')}: {e}")
-        metadata.failed = True
         calibre_db_instance.session.rollback()
+        metadata.failed = True
+        log.error(f"Error applying metadata to book {getattr(book, 'id', 'unknown')}: {e}")
         return False
 
 

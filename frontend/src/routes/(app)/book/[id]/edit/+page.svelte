@@ -409,6 +409,31 @@
 					: drawnSrc)
 	);
 
+	// Original cover dimensions, or null while loading or showing a fallback.
+	let coverResolution = $state<string | null>(null);
+
+	$effect(() => {
+		coverResolution = null;
+
+		if (!coverPreview && !stagedCover && (!book.cover_url || savedFailed)) return;
+
+		const src = coverPreview ?? stagedCover ??
+			coverSrc.replace(/\/(sm|md|lg)(?=\?|$)/, '/og');
+
+		const img = new Image();
+
+		img.onload = () => {
+			coverResolution = `${img.naturalWidth} × ${img.naturalHeight} px`;
+		};
+
+		img.src = src;
+
+		// An earlier cover may finish loading after another has been picked.
+		return () => {
+			img.onload = null;
+		};
+	});
+
 	// Status -----------------------------------------------------------------
 	let statusBusy = $state(false);
 	let statusError = $state('');
@@ -626,6 +651,11 @@
 					<div class="cfx-ring"></div>
 					<div class="cfx-flash"></div>
 				</div>
+				{#if coverResolution}
+					<p class="ns-note mt-2 text-center text-xs tabular-nums">
+						{coverResolution}
+					</p>
+				{/if}
 				{#if canEdit}
 					<div class="mt-5 space-y-2">
 						{#if coverPreview}

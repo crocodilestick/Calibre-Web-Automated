@@ -403,6 +403,12 @@ def feed_best_rated():
     return render_xml_template('feed.xml', entries=entries, pagination=pagination)
 
 
+def _library_has_books():
+    """False on an empty library, such as the new one made when the drive with the books is not
+    mounted at startup. Nothing may be cleaned up then: every book looks deleted."""
+    return calibre_db.session.query(db.Books.id).first() is not None
+
+
 @opds.route("/opds/hot")
 @requires_basic_auth_if_no_ano
 def feed_hot():
@@ -412,8 +418,9 @@ def feed_hot():
               .order_by(func.count(ub.Downloads.book_id).desc(), ub.Downloads.book_id)]
     with whole_library():  # a book hidden from this user still exists, and so do its downloads
         existing = {row[0] for row in calibre_db.session.query(db.Books.id).filter(db.ids_in(db.Books.id, ranked))}
+        has_books = _library_has_books()
     for book_id in ranked:
-        if book_id not in existing:
+        if has_books and book_id not in existing:
             ub.delete_download(book_id)
     visible = {row[0] for row in calibre_db.session.query(db.Books.id).filter(db.ids_in(db.Books.id, ranked))
                .filter(calibre_db.common_filters())}
@@ -709,6 +716,9 @@ def feed_shelf(book_id):
             wrong_entries = calibre_db.session.query(ub.BookShelf) \
                 .join(db.Books, ub.BookShelf.book_id == db.Books.id, isouter=True) \
                 .filter(db.Books.id == None).all()
+            if wrong_entries and not _library_has_books():
+                log.warning("The library has no books: keeping the entries of %s", shelf)
+                wrong_entries = []
         for entry in wrong_entries:
             log.info('Not existing book {} in {} deleted'.format(entry.book_id, shelf))
             try:

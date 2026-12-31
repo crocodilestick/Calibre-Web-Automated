@@ -209,7 +209,8 @@ def test_read_settings_uses_cwa_db(tmp_path, monkeypatch):
     s = ib.read_settings()
     assert s == {"auto_convert": False, "target_format": "kepub", "ignored_formats": ["pdf", "txt"],
                  "kindle_epub_fixer": False, "automerge": "overwrite", "backup_imports": False,
-                 "backup_conversions": True, "prevent_exact_duplicates": False, "split_library": False}
+                 "backup_conversions": True, "prevent_exact_duplicates": False, "split_library": False,
+                 "skip_same_hardcover_id": False}
 
 
 # ── batches ───────────────────────────────────────────────────────────────

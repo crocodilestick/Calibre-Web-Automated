@@ -38,7 +38,7 @@
 
 <CwaSection {form} title="New books" description="What happens to a book that arrives in the ingest folder, the originals folder or by upload"
 	onsaved={() => reviewQueue.refresh()}
-	keys={['hold_new_books', 'auto_ingest_automerge', 'prevent_exact_duplicate_imports', 'auto_ingest_ignored_formats', 'ingest_timeout_minutes']}>
+	keys={['hold_new_books', 'auto_ingest_automerge', 'skip_same_hardcover_id', 'prevent_exact_duplicate_imports', 'auto_ingest_ignored_formats', 'ingest_timeout_minutes']}>
 	<div class="grid grid-cols-1 gap-x-8 gap-y-5 sm:grid-cols-2">
 		<div class="sm:col-span-2">
 			<CwaToggle {form} key="hold_new_books" label="Hold new books for review"
@@ -54,6 +54,11 @@
 		</div>
 		<div class="sm:col-span-2">
 			<CwaSelect {form} key="auto_ingest_automerge" label="When an imported book is already in the library" options={AUTOMERGE} />
+		</div>
+		<div class="sm:col-span-2">
+			<CwaToggle {form} key="skip_same_hardcover_id" label="Skip books with the same Hardcover ID"
+				hint="Works with “Keep the library copy”. An EPUB or KEPUB with the Hardcover ID, language and format of a book you have is kept in processed_books/duplicates instead of being added, whatever its title."
+				disabled={form.str('auto_ingest_automerge') !== 'ignore'} />
 		</div>
 		<div class="sm:col-span-2">
 			<CwaToggle {form} key="prevent_exact_duplicate_imports" label="Skip exact repeat uploads"

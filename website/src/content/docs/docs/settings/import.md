@@ -13,6 +13,7 @@ What happens to each book as it comes in.
 |---|---|
 | Hold new books for review | Hides new books from everyone until an admin approves them. Off by default. See [Reviewing new books](/docs/use/review/) |
 | When an imported book is already in the library | **Keep both copies** (default), **Replace the library copy**, or **Keep the library copy** and discard the import |
+| Skip books with the same Hardcover ID | Also recognises a book under another title. An EPUB or KEPUB whose `hardcover-id`, language and format a book in the library already has goes to `processed_books/duplicates` instead of being added. It needs **Keep the library copy**. A file without a language is always added. Off by default |
 | Skip exact repeat uploads | Remembers each imported file by its SHA-256. The same file arriving again goes to `processed_books/duplicates` instead of becoming another book, even with no metadata to match on |
 | Ignored formats | Files in these formats are left out of the library |
 | Processing timeout | Longest one book may take. Files that time out go to the failed backup folder |

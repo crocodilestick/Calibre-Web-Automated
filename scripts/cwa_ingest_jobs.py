@@ -44,6 +44,7 @@ from typing import Callable, Dict, Iterable, List, Optional, Tuple
 import cwa_ingest_batch
 import cwa_jobs
 from cwa_child import ChildDied, JsonChild
+import hardcover_id_match
 import ingest_files
 import import_safety
 import kept_originals
@@ -1025,9 +1026,17 @@ def run_batch(ctx, lead_path: str, settings: dict) -> dict:
     per_file: List[int] = []
     try:
         # "Prevent exact duplicate imports": set aside files imported before, byte for byte.
+        # "Skip books with the same Hardcover ID": also those of a book the library has.
         repeats, hashes, waits = {}, {}, set()
-        if settings.get("prevent_exact_duplicates"):
-            repeats, hashes = batch_mod.find_repeats([p for _, p in members])
+        by_id = hardcover_id_match.enabled(settings, settings["automerge"])
+        if settings.get("prevent_exact_duplicates") or by_id:
+            exact, same_id, later = {}, {}, set()
+            if settings.get("prevent_exact_duplicates"):
+                exact, hashes = batch_mod.find_repeats([p for _, p in members])
+            if by_id:
+                same_id, later = batch_mod.find_same_hardcover_id(
+                    [(p, batch_mod.ingest_uuid(getattr(job or ctx.job, "id", None), p)) for job, p in members])
+            repeats = {**same_id, **exact}
             for i in list(repeats):
                 path = members[i][1]
                 kept = bool((manifests.get(i) or {}).get("kept_original"))
@@ -1040,8 +1049,9 @@ def run_batch(ctx, lead_path: str, settings: dict) -> dict:
             for i in repeats:
                 path = members[i][1]
                 kept = bool((manifests.get(i) or {}).get("kept_original"))
-                log.info("%s is an exact copy of a file already imported as book id %s; %s",
-                         os.path.basename(path), repeats[i],
+                log.info("%s %s book id %s; %s", os.path.basename(path),
+                         "is an exact copy of a file already imported as" if i in exact else "has the Hardcover ID of",
+                         repeats[i],
                          "the original stays where it is" if kept else "kept in processed_books/duplicates")
                 ref = batch_mod.finish_manifest(path, manifests.get(i), repeats[i])
                 if ref:
@@ -1049,9 +1059,10 @@ def run_batch(ctx, lead_path: str, settings: dict) -> dict:
                 batch_mod.remove_source(path, libraries)
                 outcomes[i] = _Outcome(result={"path": path, "duplicate": True, "repeat": True,
                                                "book_id": repeats[i]})
-            # Exact copies of another file in this batch wait for the next one: it finds the book then.
+            # Copies of another file in this batch wait for the next one: it finds the book then.
             first: Dict[str, int] = {}
             waits = {i for i in range(n) if i in hashes and i not in repeats and first.setdefault(hashes[i][0], i) != i}
+            waits |= later - repeats.keys()
         todo = [i for i in range(n) if i not in repeats and i not in waits]
         prepared: List[dict] = [{"error": "repeat upload", "repeat": True} for _ in members]
         try:

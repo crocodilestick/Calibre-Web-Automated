@@ -26,7 +26,7 @@ from . import api_v1, api_error, paging
 from .list_filter import list_filter
 from .serializers import author_name, cover_url_for, serialize_pagination
 from .page_counts import serialize_rows_with_pages
-from .sorting import SORT_ORDERS, sort_key
+from .sorting import find_order, sort_key
 from .. import calibre_db, config, constants, db, isoLanguages
 from ..cw_login import current_user
 from ..helper import tags_filters
@@ -60,7 +60,7 @@ def search_books():
     if not term:
         return _paged_response([], 0, page, per_page, sort)
     entries, total, __ = calibre_db.get_search_results(term, config, (page - 1) * per_page,
-                                                       [SORT_ORDERS[sort]], per_page, *_SERIES_JOIN, db_filter=list_filter())
+                                                       [find_order(sort)], per_page, *_SERIES_JOIN, db_filter=list_filter())
     return _paged_response(entries, total, page, per_page, sort)
 
 

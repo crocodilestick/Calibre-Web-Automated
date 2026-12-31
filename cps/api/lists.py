@@ -21,7 +21,7 @@ from sqlalchemy.sql.functions import coalesce
 from . import api_v1, api_error, paging
 from .serializers import serialize_pagination
 from .page_counts import serialize_rows_with_pages
-from .sorting import SORT_ORDERS, sort_key
+from .sorting import find_order, sort_key
 from .. import calibre_db, config, constants, db, ub
 from ..cw_login import current_user
 from ..libraries import follows_library
@@ -49,7 +49,7 @@ def _archived(page, per_page):
            .filter(ub.ArchivedBook.user_id == int(current_user.id))
            .filter(ub.ArchivedBook.is_archived == True).all()]  # noqa: E712
     entries, __, pagination = calibre_db.fill_indexpage_with_archived_books(
-        page, db.Books, per_page, db.Books.id.in_(ids), SORT_ORDERS[sort], True, True, config.config_read_column,
+        page, db.Books, per_page, db.Books.id.in_(ids), find_order(sort), True, True, config.config_read_column,
         *_SERIES_JOIN)
     return entries, pagination, sort, {}
 
@@ -75,7 +75,7 @@ def _read_list(are_read):
         if db_filter is None:
             return None
         sort = sort_key("read" if are_read else "unread")
-        entries, pagination = _fill(page, per_page, db_filter, SORT_ORDERS[sort], *_SERIES_JOIN)
+        entries, pagination = _fill(page, per_page, db_filter, find_order(sort), *_SERIES_JOIN)
         return entries, pagination, sort, {}
     return run
 
@@ -119,7 +119,7 @@ def _rated(page, per_page):
     if not current_user.check_visibility(constants.SIDEBAR_BEST_RATED):
         abort(404)
     sort = sort_key("rated", "ratingdesc")
-    entries, pagination = _fill(page, per_page, is_best_rated(), SORT_ORDERS[sort], *_SERIES_JOIN)
+    entries, pagination = _fill(page, per_page, is_best_rated(), find_order(sort), *_SERIES_JOIN)
     return entries, pagination, sort, {}
 
 
@@ -135,7 +135,7 @@ def _downloads(page, per_page):
     if not user:
         abort(404)
     sort = sort_key("download")
-    entries, pagination = _fill(page, per_page, ub.Downloads.user_id == uid, SORT_ORDERS[sort],
+    entries, pagination = _fill(page, per_page, ub.Downloads.user_id == uid, find_order(sort),
                                 *_SERIES_JOIN, ub.Downloads, db.Books.id == ub.Downloads.book_id)
     return entries, pagination, sort, {"user": {"id": user.id, "name": user.name}}
 

@@ -11,7 +11,8 @@
 	import UpdateNote from '$lib/components/UpdateNote.svelte';
 	import TranslationNote from '$lib/components/TranslationNote.svelte';
 	import SortSelect from '$lib/components/SortSelect.svelte';
-	import { BOOK_SORTS } from '$lib/sorts';
+	import { BOOK_SORTS, sortedColumn } from '$lib/sorts';
+	import { session } from '$lib/state/session.svelte';
 
 	let { data } = $props();
 	const list = $derived(data.list);
@@ -33,6 +34,8 @@
 		pagesdesc: 'longest first'
 	};
 
+	const columnOrder = $derived(sortedColumn(list.sort, session.user?.custom_columns));
+
 	const matching = $derived({
 		total: list.total,
 		fetch: (page: number, per_page: number) => books.list({ page, per_page, sort: list.sort as never, filter: data.filter })
@@ -42,7 +45,7 @@
 <svelte:head><title>The stacks · CWA</title></svelte:head>
 
 <PageHeader
-	heading="The stacks, *{ORDER[list.sort] ?? 'newest first'}*"
+	heading="The stacks, *{ORDER[list.sort] ?? columnOrder ?? 'newest first'}*"
 	subtitle={plural(list.total, 'book')}
 >
 	{#snippet actions()}

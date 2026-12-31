@@ -17,6 +17,8 @@ If CWA has [several libraries](/docs/security/libraries/), the menu in the top b
 
 Beside the view toggle, a second switch makes spines as thick as the book. CWA counts pages in the background, so new books get their thickness a little after import. The page count also shows on the book page, and you can sort the library by **Pages**. **Rating** sorts by [the stars under the title](/docs/use/ratings/#the-stars-under-the-title).
 
+Custom columns that hold a number or a rating, such as a Goodreads score, are at the end of the sort menu under their own name: ↓ puts the highest first, ↑ the lowest. Books without a value come last either way. The book table sorts by these columns too.
+
 ## Pick up where you left off
 
 Sort by **Last read** to have the books you are reading at the top, whichever device you read them on. Books you never opened come after them, newest first. Everybody gets their own order.

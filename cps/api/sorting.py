@@ -7,10 +7,12 @@
 
 """?sort= orders shared by the /api/v1 book lists."""
 
+import re
+
 from flask import request
 from sqlalchemy import Integer, String, bindparam, cast, func, select, union_all
 
-from .. import db, ub
+from .. import calibre_db, config, db, ub
 from ..cw_login import current_user
 from ..progress_syncing.models import KOSyncProgress, ReadingSession
 from ..shown_rating import shown_rating
@@ -90,6 +92,38 @@ SHELF_SORT_ORDERS.update({
 })
 
 
+# Custom columns with one number per book: "cc<id>desc" and "cc<id>asc".
+NUMERIC_COLUMN_TYPES = ("int", "float", "rating")
+_COLUMN_SORT = re.compile(r"cc(\d{1,9})(asc|desc)")
+
+
+def custom_column_order(column_id, descending):
+    """Order by a numeric custom column of this library, books without a value last both ways.
+    None when there is no such column. A rating of 0 means unrated, as for Calibre's own."""
+    column = next((c for c in calibre_db.get_cc_columns(config, filter_config_custom_read=True)
+                   if c.id == column_id and c.datatype in NUMERIC_COLUMN_TYPES), None)
+    if column is None or column_id not in db.cc_classes:
+        return None
+    column_class = db.cc_classes[column_id]
+    if column.datatype == "rating":
+        # Calibre keeps these values once each, with a link table to the books.
+        relation = getattr(db.Books, "custom_column_{}".format(column_id))
+        value = select(func.nullif(func.max(column_class.value), 0)).where(relation) \
+            .correlate(db.Books).scalar_subquery()
+    else:
+        value = select(func.max(column_class.value)).where(column_class.book == db.Books.id) \
+            .correlate(db.Books).scalar_subquery()
+    return [(value.desc() if descending else value.asc()).nulls_last(), db.Books.sort, db.Books.id]
+
+
+def find_order(key, orders=SORT_ORDERS):
+    """The order for a sort key: one of `orders` or a numeric custom column. None when unknown."""
+    if key in orders:
+        return orders[key]
+    match = _COLUMN_SORT.fullmatch(key or "")
+    return custom_column_order(int(match.group(1)), match.group(2) == "desc") if match else None
+
+
 def without_missing_pages(key, default=DEFAULT_SORT):
     """Page-count sorts fall back to `default` on libraries without calibre 9's page table."""
     return default if key in PAGES_SORTS and not db.HAS_PAGES_TABLE else key
@@ -106,4 +140,4 @@ def sort_key(view, default=DEFAULT_SORT):
     if key == "stored":
         key = stored_sort(view)
     key = without_missing_pages(key, default)
-    return key if key in SORT_ORDERS and key not in MAGIC_ONLY_SORTS else default
+    return key if key not in MAGIC_ONLY_SORTS and find_order(key) is not None else default

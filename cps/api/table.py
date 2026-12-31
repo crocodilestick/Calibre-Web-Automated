@@ -27,6 +27,7 @@ from . import api_v1, api_error, paging
 from . import edit as api_edit
 from . import books as api_books
 from .serializers import calibre_date, cover_url_for
+from .sorting import custom_column_order
 from .. import calibre_db, config, db, editbooks, helper, logger, ub
 from ..cw_login import current_user
 from ..libraries import follows_library
@@ -183,8 +184,10 @@ def table_rows():
     page, per_page = paging()
     sort = request.args.get("sort", "timestamp")
     order = (request.args.get("order") or "").lower()
+    column = re.fullmatch(r"custom_column_(\d{1,9})", sort)
+    ascending = custom_column_order(int(column.group(1)), False) if column else None
     expression = _sort_expression(sort)
-    if expression is None:
+    if expression is None and ascending is None:
         return api_error("invalid_sort", "Unknown sort field", 400)
     if order not in ("asc", "desc"):
         order = "desc" if sort in ("timestamp", "last_modified", "pubdate") else "asc"
@@ -194,8 +197,11 @@ def table_rows():
     term = (request.args.get("q") or "").strip()
     query = base.filter(_search_filter(term, cc)) if term else base
     total = query.count() if term else total_unfiltered
-    ordered = expression.asc() if order == "asc" else expression.desc()
-    books = query.order_by(ordered, db.Books.id.asc()).offset((page - 1) * per_page).limit(per_page).all()
+    if column:
+        ordered = custom_column_order(int(column.group(1)), order == "desc")
+    else:
+        ordered = [expression.asc() if order == "asc" else expression.desc(), db.Books.id.asc()]
+    books = query.order_by(*ordered).offset((page - 1) * per_page).limit(per_page).all()
     return jsonify({
         "items": [_row(b, cc) for b in books],
         "page": page,

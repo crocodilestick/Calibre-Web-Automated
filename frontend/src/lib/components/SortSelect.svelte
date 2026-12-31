@@ -2,14 +2,15 @@
 	import { goto } from '$app/navigation';
 	import { page } from '$app/state';
 	import { withParams } from '$lib/paging';
-	import type { SortOption } from '$lib/sorts';
+	import { columnSorts, type SortOption } from '$lib/sorts';
 	import { session } from '$lib/state/session.svelte';
 
 	let { value, options }: { value: string; options: SortOption<string>[] } = $props();
 	// Page sorts need calibre 9 page counts.
-	const shown = $derived(
-		session.user?.features?.page_counts ? options : options.filter((o) => !o.value.startsWith('pages'))
-	);
+	const shown = $derived([
+		...(session.user?.features?.page_counts ? options : options.filter((o) => !o.value.startsWith('pages'))),
+		...(options.some((o) => o.value === 'ratingdesc') ? columnSorts(session.user?.custom_columns) : [])
+	]);
 
 	function change(event: Event) {
 		const sort = (event.currentTarget as HTMLSelectElement).value;

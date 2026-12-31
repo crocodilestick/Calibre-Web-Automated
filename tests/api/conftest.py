@@ -97,6 +97,7 @@ CUSTOM_COLUMNS = [
     (4, "wordcount", "int"),
     (5, "subtitle", "comments"),
     (6, "shelfmark", "text"),
+    (7, "stars", "rating"),
 ]
 
 
@@ -104,10 +105,11 @@ def _seed_custom_columns(con):
     for cc_id, label, datatype in CUSTOM_COLUMNS:
         con.execute("INSERT INTO custom_columns (id, label, name, datatype, is_multiple, normalized, display) "
                     "VALUES (?, ?, ?, ?, 0, ?, '{}')",
-                    (cc_id, label, label.title(), datatype, int(datatype in ("text", "enumeration"))))
-        if datatype in ("text", "enumeration"):
+                    (cc_id, label, label.title(), datatype, int(datatype in ("text", "enumeration", "rating"))))
+        if datatype in ("text", "enumeration", "rating"):
+            value_type = "INT NOT NULL" if datatype == "rating" else "TEXT NOT NULL COLLATE NOCASE"
             con.execute(f"CREATE TABLE custom_column_{cc_id} (id INTEGER PRIMARY KEY AUTOINCREMENT, "
-                        "value TEXT NOT NULL COLLATE NOCASE, link TEXT NOT NULL DEFAULT '', UNIQUE(value))")
+                        f"value {value_type}, link TEXT NOT NULL DEFAULT '', UNIQUE(value))")
             con.execute(f"CREATE TABLE books_custom_column_{cc_id}_link (id INTEGER PRIMARY KEY, "
                         "book INTEGER NOT NULL, value INTEGER NOT NULL, UNIQUE(book, value))")
         else:

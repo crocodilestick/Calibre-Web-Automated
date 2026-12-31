@@ -19,6 +19,7 @@ export type TableSort =
 	| 'pubdate'
 	| 'rating'
 	| 'last_modified'
+	| `custom_column_${number}`
 	| 'id';
 
 export interface TableColumn {

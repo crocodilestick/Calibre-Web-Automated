@@ -1,6 +1,6 @@
 -- app.db as v4.0.8 wrote it (its own code: configuration saved, then a sign-in that made the
 -- account "alice"). OAuth with GitHub, Google and OpenID Connect; every key in here is made up.
--- @LIBRARY@ and @PORT@ are filled in by tests/api/test_oauth_upgrade.py.
+-- @LIBRARY@ is filled in by tests/api/test_oauth_upgrade.py.
 BEGIN TRANSACTION;
 CREATE TABLE archived_book (
 	id INTEGER NOT NULL, 
@@ -226,7 +226,7 @@ CREATE TABLE "oauthProvider" (
 );
 INSERT INTO "oauthProvider" VALUES(1,'github','github-client','not-a-secret',NULL,NULL,NULL,NULL,NULL,NULL,'openid profile email','preferred_username','email','OpenID Connect',1);
 INSERT INTO "oauthProvider" VALUES(2,'google','google-client','not-a-secret',NULL,NULL,NULL,NULL,NULL,NULL,'openid profile email','preferred_username','email','OpenID Connect',1);
-INSERT INTO "oauthProvider" VALUES(3,'generic','generic-client','not-a-secret','http://127.0.0.1:@PORT@','http://127.0.0.1:@PORT@/auth','http://127.0.0.1:@PORT@/token','http://127.0.0.1:@PORT@/userinfo',NULL,NULL,'openid profile email','preferred_username','email','OpenID Connect',1);
+INSERT INTO "oauthProvider" VALUES(3,'generic','generic-client','not-a-secret','https://idp.example','https://idp.example/auth','https://idp.example/token','https://idp.example/userinfo',NULL,NULL,'openid profile email','preferred_username','email','OpenID Connect',1);
 CREATE TABLE opds_magic_shelf_exposure (
 	id INTEGER NOT NULL, 
 	user_id INTEGER NOT NULL, 

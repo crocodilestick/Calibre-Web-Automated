@@ -320,6 +320,18 @@ if oauth_support:
         user = relationship(User)
 
 
+class GenericOAuthAttempt(Base):
+    """Short-lived server-side state for one generic OAuth authorization."""
+    __tablename__ = 'generic_oauth_attempt'
+    state = Column(String(43), primary_key=True)
+    browser = Column(String(64), nullable=False)
+    redirect_uri = Column(String, nullable=False)
+    expires = Column(Integer, nullable=False, index=True)
+    frontend_next = Column(String)
+    linking_user_id = Column(Integer)
+    issuer = Column(String)
+
+
 class OAuthProvider(Base):
     __tablename__ = 'oauthProvider'
 

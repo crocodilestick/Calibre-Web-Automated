@@ -398,6 +398,10 @@ Most settings live in the web app. These are set in the compose file:
 
 The full list is in the [environment reference](https://calibre-web-automated.org/docs/reference/environment/).
 
+Generic OAuth sign-in uses PKCE S256. Enable S256 on your provider, keep TLS certificate verification enabled, and register the exact HTTPS callback, for example `https://books.example.org/login/generic/authorized`. Attempts expire after ten minutes. When a browser starts another sign-in, CWA prunes older attempt cookies to keep eight. Simultaneous starts can temporarily exceed that limit.
+
+To validate OpenID Connect ID tokens, set `CWA_OIDC_ISSUER` to your provider's exact HTTPS issuer, including its path if it has one. Use the same provider as any existing account links. Configure a confidential client with `client_secret_basic`, the `openid` scope, and RS256 signing. CWA uses the issuer's discovery endpoints and signing keys, checks the ID token, and verifies that UserInfo returns the same subject. With this setting, a missing or invalid ID token stops sign-in.
+
 <details>
 <summary><b>Network shares (NFS/SMB)</b></summary>
 

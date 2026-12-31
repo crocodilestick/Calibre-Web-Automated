@@ -11,7 +11,6 @@ that, wherever the web app lives, and the login has to open the account it opene
 
 import json
 import shutil
-import socket
 import sqlite3
 import subprocess
 import sys
@@ -30,16 +29,13 @@ SITE = "https://books.example.com"
 def upgraded(request, tmp_path_factory):
     folder = tmp_path_factory.mktemp("upgrade")
     shutil.copytree(REPO / "empty_library", folder / "library")
-    with socket.socket() as s:
-        s.bind(("127.0.0.1", 0))
-        port = s.getsockname()[1]
     dump = (REPO / "tests" / "fixtures" / "upgrade" / "app-4.0.8-oauth.sql").read_text(encoding="utf-8")
     con = sqlite3.connect(folder / "app.db")
-    con.executescript(dump.replace("@LIBRARY@", str(folder / "library")).replace("@PORT@", str(port)))
+    con.executescript(dump.replace("@LIBRARY@", str(folder / "library")))
     con.execute("UPDATE settings SET config_oauth_redirect_host = ?", (request.param,))
     con.commit()
     con.close()
-    run = subprocess.run([sys.executable, str(Path(__file__).with_name("oauth_upgrade_app.py")), str(folder), str(port)],
+    run = subprocess.run([sys.executable, str(Path(__file__).with_name("oauth_upgrade_app.py")), str(folder)],
                          capture_output=True, text=True, timeout=120, check=False)
     lines = [line for line in run.stdout.splitlines() if line.startswith("RESULT ")]
     assert lines, run.stdout[-3000:] + run.stderr[-3000:]

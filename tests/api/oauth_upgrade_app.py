@@ -5,49 +5,41 @@
 
 """Run by test_oauth_upgrade.py in a process of its own, because the app is a singleton:
 starts CWA on the app.db in <folder> as the server does, signs in, and prints what happened
-as JSON.   oauth_upgrade_app.py <folder> <identity provider's port>"""
+as JSON.   oauth_upgrade_app.py <folder>"""
 
 import json
 import os
 import sys
-import threading
-from http.server import BaseHTTPRequestHandler, HTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs, urlparse
 
+import requests
+from pytest import MonkeyPatch
+
 REPO = Path(__file__).resolve().parents[2]
 SITE = "https://books.example.com"
-folder, port = sys.argv[1], int(sys.argv[2])
+folder = sys.argv[1]
 told_provider = []
 
 
-class Provider(BaseHTTPRequestHandler):
-    """An OpenID Connect provider where "p-1" signs in: the login 4.0.8 made "alice" from."""
-
-    def _answer(self, body):
-        data = json.dumps(body).encode()
-        self.send_response(200)
-        self.send_header("Content-Type", "application/json")
-        self.send_header("Content-Length", str(len(data)))
-        self.end_headers()
-        self.wfile.write(data)
-
-    def do_POST(self):
-        form = parse_qs(self.rfile.read(int(self.headers["Content-Length"])).decode())
+def provider(adapter, request, **kwargs):
+    """The provider still returns the subject linked to alice in 4.0.8."""
+    if request.url == "https://idp.example/token":
+        form = parse_qs(request.body)
         told_provider.append(form["redirect_uri"][0])
-        self._answer({"access_token": "t", "token_type": "Bearer", "expires_in": 3600})
-
-    def do_GET(self):
-        self._answer({"sub": "p-1", "preferred_username": "alice", "email": "alice@idp.example"})
-
-    def log_message(self, *args):
-        pass
+        data = {"access_token": "t", "token_type": "Bearer", "expires_in": 3600}
+    else:
+        assert request.url == "https://idp.example/userinfo"
+        data = {"sub": "p-1", "preferred_username": "alice", "email": "alice@idp.example"}
+    reply = requests.Response()
+    reply.status_code = 200
+    reply._content = json.dumps(data).encode()
+    return reply
 
 
 def start_app():
     sys.path[:0] = [str(REPO), str(REPO / "scripts")]
-    os.environ.update(CALIBRE_DBPATH=folder, CWA_DB_PATH=folder, CACHE_DIR=os.path.join(folder, "cache"),
-                      OAUTHLIB_INSECURE_TRANSPORT="1")  # the provider above has no https
+    os.environ.update(CALIBRE_DBPATH=folder, CWA_DB_PATH=folder, CACHE_DIR=os.path.join(folder, "cache"))
     sys.argv = ["cps.py", "-p", os.path.join(folder, "app.db")]
     import cps
     cps.dependency_check = lambda *a, **k: []
@@ -76,8 +68,7 @@ def sign_in(app, start, prefix=""):
 
 
 def main():
-    server = HTTPServer(("127.0.0.1", port), Provider)
-    threading.Thread(target=server.serve_forever, daemon=True).start()
+    MonkeyPatch().setattr(requests.adapters.HTTPAdapter, "send", provider)
     app = start_app()
     from cps import ub
     result = {

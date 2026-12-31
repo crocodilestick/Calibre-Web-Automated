@@ -180,6 +180,48 @@ class TestAccess:
         assert client.post("/api/v1/admin/download-sources/test", json={}).status_code == 403
 
 
+class TestSameBook:
+    """find_in_library(): is a source's result here already?"""
+
+    @pytest.fixture
+    def find(self, api_app):
+        from cps import calibre_db, db
+        from cps.api import download_sources as api
+        book = calibre_db.session.query(db.Books).filter(db.Books.id == 1).one()
+        author = book.authors[0]
+        before = book.title, author.name
+
+        def look(here, title, by):
+            book.title, author.name = here[0], here[1]
+            calibre_db.session.commit()
+            return api.find_in_library(title, [by], whole_library=True) == 1
+        yield look
+        calibre_db.session.rollback()
+        book.title, author.name = before
+        calibre_db.session.commit()
+
+    @pytest.mark.parametrize("here, title, author", [
+        (("Мастер и Маргарита", "Михаил Булгаков"), "Мастер и Маргарита", "Булгаков, Михаил"),
+        (("Метро 2033", "Дмитрий Глуховский"), "МЕТРО 2033", "Дмитрий Глуховский"),
+        (("Ёжик в тумане", "Сергей Козлов"), "Ежик в тумане", "Сергей Козлов"),
+        (("Ежик в тумане", "Сергей Козлов"), "Ёжик в тумане", "Сергей Козлов"),
+        (("活着", "余华"), "活着（精装）", "余华"),
+        (("Les Misérables", "Victor Hugo"), "Les Miserables", "Victor Hugo"),
+        (("Ender's Game", "Orson Scott Card"), "Ender’s Game: Special Edition", "Card, Orson Scott"),
+    ])
+    def test_found_in_any_script(self, find, here, title, author):
+        assert find(here, title, author)
+
+    @pytest.mark.parametrize("here, title, author", [
+        (("Метро 2033", "Дмитрий Глуховский"), "Город 2033", "Иван Иванов"),
+        (("Метро 2033", "Дмитрий Глуховский"), "Город 2033", "Дмитрий Глуховский"),
+        (("Метро 2033", "Дмитрий Глуховский"), "Метро 2033", "Иван Иванов"),
+        (("活着", "余华"), "活着", "莫言"),
+    ])
+    def test_another_book_is_not_taken_for_it(self, find, here, title, author):
+        assert not find(here, title, author)
+
+
 class TestSearch:
     def test_shape_and_in_library(self, admin_client, fake):
         body = admin_client.post(f"/api/v1/download-sources/{SID}/search",

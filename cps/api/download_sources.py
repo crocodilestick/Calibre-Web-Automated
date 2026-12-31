@@ -378,22 +378,23 @@ def download_sources_list():
 # Search
 # ---------------------------------------------------------------------------
 
+def _main_title(title):
+    """The title without '(edition notes)' or ': subtitle'."""
+    text = unicodedata.normalize("NFKC", title or "")
+    return re.sub(r"\([^)]*\)|\[[^\]]*\]", " ", text).split(":")[0]
+
+
 def _norm_title(title):
-    """Lower case, no accents, without '(edition notes)' or ': subtitle'."""
-    text = unicodedata.normalize("NFKD", title or "").encode("ascii", "ignore").decode().lower()
-    text = re.sub(r"\([^)]*\)|\[[^\]]*\]", " ", text).split(":")[0]
-    return re.sub(r"[^a-z0-9]+", " ", text).strip()
+    """The main title's words in lower case without accents, in any script."""
+    return " ".join(match.words(_main_title(title)))
 
 
-def _surnames(names):
-    out = set()
-    for name in names:
-        parts = re.sub(r"[^a-z ]+", " ", _norm_title(name.replace(",", " "))).split()
-        if parts:
-            out.add(parts[-1])
-            if "," in name:  # "Herbert, Frank"
-                out.add(_norm_title(name.split(",")[0]))
-    return out
+def _title_like(title):
+    """A quick look for titles that could be this one; _norm_title() then compares them properly."""
+    word = max(re.findall(r"[^\W_]+", _main_title(title)), key=len, default="")
+    # lower() writes "ё" as "io" but "е" as "e", and people use either for the other.
+    return func.replace(func.lower(db.Books.title), "io", "e").contains(
+        db.lcase(word).strip().replace("io", "e"), autoescape=True)
 
 
 def _isbn(value):
@@ -433,12 +434,11 @@ def _find_in_library(title, authors, isbn=None, restriction=None, after_id=None)
     wanted = _norm_title(title)
     if len(wanted) < 2:
         return None
-    first_word = wanted.split()[0]
-    wanted_authors = _surnames(authors)
-    for book in base.filter(func.lower(db.Books.title).like("%{}%".format(first_word))).limit(200):
+    wanted_authors = match.surnames(authors)
+    for book in base.filter(_title_like(title)).limit(200):
         if _norm_title(book.title) != wanted:
             continue
-        if not wanted_authors or wanted_authors & _surnames(
+        if not wanted_authors or wanted_authors & match.surnames(
                 [a.name.replace("|", ",") for a in book.authors]):  # calibre keeps a comma in a name as "|"
             return book.id
     return None

@@ -367,6 +367,40 @@ def test_hot_books_keeps_the_downloads_of_hidden_books(kobo):  # noqa: F811
         ub.session.commit()
 
 
+def test_an_empty_library_deletes_no_shelf_entries_or_downloads(kobo, monkeypatch):  # noqa: F811
+    """A drive that is not mounted at startup leaves a new, empty library: no book is there,
+    but none was deleted."""
+    from cps import ub
+    reader = _reader()
+    shelf = ub.Shelf(name="Unmounted", is_public=0, user_id=reader.id)
+    shelf.books.extend(ub.BookShelf(book_id=b, order=n) for n, b in enumerate((9998, 9999)))
+    ub.session.add_all([shelf, ub.Downloads(book_id=9999, user_id=reader.id)])
+    ub.session.commit()
+    shelf_id = shelf.id
+
+    def kept():
+        ub.session.expire_all()
+        return (sorted(b for (b,) in ub.session.query(ub.BookShelf.book_id).filter(ub.BookShelf.shelf == shelf_id)),
+                [b for (b,) in ub.session.query(ub.Downloads.book_id)])
+
+    def open_feeds():
+        for url in (f"/opds/shelf/{shelf_id}", "/opds/hot"):
+            assert kobo[0].client.get(url, headers=AUTH).status_code == 200
+
+    try:
+        with monkeypatch.context() as empty:
+            empty.setattr("cps.opds._library_has_books", lambda: False)
+            open_feeds()
+        assert kept() == ([9998, 9999], [9999])
+        open_feeds()  # the library has books: these two really are gone
+        assert kept() == ([], [])
+    finally:
+        ub.session.query(ub.BookShelf).filter(ub.BookShelf.shelf == shelf_id).delete()
+        ub.session.query(ub.Shelf).filter(ub.Shelf.id == shelf_id).delete()
+        ub.session.query(ub.Downloads).delete()
+        ub.session.commit()
+
+
 def test_control_characters_do_not_break_a_feed(kobo):  # noqa: F811
     client = kobo[0].client
     _library("INSERT INTO comments (book, text) VALUES (3, :t)", t="<p>bad \x0b\x01 char</p>")

@@ -403,15 +403,16 @@ def delete_problem(book_id, user):
     return None
 
 
-def place_requested(user, book, library_ids):
-    """Put a book that arrived for a request into the libraries its asker chose, None for their
-    own. The file may have come in as a loose book: then it leaves everybody else's again."""
+def place_requested(user, book, library_ids, arrived):
+    """Put a requested book into the libraries its asker chose, None for their own. The file may have
+    come in as a loose book: then it leaves everybody else's again. That goes only for a book that
+    ``arrived`` after the request; one that was here before stays in the libraries that have it."""
     known = {library.id for library, _asks in targets(user)}
     mine = own(user)
     wanted = [i for i in library_ids if i in known] if library_ids is not None else [mine.id] if mine else []
     added = ub.session.query(ub.BookAdded).filter(ub.BookAdded.book_id == book.id,
                                                   ub.BookAdded.book_uuid == book.uuid).first()
-    if added is not None and added.user_id is None:
+    if arrived and added is not None and added.user_id is None:
         added.user_id, added.via = user.id, WEB
         if wanted:
             ub.session.query(ub.LibraryBook).filter(

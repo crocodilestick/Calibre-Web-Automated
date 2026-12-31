@@ -1136,12 +1136,15 @@ def _send_to_ereader(user, book):
                             config.get_book_path(), user.name, user.kindle_mail_subject)
 
 
+def _arrived(row, book):
+    """Whether the book was added after this request was made."""
+    return row["after_book_id"] is not None and book.id > row["after_book_id"]
+
+
 def _is_new(row, book):
     """Whether this request brought the book. One that was here before stays hidden from accounts
     that may not see it: asking for a book must not be a way around that."""
-    if row["source"] == downloads.ASKED:  # an admin linked it, or it came later
-        return True
-    return row["after_book_id"] is not None and book.id > row["after_book_id"]
+    return row["source"] == downloads.ASKED or _arrived(row, book)  # asked: an admin linked it, or it came later
 
 
 def _may_see(user, book):
@@ -1180,7 +1183,8 @@ def deliver(row):
             and not libraries.of_book(book.id, [libraries.device_library(user)])
         try:
             if _is_new(row, book) or not user.limited():
-                libraries.place_requested(user, book, json.loads(row["libraries"]) if row["libraries"] else None)
+                libraries.place_requested(user, book, json.loads(row["libraries"]) if row["libraries"] else None,
+                                          arrived=_arrived(row, book))
         except Exception as exc:  # noqa: BLE001 - the book is in either way
             ub.session.rollback()
             log.warning("Could not put book %s into %s's library: %s", book.id, user.name, exc)

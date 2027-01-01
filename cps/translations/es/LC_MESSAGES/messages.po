@@ -12,10 +12,10 @@ msgstr ""
 "Project-Id-Version: Calibre-Web Automated\n"
 "Report-Msgid-Bugs-To: https://github.com/crocodilestick/Calibre-Web-"
 "Automated\n"
-"POT-Creation-Date: 2026-12-28 15:45+0000\n"
+"POT-Creation-Date: 2026-12-29 14:48+0000\n"
 "PO-Revision-Date: 2026-12-28 19:11+0000\n"
-"Last-Translator: TheQuietBofh <thequietbofh@users.noreply.hosted.weblate.org>"
-"\n"
+"Last-Translator: TheQuietBofh "
+"<thequietbofh@users.noreply.hosted.weblate.org>\n"
 "Language-Team: Spanish <https://hosted.weblate.org/projects/calibre-web-"
 "automated/calibre-web-automated/es/>\n"
 "Language: es\n"
@@ -1015,16 +1015,16 @@ msgstr "Error Google Oauth: {}"
 msgid "OAuth error: {}"
 msgstr "Error de Oauth: {}"
 
-#: cps/opds.py:252
+#: cps/opds.py:256
 msgid "Your shelf"
 msgstr "Tu estantería"
 
-#: cps/opds.py:565
+#: cps/opds.py:569
 #, python-brace-format
 msgid "{} Stars"
 msgstr "{} Estrellas"
 
-#: cps/opds.py:926
+#: cps/opds.py:974
 msgid "All"
 msgstr "Todo"
 

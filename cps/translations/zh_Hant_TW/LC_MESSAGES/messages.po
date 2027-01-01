@@ -9,7 +9,7 @@ msgstr ""
 "Project-Id-Version: Calibre-Web Automated\n"
 "Report-Msgid-Bugs-To: https://github.com/crocodilestick/Calibre-Web-"
 "Automated\n"
-"POT-Creation-Date: 2026-12-28 15:45+0000\n"
+"POT-Creation-Date: 2026-12-29 14:48+0000\n"
 "PO-Revision-Date: 2026-05-17 20:18+0800\n"
 "Last-Translator: SkyLull <https://github.com/SkyLull>\n"
 "Language-Team: Chinese (Traditional Han script) <https://hosted.weblate.org/"
@@ -923,16 +923,16 @@ msgstr "Google Oauth 錯誤: {}"
 msgid "OAuth error: {}"
 msgstr "OAuth 錯誤: {}"
 
-#: cps/opds.py:252
+#: cps/opds.py:256
 msgid "Your shelf"
 msgstr "您的書架"
 
-#: cps/opds.py:565
+#: cps/opds.py:569
 #, python-brace-format
 msgid "{} Stars"
 msgstr "{} 星"
 
-#: cps/opds.py:926
+#: cps/opds.py:974
 msgid "All"
 msgstr "全部"
 

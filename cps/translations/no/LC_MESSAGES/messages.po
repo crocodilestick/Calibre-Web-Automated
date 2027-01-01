@@ -8,7 +8,7 @@ msgstr ""
 "Project-Id-Version: Calibre-Web Automated\n"
 "Report-Msgid-Bugs-To: https://github.com/crocodilestick/Calibre-Web-"
 "Automated\n"
-"POT-Creation-Date: 2026-12-28 15:45+0000\n"
+"POT-Creation-Date: 2026-12-29 14:48+0000\n"
 "PO-Revision-Date: 2023-01-06 11:00+0000\n"
 "Last-Translator: Vegard Fladby <vegard.fladby@gmail.com>\n"
 "Language-Team: Norwegian Bokmål <https://hosted.weblate.org/projects/calibre-"
@@ -970,16 +970,16 @@ msgstr "Google Oauth-feil: {}"
 msgid "OAuth error: {}"
 msgstr "OAuth-feil: {}"
 
-#: cps/opds.py:252
+#: cps/opds.py:256
 msgid "Your shelf"
 msgstr "Hyllen din"
 
-#: cps/opds.py:565
+#: cps/opds.py:569
 #, python-brace-format
 msgid "{} Stars"
 msgstr "{} Stjerner"
 
-#: cps/opds.py:926
+#: cps/opds.py:974
 msgid "All"
 msgstr "Alle"
 

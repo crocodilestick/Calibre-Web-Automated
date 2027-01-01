@@ -7,7 +7,7 @@ msgstr ""
 "Project-Id-Version: Calibre-Web Automated\n"
 "Report-Msgid-Bugs-To: https://github.com/crocodilestick/Calibre-Web-"
 "Automated\n"
-"POT-Creation-Date: 2026-12-28 15:45+0000\n"
+"POT-Creation-Date: 2026-12-29 14:48+0000\n"
 "PO-Revision-Date: 2025-09-08 00:53+0900\n"
 "Last-Translator: limeade23 <admin@limeade.me>\n"
 "Language-Team: Korean <https://hosted.weblate.org/projects/calibre-web-"
@@ -948,16 +948,16 @@ msgstr "Google 인증 오류가 발생했습니다: {}"
 msgid "OAuth error: {}"
 msgstr "OAuth 오류: {}"
 
-#: cps/opds.py:252
+#: cps/opds.py:256
 msgid "Your shelf"
 msgstr "내 책장"
 
-#: cps/opds.py:565
+#: cps/opds.py:569
 #, python-brace-format
 msgid "{} Stars"
 msgstr "{} Stars"
 
-#: cps/opds.py:926
+#: cps/opds.py:974
 msgid "All"
 msgstr "모두"
 

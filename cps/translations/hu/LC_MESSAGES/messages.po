@@ -8,7 +8,7 @@ msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: https://github.com/crocodilestick/Calibre-Web-"
 "Automated\n"
-"POT-Creation-Date: 2026-12-28 15:45+0000\n"
+"POT-Creation-Date: 2026-12-29 14:48+0000\n"
 "PO-Revision-Date: 2026-02-16 03:01+0100\n"
 "Last-Translator: Kónya Márton <konyamarci52@proton.me>\n"
 "Language-Team: Hungarian <https://hosted.weblate.org/projects/calibre-web-"
@@ -986,16 +986,16 @@ msgstr "Google Oauth hiba: {}"
 msgid "OAuth error: {}"
 msgstr "OAuth hiba: {}"
 
-#: cps/opds.py:252
+#: cps/opds.py:256
 msgid "Your shelf"
 msgstr "Az Ön polca"
 
-#: cps/opds.py:565
+#: cps/opds.py:569
 #, python-brace-format
 msgid "{} Stars"
 msgstr "{} csillag"
 
-#: cps/opds.py:926
+#: cps/opds.py:974
 msgid "All"
 msgstr "Mind"
 

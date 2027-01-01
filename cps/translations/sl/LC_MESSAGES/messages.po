@@ -8,7 +8,7 @@ msgstr ""
 "Project-Id-Version: Calibre-Web Automated\n"
 "Report-Msgid-Bugs-To: https://github.com/crocodilestick/Calibre-Web-"
 "Automated\n"
-"POT-Creation-Date: 2026-12-28 15:45+0000\n"
+"POT-Creation-Date: 2026-12-29 14:48+0000\n"
 "PO-Revision-Date: 2025-08-11 07:03+0000\n"
 "Last-Translator: Andrej Kralj\n"
 "Language-Team: Slovenian <https://hosted.weblate.org/projects/calibre-web-"
@@ -986,16 +986,16 @@ msgstr "Napaka Google Oauth: {}"
 msgid "OAuth error: {}"
 msgstr "Napaka OAuth: {}"
 
-#: cps/opds.py:252
+#: cps/opds.py:256
 msgid "Your shelf"
 msgstr "Vaša polica"
 
-#: cps/opds.py:565
+#: cps/opds.py:569
 #, python-brace-format
 msgid "{} Stars"
 msgstr "{} zvezdic"
 
-#: cps/opds.py:926
+#: cps/opds.py:974
 msgid "All"
 msgstr "Vse"
 

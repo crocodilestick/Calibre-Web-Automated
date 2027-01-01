@@ -7,7 +7,7 @@ msgstr ""
 "Project-Id-Version: Calibre-Web Automated\n"
 "Report-Msgid-Bugs-To: https://github.com/crocodilestick/Calibre-Web-"
 "Automated\n"
-"POT-Creation-Date: 2026-12-28 15:45+0000\n"
+"POT-Creation-Date: 2026-12-29 14:48+0000\n"
 "PO-Revision-Date: 2026-07-02 22:04+0200\n"
 "Last-Translator: Demelja <deemmel@gmail.com>\n"
 "Language-Team: Ukrainian <https://hosted.weblate.org/projects/calibre-web-"
@@ -970,16 +970,16 @@ msgstr "Помилка Google Oauth: {}"
 msgid "OAuth error: {}"
 msgstr "Помилка OAuth: {}"
 
-#: cps/opds.py:252
+#: cps/opds.py:256
 msgid "Your shelf"
 msgstr "Ваша полиця"
 
-#: cps/opds.py:565
+#: cps/opds.py:569
 #, python-brace-format
 msgid "{} Stars"
 msgstr "{} зірок"
 
-#: cps/opds.py:926
+#: cps/opds.py:974
 msgid "All"
 msgstr "Всі"
 

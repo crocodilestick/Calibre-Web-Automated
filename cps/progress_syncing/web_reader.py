@@ -216,11 +216,11 @@ def _cfi_of_percentage(user_id: int, book_id: int, epub: str, mark) -> Optional[
 
 
 def save_position(user, book_id: int, book_format: str, cfi: str, fraction: Optional[float],
-                  device: Optional[str] = None) -> None:
+                  device: Optional[str] = None, *, sync_hardcover: bool = True) -> None:
     """Store a web reader position everywhere it can be read back. Commits.
 
     ``device`` names the app that saved it (Readest through the sync APIs); None is the
-    web reader itself."""
+    web reader itself. Migration callers can opt out of external progress sync."""
     from .protocols.kosync import update_book_read_status
     now = datetime.now(timezone.utc)
     fmt = book_format.upper()
@@ -247,6 +247,7 @@ def save_position(user, book_id: int, book_format: str, cfi: str, fraction: Opti
     mark_at = _utc(mark.last_modified) if mark is not None else None
     device_ahead = (mark is not None and (mark.progress_percent or 0) > percentage and mark_at is not None
                     and (web_written_at is None or mark_at > web_written_at))
+    accepted = False
     if device_ahead:
         log.debug("Web reader: book %s is further on another device (%.1f%%), not moving it back",
                   book_id, mark.progress_percent)
@@ -258,30 +259,44 @@ def save_position(user, book_id: int, book_format: str, cfi: str, fraction: Opti
             ub.session.rollback()
             log.warning("Web reader: could not update read status for book %s: %s", book_id, e)
         else:
+            accepted = True
             if fmt == "EPUB":
                 _give_kobo_the_place(user.id, book_id, cfi)
     write_bookmark()
 
-    if fmt != "EPUB" or not is_koreader_sync_enabled():
-        return
-    try:
-        row = _kosync_row(user.id, book_id)
-        if row is not None and row.device_id != WEB_DEVICE_ID and row.percentage > percentage:
-            return  # KOReader is further on
-        path = library_epub_path(book_id)
-        xpointer = cfi_to_xpointer(path, cfi) if path else None
-        if not xpointer:
-            log.debug("Web reader: no exact KOReader position for book %s at %s", book_id, cfi)
-            return
-        if row is None:
-            row = KOSyncProgress(user_id=user.id, document=str(book_id))
-            ub.session.add(row)
-        row.progress, row.percentage = xpointer, percentage
-        row.device, row.device_id, row.timestamp = WEB_DEVICE, WEB_DEVICE_ID, now
-        ub.session.commit()
-    except Exception as e:
-        ub.session.rollback()
-        log.warning("Web reader: could not share position of book %s with KOReader: %s", book_id, e)
+    if fmt == "EPUB" and is_koreader_sync_enabled():
+        try:
+            row = _kosync_row(user.id, book_id)
+            if row is not None and row.device_id != WEB_DEVICE_ID and row.percentage > percentage:
+                accepted = False  # KOReader is further on
+            else:
+                path = library_epub_path(book_id)
+                xpointer = cfi_to_xpointer(path, cfi) if path else None
+                if not xpointer:
+                    log.debug("Web reader: no exact KOReader position for book %s at %s", book_id, cfi)
+                else:
+                    if row is None:
+                        row = KOSyncProgress(user_id=user.id, document=str(book_id))
+                        ub.session.add(row)
+                    row.progress, row.percentage = xpointer, percentage
+                    row.device, row.device_id, row.timestamp = WEB_DEVICE, WEB_DEVICE_ID, now
+                    ub.session.commit()
+        except Exception as e:
+            ub.session.rollback()
+            log.warning("Web reader: could not share position of book %s with KOReader: %s", book_id, e)
+
+    # The browser and reading-app API both save positions here, not via KOSync.
+    # Only forward accepted progress, after all local writes, even without a Kobo/KOReader.
+    if accepted and sync_hardcover:
+        try:
+            from .. import calibre_db
+            from ..kobo import push_reading_state_to_hardcover
+            book = calibre_db.get_book(book_id)
+            if book is not None:
+                push_reading_state_to_hardcover(user, book, int(percentage))
+        except Exception as e:
+            ub.session.rollback()
+            log.warning("Web reader: could not sync book %s to Hardcover: %s", book_id, e)
 
 
 def usable_by(row, book_format: Optional[str]) -> bool:

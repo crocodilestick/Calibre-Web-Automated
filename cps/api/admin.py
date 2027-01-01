@@ -1488,8 +1488,13 @@ def _view_config_payload():
     }
     for key, attr in CONFIG_RESTRICTIONS.items():
         defaults[key] = _split_list(getattr(config, attr, ""))
+    # The view form posts every field back; unset strings must still be strings.
+    view = {}
+    for key, attr, kind in VIEW_FIELDS:
+        value = getattr(config, attr, None)
+        view[key] = "" if kind == STR and value is None else value
     return {
-        "view": {key: getattr(config, attr, None) for key, attr, __ in VIEW_FIELDS},
+        "view": view,
         "new_user_defaults": defaults,
         "choices": {
             "read_columns": [{"id": c.id, "name": c.name} for c in _custom_columns("bool")],

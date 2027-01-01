@@ -9,16 +9,18 @@ msgstr ""
 "Report-Msgid-Bugs-To: https://github.com/crocodilestick/Calibre-Web-"
 "Automated\n"
 "POT-Creation-Date: 2026-12-28 15:45+0000\n"
-"PO-Revision-Date: 2021-05-13 11:00+0000\n"
-"Last-Translator: Jonatan Nyberg <jonatan.nyberg.karl@gmail.com>\n"
+"PO-Revision-Date: 2026-12-29 14:48+0000\n"
+"Last-Translator: bittin1ddc447d824349b2 "
+"<bittin1ddc447d824349b2@users.noreply.hosted.weblate.org>\n"
 "Language-Team: Swedish <https://hosted.weblate.org/projects/calibre-web-"
 "automated/calibre-web-automated/sv/>\n"
 "Language: sv\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+"Plural-Forms: nplurals=2; plural=n != 1;\n"
 "Generated-By: Babel 2.13.1\n"
+"X-Generator: Weblate 2027.1.0.dev0\n"
 
 #: cps/admin.py:127
 msgid "Calibre database unavailable. Please reconfigure the library path."
@@ -487,9 +489,9 @@ msgid "Seriesindex: %(seriesindex)s is not a valid number, skipping"
 msgstr "Serieindex: %(seriesindex)s är inte ett giltigt nummer, hoppa över"
 
 #: cps/editbooks.py:710
-#, fuzzy, python-format
+#, python-format
 msgid "'%(langname)s' is not a valid language"
-msgstr "%(langname)s är inte ett giltigt språk"
+msgstr "%(langname)s' är inte ett giltigt språk"
 
 #: cps/error_handler.py:49
 msgid "Something went wrong"
@@ -1404,7 +1406,6 @@ msgstr ""
 "misslyckades"
 
 #: cps/tasks/mail.py:377
-#, fuzzy
 msgid "E-mail"
 msgstr "E-post"
 

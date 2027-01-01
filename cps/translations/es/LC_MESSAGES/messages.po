@@ -13,17 +13,18 @@ msgstr ""
 "Report-Msgid-Bugs-To: https://github.com/crocodilestick/Calibre-Web-"
 "Automated\n"
 "POT-Creation-Date: 2026-12-28 15:45+0000\n"
-"PO-Revision-Date: 2025-11-17 12:21-0300\n"
-"Last-Translator: minakmostoles <xxx@xxx.com>\n"
+"PO-Revision-Date: 2026-12-28 19:11+0000\n"
+"Last-Translator: TheQuietBofh <thequietbofh@users.noreply.hosted.weblate.org>"
+"\n"
 "Language-Team: Spanish <https://hosted.weblate.org/projects/calibre-web-"
 "automated/calibre-web-automated/es/>\n"
 "Language: es\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+"Plural-Forms: nplurals=2; plural=n != 1;\n"
 "Generated-By: Babel 2.13.1\n"
-"X-Generator: Poedit 3.8\n"
+"X-Generator: Weblate 2027.1.0.dev0\n"
 
 #: cps/admin.py:127
 msgid "Calibre database unavailable. Please reconfigure the library path."
@@ -36,7 +37,6 @@ msgid "Invalid Read Column"
 msgstr "Columna de lectura no válida"
 
 #: cps/admin.py:237
-#, fuzzy
 msgid "Invalid Subtitle Column"
 msgstr "Columna de subtítulo no válida"
 
@@ -245,9 +245,8 @@ msgid "No admin user remaining, can't delete user"
 msgstr "No queda ningún usuario administrador, no se puede borrar al usuario"
 
 #: cps/admin.py:1131
-#, fuzzy
 msgid "Restore already in progress."
-msgstr "Error de conexión"
+msgstr "Ya hay una restauración en curso."
 
 #: cps/admin.py:1134
 msgid "Restore failed: Calibre library path is not configured."
@@ -266,9 +265,9 @@ msgid "Restore failed: app.db not found at %(path)s"
 msgstr "Restauración fallida: app.db no encontrado en %(path)s"
 
 #: cps/admin.py:1221 cps/admin.py:1268
-#, fuzzy, python-format
+#, python-format
 msgid "Restore failed: %(err)s"
-msgstr "Error de conexión"
+msgstr "La restauración ha fallado: %(err)s"
 
 #: cps/admin.py:1228
 #, python-format
@@ -429,9 +428,8 @@ msgstr ""
 "guardaron."
 
 #: cps/cwa_functions.py:1067 cps/cwa_functions.py:1096
-#, fuzzy
 msgid "Unknown User"
-msgstr "Desconocido"
+msgstr "Usuario desconocido"
 
 #: cps/cwa_functions.py:1346
 msgid "✅ All Monitoring Services are running as intended! 👍"
@@ -586,14 +584,14 @@ msgid "This Email has been sent via Calibre-Web Automated."
 msgstr "Este correo electrónico ha sido enviado usando Calibre-Web Automated."
 
 #: cps/helper.py:157
-#, fuzzy, python-format
+#, python-format
 msgid "Conversion timed out for book id: %(book)d"
-msgstr "%(format)s formato no encontrado para el ID del libro: %(book)d"
+msgstr "Se ha agotado el tiempo de conversión del libro con ID: %(book)d"
 
 #: cps/helper.py:159
-#, fuzzy, python-format
+#, python-format
 msgid "Conversion failed for book id: %(book)d"
-msgstr "%(format)s formato no encontrado para el ID del libro: %(book)d"
+msgstr "Ha fallado la conversión del libro con ID: %(book)d"
 
 #: cps/helper.py:189
 msgid "Calibre-Web Automated Test Email"
@@ -1128,19 +1126,16 @@ msgstr ""
 "Google Drive."
 
 #: cps/api/cwa.py:736
-#, fuzzy
 msgid "Selected book has no EPUB format."
-msgstr "Fusionar libros seleccionados"
+msgstr "El libro seleccionado no tiene formato EPUB."
 
 #: cps/api/cwa.py:738
-#, fuzzy
 msgid "EPUB file not found on disk."
-msgstr "%(format)s formato no encontrado en disco"
+msgstr "No se ha encontrado el archivo EPUB en el disco."
 
 #: cps/api/cwa.py:742
-#, fuzzy
 msgid "EPUB Fixer started for selected book."
-msgstr "Fusionar libros seleccionados"
+msgstr "EPUB Fixer se ha iniciado para el libro seleccionado."
 
 #: cps/api/cwa.py:991
 msgid "There is no backup left to restore"
@@ -1415,9 +1410,8 @@ msgstr ""
 "Búsqueda de duplicados omitida: la detección de duplicados está desactivada"
 
 #: cps/tasks/duplicate_scan.py:127
-#, fuzzy
 msgid "Duplicate scan skipped: import in progress"
-msgstr "Escaneo de duplicados completado: %(count)s grupos nuevos"
+msgstr "Escaneo de duplicados omitido: hay una importación en curso"
 
 #: cps/tasks/duplicate_scan.py:135
 msgid "Building duplicate index"
@@ -1433,20 +1427,17 @@ msgid "Building duplicate index: no books"
 msgstr "Construyendo índice de duplicados: no hay libros"
 
 #: cps/tasks/duplicate_scan.py:153
-#, fuzzy
 msgid "Finding duplicate groups"
-msgstr "Descartar este grupo de duplicados"
+msgstr "Buscando grupos de duplicados"
 
 #: cps/tasks/duplicate_scan.py:169
-#, fuzzy
 msgid "Updating duplicate cache"
-msgstr "Descomprimiendo paquete de actualización"
+msgstr "Actualizando la caché de duplicados"
 
 #: cps/tasks/duplicate_scan.py:200 cps/tasks/duplicate_scan.py:210
 #: cps/tasks/duplicate_scan.py:250 cps/tasks/duplicate_scan.py:259
-#, fuzzy
 msgid "Duplicate scan pending: manual scan required"
-msgstr "Duplicados"
+msgstr "Escaneo de duplicados pendiente: hay que lanzarlo a mano"
 
 #: cps/tasks/duplicate_scan.py:278
 #, python-format

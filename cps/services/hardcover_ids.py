@@ -135,7 +135,7 @@ def _judge(book, result, score):
     if same_isbn and (grade or (why == "title" and _part_of_title(book.title, result.title))):
         return Candidate(result, matching.SURE, "isbn", 1.0, "ISBN exact match")
     # Not for numbered volumes, or a result that holds several works: it lists each of them.
-    if why in ("title", "subtitle") and not matching.title_numbers(book.title) and not matching.SEVERAL_WORKS.search(result.title):
+    if why in ("title", "subtitle") and not matching.title_numbers(book.title) and not matching.SEVERAL_WORKS.search(result.title or ""):
         for title in result.other_titles or []:
             renamed = dataclasses.replace(result, title=title)
             if matching.judge(named, renamed)[0] == matching.SURE:

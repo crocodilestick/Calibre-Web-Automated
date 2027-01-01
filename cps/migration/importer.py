@@ -825,7 +825,7 @@ class _Run:
         if fmt not in self._formats(book_id):
             mark = None
         if mark:
-            save_position(here, book_id, fmt, mark, place.fraction, device=self.app)
+            save_position(here, book_id, fmt, mark, place.fraction, device=self.app, sync_hardcover=False)
         elif place.fraction:
             update_book_read_status(here, book_id, round(place.fraction * 100, 2))
             ub.session.commit()

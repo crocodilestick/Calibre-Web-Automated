@@ -33,14 +33,14 @@ ISBNs and exact titles are looked up a hundred at a time. The books that leaves 
 
 An admin turns these on in **Settings → Hardcover → From Kobo to Hardcover**:
 
-- **Send reading progress:** what people read on a Kobo shows up on their Hardcover profile.
+- **Send reading progress:** reading progress from Kobo, KOReader, Readest and the CWA web reader shows up on their Hardcover profile.
 - **Send highlights and notes:** highlights made on a Kobo are added to the book on Hardcover.
 
-Both need [Kobo sync](/docs/devices/kobo/). Then:
+For Kobo devices, both need [Kobo sync](/docs/devices/kobo/). You do not need a Kobo to send progress from other supported readers. Then:
 
 1. Copy your API key from **hardcover.app → Settings → API**.
 2. In CWA, open your profile, find **Hardcover**, paste it and press **Save token**.
 
-From then on, reading progress from your Kobo is sent to Hardcover. The first progress update on a book starts a read on Hardcover, and finishing marks it read. Highlights made on a Kobo are sent as annotations.
+From then on, reading progress from supported readers is sent to Hardcover. The first progress update on a book starts a read on Hardcover, and finishing marks it read. Highlights made on a Kobo are sent as annotations.
 
 **API token** in your profile is that key. It is never shown again after saving. Remove it from your profile to stop syncing.

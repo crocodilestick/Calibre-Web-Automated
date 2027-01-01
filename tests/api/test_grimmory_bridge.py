@@ -8,6 +8,7 @@
 
 import os
 import sys
+from unittest.mock import Mock
 
 import pytest
 
@@ -140,6 +141,18 @@ class TestBooks:
             f.write(b"s" * 5000)
         emma = next(b for b in client.get(f"{G}/books", headers=token(client)).get_json() if b["id"] == 3)
         assert emma["primaryFile"]["fileSizeKb"] == 4
+
+    @pytest.mark.parametrize("percent, expected", [(85.4, 85), (100, 100)])
+    def test_readest_progress_reaches_hardcover(self, client, monkeypatch, percent, expected):
+        from cps import kobo
+        push = Mock()
+        monkeypatch.setattr(kobo, "push_reading_state_to_hardcover", push)
+        body = {"bookId": 3, "fileProgress": {"bookFileId": 1, "positionData": CFI,
+                                             "progressPercent": percent}}
+        assert client.post(f"{G}/books/progress", json=body, headers=token(client)).status_code == 200
+        push.assert_called_once()
+        user, book, percentage = push.call_args.args
+        assert (user.name, book.id, percentage) == ("reader", 3, expected)
 
     def test_progress_and_status(self, client):
         headers = token(client)

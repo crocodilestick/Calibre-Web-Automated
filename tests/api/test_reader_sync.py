@@ -9,6 +9,9 @@
 import base64
 import sys
 import time
+from datetime import datetime, timezone
+from types import SimpleNamespace
+from unittest.mock import Mock
 
 import pytest
 
@@ -102,6 +105,79 @@ class TestProgressAndStatus:
         assert book["title"] == "Emma" and book["authors"] == ["Jane Austen"]
         login(client, "reader", "secret123")
         assert client.get("/api/v1/books/3/reader").get_json()["start"]["cfi"] == CFI
+
+    @pytest.mark.parametrize("source", ["Readest", "browser"])
+    @pytest.mark.parametrize("fraction, expected", [(0.854, 85), (1.0, 100)])
+    def test_progress_reaches_hardcover(self, client, monkeypatch, source, fraction, expected):
+        from cps import kobo
+        seen = []
+        push = Mock(side_effect=lambda user, book, percentage: seen.append((user.name, book.id, percentage)))
+        monkeypatch.setattr(kobo, "push_reading_state_to_hardcover", push)
+        if source == "Readest":
+            result = client.put(f"{API}/books/3/progress",
+                                json={"cfi": CFI, "fraction": fraction, "device": source}, headers=basic())
+            assert result.status_code == 200
+        else:
+            login(client, "reader", "secret123")
+            result = client.put("/api/v1/books/3/reader/position",
+                                json={"format": "EPUB", "cfi": CFI, "fraction": fraction})
+            assert result.status_code == 204
+        push.assert_called_once()
+        # The browser passes Flask's current_user proxy, so capture it while the request is active.
+        assert seen == [("reader", 3, expected)]
+
+    def test_bookmark_without_fraction_does_not_push_to_hardcover(self, client, monkeypatch):
+        from cps import kobo
+        push = Mock()
+        monkeypatch.setattr(kobo, "push_reading_state_to_hardcover", push)
+        got = client.put(f"{API}/books/3/progress", json={"cfi": CFI}, headers=basic())
+        assert got.status_code == 200
+        push.assert_not_called()
+
+    def test_older_position_does_not_push_to_hardcover(self, client, monkeypatch):
+        from cps import kobo
+        from cps.progress_syncing import web_reader
+        push = Mock()
+        monkeypatch.setattr(kobo, "push_reading_state_to_hardcover", push)
+        monkeypatch.setattr(web_reader, "_kobo_mark", lambda *_: SimpleNamespace(
+            progress_percent=90, last_modified=datetime.now(timezone.utc)))
+        got = client.put(f"{API}/books/3/progress", json={"cfi": CFI, "fraction": 0.4}, headers=basic())
+        assert got.status_code == 200
+        push.assert_not_called()
+
+    def test_position_behind_koreader_does_not_push_to_hardcover(self, client, monkeypatch):
+        from cps import kobo
+        from cps.progress_syncing import web_reader
+        push = Mock()
+        monkeypatch.setattr(kobo, "push_reading_state_to_hardcover", push)
+        monkeypatch.setattr(web_reader, "is_koreader_sync_enabled", lambda: True)
+        row = SimpleNamespace(device_id="koreader", percentage=90, timestamp=datetime.now(timezone.utc),
+                              progress="/body/DocFragment[1]/body/p[1]", device="KOReader")
+        monkeypatch.setattr(web_reader, "_kosync_row", lambda *_: row)
+        got = client.put(f"{API}/books/3/progress", json={"cfi": CFI, "fraction": 0.4}, headers=basic())
+        assert got.status_code == 200
+        push.assert_not_called()
+
+    def test_import_can_opt_out_of_hardcover(self, api_app, monkeypatch):
+        from cps import kobo, ub
+        from cps.progress_syncing import web_reader
+        push = Mock()
+        monkeypatch.setattr(kobo, "push_reading_state_to_hardcover", push)
+        user = ub.session.query(ub.User).filter_by(name="reader").one()
+        web_reader.save_position(user, 3, "EPUB", CFI, 0.4, device="migration", sync_hardcover=False)
+        assert ub.session.query(ub.Bookmark).filter_by(user_id=user.id, book_id=3).one().bookmark_key == CFI
+        push.assert_not_called()
+
+    def test_hardcover_failure_keeps_local_progress(self, client, monkeypatch):
+        from cps import kobo
+        push = Mock(side_effect=RuntimeError("Hardcover unavailable"))
+        monkeypatch.setattr(kobo, "push_reading_state_to_hardcover", push)
+        got = client.put(f"{API}/books/3/progress", json={"cfi": CFI, "fraction": 0.4}, headers=basic())
+        assert got.status_code == 200
+        push.assert_called_once()
+        assert got.get_json()["status"] == "reading"
+        book = client.get(f"{API}/books/3", headers=basic()).get_json()
+        assert book["progress"]["cfi"] == CFI
 
     def test_bad_progress(self, client):
         assert client.put(f"{API}/books/3/progress", json={"cfi": "nope"}, headers=basic()).status_code == 400

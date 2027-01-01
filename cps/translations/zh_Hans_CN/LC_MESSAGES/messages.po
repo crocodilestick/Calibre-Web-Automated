@@ -8,18 +8,18 @@ msgstr ""
 "Project-Id-Version: Calibre-Web Automated\n"
 "Report-Msgid-Bugs-To: https://github.com/crocodilestick/Calibre-Web-"
 "Automated\n"
-"POT-Creation-Date: 2026-12-28 15:24+0000\n"
-"PO-Revision-Date: 2026-02-10 18:28+0800\n"
-"Last-Translator: xlivevil <xlivevil@aliyun.com>\n"
+"POT-Creation-Date: 2026-12-29 14:48+0000\n"
+"PO-Revision-Date: 2026-12-31 12:33+0000\n"
+"Last-Translator: zongzelee <zongze.lee@outlook.com>\n"
 "Language-Team: Chinese (Simplified Han script) <https://hosted.weblate.org/"
 "projects/calibre-web-automated/calibre-web-automated/zh_Hans/>\n"
-"Language: zh_CN\n"
+"Language: zh_Hans_CN\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=1; plural=0;\n"
 "Generated-By: Babel 2.13.1\n"
-"X-Generator: Poedit 3.8\n"
+"X-Generator: Weblate 2027.1.0.dev0\n"
 
 #: cps/admin.py:127
 msgid "Calibre database unavailable. Please reconfigure the library path."
@@ -507,7 +507,7 @@ msgstr "未找到书籍：%(book)s"
 #: cps/helper.py:117
 #, python-format
 msgid "%(format)s format not found for book id: %(book)d"
-msgstr "找不到 ID 为 %(book)d 的书籍的 %(format)s 格式"
+msgstr "找不到 ID 为 %(book)d 同时格式为 %(format)s 的书籍"
 
 #: cps/helper.py:123 cps/tasks/convert.py:128
 #, python-format
@@ -528,14 +528,14 @@ msgid "This Email has been sent via Calibre-Web Automated."
 msgstr "此邮件是通过 Calibre-Web Automated系统发送的。"
 
 #: cps/helper.py:157
-#, fuzzy, python-format
+#, python-format
 msgid "Conversion timed out for book id: %(book)d"
-msgstr "找不到 ID 为 %(book)d 的书籍的 %(format)s 格式"
+msgstr "ID 为 %(book)d 的书籍转换超时"
 
 #: cps/helper.py:159
-#, fuzzy, python-format
+#, python-format
 msgid "Conversion failed for book id: %(book)d"
-msgstr "找不到 ID 为 %(book)d 的书籍的 %(format)s 格式"
+msgstr "ID 为 %(book)d 的书籍转换失败"
 
 #: cps/helper.py:189
 msgid "Calibre-Web Automated Test Email"
@@ -923,16 +923,16 @@ msgstr "Google Oauth 错误: {}"
 msgid "OAuth error: {}"
 msgstr "OAuth 错误: {}"
 
-#: cps/opds.py:252
+#: cps/opds.py:256
 msgid "Your shelf"
 msgstr "您的书架"
 
-#: cps/opds.py:565
+#: cps/opds.py:569
 #, python-brace-format
 msgid "{} Stars"
 msgstr "{} 星"
 
-#: cps/opds.py:926
+#: cps/opds.py:974
 msgid "All"
 msgstr "全部"
 

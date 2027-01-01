@@ -8,18 +8,18 @@ msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: https://github.com/crocodilestick/Calibre-Web-"
 "Automated\n"
-"POT-Creation-Date: 2026-12-28 15:24+0000\n"
-"PO-Revision-Date: 2026-02-16 03:01+0100\n"
-"Last-Translator: Kónya Márton <konyamarci52@proton.me>\n"
+"POT-Creation-Date: 2026-12-29 14:48+0000\n"
+"PO-Revision-Date: 2027-01-01 15:52+0000\n"
+"Last-Translator: ugyes <ugyes@users.noreply.hosted.weblate.org>\n"
 "Language-Team: Hungarian <https://hosted.weblate.org/projects/calibre-web-"
 "automated/calibre-web-automated/hu/>\n"
 "Language: hu\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+"Plural-Forms: nplurals=2; plural=n != 1;\n"
 "Generated-By: Babel 2.13.1\n"
-"X-Generator: Poedit 3.8\n"
+"X-Generator: Weblate 2027.1.0.dev0\n"
 
 #: cps/admin.py:127
 msgid "Calibre database unavailable. Please reconfigure the library path."
@@ -116,7 +116,7 @@ msgstr "A feladat időtartama érvénytelen"
 
 #: cps/admin.py:613
 msgid "Oops! An unknown error occurred. Please try again later."
-msgstr "Ismeretlen hiba történt. Később próbálja újra!"
+msgstr "Hoppá! Ismeretlen hiba történt. Kérjük, próbálja meg később újra."
 
 #: cps/admin.py:617
 msgid "Settings DB is not Writeable"
@@ -469,6 +469,8 @@ msgstr "Nincs"
 #: cps/duplicates.py:484
 msgid "Import is in progress. Run a full duplicate scan after ingest finishes."
 msgstr ""
+"Importálás folyamatban van. Az adatbeolvasás befejezése után futtasson le "
+"egy teljes duplikátum-ellenőrzést."
 
 #: cps/duplicates.py:505
 msgid "Duplicate scan queued"
@@ -491,7 +493,7 @@ msgstr ""
 
 #: cps/editbooks.py:117
 msgid "File to be uploaded must have an extension"
-msgstr "A feltöltendő fájlnak kiterjesztéssel kell rendelkeznie!"
+msgstr "A feltöltendő fájlnak kiterjesztéssel kell rendelkeznie"
 
 #: cps/editbooks.py:135
 msgid "Upload done, processing, please wait..."
@@ -566,14 +568,14 @@ msgid "This Email has been sent via Calibre-Web Automated."
 msgstr "Ez az e-mail Calibre-Web Automateden keresztül lett küldve."
 
 #: cps/helper.py:157
-#, fuzzy, python-format
+#, python-format
 msgid "Conversion timed out for book id: %(book)d"
-msgstr "A(z) %(format)s formátum nem található a következő könyvhöz: %(book)d"
+msgstr "Konvertálási időtúllépés történt a következő könyvhöz: %(book)d"
 
 #: cps/helper.py:159
-#, fuzzy, python-format
+#, python-format
 msgid "Conversion failed for book id: %(book)d"
-msgstr "A(z) %(format)s formátum nem található a következő könyvhöz: %(book)d"
+msgstr "Konvertálás sikertelen a következő könyvhöz: %(book)d"
 
 #: cps/helper.py:189
 msgid "Calibre-Web Automated Test Email"
@@ -986,16 +988,16 @@ msgstr "Google Oauth hiba: {}"
 msgid "OAuth error: {}"
 msgstr "OAuth hiba: {}"
 
-#: cps/opds.py:252
+#: cps/opds.py:256
 msgid "Your shelf"
 msgstr "Az Ön polca"
 
-#: cps/opds.py:565
+#: cps/opds.py:569
 #, python-brace-format
 msgid "{} Stars"
 msgstr "{} csillag"
 
-#: cps/opds.py:926
+#: cps/opds.py:974
 msgid "All"
 msgstr "Mind"
 
@@ -1126,6 +1128,8 @@ msgstr ""
 msgid ""
 "Import is in progress. Execute duplicate resolution after ingest finishes."
 msgstr ""
+"Importálás folyamatban van. Az adatbeolvasás befejezése után hajtsa végre az "
+"ismétlődő bejegyzések kezelését."
 
 #: cps/progress_syncing/protocols/kosync.py:669
 msgid ""
@@ -1381,36 +1385,33 @@ msgstr ""
 
 #: cps/tasks/duplicate_scan.py:127
 msgid "Duplicate scan skipped: import in progress"
-msgstr ""
+msgstr "Ismétlődő elemek ellenőrzése kihagyva: az importálás folyamatban van"
 
 #: cps/tasks/duplicate_scan.py:135
 msgid "Building duplicate index"
-msgstr ""
+msgstr "Duplikátumindex építése"
 
 #: cps/tasks/duplicate_scan.py:143
 #, python-format
 msgid "Building duplicate index: %(processed)s/%(total)s books"
-msgstr ""
+msgstr "Duplikátumindex építése: %(processed)s/%(total)s könyv"
 
 #: cps/tasks/duplicate_scan.py:149
 msgid "Building duplicate index: no books"
-msgstr ""
+msgstr "Duplikátumindex építése: nincs könyvek"
 
 #: cps/tasks/duplicate_scan.py:153
-#, fuzzy
 msgid "Finding duplicate groups"
-msgstr "Többször szereplő könyvek"
+msgstr "Ismétlődő csoportok keresése"
 
 #: cps/tasks/duplicate_scan.py:169
-#, fuzzy
 msgid "Updating duplicate cache"
-msgstr "Frissítési csomag kitömörítése"
+msgstr "Duplikációk gyorsítótárának frissítése"
 
 #: cps/tasks/duplicate_scan.py:200 cps/tasks/duplicate_scan.py:210
 #: cps/tasks/duplicate_scan.py:250 cps/tasks/duplicate_scan.py:259
-#, fuzzy
 msgid "Duplicate scan pending: manual scan required"
-msgstr "Ismétlődő könyvek"
+msgstr "Ismétlődő vizsgálat várakozik: kézi vizsgálat szükséges"
 
 #: cps/tasks/duplicate_scan.py:278
 #, python-format

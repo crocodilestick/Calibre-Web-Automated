@@ -44,7 +44,7 @@
 {:else if column.datatype === 'comments'}
 	<textarea {id} rows="4" class="{cls} font-serif leading-relaxed" bind:value></textarea>
 {:else if column.datatype === 'datetime'}
-	<input {id} type="date" class="{cls} [color-scheme:dark]" bind:value />
+	<input {id} type="date" class="{cls}" bind:value />
 {:else if column.datatype === 'text'}
 	<ValueSearch {id} class={cls} field="cc_{column.id}" label={column.label} operator="equal" placeholder="" {value} onchange={(v) => (value = v)} />
 {:else}

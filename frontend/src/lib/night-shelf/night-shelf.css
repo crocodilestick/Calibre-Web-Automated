@@ -1,7 +1,7 @@
 /*
- * Night Shelf look for the edit and upload pages: dark green ground, cream ink,
- * brass accent, serif titles, wooden planks. Scoped under .ns so it can live next to
- * the app-wide tokens until the global restyle lands.
+ * Night Shelf look for the edit, upload and table pages: dark green ground, cream ink,
+ * brass accent, serif titles, wooden planks; paper and dark ink in daylight. Scoped under
+ * .ns so it can live next to the app-wide tokens until the global restyle lands.
  */
 .ns {
 	--ns-ground: #0e1a17;
@@ -33,6 +33,30 @@
 	--ns-line: var(--cwa-line);
 	--ns-ink: var(--cwa-fg);
 	--ns-ink-2: var(--cwa-muted);
+}
+/* Daylight: the app-wide daylight tokens, which already follow the chosen palette. */
+:root[data-theme='light'] .ns {
+	--ns-ground: var(--cwa-bg);
+	--ns-ground-2: var(--cwa-surface);
+	--ns-ground-3: var(--cwa-surface-2);
+	--ns-line: var(--cwa-line);
+	--ns-ink: var(--cwa-fg);
+	--ns-ink-2: var(--cwa-muted);
+	--ns-ink-3: var(--cwa-subtle);
+	--ns-brass: var(--cwa-accent);
+	--ns-brass-2: var(--cwa-accent-hover);
+	--ns-brass-ink: var(--cwa-accent-fg);
+	--ns-danger: var(--cwa-danger);
+	--ns-ok: var(--cwa-success);
+	--ns-wood: var(--cwa-wood);
+	--ns-wood-lip: var(--cwa-wood-lip);
+}
+/* Book spines are dark in both themes, so what is printed on them keeps its night colours. */
+:root[data-theme='light'] .ns .ns-spine {
+	--ns-ink: #ede4cf;
+	--ns-brass: #e0b04a;
+	--ns-danger: #e0715a;
+	--ns-ok: #8fc79a;
 }
 /* A modal dialog's containing block is the viewport, so the page-scope min-height
  * above would stretch any .ns dialog to full screen height. Dialogs size themselves. */

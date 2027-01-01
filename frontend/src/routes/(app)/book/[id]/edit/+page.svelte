@@ -771,7 +771,7 @@
 					</PendingField>
 					<PendingField class="sm:col-span-3" {...pf('pubdate')}>
 						{#snippet label()}<label class="ns-label" for="f-pubdate">Published</label>{/snippet}
-						<input id="f-pubdate" type="date" class="ns-input [color-scheme:dark]" class:is-dirty={dirtyKeys.has('pubdate')} class:is-error={fieldErr('pubdate')} bind:value={form.pubdate} />
+						<input id="f-pubdate" type="date" class="ns-input" class:is-dirty={dirtyKeys.has('pubdate')} class:is-error={fieldErr('pubdate')} bind:value={form.pubdate} />
 					</PendingField>
 					<PendingField class="sm:col-span-3" {...pf('languages')}>
 						{#snippet label()}<label class="ns-label" for="f-langs">Languages</label>{/snippet}

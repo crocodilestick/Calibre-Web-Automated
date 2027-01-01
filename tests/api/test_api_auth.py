@@ -112,6 +112,19 @@ class TestCsrf:
         assert resp.status_code == 400
         assert resp.get_json()["error"]["code"] == "bad_request"
 
+    def test_expired_token_is_csrf_failed(self, client, csrf_enabled, monkeypatch):
+        from flask_wtf.csrf import CSRFError
+        from cps.api import cwa as api
+
+        def expired(*_args, **_kwargs):
+            raise CSRFError("The CSRF token has expired.")
+
+        monkeypatch.setattr("flask_wtf.csrf.CSRFProtect.protect", expired)
+        resp = client.post("/api/v1/auth/login", json={"username": "admin", "password": "admin123"})
+        assert resp.status_code == 400
+        assert resp.get_json()["error"]["code"] == "csrf_failed"
+        assert resp.content_type.startswith("application/json")
+
     def test_post_with_token_from_csrf_endpoint(self, client, csrf_enabled):
         token = client.get("/api/v1/auth/csrf").get_json()["csrf_token"]
         assert re.fullmatch(r"[\w.\-]+", token)

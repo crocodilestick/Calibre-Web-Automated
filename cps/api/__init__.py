@@ -168,9 +168,24 @@ def _private_responses(response):
     return response
 
 
+try:
+    from flask_wtf.csrf import CSRFError
+except ImportError:  # flask_wtf is optional, see cps/__init__.py
+    CSRFError = None
+
+
 @api_v1.errorhandler(HTTPException)
 def _handle_http_exception(exc):
+    # A missing token is still bad_request. An expired one is what a long-open tab sends.
+    if CSRFError is not None and isinstance(exc, CSRFError) and "expired" in (exc.description or "").lower():
+        return api_error("csrf_failed", exc.description or exc.name, 400)
     return api_error(exc.name.lower().replace(" ", "_"), exc.description, exc.code)
+
+
+if CSRFError is not None:
+    # init_errorhandler() registers error_http for code 400 on the app, which Flask checks
+    # before blueprint HTTPException handlers. Registering CSRFError directly wins that lookup.
+    api_v1.register_error_handler(CSRFError, _handle_http_exception)
 
 
 @api_v1.errorhandler(Exception)

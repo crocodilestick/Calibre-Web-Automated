@@ -179,6 +179,8 @@ def api_app():
     from cps.cwa_functions import cwa_internal
     from cps.gdrive import gdrive
     from cps.old_links import old_links
+    from cps.error_handler import init_errorhandler
+    init_errorhandler()
     # As cps.main registers them when Kobo sync is available: the reading-services routes
     # decide which hooks (CSRF) a Kobo's /api/v3 call meets before the fully-local stub.
     for bp in (web, jinjia, api_v1, spa, kosync, reader_sync, grimmory_bridge, sync_pairing, opds, kobo,

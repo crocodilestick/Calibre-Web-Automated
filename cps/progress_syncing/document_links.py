@@ -117,6 +117,16 @@ def find_book(metadata: dict) -> Optional[Tuple[int, Optional[str]]]:
         with_format = {d.book for d in calibre_db.session.query(Data.book)
                        .filter(Data.book.in_([b.id for b in books]), Data.format == fmt)}
         books = [b for b in books if b.id in with_format]
+    if len(books) > 1:
+        # The whole title is the one that was sent: a book whose whole title is
+        # that exact title is *the* book, even when its siblings only matched on
+        # the subtitle-stripped key. Titles built from file names share a prefix
+        # across a whole series ("Brown, Pierce - Red Rising 01 - Red Rising 01"),
+        # so that key names the author, not one volume.
+        whole = normalise(title)
+        exact = [b for b in books if normalise(b.title) == whole]
+        if exact:
+            books = exact
     if len(books) != 1:
         if len(books) > 1:
             log.info("KOSync: %d books match %r; not linking an unknown file to any", len(books), title)

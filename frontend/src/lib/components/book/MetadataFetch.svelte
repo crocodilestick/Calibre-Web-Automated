@@ -370,7 +370,7 @@
 										{#if sizes[i]}
 											<span
 												class="absolute right-1 bottom-1 rounded-[3px] px-1.5 py-0.5 text-[0.65rem] font-semibold tabular-nums shadow {q === 'larger'
-													? 'bg-[var(--cwa-success)] text-[#0e1a17]'
+													? 'bg-[var(--cwa-success)] text-[var(--ns-ground)]'
 													: q === 'smaller'
 														? 'bg-[var(--ns-danger)] text-white'
 														: 'bg-[var(--ns-ground-3)] text-[var(--ns-ink)]'}"

@@ -46,7 +46,7 @@ def saved_config(api_app):
     from cps import config
     attrs = ["config_register_email", "config_password_min_length", "config_session",
              "config_hardcover_token", "config_goodreads_api_key", "config_calibre_web_title", "config_random_books",
-             "config_denied_tags", "config_default_role", "config_default_show",
+             "config_columns_to_ignore", "config_denied_tags", "config_default_role", "config_default_show",
              "mail_server", "mail_port", "mail_login", "mail_password_e", "mail_from", "mail_size"]
     saved = {a: getattr(config, a) for a in attrs}
     yield
@@ -411,6 +411,27 @@ class TestConfig:
                     {"view": {"title": 5}}, {"new_user_defaults": {"locale": "zz"}}, {"other": {}}]:
             assert admin_client.patch("/api/v1/admin/view-config", json=bad).status_code == 400, bad
         assert admin_client.get("/api/v1/admin/view-config").get_json()["view"]["title"] == "API Library"
+
+
+    @pytest.mark.parametrize("pattern", [None, "genre|mood"])
+    def test_view_config_round_trips_the_complete_form(self, admin_client, saved_config, pattern):
+        from cps import config
+        config.config_columns_to_ignore = pattern
+        config.save()
+
+        data = admin_client.get("/api/v1/admin/view-config").get_json()
+        assert config.config_columns_to_ignore == pattern
+        data["view"]["random_books"] = 7
+        # The view settings page submits the full form, not just the changed field.
+        resp = admin_client.patch("/api/v1/admin/view-config", json={
+            "view": data["view"], "new_user_defaults": data["new_user_defaults"]})
+        assert resp.status_code == 200, resp.get_data(as_text=True)
+        assert data["view"]["columns_to_ignore"] == (pattern or "")
+        assert resp.get_json()["view"]["random_books"] == 7
+        assert resp.get_json()["view"]["columns_to_ignore"] == (pattern or "")
+        assert config.config_columns_to_ignore == (pattern or "")
+        assert admin_client.patch("/api/v1/admin/view-config",
+                                  json={"view": {"columns_to_ignore": None}}).status_code == 400
 
 
 @pytest.mark.unit

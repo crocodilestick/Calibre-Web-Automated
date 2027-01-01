@@ -108,6 +108,49 @@ TWO = dict(description="<p>From two, with enough text to be a description.</p>",
            series_index=3, publishedDate="2011-04-05")
 
 
+@pytest.mark.parametrize("kind, smart", [("isbn", True), ("ISBN", False)])
+def test_identifier_added_while_fetching(book, kind, smart):
+    from cps import calibre_db, db, metadata_helper
+
+    record = calibre_db.get_book(book)
+    assert not record.identifiers
+    # Another writer supplies an ISBN after the book's identifiers were loaded.
+    with calibre_db.session.get_bind().begin() as writer:
+        writer.execute(db.Identifiers.__table__.insert().values(book=book, type=kind, val="old"))
+
+    metadata = _record(identifiers={"isbn": "new", "goodreads": "123"})
+    assert metadata_helper._apply_metadata_to_book(record, metadata, calibre_db, smart=smart, settings={})
+    calibre_db.session.expire_all()
+    assert {i.type: i.val for i in record.identifiers} == {
+        kind: "old" if smart else "new", "goodreads": "123"}
+
+
+def test_pending_identifier_is_preserved(book):
+    from cps import calibre_db, db, metadata_helper
+
+    record = calibre_db.get_book(book)
+    record.identifiers.append(db.Identifiers("local", "isbn", book))
+    metadata = _record(identifiers={"isbn": "new", "goodreads": "123"})
+    assert metadata_helper._apply_metadata_to_book(record, metadata, calibre_db, smart=True, settings={})
+    calibre_db.session.expire_all()
+    assert {i.type: i.val for i in record.identifiers} == {"isbn": "local", "goodreads": "123"}
+
+
+def test_failed_identifier_flush_rolls_back(book, monkeypatch):
+    from cps import calibre_db, db, metadata_helper
+
+    def duplicate(book_id):
+        calibre_db.session.add(db.Identifiers("other", "isbn", book_id))
+        calibre_db.session.flush()
+
+    monkeypatch.setattr(calibre_db, "set_metadata_dirty", duplicate)
+    record = calibre_db.get_book(book)
+    metadata = _record(identifiers={"isbn": "new"})
+    assert not metadata_helper._apply_metadata_to_book(record, metadata, calibre_db, settings={})
+    assert metadata.failed
+    assert not calibre_db.get_book(book).identifiers
+
+
 def test_gaps_are_filled_from_both_providers_and_undone(admin_client, settings, providers, book):
     providers(FakeProvider("One", _record(**ONE)), FakeProvider("Two", _record(**TWO)))
     result = _fetch(book)

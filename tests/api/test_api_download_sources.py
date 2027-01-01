@@ -180,6 +180,48 @@ class TestAccess:
         assert client.post("/api/v1/admin/download-sources/test", json={}).status_code == 403
 
 
+class TestSameBook:
+    """find_in_library(): is a source's result here already?"""
+
+    @pytest.fixture
+    def find(self, api_app):
+        from cps import calibre_db, db
+        from cps.api import download_sources as api
+        book = calibre_db.session.query(db.Books).filter(db.Books.id == 1).one()
+        author = book.authors[0]
+        before = book.title, author.name
+
+        def look(here, title, by):
+            book.title, author.name = here[0], here[1]
+            calibre_db.session.commit()
+            return api.find_in_library(title, [by], whole_library=True) == 1
+        yield look
+        calibre_db.session.rollback()
+        book.title, author.name = before
+        calibre_db.session.commit()
+
+    @pytest.mark.parametrize("here, title, author", [
+        (("Мастер и Маргарита", "Михаил Булгаков"), "Мастер и Маргарита", "Булгаков, Михаил"),
+        (("Метро 2033", "Дмитрий Глуховский"), "МЕТРО 2033", "Дмитрий Глуховский"),
+        (("Ёжик в тумане", "Сергей Козлов"), "Ежик в тумане", "Сергей Козлов"),
+        (("Ежик в тумане", "Сергей Козлов"), "Ёжик в тумане", "Сергей Козлов"),
+        (("活着", "余华"), "活着（精装）", "余华"),
+        (("Les Misérables", "Victor Hugo"), "Les Miserables", "Victor Hugo"),
+        (("Ender's Game", "Orson Scott Card"), "Ender’s Game: Special Edition", "Card, Orson Scott"),
+    ])
+    def test_found_in_any_script(self, find, here, title, author):
+        assert find(here, title, author)
+
+    @pytest.mark.parametrize("here, title, author", [
+        (("Метро 2033", "Дмитрий Глуховский"), "Город 2033", "Иван Иванов"),
+        (("Метро 2033", "Дмитрий Глуховский"), "Город 2033", "Дмитрий Глуховский"),
+        (("Метро 2033", "Дмитрий Глуховский"), "Метро 2033", "Иван Иванов"),
+        (("活着", "余华"), "活着", "莫言"),
+    ])
+    def test_another_book_is_not_taken_for_it(self, find, here, title, author):
+        assert not find(here, title, author)
+
+
 class TestSearch:
     def test_shape_and_in_library(self, admin_client, fake):
         body = admin_client.post(f"/api/v1/download-sources/{SID}/search",
@@ -1015,9 +1057,34 @@ class TestLibraries:
         ub.session.add(ub.BookAdded(book_id=2, book_uuid=book.uuid, via="loose", at=lb.now()))
         ub.session.commit()
         sam = ub.session.query(ub.User).filter_by(name="sam").one()
-        libraries.place_requested(sam, book, None)
+        libraries.place_requested(sam, book, None, arrived=True)
         assert self._holds(home["sam"], 2) and not self._holds(home["admin"], 2)
         assert libraries.added_by(2, book.uuid) == "sam"
+
+    @pytest.mark.parametrize("linked", [False, True])
+    def test_a_loose_book_from_before_the_request_stays_with_everyone(self, people, home, linked):
+        """Asked for later, or linked to a request by an admin: nobody loses a book they had."""
+        from cps import calibre_db, libraries, ub
+        from cps.api import download_sources as api
+        import cwa_external_downloads as d
+        import library_books as lb
+        book = calibre_db.get_book(2)
+        ub.session.get(ub.Library, home["admin"]).starts_until = 1
+        ub.session.get(ub.Library, home["sam"]).starts_until = 1
+        ub.session.add(ub.LibraryBook(library_id=home["admin"], book_id=2, book_uuid=book.uuid, state="added",
+                                      via="loose", at=lb.now()))
+        ub.session.add(ub.BookAdded(book_id=2, book_uuid=book.uuid, via="loose", at=lb.now()))
+        ub.session.commit()
+        assert not self._holds(home["sam"], 2)
+        if linked:
+            row = self._ask(people["sam"], "Messiah of Dune").get_json()["download"]
+            assert people["admin"].post(f"/api/v1/downloads/{row['id']}/link", json={"book_id": 2}).status_code == 200
+        else:
+            row = _start(people["sam"]).get_json()["download"]
+            d.update(row["id"], state="in_library", book_id=2)
+            assert api.deliver(d.get(row["id"]))
+        assert self._holds(home["sam"], 2) and self._holds(home["admin"], 2)
+        assert libraries.added_by(2, book.uuid) is None
 
 
 class TestOddities:

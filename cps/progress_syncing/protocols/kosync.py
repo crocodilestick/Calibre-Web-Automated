@@ -730,7 +730,7 @@ def get_progress(document: str):
             "progress": "location string",
             "percentage": 0.4567,  # Decimal fraction (0.4567 = 45.67%)
             "device": "KOReader",
-            "device_id": "device123",
+            "device_id": "device123",  # Optional: only if one was sent
             "timestamp": 1699564800,
             "calibre_book_id": 42,  # Optional: if matched
             "calibre_book_title": "Book Title",  # Optional
@@ -801,9 +801,10 @@ def get_progress(document: str):
             "progress": progress_record.progress,
             "percentage": percentage_decimal,
             "device": progress_record.device,
-            "device_id": progress_record.device_id,
             "timestamp": int(_as_utc(progress_record.timestamp).timestamp())
         }
+        if progress_record.device_id is not None:  # some apps refuse a null
+            response_updates["device_id"] = progress_record.device_id
 
         response_data = {**response_data, **response_updates}
 

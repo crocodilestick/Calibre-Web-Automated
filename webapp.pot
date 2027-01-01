@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Calibre-Web Automated web app VERSION\n"
 "Report-Msgid-Bugs-To: https://github.com/crocodilestick/Calibre-Web-Automated\n"
-"POT-Creation-Date: 2026-12-28 15:45+0000\n"
+"POT-Creation-Date: 2026-12-31 12:33+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -23,11 +23,6 @@ msgstr ""
 
 #: frontend/src/lib/api/client.ts
 msgid "Request failed ({0})"
-msgstr ""
-
-#: frontend/src/lib/api/edit.ts
-#: frontend/src/lib/components/admin/review/HardcoverMatchCard.svelte
-msgid "Accept"
 msgstr ""
 
 #: frontend/src/lib/api/edit.ts
@@ -4275,6 +4270,10 @@ msgstr ""
 
 #: frontend/src/lib/components/admin/review/HardcoverMatchCard.svelte
 msgid "Accept {0}{1}"
+msgstr ""
+
+#: frontend/src/lib/components/admin/review/HardcoverMatchCard.svelte
+msgid "Accept"
 msgstr ""
 
 #: frontend/src/lib/components/admin/review/HardcoverMatchCard.svelte

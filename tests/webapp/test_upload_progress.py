@@ -84,3 +84,19 @@ def test_the_same_file_can_go_again(page, live_server, ingest):
     _choose(page, "broken.pdf")
     _row(page, "broken.pdf").get_by_text("Queued").wait_for()
     assert _row(page, "broken.pdf").count() == 2
+
+
+def test_a_book_can_be_uploaded_in_russian(page, live_server, ingest):
+    """A translated header name ("Accept" is a button too) stops the upload in the browser."""
+    from cps import web_messages
+    body = "window.__cwa_i18n={};document.documentElement.lang='ru';".format(web_messages.payload("ru"))
+    page.route("**/i18n.js", lambda route: route.fulfill(content_type="text/javascript", body=body))
+    page.route(re.compile(r"/api/v1/auth/me$"),
+               lambda route: route.fulfill(json={**route.fetch().json(), "locale": "ru"}))
+    page.goto(live_server + "/upload")
+    page.locator("main input[type=file]").set_input_files(
+        [{"name": "dune.epub", "mimeType": "application/octet-stream", "buffer": b"book"}])
+    with page.expect_response("**/api/v1/upload") as sent:
+        page.get_by_role("button", name=re.compile("^Загрузить 1")).click()
+    assert sent.value.ok
+    _row(page, "dune.epub").get_by_text("В очереди").wait_for()

@@ -32,6 +32,7 @@ import page_covers
 import library_books
 import series_volumes
 import value_rules
+import cbz_order
 
 # ── Lazy-initialization sentinels ──────────────────────────────────────────
 # Heavy modules (GDrive sync, auto-send, metadata fetch, audiobook support,
@@ -1090,10 +1091,20 @@ class NewBookProcessor:
 
         original_filepath = Path(ingest_files.book_name(self.filepath))
         target_filepath = f"{self.tmp_conversion_dir}{original_filepath.stem}.{end_format}"
+        source_filepath = self.book_file
+        if self.input_format.lower() == 'cbz':
+            # Foldered CBZs (Chapter 1/Page01.png, Chapter 2/Page01.png)
+            # convert interleaved, as calibre orders pages by file name.
+            ordered = f"{self.tmp_conversion_dir}{original_filepath.stem}-ordered.cbz"
+            try:
+                if cbz_order.repack_cbz(self.book_file, ordered):
+                    source_filepath = ordered
+            except Exception as e:
+                print(f"[ingest-processor] WARN: could not repack {self.filename} in page order: {e}", flush=True)
         try:
             t_convert_book_start = time.time()
-            subprocess.run([paths.calibre_bin('ebook-convert'), self.book_file, target_filepath,
-                            *self.untitled_format_args(), *paths.calibre_convert_args(target_filepath, self.book_file)],
+            subprocess.run([paths.calibre_bin('ebook-convert'), source_filepath, target_filepath,
+                            *self.untitled_format_args(), *paths.calibre_convert_args(target_filepath, source_filepath)],
                            env=self.calibre_env, check=True)
             t_convert_book_end = time.time()
             time_book_conversion = t_convert_book_end - t_convert_book_start

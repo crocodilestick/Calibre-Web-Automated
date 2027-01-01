@@ -8,8 +8,9 @@ msgstr ""
 "Report-Msgid-Bugs-To: https://github.com/crocodilestick/Calibre-Web-"
 "Automated\n"
 "POT-Creation-Date: 2026-12-29 14:48+0000\n"
-"PO-Revision-Date: 2026-07-02 22:04+0200\n"
-"Last-Translator: Demelja <deemmel@gmail.com>\n"
+"PO-Revision-Date: 2026-12-29 18:15+0000\n"
+"Last-Translator: Dima Spivak "
+"<dimaspivak1602@users.noreply.hosted.weblate.org>\n"
 "Language-Team: Ukrainian <https://hosted.weblate.org/projects/calibre-web-"
 "automated/calibre-web-automated/uk/>\n"
 "Language: uk\n"
@@ -19,7 +20,7 @@ msgstr ""
 "Plural-Forms: nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && "
 "n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);\n"
 "Generated-By: Babel 2.13.1\n"
-"X-Generator: Poedit 3.6\n"
+"X-Generator: Weblate 2027.1.0.dev0\n"
 
 #: cps/admin.py:127
 msgid "Calibre database unavailable. Please reconfigure the library path."
@@ -419,17 +420,17 @@ msgstr "✅ Усі служби моніторингу працюють як п�
 #: cps/cwa_functions.py:1347
 msgid ""
 "🔴 The Ingest Service is running but the Metadata Change Detector is not"
-msgstr ""
+msgstr "🔴 Сервіс завантажень працює, але детектор змін метаданих - ні"
 
 #: cps/cwa_functions.py:1348
 msgid ""
 "🔴 The Metadata Change Detector is running but the Ingest Service is not"
-msgstr ""
+msgstr "🔴 Детектор змін метаданих працює, але сервіс завантажень - ні"
 
 #: cps/cwa_functions.py:1349
 msgid ""
 "⛔ Neither the Ingest Service or the Metadata Change Detector are running"
-msgstr ""
+msgstr "⛔ Сервіс завантажень та детектор змін метаданих обидва не працюють"
 
 #: cps/cwa_functions.py:1350
 msgid ""
@@ -459,11 +460,12 @@ msgstr "Ні"
 #: cps/duplicates.py:484
 msgid "Import is in progress. Run a full duplicate scan after ingest finishes."
 msgstr ""
+"Імпортування запущене. Запустіть повне сканування на дублікати після "
+"завершення завантаження."
 
 #: cps/duplicates.py:505
-#, fuzzy
 msgid "Duplicate scan queued"
-msgstr "Результати для:"
+msgstr "Сканування дублікатів у черзі"
 
 #: cps/duplicates.py:581
 msgid "Duplicate scan completed (fallback)"

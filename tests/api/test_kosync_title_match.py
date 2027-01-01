@@ -136,3 +136,22 @@ def test_two_matching_books_link_neither(api_app, monkeypatch):
         assert document_links.find_book({"title": "Dune Messiah", "authors": "Frank Herbert"}) is None
     finally:
         calibre_db.session.rollback()
+
+
+def test_an_exact_title_wins_over_a_filename_title_collision(api_app, monkeypatch):
+    # Titles built from file names carry the author before the first " - ", so
+    # the subtitle-stripped key names the author and matches every volume of a
+    # series. The book whose whole title is the one that was sent still wins.
+    from cps.progress_syncing import document_links
+    from cps import calibre_db
+    from cps.db import Books
+    dune = calibre_db.session.query(Books).get(1)
+    other = calibre_db.session.query(Books).filter(Books.title == "Dune Messiah").first()
+    monkeypatch.setattr(dune, "title", "Herbert, Frank - Dune 01 - Dune")
+    monkeypatch.setattr(other, "title", "Herbert, Frank - Dune 02 - Dune Messiah")
+    try:
+        found = document_links.find_book({"title": "Herbert, Frank - Dune 01 - Dune",
+                                          "authors": "Frank Herbert", "filename": "Dune.epub"})
+        assert found == (1, "EPUB")
+    finally:
+        calibre_db.session.rollback()

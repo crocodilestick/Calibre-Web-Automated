@@ -5,7 +5,7 @@ import { placeNumber } from './keeper.svelte';
 import { labelComicPages } from './foliate';
 import { excerpt, lastBeside, pageTint, sanitizePdf } from './pdf';
 import { chooseStart, otherPlace, pageLabelText, placeName, readLocal, savedAgo, setReader, startNote, writeLocal, type LocalPosition } from './position';
-import { bookCSS, defaultSettings, rendererAttributes, sanitize, scaleBookResource, scaleStylesheet } from './settings';
+import { bookCSS, defaultSettings, FONTS, rendererAttributes, sanitize, scaleBookResource, scaleStylesheet } from './settings';
 
 const local = (synced: boolean): LocalPosition => ({ cfi: 'epubcfi(/6/4!/2)', fraction: 0.1, t: 1, synced });
 
@@ -140,6 +140,16 @@ describe('settings', () => {
 		const s = sanitize({ theme: 'neon', font: 'comic', fontSize: 900, lineHeight: 'x', margin: -3, columns: '1', flow: 'scrolled', justify: 'yes' });
 		expect(s).toMatchObject({ theme: 'night', font: 'publisher', fontSize: 200, lineHeight: 1.5, margin: 0, columns: 1, flow: 'scrolled', justify: true });
 		expect(sanitize(null)).toEqual(defaultSettings());
+	});
+	it('accepts Chinese system font stacks', () => {
+		for (const font of ['songti', 'heiti', 'kaiti'] as const) {
+			expect(sanitize({ font }).font).toBe(font);
+			expect(FONTS[font].label).toBeTruthy();
+			expect(FONTS[font].family).toBeTruthy();
+			const css = bookCSS({ ...defaultSettings(), font });
+			expect(css).toContain(`font-family: ${FONTS[font].family} !important;`);
+			expect(css).not.toContain('@font-face');
+		}
 	});
 	it('maps to renderer attributes', () => {
 		expect(rendererAttributes({ ...defaultSettings(), margin: 2, columns: 1 })).toMatchObject({

@@ -11,7 +11,10 @@
 		publisher: 'font-serif italic',
 		literata: 'font-text',
 		serif: 'font-[Georgia,serif]',
-		sans: 'font-[system-ui,sans-serif]'
+		sans: 'font-[system-ui,sans-serif]',
+		songti: 'font-[Songti_SC,STSong,SimSun,serif]',
+		heiti: 'font-[PingFang_SC,Heiti_SC,STHeiti,Microsoft_YaHei,sans-serif]',
+		kaiti: 'font-[Kaiti_SC,STKaiti,KaiTi,serif]'
 	};
 	// Spine heights vary a little, like books on a real shelf.
 	const HEIGHTS = ['5.6rem', '6.2rem', '5.2rem', '5.9rem'];

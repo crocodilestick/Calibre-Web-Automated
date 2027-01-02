@@ -4,7 +4,7 @@ import literataNormal from '@fontsource-variable/literata/files/literata-latin-o
 import literataItalic from '@fontsource-variable/literata/files/literata-latin-opsz-italic.woff2?url';
 
 export type ReaderTheme = 'night' | 'paper' | 'sepia' | 'black';
-export type ReaderFont = 'publisher' | 'literata' | 'serif' | 'sans';
+export type ReaderFont = 'publisher' | 'literata' | 'serif' | 'sans' | 'songti' | 'heiti' | 'kaiti';
 
 export interface ReaderSettings {
 	theme: ReaderTheme;
@@ -51,7 +51,10 @@ export const FONTS: Record<ReaderFont, { label: string; family: string | null }>
 	publisher: { label: 'Publisher', family: null },
 	literata: { label: 'Literata', family: "'CWA Literata', Georgia, serif" },
 	serif: { label: 'Serif', family: 'Georgia, ui-serif, serif' },
-	sans: { label: 'Sans', family: 'ui-sans-serif, system-ui, sans-serif' }
+	sans: { label: 'Sans', family: 'ui-sans-serif, system-ui, sans-serif' },
+	songti: { label: '宋体', family: '"Songti SC", "STSong", "SimSun", "Noto Serif CJK SC", "Source Han Serif SC", serif' },
+	heiti: { label: '黑体', family: '"PingFang SC", "Heiti SC", "STHeiti", "Microsoft YaHei", "Noto Sans CJK SC", "Source Han Sans SC", sans-serif' },
+	kaiti: { label: '楷体', family: '"Kaiti SC", "STKaiti", "KaiTi", "楷体", "TW-Kai", serif' }
 };
 
 export const LIMITS = {

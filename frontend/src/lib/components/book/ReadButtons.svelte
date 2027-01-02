@@ -65,3 +65,12 @@
 		</div>
 	{/if}
 </div>
+{#if canRead && readable.length > 1}
+	<p class="mt-3 text-xs text-subtle {row ? '' : 'text-center'}">
+		Also opens as
+		{#each readable.slice(1) as f, i (f.format)}{i ? ', ' : ''}<a
+				class="text-accent hover:underline"
+				href={readHref(book.id, f, base)}>{f.format}</a
+			>{/each}
+	</p>
+{/if}

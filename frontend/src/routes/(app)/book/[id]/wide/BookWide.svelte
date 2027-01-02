@@ -70,7 +70,9 @@
 					{#if archived}<span class="rounded-full bg-surface-2 px-3 py-0.5 text-xs text-muted">Hidden for you</span>{/if}
 				</div>
 			</div>
-			<ReadButtons {book} {readable} {canRead} {canDownload} {readStatus} row />
+			<div>
+				<ReadButtons {book} {readable} {canRead} {canDownload} {readStatus} row />
+			</div>
 		</div>
 
 		<BookTabs bookId={book.id} {highlights} bind:reviews bind:tab wide>

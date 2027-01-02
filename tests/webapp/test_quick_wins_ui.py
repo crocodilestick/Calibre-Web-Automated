@@ -310,3 +310,13 @@ def test_hide_for_me_box_goes_back_when_saving_fails(page, live_server):
     with page.expect_event("requestfailed"):
         box.click()
     expect(box).not_to_be_checked()
+
+
+@pytest.mark.parametrize("width", [390, 1440, 1920])
+def test_other_formats_to_read_at_every_width(make_page, live_server, width):
+    """#1886: from 1700px the book page has its own layout, which offered only the first format."""
+    page = make_page({"width": width, "height": 900})
+    page.goto(live_server + "/book/2")
+    page.get_by_role("link", name="Read EPUB").wait_for()
+    page.get_by_text("Also opens as").get_by_role("link", name="PDF", exact=True).click()
+    page.wait_for_url(re.compile(r"/read/2\?format=pdf$", re.I))

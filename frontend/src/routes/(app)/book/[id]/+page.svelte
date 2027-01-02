@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { base } from '$app/paths';
-	import { readHref, readerRank, READER_FORMATS } from '$api';
+	import { readerRank, READER_FORMATS } from '$api';
 	import Cover from '$lib/components/Cover.svelte';
 	import BookActions from '$lib/components/book/BookActions.svelte';
 	import FetchedMetadata from '$lib/components/book/FetchedMetadata.svelte';
@@ -118,17 +118,8 @@
 			/>
 		</div>
 
-		<div class="order-3 flex flex-col gap-2 md:mt-10">
+		<div class="order-3 md:mt-10">
 			<ReadButtons {book} {readable} {canRead} {canDownload} {readStatus} />
-			{#if canRead && readable.length > 1}
-				<p class="mt-1 text-center text-xs text-subtle">
-					Also opens as
-					{#each readable.slice(1) as f, i (f.format)}{i ? ', ' : ''}<a
-							class="text-accent hover:underline"
-							href={readHref(book.id, f, base)}>{f.format}</a
-						>{/each}
-				</p>
-			{/if}
 		</div>
 
 		<div class="order-5 -mt-6 empty:hidden md:mt-0">
